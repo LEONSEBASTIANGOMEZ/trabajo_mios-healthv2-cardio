@@ -19,8 +19,8 @@ class ConfigurationValue extends Model
 
 
     /*Relacion uno a muchos inversa
-    * Tipo parámetro general= CAM
-    * @author:  Cesar Augusto Cuellar Dussan
+    * @author:  Yanelis Sardoth Blanchar
+    * Fecha creación:  2021/11/22      
     */
     public function configuration_type(){
         return $this->belongsTo(ConfigurationType::class);
@@ -28,7 +28,7 @@ class ConfigurationValue extends Model
 
     /*Relacion uno a muchos
     * @author:  Yanelis Sardoth Blanchar
-    * Fecha creación:  2021/10/20    
+    * Fecha creación:  2021/11/22   
     */
     public function template_type(){
         return $this->hasMany(Template::class); 
@@ -36,7 +36,7 @@ class ConfigurationValue extends Model
 
     /*Relacion uno a muchos
     * @author:  Yanelis Sardoth Blanchar
-    * Fecha creación:  2021/10/20    
+    * Fecha creación:  2021/11/22    
     */
     public function template_control_type(){
         return $this->hasMany(Template::class); 

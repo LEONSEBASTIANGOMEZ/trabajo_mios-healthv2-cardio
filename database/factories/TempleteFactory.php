@@ -2,10 +2,10 @@
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
 
-use App\Models\Templete;
+use App\Models\Template;
 use Faker\Generator as Faker;
 
-$factory->define(Templete::class, function (Faker $faker) {
+$factory->define(Template::class, function (Faker $faker) {
     return [
         //
     ];

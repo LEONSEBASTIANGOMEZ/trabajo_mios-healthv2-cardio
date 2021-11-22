@@ -16,7 +16,7 @@ class CreateCampaignsTable extends Migration
         Schema::create('campaigns', function (Blueprint $table) {
             $table->id();
             $table->string('name',120);
-            $table->foreign('template_id')->constrained('template');;
+            $table->foreignId('template_id')->constrained('templates');;
             $table->timestamps();
         });
     }
