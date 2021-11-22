@@ -15,6 +15,12 @@ class CampaignController extends Controller
     public function index()
     {
         //
+        try{
+            return $this->successResponse(Campaign::all());
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
     }
 
     /**
