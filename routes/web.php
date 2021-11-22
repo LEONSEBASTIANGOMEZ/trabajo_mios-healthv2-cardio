@@ -18,4 +18,4 @@ Route::get('/', 'AppMasterController@inicio')->name('start');
 
 Route::get('/home', 'HomeController@index')->name('home');
 
-Route::get('/ejemplo/{ejemplo}', 'EjemploController@index')->name('index');
+// Route::get('/ejemplo/{ejemplo}', 'EjemploController@index')->name('index');
