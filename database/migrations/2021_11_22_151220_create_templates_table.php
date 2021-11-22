@@ -15,7 +15,9 @@ class CreateTemplatesTable extends Migration
     {
         Schema::create('templates', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('type')->constrained('configuration_values');
+            $table->string('name',140);
+            $table->json('data');
+            /*$table->foreignId('type')->constrained('configuration_values');
             $table->string('key',120);
             $table->foreignId('control_type')->constrained('configuration_values');
             $table->string('label',120);
@@ -32,7 +34,7 @@ class CreateTemplatesTable extends Migration
             $table->boolean('disabled');
             $table->integer('cols');
             $table->string('edit_roles',550);
-            $table->string('see_roles',550);
+            $table->string('see_roles',550);*/
             $table->timestamps();
             $table->softDeletes();
         });
