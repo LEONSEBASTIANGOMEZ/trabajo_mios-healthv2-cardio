@@ -24,8 +24,7 @@
         "nesbot/carbon": "^2.46",
         "orangehill/iseed": "^3.0",
         "tymon/jwt-auth": "dev-develop",
-        "villca/numeros-en-letras": "^1.2",
-        "yajra/laravel-oci8": "7.0"
+        "villca/numeros-en-letras": "^1.2"
     },
     "require-dev": {
         "facade/ignition": "^2.0",
