@@ -21,3 +21,4 @@ Route::get('/home', 'HomeController@index')->name('home');
 // Route::get('/ejemplo/{ejemplo}', 'EjemploController@index')->name('index');
 
 Route::get('campaign', 'CampaignController@index')->name('index');
+Route::post('campaign', 'CampaignController@store')->name('store');
