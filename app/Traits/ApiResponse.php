@@ -2,14 +2,14 @@
 
 namespace App\Traits;
 
-use App\Models\LogResponse;
+//use App\Models\LogResponse;
 use Illuminate\Http\Response;
 
 trait ApiResponse
 {
     public function successResponse($data, $request = null, $statusCode = Response::HTTP_OK)
     {
-        $this->logResponse($request);
+        //$this->logResponse($request);
         return response()->json($data, $statusCode);
     }
 
@@ -18,7 +18,7 @@ trait ApiResponse
         return response()->json(['error' => $errorMessage, 'error_code' => $statusCode], $statusCode);
     }
 
-    public function logResponse($request = null){
+    /*public function logResponse($request = null){
         $request_method = $_SERVER['REQUEST_METHOD'];
         $token = str_replace("Bearer ","",getallheaders()["Authorization"]);
         $tokenParts = explode(".", $token);  
@@ -30,5 +30,5 @@ trait ApiResponse
             'method' => $request_method,
             'request_parameters' => is_array($request) ? json_encode($request) : $request
         ]);
-    }
+    }*/
 }
