@@ -18,6 +18,7 @@ class CreateCampaignsTable extends Migration
             $table->string('name',120);
             $table->foreignId('template_id')->constrained('templates');;
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

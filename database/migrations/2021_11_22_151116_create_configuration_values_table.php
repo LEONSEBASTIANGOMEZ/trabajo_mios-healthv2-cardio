@@ -17,7 +17,8 @@ class CreateConfigurationValuesTable extends Migration
             $table->id();
             $table->string('name',120);
             $table->foreignId('configuration_type_id')->constrained('configuration_types');
-            $table->softDeletes();        
+            $table->timestamps();
+            $table->softDeletes();     
         });
     }
 
