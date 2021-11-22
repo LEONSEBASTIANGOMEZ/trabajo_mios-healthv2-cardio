@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateTempletesTable extends Migration
+class CreateTemplatesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,11 +13,11 @@ class CreateTempletesTable extends Migration
      */
     public function up()
     {
-        Schema::create('templetes', function (Blueprint $table) {
+        Schema::create('templates', function (Blueprint $table) {
             $table->id();
-            $table->foreign('type')->constrained('configuration_type');;
+            $table->foreignId('type')->constrained('configuration_values');
             $table->string('key',120);
-            $table->foreign('control_type')->constrained('configuration_type');
+            $table->foreignId('control_type')->constrained('configuration_values');
             $table->string('label',120);
             $table->string('value',120);
             $table->boolean('required');
@@ -45,6 +45,6 @@ class CreateTempletesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('templetes');
+        Schema::dropIfExists('templates');
     }
 }

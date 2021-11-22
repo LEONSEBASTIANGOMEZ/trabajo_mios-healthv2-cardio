@@ -1,0 +1,31 @@
+<?php
+
+use Database\Seeders\GeneralParametersSeeder;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Seed the application's database.
+     *
+     * @return void
+     */
+    public function run()
+    {
+        /*$this->call(ApplicationParameterSeeder::class);
+        $this->call(CampaignSeeder::class);
+        $this->call(GeneralParameterTypeSeeder::class);
+        $this->call(GeneralParameterSeeder::class);
+        $this->call(FilterSeeder::class);
+        $this->call(ParameterSeeder::class);
+        $this->call(SimulatorSeeder::class);*/
+        //$this->call(ManagementGroupSeeder::class);
+        //$this->call(ManagementElementSeeder::class);
+
+    }
+
+
+
+
+}

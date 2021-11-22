@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Templete;
+use App\Models\Template;
 use Illuminate\Http\Request;
 
-class TempleteController extends Controller
+class TemplateController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -41,10 +41,10 @@ class TempleteController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Templete  $templete
+     * @param  \App\Models\Template  $template
      * @return \Illuminate\Http\Response
      */
-    public function show(Templete $templete)
+    public function show(Template $template)
     {
         //
     }
@@ -52,10 +52,10 @@ class TempleteController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Templete  $templete
+     * @param  \App\Models\Template  $template
      * @return \Illuminate\Http\Response
      */
-    public function edit(Templete $templete)
+    public function edit(Template $template)
     {
         //
     }
@@ -64,10 +64,10 @@ class TempleteController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Templete  $templete
+     * @param  \App\Models\Template  $template
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Templete $templete)
+    public function update(Request $request, Template $template)
     {
         //
     }
@@ -75,10 +75,10 @@ class TempleteController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Templete  $templete
+     * @param  \App\Models\Template  $template
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Templete $templete)
+    public function destroy(Template $template)
     {
         //
     }

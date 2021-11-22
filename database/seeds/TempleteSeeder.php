@@ -2,7 +2,7 @@
 
 use Illuminate\Database\Seeder;
 
-class TempleteSeeder extends Seeder
+class TemplateSeeder extends Seeder
 {
     /**
      * Run the database seeds.
