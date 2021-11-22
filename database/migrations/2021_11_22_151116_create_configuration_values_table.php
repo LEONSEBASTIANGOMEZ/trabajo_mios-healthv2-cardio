@@ -15,7 +15,9 @@ class CreateConfigurationValuesTable extends Migration
     {
         Schema::create('configuration_values', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->string('name',120);
+            $table->foreignId('configuration_type_id')->constrained('configuration_type');
+            $table->softDeletes();        
         });
     }
 
