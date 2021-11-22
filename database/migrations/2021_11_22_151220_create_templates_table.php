@@ -33,8 +33,8 @@ class CreateTemplatesTable extends Migration
             $table->integer('cols');
             $table->string('edit_roles',550);
             $table->string('see_roles',550);
-            
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
