@@ -4,17 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Campaign;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CampaignController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/23
      * @return \Illuminate\Http\Response
      */
     public function index()
     {
         //
+        try{
+            return $this->successResponse(Campaign::all());
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
     }
 
     /**
@@ -29,24 +37,56 @@ class CampaignController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/23
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
     {
-        //
+        $rules= [
+            'name' => 'required',
+            'template_id'  => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try{
+            if ($validator->fails()){
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
+            else{
+                $data = Campaign::create($request->all());
+                $response= $data;
+                return $this->successResponse($response, $request->all());
+            }
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+        }
     }
 
     /**
      * Display the specified resource.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/23
      * @param  \App\Models\Campaign  $campaign
      * @return \Illuminate\Http\Response
      */
-    public function show(Campaign $campaign)
+    public function show($id)
     {
         //
+        try{
+            if (Campaign::find($id)){
+                $response= Campaign::find($id);
+                return $this->successResponse($response, $id);
+            }
+            else{
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+        }
     }
 
     /**
@@ -62,24 +102,90 @@ class CampaignController extends Controller
 
     /**
      * Update the specified resource in storage.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/23
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Campaign  $campaign
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Campaign $campaign)
+    public function update(Request $request)
     {
-        //
+        $rules= [
+            'id'          => 'required',
+            'name'        => 'required',
+            'template_id' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try{
+            if ($validator->fails()){
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
+            else{
+                Campaign::where('id', $request->id)->update($request->all());
+                $response= Campaign::where('id', $request->id);
+                return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
+            }
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+        }
     }
 
     /**
      * Remove the specified resource from storage.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/23
      * @param  \App\Models\Campaign  $campaign
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Campaign $campaign)
+    public function destroy($id)
     {
-        //
+        try{
+            if(Campaign::find($id)){
+                Campaign::where('id', $id)->delete();
+                return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+            }
+            else{
+                if(Campaign::onlyTrashed()->find($id)){
+                    return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
+                }
+                else{
+                    return $this->errorResponse('No existe el recurso requerido', 400);
+                }
+            }
+        }
+        catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Restore the specified resource from storage.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/23
+     * @param  \App\Models\Campaign  $Campaign
+     * @return \Illuminate\Http\Response
+     */
+    public function restore($id)
+    {
+        try{
+            if(Campaign::onlyTrashed()->find($id)){
+                Campaign::onlyTrashed()->find($id)->restore();
+                return $this->successResponse("Recurso recuperado de manera satisfactoria", $id);
+            }
+            else{
+                if(Campaign::find($id)){
+                    return $this->errorResponse('El recurso no ha sido eliminado con anterioridad', 400);
+                }
+                else{
+                    return $this->errorResponse('El recurso no existe', 400);
+                }
+            }
+        }
+        catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        }
     }
 }

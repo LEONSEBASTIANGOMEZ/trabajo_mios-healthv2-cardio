@@ -18,4 +18,27 @@ Route::get('/', 'AppMasterController@inicio')->name('start');
 
 Route::get('/home', 'HomeController@index')->name('home');
 
-// Route::get('/ejemplo/{ejemplo}', 'EjemploController@index')->name('index');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/23
+ * Servicios CRUD Campaign
+ */
+Route::get('campaign', 'CampaignController@index')->name('campaign.index');
+Route::post('campaign', 'CampaignController@store')->name('campaign.store');
+Route::get('campaign/{id}', 'CampaignController@show')->name('campaign.show');
+Route::put('campaign', 'CampaignController@update')->name('campaign.update');
+Route::delete('campaign/{id}', 'CampaignController@destroy')->name('campaign.destroy');
+Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('campaign.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/23
+ * Servicios CRUD Template
+ */
+Route::get('template', 'TemplateController@index')->name('template.index');
+Route::post('template', 'TemplateController@store')->name('template.store');
+Route::get('template/{id}', 'TemplateController@ishow')->name('template.show');
+Route::put('template', 'TemplateController@update')->name('template.update');
+Route::delete('template/{id}', 'TemplateController@destroy')->name('template.destroy');
+Route::delete('template/restore/{id}', 'TemplateController@restore')->name('template.restore');
