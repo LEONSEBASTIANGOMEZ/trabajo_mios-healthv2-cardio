@@ -13,6 +13,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+
+        $this->call(TemplateSeeder::class);
+        $this->call(CampaignSeeder::class);        
         /*$this->call(ApplicationParameterSeeder::class);
         $this->call(CampaignSeeder::class);
         $this->call(GeneralParameterTypeSeeder::class);
