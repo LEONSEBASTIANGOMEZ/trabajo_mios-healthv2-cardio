@@ -42,3 +42,15 @@ Route::get('template/{id}', 'TemplateController@ishow')->name('template.show');
 Route::put('template', 'TemplateController@update')->name('template.update');
 Route::delete('template/{id}', 'TemplateController@destroy')->name('template.destroy');
 Route::delete('template/restore/{id}', 'TemplateController@restore')->name('template.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/23
+ * Servicios CRUD Client
+ */
+Route::get('client', 'ClientController@index')->name('client.index');
+Route::post('client', 'ClientController@store')->name('client.store');
+Route::get('client/{id}', 'ClientController@ishow')->name('client.show');
+Route::put('client', 'ClientController@update')->name('client.update');
+Route::delete('client/{id}', 'ClientController@destroy')->name('client.destroy');
+Route::delete('client/restore/{id}', 'ClientController@restore')->name('client.restore');
