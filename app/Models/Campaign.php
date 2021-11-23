@@ -19,10 +19,13 @@ class Campaign extends Model
 
 
     /*Relacion uno a muchos inversa
-    * Tipo parámetro general= CAM
-    * @author:  Cesar Augusto Cuellar Dussan
+    * @author:  Yanelis Sardoth Blanchar
     */
     public function template(){
         return $this->belongsTo(Template::class);
+    }
+
+    public function campaign_user(){
+        return $this->hasMany(CampaignUser::class);
     }
 }
