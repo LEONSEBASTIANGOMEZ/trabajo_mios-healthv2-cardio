@@ -54,3 +54,39 @@ Route::get('client/{id}', 'ClientController@ishow')->name('client.show');
 Route::put('client', 'ClientController@update')->name('client.update');
 Route::delete('client/{id}', 'ClientController@destroy')->name('client.destroy');
 Route::delete('client/restore/{id}', 'ClientController@restore')->name('client.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/24
+ * Servicios CRUD Procedure
+ */
+Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
+Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
+Route::get('procedure/{id}', 'ProcedureController@ishow')->name('procedure.show');
+Route::put('procedure', 'ProcedureController@update')->name('procedure.update');
+Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
+Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/24
+ * Servicios CRUD Doctor
+ */
+Route::get('doctor', 'DoctorController@index')->name('doctor.index');
+Route::post('doctor', 'DoctorController@store')->name('doctor.store');
+Route::get('doctor/{id}', 'DoctorController@ishow')->name('doctor.show');
+Route::put('doctor', 'DoctorController@update')->name('doctor.update');
+Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
+Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/24
+ * Servicios CRUD Tipification
+ */
+Route::get('tipification', 'TipificationController@index')->name('tipification.index');
+Route::post('tipification', 'TipificationController@store')->name('tipification.store');
+Route::get('tipification/{id}', 'TipificationController@ishow')->name('tipification.show');
+Route::put('tipification', 'TipificationController@update')->name('tipification.update');
+Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
+Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
