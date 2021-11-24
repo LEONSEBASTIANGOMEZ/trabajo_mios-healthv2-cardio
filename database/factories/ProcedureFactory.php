@@ -2,10 +2,10 @@
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
 
-use App\Models\ServiceProvider;
+use App\Models\Procedure;
 use Faker\Generator as Faker;
 
-$factory->define(ServiceProvider::class, function (Faker $faker) {
+$factory->define(Procedure::class, function (Faker $faker) {
     return [
         //
     ];

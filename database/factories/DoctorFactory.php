@@ -2,10 +2,10 @@
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
 
-use App\Models\Service;
+use App\Models\Dortor;
 use Faker\Generator as Faker;
 
-$factory->define(Service::class, function (Faker $faker) {
+$factory->define(DoctorProvider::class, function (Faker $faker) {
     return [
         //
     ];

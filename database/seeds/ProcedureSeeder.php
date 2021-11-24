@@ -2,7 +2,7 @@
 
 use Illuminate\Database\Seeder;
 
-class ServiceSeeder extends Seeder
+class ProcedureSeeder extends Seeder
 {
     /**
      * Run the database seeds.

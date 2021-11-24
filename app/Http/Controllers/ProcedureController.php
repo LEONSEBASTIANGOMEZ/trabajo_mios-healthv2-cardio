@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ServiceProvider;
+use App\Models\Procedure;
 use Illuminate\Http\Request;
 
-class ServiceProviderController extends Controller
+class ProcedureController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -41,10 +41,10 @@ class ServiceProviderController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\ServiceProvider  $serviceProvider
+     * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
      */
-    public function show(ServiceProvider $serviceProvider)
+    public function show(Procedure $procedure)
     {
         //
     }
@@ -52,10 +52,10 @@ class ServiceProviderController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\ServiceProvider  $serviceProvider
+     * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
      */
-    public function edit(ServiceProvider $serviceProvider)
+    public function edit(Procedure $procedure)
     {
         //
     }
@@ -64,10 +64,10 @@ class ServiceProviderController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\ServiceProvider  $serviceProvider
+     * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, ServiceProvider $serviceProvider)
+    public function update(Request $request, Procedure $procedure)
     {
         //
     }
@@ -75,10 +75,10 @@ class ServiceProviderController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\ServiceProvider  $serviceProvider
+     * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
      */
-    public function destroy(ServiceProvider $serviceProvider)
+    public function destroy(Procedure $procedure)
     {
         //
     }
