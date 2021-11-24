@@ -47,8 +47,7 @@ class ProcedureController extends Controller
         $rules= [
             'name'         => 'required',
             'data'         => 'required',
-            'time_minutes' => 'required',
-            'data'         => 'required'
+            'time_minutes' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -115,7 +114,6 @@ class ProcedureController extends Controller
         $rules= [
             'id'           => 'required',
             'name'         => 'required',
-            'data'         => 'required',
             'time_minutes' => 'required',
             'data'         => 'required'
         ];
