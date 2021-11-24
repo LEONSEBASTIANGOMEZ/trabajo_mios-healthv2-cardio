@@ -18,7 +18,8 @@ class CampaignSeeder extends Seeder
             [
                 'name' => 'Clínica Country - Oncología',
                 'template_id' => 1,
-            ],
+            ]
+            /*,
             [
                 'name' => 'Clínica Country Cardiología',
                 'template_id' => 2,
@@ -70,7 +71,7 @@ class CampaignSeeder extends Seeder
             [
                 'name' => 'Oncología Office Park',
                 'template_id' => 14,
-            ],                           
+            ],   */                        
           ];
 
           Campaign::insert($campaigns);
