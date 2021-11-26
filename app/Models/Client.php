@@ -10,6 +10,7 @@ class Client extends Model
     use SoftDeletes;
 
     protected $fillable=[
+        'identification',
         'data'
     ];
 

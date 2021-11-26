@@ -14,6 +14,7 @@ class Doctor extends Model
         'user_id',
         'speciality_id',
         'consulting_room_id',
+        'preferent',
         'data'
 
         
