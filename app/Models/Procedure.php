@@ -11,7 +11,8 @@ class Procedure extends Model
 
     protected $fillable=[
         'name',
-        'time_minutes',
+        'speciality_id',
+        'duration',
         'data'
     ];
 
@@ -20,5 +21,13 @@ class Procedure extends Model
     protected $casts = [
         'data' => 'array'
     ];
+
+    public function speciality(){
+        return $this->belongsTo(Speciality::class);
+    }
+
+    public function doctor_procedure_quota(){
+        return $this->hasMany(DoctorProcedureQuota::class);
+    }
 
 }

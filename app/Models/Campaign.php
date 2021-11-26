@@ -9,8 +9,7 @@ class Campaign extends Model
 {
     use SoftDeletes;
     protected $fillable = [
-        'name',
-        'template_id'
+        'name'
     ];
 
 
@@ -21,11 +20,21 @@ class Campaign extends Model
     /*Relacion uno a muchos inversa
     * @author:  Yanelis Sardoth Blanchar
     */
-    public function template(){
-        return $this->belongsTo(Template::class);
+    public function speciality(){
+        return $this->belongsTo(Speciality::class);
     }
 
+    /*Relacion uno a muchos inversa
+    * @author:  Yanelis Sardoth Blanchar
+    */    
     public function campaign_user(){
         return $this->hasMany(CampaignUser::class);
+    }
+
+    /*Relacion uno a muchos inversa
+    * @author:  Yanelis Sardoth Blanchar
+    */   
+    public function consulting_room(){
+        return $this->hasMany(ConsultingRoom::class);
     }
 }

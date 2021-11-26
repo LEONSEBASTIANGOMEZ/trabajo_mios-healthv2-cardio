@@ -12,7 +12,11 @@ class Doctor extends Model
 
     protected $fillable = [
         'user_id',
+        'speciality_id',
+        'consulting_room_id',
         'data'
+
+        
     ];
 
     protected $hidden = [
@@ -24,4 +28,16 @@ class Doctor extends Model
     protected $casts =[
         'data' => 'array'
     ];
+
+    public function speciality(){
+        return $this->belongsTo(Speciality::class);
+    }
+
+    public function consulting_room(){
+        return $this->belongsTo(ConsultingRoom::class);
+    }
+
+    public function doctor_procedure_quota(){
+        return $this->hasMany(DoctorProcedureQuota::class);
+    }
 }

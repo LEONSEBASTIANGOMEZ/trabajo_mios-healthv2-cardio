@@ -26,7 +26,9 @@ class Template extends Model
     * @author:  Yanelis Sardoth Blanchar
     * Fecha creación:  2021/11/22   
     */
-    public function campaign(){
-        return $this->hasMany(Campaign::class); 
+    public function speciality(){
+        return $this->hasMany(Speciality::class); 
     }      
+
+
 }
