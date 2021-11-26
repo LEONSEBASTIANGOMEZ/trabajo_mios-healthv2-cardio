@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateConfigurationTypesTable extends Migration
+class CreateConsultingRoomsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,10 @@ class CreateConfigurationTypesTable extends Migration
      */
     public function up()
     {
-        Schema::create('configuration_types', function (Blueprint $table) {
+        Schema::create('consulting_rooms', function (Blueprint $table) {
             $table->id();
             $table->string('name',120);
+            $table->foreignId('campaign_id')->constrained('campaigns');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -28,6 +29,6 @@ class CreateConfigurationTypesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('configuration_types');
+        Schema::dropIfExists('consulting_rooms');
     }
 }

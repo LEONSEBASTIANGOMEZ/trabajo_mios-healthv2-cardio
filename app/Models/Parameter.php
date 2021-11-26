@@ -5,12 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class ConfigurationValue extends Model
+class Parameter extends Model
 {
     use SoftDeletes;
     protected $fillable = [
         'name',
-        'configuration_type_id'
+        'parameter_type_id'
     ];
 
 
@@ -22,8 +22,8 @@ class ConfigurationValue extends Model
     * @author:  Yanelis Sardoth Blanchar
     * Fecha creación:  2021/11/22      
     */
-    public function configuration_type(){
-        return $this->belongsTo(ConfigurationType::class);
+    public function parameter_type(){
+        return $this->belongsTo(ParameterType::class);
     }
   
 }

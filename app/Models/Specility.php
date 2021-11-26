@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Speciality extends Model
+{
+    use SoftDeletes;
+    //
+    protected $fillable= [
+        'name',
+        'campaign_id',
+        'template_id'
+    ];
+
+    protected $hidden=[
+        'created_at',
+        'updated_at',
+        'deleted_at'
+    ];
+
+    public function campaign(){
+        return $this->belongsTo(Campaign::class);
+    }
+
+    public function template(){
+        return $this->belongsTo(Template::class);
+    }
+
+    public function procedure(){
+        return $this->hasMany(Procedure::class);
+    }
+
+    public function doctor(){
+        return $this->hasMany(Doctor::class);
+    }
+}

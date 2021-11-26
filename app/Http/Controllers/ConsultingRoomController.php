@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ConfigurationValue;
+use App\Models\ConsultingRoom;
 use Illuminate\Http\Request;
 
-class ConfigurationValueController extends Controller
+class ConsultingRoomController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -41,10 +41,10 @@ class ConfigurationValueController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\ConfigurationValue  $configurationValue
+     * @param  \App\Models\ConsultingRoom  $consultingRoom
      * @return \Illuminate\Http\Response
      */
-    public function show(ConfigurationValue $configurationValue)
+    public function show(ConsultingRoom $consultingRoom)
     {
         //
     }
@@ -52,10 +52,10 @@ class ConfigurationValueController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\ConfigurationValue  $configurationValue
+     * @param  \App\Models\ConsultingRoom  $consultingRoom
      * @return \Illuminate\Http\Response
      */
-    public function edit(ConfigurationValue $configurationValue)
+    public function edit(ConsultingRoom $consultingRoom)
     {
         //
     }
@@ -64,10 +64,10 @@ class ConfigurationValueController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\ConfigurationValue  $configurationValue
+     * @param  \App\Models\ConsultingRoom  $consultingRoom
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, ConfigurationValue $configurationValue)
+    public function update(Request $request, ConsultingRoom $consultingRoom)
     {
         //
     }
@@ -75,10 +75,10 @@ class ConfigurationValueController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\ConfigurationValue  $configurationValue
+     * @param  \App\Models\ConsultingRoom  $consultingRoom
      * @return \Illuminate\Http\Response
      */
-    public function destroy(ConfigurationValue $configurationValue)
+    public function destroy(ConsultingRoom $consultingRoom)
     {
         //
     }

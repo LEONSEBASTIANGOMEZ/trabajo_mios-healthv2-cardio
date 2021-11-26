@@ -16,13 +16,14 @@ class CampaignSeeder extends Seeder
 
         $campaigns =  [
             [
-                'name' => 'Clínica Country - Oncología',
-                'template_id' => 1,
-            ]
+                'name' => 'Clínica Country',
+            ],
+            [
+                'name' => 'Clínica Colina'
+            ],
             /*,
             [
-                'name' => 'Clínica Country Cardiología',
-                'template_id' => 2,
+                'name' => 'Clínica Country - Oncología',
             ],
             [
                 'name' => 'Clínica Country Radiología',
