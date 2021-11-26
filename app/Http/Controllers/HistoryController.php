@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\DoctorSchedulle;
+use App\Models\History;
 use Illuminate\Http\Request;
 
-class DoctorSchedulleController extends Controller
+class HistoryController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -41,10 +41,10 @@ class DoctorSchedulleController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\DoctorSchedulle  $doctorSchedulle
+     * @param  \App\Models\History  $history
      * @return \Illuminate\Http\Response
      */
-    public function show(DoctorSchedulle $doctorSchedulle)
+    public function show(History $history)
     {
         //
     }
@@ -52,10 +52,10 @@ class DoctorSchedulleController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\DoctorSchedulle  $doctorSchedulle
+     * @param  \App\Models\History  $history
      * @return \Illuminate\Http\Response
      */
-    public function edit(DoctorSchedulle $doctorSchedulle)
+    public function edit(History $history)
     {
         //
     }
@@ -64,10 +64,10 @@ class DoctorSchedulleController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\DoctorSchedulle  $doctorSchedulle
+     * @param  \App\Models\History  $history
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, DoctorSchedulle $doctorSchedulle)
+    public function update(Request $request, History $history)
     {
         //
     }
@@ -75,10 +75,10 @@ class DoctorSchedulleController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\DoctorSchedulle  $doctorSchedulle
+     * @param  \App\Models\History  $history
      * @return \Illuminate\Http\Response
      */
-    public function destroy(DoctorSchedulle $doctorSchedulle)
+    public function destroy(History $history)
     {
         //
     }

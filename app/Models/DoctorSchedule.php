@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class DoctorSchedulle extends Model
+class DoctorSchedule extends Model
 {
     //
     use SoftDeletes;
@@ -22,5 +22,7 @@ class DoctorSchedulle extends Model
         'updated_at',
         'deleted_at'
     ];
+
+    
 
 }

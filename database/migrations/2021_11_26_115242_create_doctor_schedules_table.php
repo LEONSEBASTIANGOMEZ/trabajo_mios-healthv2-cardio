@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateDoctorSchedullesTable extends Migration
+class CreateDoctorSchedulesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,10 +13,10 @@ class CreateDoctorSchedullesTable extends Migration
      */
     public function up()
     {
-        Schema::create('doctor_schedulles', function (Blueprint $table) {
+        Schema::create('doctor_schedules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('doctor_id')->constrained('doctors');
-            $table->int('day');
+            $table->integer('day');
             $table->time('start');
             $table->time('end');                
             $table->timestamps();
@@ -31,6 +31,6 @@ class CreateDoctorSchedullesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('doctor_schedulles');
+        Schema::dropIfExists('doctor_schedules');
     }
 }

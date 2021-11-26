@@ -30,4 +30,15 @@ class Procedure extends Model
         return $this->hasMany(DoctorProcedureQuota::class);
     }
 
+    public function schedule(){
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function history(){
+        return $this->hasMany(History::class);
+    }    
+
+    public function temporal_schedule(){
+        return $this->hasMany(TemporalSchedule::class);
+    }    
 }

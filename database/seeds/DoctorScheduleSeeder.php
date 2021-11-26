@@ -2,7 +2,7 @@
 
 use Illuminate\Database\Seeder;
 
-class DoctorSchedulleSeeder extends Seeder
+class DoctorScheduleSeeder extends Seeder
 {
     /**
      * Run the database seeds.

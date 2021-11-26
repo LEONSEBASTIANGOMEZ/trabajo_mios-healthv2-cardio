@@ -2,10 +2,10 @@
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
 
-use App\Models\DoctorSchedulle;
+use App\Models\DoctorSchedule;
 use Faker\Generator as Faker;
 
-$factory->define(DoctorSchedulle::class, function (Faker $faker) {
+$factory->define(DoctorSchedule::class, function (Faker $faker) {
     return [
         //
     ];
