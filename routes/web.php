@@ -97,24 +97,24 @@ Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.r
  * Fecha creación:  2021/11/26
  * Servicios CRUD Parameter-type
  */
-Route::get('parameter-type', 'ParameterType@index')->name('parameter-type.index');
-Route::post('parameter-type', 'ParameterType@store')->name('parameter-type.store');
-Route::get('parameter-type/{id}', 'ParameterType@show')->name('parameter-type.show');
-Route::put('parameter-type', 'ParameterType@update')->name('parameter-type.update');
-Route::delete('parameter-type/{id}', 'ParameterType@destroy')->name('parameter-type.destroy');
-Route::delete('parameter-type/restore/{id}', 'ParameterType@restore')->name('parameter-type.restore');
+Route::get('parameter-type', 'ParameterTypeController@index')->name('parameter-type.index');
+Route::post('parameter-type', 'ParameterTypeController@store')->name('parameter-type.store');
+Route::get('parameter-type/{id}', 'ParameterTypeController@show')->name('parameter-type.show');
+Route::put('parameter-type', 'ParameterTypeController@update')->name('parameter-type.update');
+Route::delete('parameter-type/{id}', 'ParameterTypeController@destroy')->name('parameter-type.destroy');
+Route::delete('parameter-type/restore/{id}', 'ParameterTypeController@restore')->name('parameter-type.restore');
 
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/26
  * Servicios CRUD Parameter
  */
-Route::get('parameter', 'Parameter@index')->name('parameter.index');
-Route::post('parameter', 'Parameter@store')->name('parameter.store');
-Route::get('parameter/{id}', 'Parameter@show')->name('parameter.show');
-Route::put('parameter', 'Parameter@update')->name('parameter.update');
-Route::delete('parameter/{id}', 'Parameter@destroy')->name('parameter.destroy');
-Route::delete('parameter/restore/{id}', 'Parameter@restore')->name('parameter.restore');
+Route::get('parameter', 'ParameterController@index')->name('parameter.index');
+Route::post('parameter', 'ParameterController@store')->name('parameter.store');
+Route::get('parameter/{id}', 'ParameterController@show')->name('parameter.show');
+Route::put('parameter', 'ParameterController@update')->name('parameter.update');
+Route::delete('parameter/{id}', 'ParameterController@destroy')->name('parameter.destroy');
+Route::delete('parameter/restore/{id}', 'ParameterController@restore')->name('parameter.restore');
 
 
 /**
@@ -122,33 +122,33 @@ Route::delete('parameter/restore/{id}', 'Parameter@restore')->name('parameter.re
  * Fecha creación:  2021/11/26
  * Servicios CRUD Campaign-user
  */
-Route::get('campaign-user', 'CampaignUser@index')->name('campaign-user.index');
-Route::post('campaign-user', 'CampaignUser@store')->name('campaign-user.store');
-Route::get('campaign-user/{id}', 'CampaignUser@show')->name('campaign-user.show');
-Route::put('campaign-user', 'CampaignUser@update')->name('campaign-user.update');
-Route::delete('campaign-user/{id}', 'CampaignUser@destroy')->name('campaign-user.destroy');
-Route::delete('campaign-user/restore/{id}', 'CampaignUser@restore')->name('campaign-user.restore');
+Route::get('campaign-user', 'CampaignUserController@index')->name('campaign-user.index');
+Route::post('campaign-user', 'CampaignUserController@store')->name('campaign-user.store');
+Route::get('campaign-user/{id}', 'CampaignUserController@show')->name('campaign-user.show');
+Route::put('campaign-user', 'CampaignUserController@update')->name('campaign-user.update');
+Route::delete('campaign-user/{id}', 'CampaignUserController@destroy')->name('campaign-user.destroy');
+Route::delete('campaign-user/restore/{id}', 'CampaignUserController@restore')->name('campaign-user.restore');
 
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/26
- * Servicios CRUD Speciality
+ * Servicios CRUD Speciality Service
  */
-Route::get('speciality', 'Speciality@index')->name('speciality.index');
-Route::post('speciality', 'Speciality@store')->name('speciality.store');
-Route::get('speciality/{id}', 'Speciality@show')->name('speciality.show');
-Route::put('speciality', 'Speciality@update')->name('speciality.update');
-Route::delete('speciality/{id}', 'Speciality@destroy')->name('speciality.destroy');
-Route::delete('speciality/restore/{id}', 'Speciality@restore')->name('speciality.restore');
+Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
+Route::post('speciality-service', 'SpecialityServiceController@store')->name('speciality-service.store');
+Route::get('speciality-service/{id}', 'SpecialityServiceController@show')->name('speciality-service.show');
+Route::put('speciality-service', 'SpecialityServiceController@update')->name('speciality-service.update');
+Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')->name('speciality-service.destroy');
+Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
 
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/26
  * Servicios CRUD consulting-room
  */
-Route::get('consulting-room', 'ConsultingRoom@index')->name('consulting-room.index');
-Route::post('consulting-room', 'ConsultingRoom@store')->name('consulting-room.store');
-Route::get('consulting-room/{id}', 'ConsultingRoom@show')->name('consulting-room.show');
-Route::put('consulting-room', 'ConsultingRoom@update')->name('consulting-room.update');
-Route::delete('consulting-room/{id}', 'ConsultingRoom@destroy')->name('consulting-room.destroy');
-Route::delete('consulting-room/restore/{id}', 'ConsultingRoom@restore')->name('consulting-room.restore');
+Route::get('consulting-room', 'ConsultingRoomController@index')->name('consulting-room.index');
+Route::post('consulting-room', 'ConsultingRoomController@store')->name('consulting-room.store');
+Route::get('consulting-room/{id}', 'ConsultingRoomController@show')->name('consulting-room.show');
+Route::put('consulting-room', 'ConsultingRoomController@update')->name('consulting-room.update');
+Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name('consulting-room.destroy');
+Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
