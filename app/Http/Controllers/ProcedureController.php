@@ -45,9 +45,10 @@ class ProcedureController extends Controller
     {
         //
         $rules= [
-            'name'         => 'required',
-            'data'         => 'required',
-            'time_minutes' => 'required'
+            'name'          => 'required',
+            'speciality_id' => 'required',
+            'duration'      => 'required',
+            'data'          => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -112,10 +113,11 @@ class ProcedureController extends Controller
     {
         //
         $rules= [
-            'id'           => 'required',
-            'name'         => 'required',
-            'time_minutes' => 'required',
-            'data'         => 'required'
+            'id'            => 'required',
+            'name'          => 'required',
+            'speciality_id' => 'required',
+            'duration'      => 'required',
+            'data'          => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);

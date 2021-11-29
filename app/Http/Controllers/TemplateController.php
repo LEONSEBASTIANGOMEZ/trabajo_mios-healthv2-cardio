@@ -109,9 +109,9 @@ class TemplateController extends Controller
     public function update(Request $request)
     {
         $rules= [
-            'id'          => 'required',
-            'name'        => 'required',
-            'data' => 'required',
+            'id'   => 'required',
+            'name' => 'required',
+            'data' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);

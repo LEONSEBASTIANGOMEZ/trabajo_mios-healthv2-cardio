@@ -109,6 +109,7 @@ class ClientController extends Controller
     public function update(Request $request)
     {
         $rules= [
+            'id'   => 'required',
             'data' => 'required'
         ];
 

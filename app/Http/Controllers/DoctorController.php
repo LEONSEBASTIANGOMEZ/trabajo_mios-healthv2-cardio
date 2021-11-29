@@ -45,9 +45,10 @@ class DoctorController extends Controller
     {
         //
         $rules= [
-            'name'         => 'required',
-            'user_id'      => 'required',
-            'data'         => 'required'
+            'user_id'            => 'required',
+            'speciality_id'      => 'required',
+            'consulting_room_id' => 'required',
+            'data'               => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -112,10 +113,11 @@ class DoctorController extends Controller
     {
         //
         $rules= [
-            'id'           => 'required',
-            'name'         => 'required',
-            'user_id'      => 'required',
-            'data'         => 'required'
+            'id'                 => 'required',
+            'user_id'            => 'required',
+            'speciality_id'      => 'required',
+            'consulting_room_id' => 'required',
+            'data'               => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
