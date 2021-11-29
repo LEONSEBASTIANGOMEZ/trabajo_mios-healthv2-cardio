@@ -16,7 +16,7 @@ class CreateTemplatesTable extends Migration
         Schema::create('templates', function (Blueprint $table) {
             $table->id();
             $table->string('name',140);
-            $table->json('data');
+            $table->json('data')->nullable();
             /*$table->foreignId('type')->constrained('configuration_values');
             $table->string('key',120);
             $table->foreignId('control_type')->constrained('configuration_values');
