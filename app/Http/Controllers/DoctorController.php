@@ -48,6 +48,7 @@ class DoctorController extends Controller
             'user_id'            => 'required',
             'speciality_id'      => 'required',
             'consulting_room_id' => 'required',
+            'preferent'          => 'required',
             'data'               => 'required'
         ];
 
@@ -117,6 +118,7 @@ class DoctorController extends Controller
             'user_id'            => 'required',
             'speciality_id'      => 'required',
             'consulting_room_id' => 'required',
+            'preferent'          => 'required',
             'data'               => 'required'
         ];
 

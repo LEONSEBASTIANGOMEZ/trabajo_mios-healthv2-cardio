@@ -44,7 +44,8 @@ class ClientController extends Controller
     public function store(Request $request)
     {
         $rules= [
-            'data'  => 'required'
+            'identification' => 'required',
+            'data'           => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -109,8 +110,9 @@ class ClientController extends Controller
     public function update(Request $request)
     {
         $rules= [
-            'id'   => 'required',
-            'data' => 'required'
+            'id'             => 'required',
+            'identification' => 'required',
+            'data'           => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);

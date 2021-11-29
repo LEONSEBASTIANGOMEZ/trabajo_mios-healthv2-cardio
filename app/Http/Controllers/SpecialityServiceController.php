@@ -45,7 +45,8 @@ class SpecialityServiceController extends Controller
     {
         $rules= [
             'name'        => 'required',
-            'campaign_id' => 'required'
+            'campaign_id' => 'required',
+            'template_id' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -112,7 +113,8 @@ class SpecialityServiceController extends Controller
         $rules= [
             'id'          => 'required',
             'name'        => 'required',
-            'campaign_id' => 'required'
+            'campaign_id' => 'required',
+            'template_id' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);

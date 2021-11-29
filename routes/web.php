@@ -152,3 +152,39 @@ Route::get('consulting-room/{id}', 'ConsultingRoomController@show')->name('consu
 Route::put('consulting-room', 'ConsultingRoomController@update')->name('consulting-room.update');
 Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name('consulting-room.destroy');
 Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/29
+ * Servicios CRUD Doctor-procedure-quota
+ */
+Route::get('doctor-procedure-quota', 'DoctorProcedureQuotaController@index')->name('doctor-procedure-quota.index');
+Route::post('doctor-procedure-quota', 'DoctorProcedureQuotaController@store')->name('doctor-procedure-quota.store');
+Route::get('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@show')->name('doctor-procedure-quota.show');
+Route::put('doctor-procedure-quota', 'DoctorProcedureQuotaController@update')->name('doctor-procedure-quota.update');
+Route::delete('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@destroy')->name('doctor-procedure-quota.destroy');
+Route::delete('doctor-procedure-quota/restore/{id}', 'DoctorProcedureQuotaController@restore')->name('doctor-procedure-quota.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/29
+ * Servicios CRUD Doctor-schedulle
+ */
+Route::get('doctor-schedule', 'DoctorScheduleController@index')->name('doctor-schedule.index');
+Route::post('doctor-schedule', 'DoctorScheduleController@store')->name('doctor-schedule.store');
+Route::get('doctor-schedule/{id}', 'DoctorScheduleController@show')->name('doctor-schedule.show');
+Route::put('doctor-schedule', 'DoctorScheduleController@update')->name('doctor-schedule.update');
+Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name('doctor-schedule.destroy');
+Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/29
+ * Servicios CRUD Schedulle
+ */
+Route::get('schedule', 'ScheduleController@index')->name('schedule.index');
+Route::post('schedule', 'ScheduleController@store')->name('schedule.store');
+Route::get('schedule/{id}', 'ScheduleController@show')->name('schedule.show');
+Route::put('schedule', 'ScheduleController@update')->name('schedule.update');
+Route::delete('schedule/{id}', 'ScheduleController@destroy')->name('schedule.destroy');
+Route::delete('schedule/restore/{id}', 'ScheduleController@restore')->name('schedule.restore');

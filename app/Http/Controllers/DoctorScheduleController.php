@@ -4,17 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Models\DoctorSchedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class DoctorScheduleController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
      * @return \Illuminate\Http\Response
      */
     public function index()
     {
-        //
+        try{
+            return $this->successResponse(DoctorSchedule::all());
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
     }
 
     /**
@@ -29,57 +36,159 @@ class DoctorScheduleController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
     {
-        //
+        $rules= [
+            'doctor_id' => 'required',
+            'day'       => 'required',
+            'start'     => 'required',
+            'end'       => 'required'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try{
+            if ($validator->fails()){
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
+            else{
+                $data = DoctorSchedule::create($request->all());
+                $response= $data;
+                return $this->successResponse($response, $request->all());
+            }
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+        }
     }
 
     /**
      * Display the specified resource.
-     *
-     * @param  \App\Models\DoctorSchedule  $doctorSchedule
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
+     * @param  \App\Models\DoctorSchedule  $DoctorSchedule
      * @return \Illuminate\Http\Response
      */
-    public function show(DoctorSchedule $doctorSchedule)
+    public function show($id)
     {
-        //
+        try{
+            if (DoctorSchedule::find($id)){
+                $response= DoctorSchedule::find($id);
+                return $this->successResponse($response, $id);
+            }
+            else{
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+        }
     }
 
     /**
      * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\DoctorSchedule  $doctorSchedule
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
+     * @param  \App\Models\DoctorSchedule  $DoctorSchedule
      * @return \Illuminate\Http\Response
      */
-    public function edit(DoctorSchedule $doctorSchedule)
+    public function edit(DoctorSchedule $DoctorSchedule)
     {
         //
     }
 
     /**
      * Update the specified resource in storage.
-     *
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\DoctorSchedule  $doctorSchedule
+     * @param  \App\Models\DoctorSchedule  $DoctorSchedule
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, DoctorSchedule $doctorSchedule)
+    public function update(Request $request)
     {
-        //
+        $rules= [
+            'id'        => 'required',
+            'doctor_id' => 'required',
+            'day'       => 'required',
+            'start'     => 'required',
+            'end'       => 'required'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try{
+            if ($validator->fails()){
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
+            else{
+                DoctorSchedule::where('id', $request->id)->update($request->all());
+                $response= DoctorSchedule::where('id', $request->id);
+                return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
+            }
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+        }
     }
 
     /**
      * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\DoctorSchedule  $doctorSchedule
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
+     * @param  \App\Models\DoctorSchedule  $DoctorSchedule
      * @return \Illuminate\Http\Response
      */
-    public function destroy(DoctorSchedule $doctorSchedule)
+    public function destroy($id)
     {
-        //
+        try{
+            if(DoctorSchedule::find($id)){
+                DoctorSchedule::where('id', $id)->delete();
+                return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+            }
+            else{
+                if(DoctorSchedule::onlyTrashed()->find($id)){
+                    return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
+                }
+                else{
+                    return $this->errorResponse('No existe el recurso requerido', 400);
+                }
+            }
+        }
+        catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Restore the specified resource from storage.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
+     * @param  \App\Models\DoctorSchedule $DoctorSchedule
+     * @return \Illuminate\Http\Response
+     */
+    public function restore($id)
+    {
+        try{
+            if(DoctorSchedule::onlyTrashed()->find($id)){
+                DoctorSchedule::onlyTrashed()->find($id)->restore();
+                return $this->successResponse("Recurso recuperado de manera satisfactoria", $id);
+            }
+            else{
+                if(DoctorSchedule::find($id)){
+                    return $this->errorResponse('El recurso no ha sido eliminado con anterioridad', 400);
+                }
+                else{
+                    return $this->errorResponse('El recurso no existe', 400);
+                }
+            }
+        }
+        catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        }
     }
 }
