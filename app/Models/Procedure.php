@@ -22,8 +22,8 @@ class Procedure extends Model
         'data' => 'array'
     ];
 
-    public function speciality(){
-        return $this->belongsTo(Speciality::class);
+    public function speciality_service(){
+        return $this->belongsTo(SpecialityService::class);
     }
 
     public function doctor_procedure_quota(){

@@ -1,6 +1,6 @@
 <?php
 
-use Database\Seeders\GeneralParametersSeeder;
+//use Database\Seeders\GeneralParametersSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -14,9 +14,12 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
 
-        $this->call(TemplateSeeder::class);
+        //$this->call(TemplateSeeder::class);
         $this->call(CampaignSeeder::class);   
-        $this->call(ProcedureSeeder::class);   
+        $this->call(TempleteSeeder::class);           
+        $this->call(SpecialityServiceSeeder::class);   
+
+        //$this->call(ProcedureSeeder::class);   
 
         /*$this->call(ApplicationParameterSeeder::class);
         $this->call(CampaignSeeder::class);

@@ -21,7 +21,7 @@ class Campaign extends Model
     * @author:  Yanelis Sardoth Blanchar
     */
     public function speciality(){
-        return $this->belongsTo(Speciality::class);
+        return $this->belongsTo(SpecialityService::class);
     }
 
     /*Relacion uno a muchos inversa

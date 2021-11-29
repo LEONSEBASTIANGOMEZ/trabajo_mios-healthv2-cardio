@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Speciality;
+use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 
-class SpecialityController extends Controller
+class SpecialityServiceController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -41,10 +41,10 @@ class SpecialityController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  \App\Models\Speciality  $speciality
+     * @param  \App\Models\SpecialityService  $specialityService
      * @return \Illuminate\Http\Response
      */
-    public function show(Speciality $speciality)
+    public function show(SpecialityService $specialityService)
     {
         //
     }
@@ -52,10 +52,10 @@ class SpecialityController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  \App\Models\Speciality  $speciality
+     * @param  \App\Models\SpecialityService  $specialityService
      * @return \Illuminate\Http\Response
      */
-    public function edit(Speciality $speciality)
+    public function edit(SpecialityService $specialityService)
     {
         //
     }
@@ -64,10 +64,10 @@ class SpecialityController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Speciality  $speciality
+     * @param  \App\Models\SpecialityService  $specialityService
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Speciality $speciality)
+    public function update(Request $request, SpecialityService $specialityService)
     {
         //
     }
@@ -75,10 +75,10 @@ class SpecialityController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @param  \App\Models\Speciality  $speciality
+     * @param  \App\Models\SpecialityService  $specialityService
      * @return \Illuminate\Http\Response
      */
-    public function destroy(Speciality $speciality)
+    public function destroy(SpecialityService $specialityService)
     {
         //
     }

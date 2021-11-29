@@ -20,7 +20,7 @@ class CampaignSeeder extends Seeder
             ],
             [
                 'name' => 'Clínica Colina'
-            ],
+            ]
             /*,
             [
                 'name' => 'Clínica Country - Oncología',
