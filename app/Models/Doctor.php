@@ -14,6 +14,7 @@ class Doctor extends Model
         'user_id',
         'speciality_id',
         'consulting_room_id',
+        'preferent',
         'data'
 
         
@@ -40,4 +41,15 @@ class Doctor extends Model
     public function doctor_procedure_quota(){
         return $this->hasMany(DoctorProcedureQuota::class);
     }
+
+    public function schedule(){
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function history(){
+        return $this->hasMany(History::class);
+    }
+    public function temporal_schedule(){
+        return $this->hasMany(TemporalSchedule::class);
+    }    
 }

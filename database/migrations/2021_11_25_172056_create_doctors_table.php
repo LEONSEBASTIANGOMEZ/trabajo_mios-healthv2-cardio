@@ -18,6 +18,7 @@ class CreateDoctorsTable extends Migration
             $table->bigInteger('user_id');
             $table->foreignId('speciality_id')->constrained('specialities');
             $table->foreignId('consulting_room_id')->constrained('consulting_rooms');
+            $table->boolean('preferent')->index();
             $table->json('data');
             $table->timestamps();
             $table->softDeletes();
