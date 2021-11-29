@@ -38,7 +38,153 @@ Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('camp
  */
 Route::get('template', 'TemplateController@index')->name('template.index');
 Route::post('template', 'TemplateController@store')->name('template.store');
-Route::get('template/{id}', 'TemplateController@ishow')->name('template.show');
+Route::get('template/{id}', 'TemplateController@show')->name('template.show');
 Route::put('template', 'TemplateController@update')->name('template.update');
 Route::delete('template/{id}', 'TemplateController@destroy')->name('template.destroy');
 Route::delete('template/restore/{id}', 'TemplateController@restore')->name('template.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/23
+ * Servicios CRUD Client
+ */
+Route::get('client', 'ClientController@index')->name('client.index');
+Route::post('client', 'ClientController@store')->name('client.store');
+Route::get('client/{id}', 'ClientController@show')->name('client.show');
+Route::put('client', 'ClientController@update')->name('client.update');
+Route::delete('client/{id}', 'ClientController@destroy')->name('client.destroy');
+Route::delete('client/restore/{id}', 'ClientController@restore')->name('client.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/24
+ * Servicios CRUD Procedure
+ */
+Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
+Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
+Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show');
+Route::put('procedure', 'ProcedureController@update')->name('procedure.update');
+Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
+Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/24
+ * Servicios CRUD Doctor
+ */
+Route::get('doctor', 'DoctorController@index')->name('doctor.index');
+Route::post('doctor', 'DoctorController@store')->name('doctor.store');
+Route::get('doctor/{id}', 'DoctorController@show')->name('doctor.show');
+Route::put('doctor', 'DoctorController@update')->name('doctor.update');
+Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
+Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.restore');
+
+// /**
+//  * @author:  Cesar Cuellar
+//  * Fecha creación:  2021/11/24
+//  * Servicios CRUD Tipification
+//  */
+// Route::get('tipification', 'TipificationController@index')->name('tipification.index');
+// Route::post('tipification', 'TipificationController@store')->name('tipification.store');
+// Route::get('tipification/{id}', 'TipificationController@show')->name('tipification.show');
+// Route::put('tipification', 'TipificationController@update')->name('tipification.update');
+// Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
+// Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
+
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/26
+ * Servicios CRUD Parameter-type
+ */
+Route::get('parameter-type', 'ParameterTypeController@index')->name('parameter-type.index');
+Route::post('parameter-type', 'ParameterTypeController@store')->name('parameter-type.store');
+Route::get('parameter-type/{id}', 'ParameterTypeController@show')->name('parameter-type.show');
+Route::put('parameter-type', 'ParameterTypeController@update')->name('parameter-type.update');
+Route::delete('parameter-type/{id}', 'ParameterTypeController@destroy')->name('parameter-type.destroy');
+Route::delete('parameter-type/restore/{id}', 'ParameterTypeController@restore')->name('parameter-type.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/26
+ * Servicios CRUD Parameter
+ */
+Route::get('parameter', 'ParameterController@index')->name('parameter.index');
+Route::post('parameter', 'ParameterController@store')->name('parameter.store');
+Route::get('parameter/{id}', 'ParameterController@show')->name('parameter.show');
+Route::put('parameter', 'ParameterController@update')->name('parameter.update');
+Route::delete('parameter/{id}', 'ParameterController@destroy')->name('parameter.destroy');
+Route::delete('parameter/restore/{id}', 'ParameterController@restore')->name('parameter.restore');
+
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/26
+ * Servicios CRUD Campaign-user
+ */
+Route::get('campaign-user', 'CampaignUserController@index')->name('campaign-user.index');
+Route::post('campaign-user', 'CampaignUserController@store')->name('campaign-user.store');
+Route::get('campaign-user/{id}', 'CampaignUserController@show')->name('campaign-user.show');
+Route::put('campaign-user', 'CampaignUserController@update')->name('campaign-user.update');
+Route::delete('campaign-user/{id}', 'CampaignUserController@destroy')->name('campaign-user.destroy');
+Route::delete('campaign-user/restore/{id}', 'CampaignUserController@restore')->name('campaign-user.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/26
+ * Servicios CRUD Speciality Service
+ */
+Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
+Route::post('speciality-service', 'SpecialityServiceController@store')->name('speciality-service.store');
+Route::get('speciality-service/{id}', 'SpecialityServiceController@show')->name('speciality-service.show');
+Route::put('speciality-service', 'SpecialityServiceController@update')->name('speciality-service.update');
+Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')->name('speciality-service.destroy');
+Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/26
+ * Servicios CRUD consulting-room
+ */
+Route::get('consulting-room', 'ConsultingRoomController@index')->name('consulting-room.index');
+Route::post('consulting-room', 'ConsultingRoomController@store')->name('consulting-room.store');
+Route::get('consulting-room/{id}', 'ConsultingRoomController@show')->name('consulting-room.show');
+Route::put('consulting-room', 'ConsultingRoomController@update')->name('consulting-room.update');
+Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name('consulting-room.destroy');
+Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/29
+ * Servicios CRUD Doctor-procedure-quota
+ */
+Route::get('doctor-procedure-quota', 'DoctorProcedureQuotaController@index')->name('doctor-procedure-quota.index');
+Route::post('doctor-procedure-quota', 'DoctorProcedureQuotaController@store')->name('doctor-procedure-quota.store');
+Route::get('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@show')->name('doctor-procedure-quota.show');
+Route::put('doctor-procedure-quota', 'DoctorProcedureQuotaController@update')->name('doctor-procedure-quota.update');
+Route::delete('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@destroy')->name('doctor-procedure-quota.destroy');
+Route::delete('doctor-procedure-quota/restore/{id}', 'DoctorProcedureQuotaController@restore')->name('doctor-procedure-quota.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/29
+ * Servicios CRUD Doctor-schedulle
+ */
+Route::get('doctor-schedule', 'DoctorScheduleController@index')->name('doctor-schedule.index');
+Route::post('doctor-schedule', 'DoctorScheduleController@store')->name('doctor-schedule.store');
+Route::get('doctor-schedule/{id}', 'DoctorScheduleController@show')->name('doctor-schedule.show');
+Route::put('doctor-schedule', 'DoctorScheduleController@update')->name('doctor-schedule.update');
+Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name('doctor-schedule.destroy');
+Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
+
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/29
+ * Servicios CRUD Schedulle
+ */
+Route::get('schedule', 'ScheduleController@index')->name('schedule.index');
+Route::post('schedule', 'ScheduleController@store')->name('schedule.store');
+Route::get('schedule/{id}', 'ScheduleController@show')->name('schedule.show');
+Route::put('schedule', 'ScheduleController@update')->name('schedule.update');
+Route::delete('schedule/{id}', 'ScheduleController@destroy')->name('schedule.destroy');
+Route::delete('schedule/restore/{id}', 'ScheduleController@restore')->name('schedule.restore');
