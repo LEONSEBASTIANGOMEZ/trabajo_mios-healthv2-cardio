@@ -17,7 +17,7 @@ class SpecialityServiceController extends Controller
     public function index()
     {
         try{
-            return $this->successResponse(Speciality::all());
+            return $this->successResponse(SpecialityService::all());
 
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
@@ -55,7 +55,7 @@ class SpecialityServiceController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
-                $data = Speciality::create($request->all());
+                $data = SpecialityService::create($request->all());
                 $response= $data;
                 return $this->successResponse($response, $request->all());
             }
@@ -69,14 +69,14 @@ class SpecialityServiceController extends Controller
      * Display the specified resource.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/26
-     * @param  \App\Models\Speciality  $Speciality
+     * @param  \App\Models\SpecialityService  $SpecialityService
      * @return \Illuminate\Http\Response
      */
     public function show($id)
     {
         try{
-            if (Speciality::find($id)){
-                $response= Speciality::find($id);
+            if (SpecialityService::find($id)){
+                $response= SpecialityService::find($id);
                 return $this->successResponse($response, $id);
             }
             else{
@@ -91,10 +91,10 @@ class SpecialityServiceController extends Controller
      * Show the form for editing the specified resource.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/26
-     * @param  \App\Models\Speciality  $Speciality
+     * @param  \App\Models\SpecialityService  $SpecialityService
      * @return \Illuminate\Http\Response
      */
-    public function edit(Speciality $Speciality)
+    public function edit(SpecialityService $SpecialityService)
     {
         //
     }
@@ -104,7 +104,7 @@ class SpecialityServiceController extends Controller
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/26
      * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Speciality  $Speciality
+     * @param  \App\Models\SpecialityService  $SpecialityService
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request)
@@ -122,8 +122,8 @@ class SpecialityServiceController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
-                Speciality::where('id', $request->id)->update($request->all());
-                $response= Speciality::where('id', $request->id);
+                SpecialityService::where('id', $request->id)->update($request->all());
+                $response= SpecialityService::where('id', $request->id);
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
 
@@ -136,18 +136,18 @@ class SpecialityServiceController extends Controller
      * Remove the specified resource from storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/26
-     * @param  \App\Models\Speciality  $Speciality
+     * @param  \App\Models\SpecialityService  $SpecialityService
      * @return \Illuminate\Http\Response
      */
     public function destroy($id)
     {
         try{
-            if(Speciality::find($id)){
-                Speciality::where('id', $id)->delete();
+            if(SpecialityService::find($id)){
+                SpecialityService::where('id', $id)->delete();
                 return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
             }
             else{
-                if(Speciality::onlyTrashed()->find($id)){
+                if(SpecialityService::onlyTrashed()->find($id)){
                     return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
                 }
                 else{
@@ -164,18 +164,18 @@ class SpecialityServiceController extends Controller
      * Restore the specified resource from storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/26
-     * @param  \App\Models\Speciality $Speciality
+     * @param  \App\Models\SpecialityService $SpecialityService
      * @return \Illuminate\Http\Response
      */
     public function restore($id)
     {
         try{
-            if(Speciality::onlyTrashed()->find($id)){
-                Speciality::onlyTrashed()->find($id)->restore();
+            if(SpecialityService::onlyTrashed()->find($id)){
+                SpecialityService::onlyTrashed()->find($id)->restore();
                 return $this->successResponse("Recurso recuperado de manera satisfactoria", $id);
             }
             else{
-                if(Speciality::find($id)){
+                if(SpecialityService::find($id)){
                     return $this->errorResponse('El recurso no ha sido eliminado con anterioridad', 400);
                 }
                 else{
