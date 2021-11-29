@@ -16,7 +16,7 @@ class CreateProceduresTable extends Migration
         Schema::create('procedures', function (Blueprint $table) {
             $table->id();
             $table->string('name',120);
-            $table->foreignId('speciality_id')->constrained('specialities');
+            $table->foreignId('speciality_id')->constrained('speciality_services');
             $table->integer('duration');
             $table->json('data')->nullable();
             $table->timestamps();

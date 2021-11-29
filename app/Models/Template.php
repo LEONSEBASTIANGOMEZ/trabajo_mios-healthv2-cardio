@@ -26,8 +26,8 @@ class Template extends Model
     * @author:  Yanelis Sardoth Blanchar
     * Fecha creación:  2021/11/22   
     */
-    public function speciality(){
-        return $this->hasMany(Speciality::class); 
+    public function speciality_service(){
+        return $this->hasMany(SpecialityService::class); 
     }      
 
 

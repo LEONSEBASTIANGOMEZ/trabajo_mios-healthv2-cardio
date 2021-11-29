@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Speciality;
+use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
-class SpecialityController extends Controller
+class SpecialityServiceController extends Controller
 {
     /**
      * Display a listing of the resource.

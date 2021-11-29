@@ -30,8 +30,8 @@ class Doctor extends Model
         'data' => 'array'
     ];
 
-    public function speciality(){
-        return $this->belongsTo(Speciality::class);
+    public function speciality_service(){
+        return $this->belongsTo(SpecialityService::class);
     }
 
     public function consulting_room(){
