@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
         $this->call(CampaignSeeder::class);   
         $this->call(TemplateSeeder::class);           
         $this->call(SpecialityServiceSeeder::class);   
+        $this->call(ProcedureSeeder::class);   
 
         //$this->call(ProcedureSeeder::class);   
 

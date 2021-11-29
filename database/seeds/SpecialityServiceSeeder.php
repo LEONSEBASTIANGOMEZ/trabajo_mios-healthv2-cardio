@@ -14,6 +14,58 @@ class SpecialityServiceSeeder extends Seeder
     {
         $specialities=[
             [
+                'name' => 'CARDIOLOGÍA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],             
+            [
+                'name' => 'CIRUGIA PEDIATRICA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+            [
+                'name' => 'CX CABEZA Y CUELLO',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+          
+            [
+                'name' => 'CX DE COLUMNA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+            [
+                'name' => 'GINECOLOGIA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+            [
+                'name' => 'HEMATOLOGIA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+            [
+                'name' => 'ORTOPEDIA Y TRAUMA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+            [
+                'name' => 'OTORRINOLARINGOLOGIA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+            [
+                'name' => 'UROLOGIA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+            [
+                'name' => 'CIRUGIA',
+                'campaign_id' => 1,
+                'template_id' => 1
+            ],            
+       
+            [
                 'name' => 'COUNTRY ANESTESIOLOGIA',
                 'campaign_id' => 1,
                 'template_id' => 1
@@ -59,43 +111,14 @@ class SpecialityServiceSeeder extends Seeder
                 'template_id' => 1
             ],
 
+
             [
-                'name' => 'ANESTESIOLOGIA',
+                'name' => 'CIRUGÍA GENERAL',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
             [
-                'name' => 'CIRUGIA MAXILOFACIAL',
-                'campaign_id' => 2,
-                'template_id' => 1
-            ],
-            [
-                'name' => 'CIRUGIA PLASTICA',
-                'campaign_id' => 2,
-                'template_id' => 1
-            ],
-            [
-                'name' => 'ENDOCRINOLOGIA PEDIATRICA',
-                'campaign_id' => 2,
-                'template_id' => 1
-            ],
-            [
-                'name' => 'INFECTOLOGIA PEDIATRICA',
-                'campaign_id' => 2,
-                'template_id' => 1
-            ],
-            [
-                'name' => 'NEUROCIRUGIA',
-                'campaign_id' => 2,
-                'template_id' => 1
-            ],
-            [
-                'name' => 'ORTOPEDIA COLUMNA',
-                'campaign_id' => 2,
-                'template_id' => 1
-            ],
-            [
-                'name' => 'ORTOPEDIA PIE',
+                'name' => 'ANESTESIOLOGíA',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
@@ -110,22 +133,42 @@ class SpecialityServiceSeeder extends Seeder
                 'template_id' => 1
             ],
             [
-                'name' => 'OTORRINOLARINGOLOGIA',
+                'name' => 'ORTOPEDIA RODILLA Y HOMBRO',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
             [
-                'name' => 'CARDIOLOGIA',
+                'name' => 'ORTOPEDIA PIE',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
             [
-                'name' => 'CIRUGIA GENERAL',
+                'name' => 'ORTOPEDIA COLUMNA',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
             [
-                'name' => 'DERMATOLOGIA',
+                'name' => 'RADIOLOGíA',
+                'campaign_id' => 2,
+                'template_id' => 1
+            ],
+            [
+                'name' => 'OTORRINOLARINGOLOGíA',
+                'campaign_id' => 2,
+                'template_id' => 1
+            ],
+            [
+                'name' => 'CIRUGIA MAXILOFACIAL',
+                'campaign_id' => 2,
+                'template_id' => 1
+            ],
+            [
+                'name' => 'GASTROENTEROLOGíA',
+                'campaign_id' => 2,
+                'template_id' => 1
+            ],
+            [
+                'name' => 'CARDIOLOGíA',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
@@ -135,25 +178,42 @@ class SpecialityServiceSeeder extends Seeder
                 'template_id' => 1
             ],
             [
-                'name' => 'ASTROENTEROLOGIA',
+                'name' => 'DERMATOLOGíA',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
             [
-                'name' => 'GINECOLOGIA',
+                'name' => 'NEUROCIRUGíA',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
             [
-                'name' => 'ORTOPEDIA RODILLA Y HOMBRO',
+                'name' => 'GASTROENTEROLOGíA',
                 'campaign_id' => 2,
                 'template_id' => 1
             ],
             [
-                'name' => 'RADIOLOGIA',
+                'name' => 'CIRUGÍA PLÁSTICA',
+                'campaign_id' => 2,
+                'template_id' => 1
+            ],
+            [
+                'name' => 'GINECOLOGÍA',
+                'campaign_id' => 2,
+                'template_id' => 1
+            ],
+            [
+                'name' => 'ENDOCRINOLOGíA PEDIÁTRICA',
+                'campaign_id' => 2,
+                'template_id' => 1
+            ],
+            [
+                'name' => 'INFECTOLOGíA PEDIÁTRICA',
                 'campaign_id' => 2,
                 'template_id' => 1
             ]
+                       
+
 
         ];
 

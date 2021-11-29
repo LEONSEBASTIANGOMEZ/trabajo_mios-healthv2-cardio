@@ -13,841 +13,1313 @@ class ProcedureSeeder extends Seeder
     public function run()
     {
         //
-        /*$procedures= 
+        $procedures= 
         [
             [
-                "name" => "Clínica Country - Oncología",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-  
-            [
-                "name" => "AMNIOCENTESIS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ANESTESIOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ARTROGRAFIA ARTICULAR",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "BACAF O CITOPUNCION",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "BIOPSIA DE MAMA ESTEROTAXIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "BIOPSIA SUROS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "BIOPSIA TRUCUT",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
                 "name" => "CARDIOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CIRUGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CIRUGIA MAXILOFACIAL",
-                "time_minutes" => 20,
+                "speciality_id" =>	1,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "CIRUGIA PEDIATRICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CIRUGIA PLASTICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CISTOGRAFIA MICCIONAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CITOPUNCION",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "COLON ENEMA DOBLE CONTRASTE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "COLONOSCOPIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "COLONOSCOPIA MAS POLIPECTOMIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "COLPOSCOPIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CONSULTA ALTO RIESGO OBSTETRICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CONSULTA ANESTESIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CONSULTA NEONATOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CONTROL CIRUGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CONTROL POSTQUIRURGICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "CURACION DE HERIDAS",
-                "time_minutes" => 20,
+                "speciality_id" =>	2,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "CX CABEZA Y CUELLO",
-                "time_minutes" => 20,
+                "speciality_id" =>	3,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "CX DE COLUMNA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DENSITOMETRIA OSEA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DENSITOMETRIA PEDIATRICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DERMATOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPLER DE ARTERIAS UTERINAS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPLER PLACENTARIO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER ARTERIAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER ARTERIAS UTERINAS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER CAROTIDA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER DE ARTERIAS UTERINAS MULTIPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER FETAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER FETAL MULTIPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER OBSTETRICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER OBSTETRICO MULTIPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER PELVICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER PLACENTARIO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER PLACENTARIO MULTIPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER RENAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER TEJIDOS BLANDOS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DOPPLER VENOSO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "DRENAJE DE SEROMA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ART CODO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ART MANO Y DEDOS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ART. CODO BILATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ART. RODILLA BILATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ART. RODILLA UNILATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ARTICULAR HOMBRO BILATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ARTICULAR HOMBRO UNILATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO DE DETALLE MULTIPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ESTRÉS EJERCICIO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO ESTRÉS FARMACOLOGICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO MEDIO CONTRASTE CORTOCIRC",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO OBSTETRICA 11-14 SEMANAS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO OBSTETRICA MÃºLTIPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO PELVICA TRANSVAGINAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO TEJIDOS BLANDOS MMII",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECO TEJIDOS BLANDOS MMSS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOCARDIOGRAMA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOCARDIOGRAMA FETAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOCARDIOGRAMA PEDIATRICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOCARDIOGRAMA STRAIN",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOCARDIOGRAMA TRANSESOFÁGICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOCARDIOGRAMA TRANSTORACICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA 3D Y 4D",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA ABDOMINAL SUPERIOR",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA ABDOMINAL TOTAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA ARTICULAR DE HOMBRO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA CEREBRAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA DE DETALLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA DE PARED ABDOMINAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA DE PILORO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA DE SENO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA DE TIROIDES",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA DE TORAX",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA DE VIAS URINARIAS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA HEPATOBILIAR",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA OBSTETRICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA PELVICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA PELVICA T.V",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA RENAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA SENO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ECOGRAFIA TRASVAGINAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "EDAD OSEA (CARPOGRAMA)",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ELECTROCARDIOGRAMA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ENDOCRINOLOGIA PEDIATRICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ENDOSCOPIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "GINECO OBSTETRICIA",
-                "time_minutes" => 20,
+                "speciality_id" =>	4,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "GINECOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HEMATO ONCOLOGIA PRIMERA VEZ",
-                "time_minutes" => 20,
+                "speciality_id" =>	5,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "HEMATOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HEMATOLOGIA- ONCOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HISTEROSALPINGOGRAFIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HISTEROSONOGRAFIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HISTEROSONOGRAFIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HOLTER ARTERIAL 24 HORAS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HOLTER CARDIACO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "HOLTER TENSION ARTERIAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "INFECTOLOGIA PEDIATRICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MAMOGRAFIA BILATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MAMOGRAFIA CON TOMOSITESIS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MAMOGRAFIA UNILATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MARCACION CON ARPON",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MARCACION CON CLIP",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MONITOREO FETAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MONITOREO FETAL STRESS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "MORFOMETRIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "NEUROCIRUGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "NEUROSONOGRAFIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ORTOPEDIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ORTOPEDIA COLUMNA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ORTOPEDIA HOMBRO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "ORTOPEDIA PIE",
-                "time_minutes" => 20,
+                "speciality_id" =>	6,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "ORTOPEDIA Y TRAUMA",
-                "time_minutes" => 20,
+                "speciality_id" =>	7,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "OTORRINOLARINGOLOGIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "PERFIL BIOFISICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "PERFIL BIOFISICO MULTIPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "POLIPECTOMIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "PRUEBA DE ESFUERZO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA ABDOMEN SIMPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA ANTEBRAZO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA ARCO-CIGOMATICO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA BRAZO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA CADERA PEDIATRICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA CADERAS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA CALCANEO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA CARA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA CAVUM FARINGEO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA CLAVICULA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA COLUMNA CERVICAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA CRANEO SIMPLE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA DE OMOPLATO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA DE PEÑASCOS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA DEDO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA ESTERNON",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA FEMUR",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA HOMBRO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA HUESOS NASALES",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA MALAR",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA MANO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA MAXILAR INFERIOR",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA ORBITA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA PIE",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA PIERNA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA PUÑO (MUNECA)",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA REJA COSTAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA RODILLA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA SACRO-COXIS",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA SENOS PARANASALES",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA SILLA TURCA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RADIOGRAFIA TORAX AP. LATERAL",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RECTOSIGMOENDOSCOPIA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "RX. DE TOBILLO",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "TERAPIA FISICA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "TRANSFUSIóN INTRAUTERINA",
-                "time_minutes" => 20,
-                "data" => null
-            ],
-            [
-                "name" => "TRANSITO INTESTINAL",
-                "time_minutes" => 20,
+                "speciality_id" =>	8,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "UROLOGIA",
-                "time_minutes" => 20,
+                "speciality_id" =>	9,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CONTROL CIRUGIA	",
+                "speciality_id" =>10,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CONSULTA ANESTESIA	",
+                "speciality_id" =>11,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ESTRÉS EJERCICIO	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ESTRÉS FARMACOLOGICO	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO MEDIO CONTRASTE CORTOCIRC	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOCARDIOGRAMA STRAIN	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOCARDIOGRAMA TRANSESOFÁGICO	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOCARDIOGRAMA TRANSTORACICO	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ELECTROCARDIOGRAMA	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HOLTER ARTERIAL 24 HORAS	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HOLTER CARDIACO	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "PRUEBA DE ESFUERZO	",
+                "speciality_id" =>12,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "COLONOSCOPIA	",
+                "speciality_id" =>13,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ENDOSCOPIA	",
+                "speciality_id" =>13,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "POLIPECTOMIA	",
+                "speciality_id" =>13,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "VIDEO COLONOSCOPIA	",
+                "speciality_id" =>13,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "VIDEO ENDOSCOPIA	",
+                "speciality_id" =>13,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "AMNIOCENTESIS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CONSULTA NEONATOLOGIA	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPLER DE ARTERIAS UTERINAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPLER PLACENTARIO	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER DE ARTERIAS UTERINAS MULTIPLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER FETAL	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER FETAL MULTIPLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER OBSTETRICO	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER OBSTETRICO MULTIPLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER PLACENTARIO MULTIPLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO DE DETALLE MÚLTIPLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-14 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-15 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-16 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-17 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-18 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-19 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-20 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-21 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-22 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-23 SEMANAS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA MÚLTIPLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO PÉLVICA TRANSVAGINAL	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOCARDIOGRAMA FETAL	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 4D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 5D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 6D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 7D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 8D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 9D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 10D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 11D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 12D	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE DETALLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFíA OBSTÉTRICA	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA PÉLVICA	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HISTEROSONOGRAFíA	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MONITOREO FETAL	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MONITOREO FETAL STRESS	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "NEUROSONOGRAFIA	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "PERFIL BIOFÍSICO	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "PERFIL BIOFÍSICO MÚLTIPLE	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "TRANSFUSIÓN INTRAUTERINA	",
+                "speciality_id" =>14,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "BACAF O CITOPUNCION	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "BIOPSIA DE MAMA ESTEROTAXIA	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "BIOPSIA SUROS	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "BIOPSIA TRUCUT	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DRENAJE DE SEROMA	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA SENO	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MAMOGRAFÍA BILATERAL	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MAMOGRAFÍA CON TOMOSITESIS	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MAMOGRAFÍA UNILATERAL	",
+                "speciality_id" =>15,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ARTROGRAFÍA ARTICULAR	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DENSITOMETRÍA OSEA	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DENSITOMETRÍA PEDIATRICA	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER TEJIDOS BLANDOS	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ART CODO	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ART MANO Y DEDOS	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ART. CODO BILATERAL	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MORFOMETRÍA	",
+                "speciality_id" =>16,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CONSULTA ALTO RIESGO OBSTÉTRICO	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER ARTERIAS UTERINAS	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER FETAL	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER PLACENTARIO	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO DE DETALLE MÚLTIPLE	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA 11-14 SEMANAS	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO OBSTÉTRICA MÚLTIPLE	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO PÉLVICA TRANSVAGINAL	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOCARDIOGRAMA FETAL	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 4D	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 5D	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA 3D Y 6D	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE DETALLE	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE DETALLE	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA OBSTÉTRICA	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA PELVICA	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HISTEROSONOGRAFÍA	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MONITOREO FETAL	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "PERFIL BIOFÍSICO	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "PERFIL BIOFÍSICO MÚLTIPLE	",
+                "speciality_id" =>17,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "BIOPSIA TRUCUT	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CITOPUNCIÓN	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "COLPOSCOPÍA	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA ABDOMEN SUPERIOR	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA ABDOMINAL TOTAL	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE SENO	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE TIROIDES	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA HEPATOBILIAR	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA PÉLVICA	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA TRASVAGINAL	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HEMATO ONCOLOGÍA PRIMERA VEZ	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HEMATOLOGÍA- ONCOLOGIA	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MAMOGRAFÍA BILATERAL	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MAMOGRAFÍA UNILATERAL	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MARCACIÓN CON ARPÓN	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "MARCACION CON CLIP	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "VULVOSCOPIA	",
+                "speciality_id" =>18,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CURACIÓN DE HERIDAS	",
+                "speciality_id" =>19,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ORTOPEDIA	",
+                "speciality_id" =>19,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "TERAPIA FISICA	",
+                "speciality_id" =>19,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CIRUGÍA",
+                "speciality_id" =>	20,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ANESTESIOLOGÍA",
+                "speciality_id" =>	21,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ORTOPEDIA TRAUMA",
+                "speciality_id" =>	22,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ORTOPEDIA HOMBRO",
+                "speciality_id" =>	24,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ORTOPEDIA PIE",
+                "speciality_id" =>	25,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ORTOPEDIA COLUMNA",
+                "speciality_id" =>	26,
+                "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "VIAS DIGESTIVAS ALTAS",
-                "time_minutes" => 20,
+                "speciality_id" =>	27,
+                "duration" => 30,
                 "data" => null
             ],
             [
-                "name" => "VIDEO COLONOSCOPIA",
-                "time_minutes" => 20,
+                "name" => "TRÁNSITO INTESTINAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
                 "data" => null
             ],
             [
-                "name" => "VIDEO ENDOSCOPIA",
-                "time_minutes" => 20,
+                "name" => "CISTOGRAFÍA MICCIONAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
                 "data" => null
             ],
             [
-                "name" => "VULVOSCOPIA",
-                "time_minutes" => 20,
+                "name" => "HISTEROSALPINGOGRAFÍA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HISTEROSONOGRAFÍA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "COLON ENEMA DOBLE CONTRASTE",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER PÉLVICO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER RENAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER CAROTIDA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER VENOSO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DOPPLER ARTERIAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA PELVICA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA HEPATOBILIAR",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA ABDOMINAL TOTAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA ABDOMINAL SUPERIOR",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA PELVICA T.V",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA RENAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE VIAS URINARIAS",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE TIROIDES",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE PARED ABDOMINAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE TORAX",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA DE PILORO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA CEREBRAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "OTORRINOLARINGOLOGÍA",
+                "speciality_id" =>	28,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CIRUGÍA MAXILOFACIAL",
+                "speciality_id" =>	29,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ENDOSCOPIA",
+                "speciality_id" =>	30,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "COLONOSCOPIA",
+                "speciality_id" =>	30,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RECTOSIGMOENDOSCOPIA",
+                "speciality_id" =>	30,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOGRAFÍA ARTICULAR DE HOMBRO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HOLTER CARDIACO",
+                "speciality_id" =>	31,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "PRUEBA DE ESFUERZO",
+                "speciality_id" =>	31,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOCARDIOGRAMA",
+                "speciality_id" =>	31,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "TERAPIA FÍSICA",
+                "speciality_id" =>	32,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "DERMATOLOGÍA",
+                "speciality_id" =>	33,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA FEMUR",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA HOMBRO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA PIERNA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA CADERAS",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA CARA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA ARCO-CIGOMATICO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA HUESOS NASALES",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA SILLA TURCA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA MAXILAR INFERIOR",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA ORBITA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA SENOS PARANASALES",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA CRANEO SIMPLE",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA CAVUM FARINGEO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA COLUMNA CERVICAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA SACRO-COXIS",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA TORAX AP. LATERAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA REJA COSTAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA ESTERNÓN",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA ABDOMEN SIMPLE",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA RODILLA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA BRAZO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA CALCANEO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "EDAD ÓSEA (CARPOGRAMA)",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA PIE",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA CLAVICULA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA ANTEBRAZO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA PUÑO (MUÑECA)",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA MANO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA DEDO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA MALAR",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA DE OMOPLATO",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA DE PEÑASCOS",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "NEUROCIRUGÍA",
+                "speciality_id" =>	34,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "COLONOSCOPIA MAS POLIPECTOMÍA",
+                "speciality_id" =>	35,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO TEJIDOS BLANDOS MMII",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO TEJIDOS BLANDOS MMSS",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ESTRÉS EJERCICIO",
+                "speciality_id" =>	31,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ESTRÉS FARMACOLÓGICO",
+                "speciality_id" =>	31,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "HOLTER TENSIÓN ARTERIAL",
+                "speciality_id" =>	31,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECOCARDIOGRAMA PEDIÁTRICO",
+                "speciality_id" =>	31,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CIRUGÁA PLÁSTICA",
+                "speciality_id" =>	36,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "GINECO OBSTETRICIA",
+                "speciality_id" =>	37,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ENDOCRINOLOGIA PEDIÁTRICA",
+                "speciality_id" =>	38,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ARTICULAR HOMBRO UNILATERAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ARTICULAR HOMBRO BILATERAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ART. RODILLA UNILATERAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "ECO ART. RODILLA BILATERAL",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "INFECTOLOGÍA PEDIÁTRICA",
+                "speciality_id" =>	39,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "CONTROL POSTQUIRÚRGICO",
+                "speciality_id" =>	20,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RADIOGRAFÍA CADERA PEDIÁTRICA",
+                "speciality_id" =>	27,
+                "duration" => 30,
+                "data" => null
+            ],
+            [
+                "name" => "RX. DE TOBILLO",
+                "speciality_id" =>	27,
+                "duration" => 30,
                 "data" => null
             ]
+
         ];
 
-        Procedure::insert($procedures);*/
+        Procedure::insert($procedures);
     }
 }
