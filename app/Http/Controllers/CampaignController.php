@@ -73,8 +73,7 @@ class CampaignController extends Controller
     public function store(Request $request)
     {
         $rules= [
-            'identification' => 'required',
-            'data'           => 'required'
+            'name' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -139,9 +138,8 @@ class CampaignController extends Controller
     public function update(Request $request)
     {
         $rules= [
-            'id'             => 'required',
-            'identification' => 'required',
-            'data'           => 'required'
+            'id'   => 'required',
+            'name' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
