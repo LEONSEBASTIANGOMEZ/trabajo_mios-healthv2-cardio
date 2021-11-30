@@ -21,6 +21,8 @@ class ConsultingRoom extends Model
         'deleted_at'
     ];
 
+    protected $with = array('campaign');
+
     public function campaign(){
         return $this->belongsTo(Campaign::class);
     }
