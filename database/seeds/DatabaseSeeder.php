@@ -19,6 +19,9 @@ class DatabaseSeeder extends Seeder
         $this->call(TemplateSeeder::class);           
         $this->call(SpecialityServiceSeeder::class);   
         $this->call(ProcedureSeeder::class);   
+        $this->call(ConsultingRoomSeeder::class);  
+        $this->call(ParameterTypeSeeder::class);  
+        $this->call(ParameterSeeder::class);  
 
         //$this->call(ProcedureSeeder::class);   
 

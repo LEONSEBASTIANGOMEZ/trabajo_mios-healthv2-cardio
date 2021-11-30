@@ -1211,7 +1211,7 @@ class ProcedureSeeder extends Seeder
             ],
             [
                 "name" => "COLONOSCOPIA MAS POLIPECTOMÍA",
-                "speciality_id" =>	35,
+                "speciality_id" =>	30,
                 "duration" => 30,
                 "data" => null
             ],
@@ -1252,20 +1252,20 @@ class ProcedureSeeder extends Seeder
                 "data" => null
             ],
             [
-                "name" => "CIRUGÁA PLÁSTICA",
-                "speciality_id" =>	36,
+                "name" => "CIRUGÍA PLÁSTICA",
+                "speciality_id" =>	35,
                 "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "GINECO OBSTETRICIA",
-                "speciality_id" =>	37,
+                "speciality_id" =>	36,
                 "duration" => 30,
                 "data" => null
             ],
             [
                 "name" => "ENDOCRINOLOGIA PEDIÁTRICA",
-                "speciality_id" =>	38,
+                "speciality_id" =>	37,
                 "duration" => 30,
                 "data" => null
             ],
@@ -1295,7 +1295,7 @@ class ProcedureSeeder extends Seeder
             ],
             [
                 "name" => "INFECTOLOGÍA PEDIÁTRICA",
-                "speciality_id" =>	39,
+                "speciality_id" =>	38,
                 "duration" => 30,
                 "data" => null
             ],
