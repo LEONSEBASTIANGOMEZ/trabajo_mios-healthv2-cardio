@@ -25,11 +25,14 @@ Route::get('/home', 'HomeController@index')->name('home');
  * Servicios CRUD Campaign
  */
 Route::get('campaign', 'CampaignController@index')->name('campaign.index');
+// Route::get('/campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
+Route::get('/campaign/paginate', 'CampaignController@paginate')->name('campaign.paginate');
 Route::post('campaign', 'CampaignController@store')->name('campaign.store');
 Route::get('campaign/{id}', 'CampaignController@show')->name('campaign.show');
 Route::put('campaign', 'CampaignController@update')->name('campaign.update');
 Route::delete('campaign/{id}', 'CampaignController@destroy')->name('campaign.destroy');
 Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('campaign.restore');
+
 
 /**
  * @author:  Cesar Cuellar

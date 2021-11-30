@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Campaign;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class CampaignController extends Controller
 {
@@ -14,15 +16,31 @@ class CampaignController extends Controller
      * Fecha creación:  2021/11/23
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
         //
         try{
-            return $this->successResponse(Campaign::all());
-
+            return $this->successResponse(Campaign::orderBy('created_at', 'DESC')->paginate(10));
+            // return $this->successResponse(Campaign::all());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
+    }
+
+    /**
+     * Display a listing of the resource paginate.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/30
+     * @return \Illuminate\Http\Response
+     */
+    public function paginate($items, $perPage,$setDefaultOption = true, $options = [])
+    {
+        if($setDefaultOption){
+            $options = ['path' => request()->url(), 'query' => request()->query()];
+        }
+        $page = request()->input('page', 1); // Get the current page or default to 1
+        $items = $items instanceof Collection ? $items : Collection::make($items);
+        return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
     }
 
     /**
@@ -45,8 +63,7 @@ class CampaignController extends Controller
     public function store(Request $request)
     {
         $rules= [
-            'identification' => 'required',
-            'data'           => 'required'
+            'name' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -111,9 +128,8 @@ class CampaignController extends Controller
     public function update(Request $request)
     {
         $rules= [
-            'id'             => 'required',
-            'identification' => 'required',
-            'data'           => 'required'
+            'id'   => 'required',
+            'name' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
