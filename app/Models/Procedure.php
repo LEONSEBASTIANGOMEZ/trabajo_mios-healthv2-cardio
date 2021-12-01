@@ -22,6 +22,8 @@ class Procedure extends Model
         'data' => 'array'
     ];
 
+    protected $with = array('speciality_service');
+
     public function speciality_service(){
         return $this->belongsTo(SpecialityService::class);
     }
@@ -36,9 +38,9 @@ class Procedure extends Model
 
     public function history(){
         return $this->hasMany(History::class);
-    }    
+    }
 
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
-    }    
+    }
 }

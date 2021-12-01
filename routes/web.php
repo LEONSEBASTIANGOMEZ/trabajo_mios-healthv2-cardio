@@ -57,6 +57,9 @@ Route::get('client/{id}', 'ClientController@show')->name('client.show');
 Route::put('client', 'ClientController@update')->name('client.update');
 Route::delete('client/{id}', 'ClientController@destroy')->name('client.destroy');
 Route::delete('client/restore/{id}', 'ClientController@restore')->name('client.restore');
+Route::get('client/identification/{identification}', 'ClientController@clientByIdentification')->name('client.clientByIdentification');
+
+
 
 /**
  * @author:  Cesar Cuellar

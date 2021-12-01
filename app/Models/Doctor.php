@@ -17,7 +17,7 @@ class Doctor extends Model
         'preferent',
         'data'
 
-        
+
     ];
 
     protected $hidden = [
@@ -29,6 +29,8 @@ class Doctor extends Model
     protected $casts =[
         'data' => 'array'
     ];
+
+    protected $with = array('speciality_service','consulting_room');
 
     public function speciality_service(){
         return $this->belongsTo(SpecialityService::class);
@@ -51,5 +53,5 @@ class Doctor extends Model
     }
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
-    }    
+    }
 }
