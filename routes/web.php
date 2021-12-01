@@ -25,13 +25,12 @@ Route::get('/home', 'HomeController@index')->name('home');
  * Servicios CRUD Campaign
  */
 Route::get('campaign', 'CampaignController@index')->name('campaign.index');
-// Route::get('/campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
-Route::get('/campaign/paginate', 'CampaignController@paginate')->name('campaign.paginate');
 Route::post('campaign', 'CampaignController@store')->name('campaign.store');
 Route::get('campaign/{id}', 'CampaignController@show')->name('campaign.show');
 Route::put('campaign', 'CampaignController@update')->name('campaign.update');
 Route::delete('campaign/{id}', 'CampaignController@destroy')->name('campaign.destroy');
 Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('campaign.restore');
+Route::get('campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
 
 
 /**
@@ -45,6 +44,7 @@ Route::get('template/{id}', 'TemplateController@show')->name('template.show');
 Route::put('template', 'TemplateController@update')->name('template.update');
 Route::delete('template/{id}', 'TemplateController@destroy')->name('template.destroy');
 Route::delete('template/restore/{id}', 'TemplateController@restore')->name('template.restore');
+Route::get('template/paginate/{per_page}', 'TemplateController@paginate')->name('template.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -57,6 +57,7 @@ Route::get('client/{id}', 'ClientController@show')->name('client.show');
 Route::put('client', 'ClientController@update')->name('client.update');
 Route::delete('client/{id}', 'ClientController@destroy')->name('client.destroy');
 Route::delete('client/restore/{id}', 'ClientController@restore')->name('client.restore');
+Route::get('client/paginate/{per_page}', 'ClientController@paginate')->name('client.paginate');
 Route::get('client/identification/{identification}', 'ClientController@clientByIdentification')->name('client.clientByIdentification');
 
 
@@ -72,6 +73,7 @@ Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show')
 Route::put('procedure', 'ProcedureController@update')->name('procedure.update');
 Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
+Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -84,6 +86,7 @@ Route::get('doctor/{id}', 'DoctorController@show')->name('doctor.show');
 Route::put('doctor', 'DoctorController@update')->name('doctor.update');
 Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
 Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.restore');
+Route::get('doctor/paginate/{per_page}', 'DoctorController@paginate')->name('doctor.paginate');
 
 // /**
 //  * @author:  Cesar Cuellar
@@ -109,6 +112,7 @@ Route::get('parameter-type/{id}', 'ParameterTypeController@show')->name('paramet
 Route::put('parameter-type', 'ParameterTypeController@update')->name('parameter-type.update');
 Route::delete('parameter-type/{id}', 'ParameterTypeController@destroy')->name('parameter-type.destroy');
 Route::delete('parameter-type/restore/{id}', 'ParameterTypeController@restore')->name('parameter-type.restore');
+Route::get('parameter-type/paginate/{per_page}', 'ParameterTypeController@paginate')->name('parameter-type.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -121,6 +125,7 @@ Route::get('parameter/{id}', 'ParameterController@show')->name('parameter.show')
 Route::put('parameter', 'ParameterController@update')->name('parameter.update');
 Route::delete('parameter/{id}', 'ParameterController@destroy')->name('parameter.destroy');
 Route::delete('parameter/restore/{id}', 'ParameterController@restore')->name('parameter.restore');
+Route::get('parameter/paginate/{per_page}', 'ParameterController@paginate')->name('parameter.paginate');
 
 
 /**
@@ -134,6 +139,7 @@ Route::get('campaign-user/{id}', 'CampaignUserController@show')->name('campaign-
 Route::put('campaign-user', 'CampaignUserController@update')->name('campaign-user.update');
 Route::delete('campaign-user/{id}', 'CampaignUserController@destroy')->name('campaign-user.destroy');
 Route::delete('campaign-user/restore/{id}', 'CampaignUserController@restore')->name('campaign-user.restore');
+Route::get('campaign-user/paginate/{per_page}', 'CampaignUserController@paginate')->name('campaign-user.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -146,6 +152,7 @@ Route::get('speciality-service/{id}', 'SpecialityServiceController@show')->name(
 Route::put('speciality-service', 'SpecialityServiceController@update')->name('speciality-service.update');
 Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')->name('speciality-service.destroy');
 Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
+Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -158,6 +165,7 @@ Route::get('consulting-room/{id}', 'ConsultingRoomController@show')->name('consu
 Route::put('consulting-room', 'ConsultingRoomController@update')->name('consulting-room.update');
 Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name('consulting-room.destroy');
 Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
+Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@paginate')->name('consulting-room.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -170,6 +178,7 @@ Route::get('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@show')
 Route::put('doctor-procedure-quota', 'DoctorProcedureQuotaController@update')->name('doctor-procedure-quota.update');
 Route::delete('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@destroy')->name('doctor-procedure-quota.destroy');
 Route::delete('doctor-procedure-quota/restore/{id}', 'DoctorProcedureQuotaController@restore')->name('doctor-procedure-quota.restore');
+Route::get('doctor-procedure-quota/paginate/{per_page}', 'DoctorProcedureQuotaController@paginate')->name('doctor-procedure-quota.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -182,6 +191,7 @@ Route::get('doctor-schedule/{id}', 'DoctorScheduleController@show')->name('docto
 Route::put('doctor-schedule', 'DoctorScheduleController@update')->name('doctor-schedule.update');
 Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name('doctor-schedule.destroy');
 Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
+Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
 
 /**
  * @author:  Cesar Cuellar
@@ -194,3 +204,4 @@ Route::get('schedule/{id}', 'ScheduleController@show')->name('schedule.show');
 Route::put('schedule', 'ScheduleController@update')->name('schedule.update');
 Route::delete('schedule/{id}', 'ScheduleController@destroy')->name('schedule.destroy');
 Route::delete('schedule/restore/{id}', 'ScheduleController@restore')->name('schedule.restore');
+Route::get('schedule/paginate/{per_page}', 'ScheduleController@paginate')->name('schedule.paginate');
