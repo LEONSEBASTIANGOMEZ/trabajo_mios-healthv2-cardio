@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+// use Illuminate\Support\Collection;
+// use Illuminate\Pagination\LengthAwarePaginator;
 
 class ScheduleController extends Controller
 {
@@ -193,6 +195,37 @@ class ScheduleController extends Controller
         }
         catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        }
+    }
+
+    // /**
+    //  * Display a listing of the resource paginate.
+    //  * @author:  Cesar Cuellar
+    //  * Fecha creación:  2021/11/30
+    //  * @return \Illuminate\Http\Response
+    //  */
+    // public function paginate($items, $perPage,$setDefaultOption = true, $options = [])
+    // {
+    //     if($setDefaultOption){
+    //         $options = ['path' => request()->url(), 'query' => request()->query()];
+    //     }
+    //     $page = request()->input('page', 1); // Get the current page or default to 1
+    //     $items = $items instanceof Collection ? $items : Collection::make($items);
+    //     return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
+    // }
+
+    /**
+     * Display a listing of the resource paginate.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/01
+     * @return \Illuminate\Http\Response
+     */
+    public function paginate($per_page)
+    {
+        try{
+            return $this->successResponse(Schedule::paginate($per_page), $per_page);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
 }
