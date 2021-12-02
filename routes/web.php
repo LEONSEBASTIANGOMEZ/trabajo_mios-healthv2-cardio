@@ -74,6 +74,7 @@ Route::put('procedure', 'ProcedureController@update')->name('procedure.update');
 Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
+Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 
 /**
  * @author:  Cesar Cuellar
@@ -87,6 +88,7 @@ Route::put('doctor', 'DoctorController@update')->name('doctor.update');
 Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
 Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.restore');
 Route::get('doctor/paginate/{per_page}', 'DoctorController@paginate')->name('doctor.paginate');
+Route::get('doctor/consulting-room/{consultingRoom}', 'ProcedureController@doctorByConsultingRoom')->name('doctor.doctorByConsultingRoom');
 
 // /**
 //  * @author:  Cesar Cuellar
@@ -153,6 +155,7 @@ Route::put('speciality-service', 'SpecialityServiceController@update')->name('sp
 Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')->name('speciality-service.destroy');
 Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
 Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
+Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 
 /**
  * @author:  Cesar Cuellar
@@ -179,6 +182,7 @@ Route::put('doctor-procedure-quota', 'DoctorProcedureQuotaController@update')->n
 Route::delete('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@destroy')->name('doctor-procedure-quota.destroy');
 Route::delete('doctor-procedure-quota/restore/{id}', 'DoctorProcedureQuotaController@restore')->name('doctor-procedure-quota.restore');
 Route::get('doctor-procedure-quota/paginate/{per_page}', 'DoctorProcedureQuotaController@paginate')->name('doctor-procedure-quota.paginate');
+Route::get('doctor-procedure-quota/doctor/{doctor}', 'DoctorProcedureQuotaController@doctorProcedureQuotaByDoctor')->name('doctor-procedure-quota.doctorProcedureQuotaByDoctor');
 
 /**
  * @author:  Cesar Cuellar
