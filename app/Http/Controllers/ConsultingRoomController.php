@@ -190,21 +190,21 @@ class ConsultingRoomController extends Controller
         }
     }
 
-    /**
-     * Display a listing of the resource paginate.
-     * @author:  Cesar Cuellar
-     * Fecha creación:  2021/11/30
-     * @return \Illuminate\Http\Response
-     */
-    public function paginate($items, $perPage,$setDefaultOption = true, $options = [])
-    {
-        if($setDefaultOption){
-            $options = ['path' => request()->url(), 'query' => request()->query()];
-        }
-        $page = request()->input('page', 1); // Get the current page or default to 1
-        $items = $items instanceof Collection ? $items : Collection::make($items);
-        return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
-    }
+    // /**
+    //  * Display a listing of the resource paginate.
+    //  * @author:  Cesar Cuellar
+    //  * Fecha creación:  2021/11/30
+    //  * @return \Illuminate\Http\Response
+    //  */
+    // public function paginate($items, $perPage,$setDefaultOption = true, $options = [])
+    // {
+    //     if($setDefaultOption){
+    //         $options = ['path' => request()->url(), 'query' => request()->query()];
+    //     }
+    //     $page = request()->input('page', 1); // Get the current page or default to 1
+    //     $items = $items instanceof Collection ? $items : Collection::make($items);
+    //     return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
+    // }
 
     /**
      * Display a listing of the resource paginate.
@@ -212,7 +212,7 @@ class ConsultingRoomController extends Controller
      * Fecha creación:  2021/12/01
      * @return \Illuminate\Http\Response
      */
-    public function paginatee($per_page)
+    public function paginate($per_page)
     {
         try{
             return $this->successResponse(ConsultingRoom::paginate($per_page), $per_page);
