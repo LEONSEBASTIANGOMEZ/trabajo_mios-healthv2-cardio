@@ -87,7 +87,7 @@ Route::get('doctor/{id}', 'DoctorController@show')->name('doctor.show');
 Route::put('doctor', 'DoctorController@update')->name('doctor.update');
 Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
 Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.restore');
-Route::get('doctor/paginate/{per_page}', 'DoctorController@paginate')->name('doctor.paginate');
+Route::get('doctor/paginate/{per_page}', 'DoctorController@paginatee')->name('doctor.paginatee');
 Route::get('doctor/consulting-room/{consultingRoom}', 'ProcedureController@doctorByConsultingRoom')->name('doctor.doctorByConsultingRoom');
 
 // /**
