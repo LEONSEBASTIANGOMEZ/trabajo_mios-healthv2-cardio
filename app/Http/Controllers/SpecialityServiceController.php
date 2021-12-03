@@ -222,4 +222,19 @@ class SpecialityServiceController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource by campaign.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/02
+     * @return \Illuminate\Http\Response
+     */
+    public function specialityByCampaign($campaign)
+    {
+        try{
+            return $this->successResponse(SpecialityService::where('campaign_id',$campaign)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
 }

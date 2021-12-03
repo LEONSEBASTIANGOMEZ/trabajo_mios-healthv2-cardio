@@ -227,4 +227,19 @@ class DoctorController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource by consultingRoom.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/02
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorByConsultingRoom($consultingRoom)
+    {
+        try{
+            return $this->successResponse(Doctor::where('consulting_room_id',$consultingRoom)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
 }

@@ -225,4 +225,19 @@ class ProcedureController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource by speciality.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/02
+     * @return \Illuminate\Http\Response
+     */
+    public function procedureBySpeciality($speciality)
+    {
+        try{
+            return $this->successResponse(Procedure::where('speciality_id',$speciality)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
 }

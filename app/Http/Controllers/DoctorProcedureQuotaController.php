@@ -222,4 +222,19 @@ class DoctorProcedureQuotaController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource by doctor.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/02
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorProcedureQuotaByDoctor($doctor)
+    {
+        try{
+            return $this->successResponse(DoctorProcedureQuota::where('doctor_id',$doctor)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
 }
