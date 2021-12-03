@@ -31,6 +31,7 @@ Route::put('campaign', 'CampaignController@update')->name('campaign.update');
 Route::delete('campaign/{id}', 'CampaignController@destroy')->name('campaign.destroy');
 Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('campaign.restore');
 Route::get('campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
+// Route::get('campaign/user/{user}', 'CampaignController@campaignByUser')->name('campaign.campaignByUser');
 
 
 /**
@@ -88,7 +89,8 @@ Route::put('doctor', 'DoctorController@update')->name('doctor.update');
 Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
 Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.restore');
 Route::get('doctor/paginate/{per_page}', 'DoctorController@paginate')->name('doctor.paginate');
-Route::get('doctor/consulting-room/{consultingRoom}', 'ProcedureController@doctorByConsultingRoom')->name('doctor.doctorByConsultingRoom');
+Route::get('doctor/consulting-room/{consultingRoom}', 'DoctorController@doctorByConsultingRoom')->name('doctor.doctorByConsultingRoom');
+Route::get('doctor/user/{user}', 'DoctorController@doctorByUser')->name('doctor.doctorByUser');
 
 // /**
 //  * @author:  Cesar Cuellar
@@ -157,6 +159,7 @@ Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@re
 Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 
+
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/26
@@ -169,6 +172,7 @@ Route::put('consulting-room', 'ConsultingRoomController@update')->name('consulti
 Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name('consulting-room.destroy');
 Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
 Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@paginate')->name('consulting-room.paginate');
+Route::get('consulting-room/campaign/{campaign}', 'ConsultingRoomController@consultingRoomByCampaign')->name('consulting-room.consultingRoomByCampaign');
 
 /**
  * @author:  Cesar Cuellar

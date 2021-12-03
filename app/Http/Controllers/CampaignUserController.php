@@ -19,8 +19,8 @@ class CampaignUserController extends Controller
     public function index()
     {
         try{
-            return $this->successResponse(CampaignUser::orderBy('created_at', 'DESC')->paginate(10));
-            // return $this->successResponse(CampaignUser::all());
+            // return $this->successResponse(CampaignUser::orderBy('created_at', 'DESC')->paginate(10));
+            return $this->successResponse(CampaignUser::all());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
