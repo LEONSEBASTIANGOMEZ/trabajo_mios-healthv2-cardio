@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CampaignUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -216,6 +217,21 @@ class CampaignUserController extends Controller
     {
         try{
             return $this->successResponse(CampaignUser::paginate($per_page), $per_page);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource by user.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/03
+     * @return \Illuminate\Http\Response
+     */
+    public function campaignByUser($user)
+    {
+        try{
+            return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id',$user)->groupBy('campaign_id')->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }

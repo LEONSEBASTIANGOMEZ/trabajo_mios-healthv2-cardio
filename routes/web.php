@@ -144,6 +144,7 @@ Route::put('campaign-user', 'CampaignUserController@update')->name('campaign-use
 Route::delete('campaign-user/{id}', 'CampaignUserController@destroy')->name('campaign-user.destroy');
 Route::delete('campaign-user/restore/{id}', 'CampaignUserController@restore')->name('campaign-user.restore');
 Route::get('campaign-user/paginate/{per_page}', 'CampaignUserController@paginate')->name('campaign-user.paginate');
+Route::get('campaign-user/user/{user}', 'CampaignUserController@campaignByUser')->name('campaign-user.campaignByUser');
 
 /**
  * @author:  Cesar Cuellar
