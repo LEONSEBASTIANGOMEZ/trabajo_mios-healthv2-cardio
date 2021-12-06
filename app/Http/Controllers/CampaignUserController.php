@@ -225,7 +225,7 @@ class CampaignUserController extends Controller
     /**
      * Display a listing of the resource by user.
      * @author:  Cesar Cuellar
-     * Fecha creación:  2021/12/03
+     * Fecha creación:  2021/12/06
      * @return \Illuminate\Http\Response
      */
     public function campaignByUser($user)
