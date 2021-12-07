@@ -89,6 +89,7 @@ Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy')
 Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.restore');
 Route::get('doctor/paginate/{per_page}', 'DoctorController@paginate')->name('doctor.paginate');
 Route::get('doctor/consulting-room/{consultingRoom}', 'ProcedureController@doctorByConsultingRoom')->name('doctor.doctorByConsultingRoom');
+Route::get('doctor/user/{user}', 'DoctorController@doctorByUser')->name('doctor.doctorByUser');
 
 // /**
 //  * @author:  Cesar Cuellar

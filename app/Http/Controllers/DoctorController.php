@@ -242,4 +242,21 @@ class DoctorController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource by speciality.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2021/12/05
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorByUser($user)
+    {
+        try{
+            return $this->successResponse(Doctor::where('user_id',$user)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+
 }
