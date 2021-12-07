@@ -244,15 +244,9 @@ class DoctorController extends Controller
     }
 
     /**
-<<<<<<< HEAD
-     * Display a listing of the resource by speciality.
-     * @author:  Yanelis Sardoth
-     * Fecha creación:  2021/12/05
-=======
      * Display a listing of the resource by user.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/03
->>>>>>> b0512caf6c20cbd8ce0e1fc2f445aa2355546369
      * @return \Illuminate\Http\Response
      */
     public function doctorByUser($user)
@@ -263,9 +257,6 @@ class DoctorController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
-<<<<<<< HEAD
 
 
-=======
->>>>>>> b0512caf6c20cbd8ce0e1fc2f445aa2355546369
 }
