@@ -1,0 +1,62 @@
+<?php
+use App\Models\Parameter;
+use Illuminate\Database\Seeder;
+
+class ParameterSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run()
+    {
+        $parameters= 
+        [
+            [
+                "name" => "Cédula de ciudadanía",
+                "parameter_type_id" => 1
+            ],
+
+            [
+                "name" => "Cedula Extranjera",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Pasaporte",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Tarjeta de indentidad",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Registro Civil",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Adulto sin Identificar",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Menor sin indentificar",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Número único",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Pasaporte adulto",
+                "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Permiso especial de permanencia",
+                "parameter_type_id" => 1
+            ]
+
+        ];
+
+        Parameter::insert($parameters);
+    }
+}
