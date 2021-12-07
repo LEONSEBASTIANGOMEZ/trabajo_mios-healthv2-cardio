@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\ConsultingRoom;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
+// use Illuminate\Support\Collection;
+// use Illuminate\Pagination\LengthAwarePaginator;
 
 class ConsultingRoomController extends Controller
 {
@@ -216,6 +216,21 @@ class ConsultingRoomController extends Controller
     {
         try{
             return $this->successResponse(ConsultingRoom::paginate($per_page), $per_page);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource by campaign.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/03
+     * @return \Illuminate\Http\Response
+     */
+    public function consultingRoomByCampaign($campaign)
+    {
+        try{
+            return $this->successResponse(ConsultingRoom::where('campaign_id',$campaign)->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }

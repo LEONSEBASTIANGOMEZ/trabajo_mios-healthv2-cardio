@@ -218,6 +218,21 @@ class CampaignController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    // /**
+    //  * Display a listing of the resource by doctor.
+    //  * @author:  Cesar Cuellar
+    //  * Fecha creación:  2021/12/03
+    //  * @return \Illuminate\Http\Response
+    //  */
+    // public function campaignByUser($doctor)
+    // {
+    //     try{
+    //         // return $this->successResponse(Campaign::where('user_id',$doctor)->get());
+    //     } catch (\Throwable $th) {
+    //         return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+    //     }
+    // }
 }
 
 
