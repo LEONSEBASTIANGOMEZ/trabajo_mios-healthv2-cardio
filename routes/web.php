@@ -201,7 +201,7 @@ Route::put('doctor-schedule', 'DoctorScheduleController@update')->name('doctor-s
 Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name('doctor-schedule.destroy');
 Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
 Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
-Route::post('doctor-schedule/agendamiento', 'DoctorScheduleController@agendamiento')->name('doctor-schedule.agendamiento');
+// Route::post('doctor-schedule/agendamiento', 'DoctorScheduleController@agendamiento')->name('doctor-schedule.agendamiento');
 
 
 /**
@@ -216,4 +216,5 @@ Route::put('schedule', 'ScheduleController@update')->name('schedule.update');
 Route::delete('schedule/{id}', 'ScheduleController@destroy')->name('schedule.destroy');
 Route::delete('schedule/restore/{id}', 'ScheduleController@restore')->name('schedule.restore');
 Route::get('schedule/paginate/{per_page}', 'ScheduleController@paginate')->name('schedule.paginate');
+Route::post('schedule/agendamiento', 'ScheduleController@agendamiento')->name('schedule.agendamiento');
 

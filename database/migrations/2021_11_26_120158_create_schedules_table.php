@@ -18,9 +18,11 @@ class CreateSchedulesTable extends Migration
             $table->foreignId('doctor_id')->constrained('doctors');
             $table->timestamp('start');
             $table->timestamp('end');
-            $table->foreignId('state')->constrained('parameters');
-            $table->foreignId('client_id')->constrained('clients');
-            $table->foreignId('procedure_id')->constrained('procedures');
+            $table->foreignId('state')->constrained('parameters')->nullable();
+            $table->foreignId('client_id')->constrained('clients')->nullable();
+            $table->foreignId('procedure_id')->constrained('procedures')->nullable();
+            $table->foreignId('speciality_id')->constrained('speciality_services')->nullable();
+            $table->foreignId('consulting_room_id')->constrained('consulting_rooms')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
