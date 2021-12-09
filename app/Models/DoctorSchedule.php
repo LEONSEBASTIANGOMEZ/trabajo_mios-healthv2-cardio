@@ -12,9 +12,11 @@ class DoctorSchedule extends Model
 
     protected $fillable=[
         'doctor_id',
+        'speciality_id',
+        'consulting_room_id',
         'day',
         'start',
-        'end'    
+        'end'
     ];
 
     protected $hidden=[
@@ -23,6 +25,16 @@ class DoctorSchedule extends Model
         'deleted_at'
     ];
 
-    
+    protected $with = array('speciality_service','consulting_room');
+
+    public function speciality_service(){
+        return $this->belongsTo(SpecialityService::class);
+    }
+
+    public function consulting_room(){
+        return $this->belongsTo(ConsultingRoom::class);
+    }
+
+
 
 }

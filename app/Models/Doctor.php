@@ -16,8 +16,6 @@ class Doctor extends Model
         'consulting_room_id',
         'preferent',
         'data'
-
-
     ];
 
     protected $hidden = [

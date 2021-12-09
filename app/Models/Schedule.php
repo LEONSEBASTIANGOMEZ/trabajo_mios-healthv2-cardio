@@ -16,7 +16,9 @@ class Schedule extends Model
         'end',
         'state',
         'client_id',
-        'procedure_id'   
+        'procedure_id',
+        'consulting_room_id',
+        'speciality_id'
     ];
 
     protected $hidden= [
@@ -24,6 +26,8 @@ class Schedule extends Model
         'updated_at',
         'deleted_at'
     ];
+
+    protected $with = array('doctor','client','procedure','speciality_service','consulting_room');
 
     public function doctor(){
         return $this->belongsTo(Doctor::class);
@@ -36,5 +40,13 @@ class Schedule extends Model
     public function procedure(){
         return $this->belongsTo(Procedure::class);
     }
-    
+
+
+    public function speciality_service(){
+        return $this->belongsTo(SpecialityService::class);
+    }
+
+    public function consulting_room(){
+        return $this->belongsTo(ConsultingRoom::class);
+    }
 }
