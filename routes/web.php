@@ -31,7 +31,7 @@ Route::put('campaign', 'CampaignController@update')->name('campaign.update');
 Route::delete('campaign/{id}', 'CampaignController@destroy')->name('campaign.destroy');
 Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('campaign.restore');
 Route::get('campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
-// Route::get('campaign/user/{user}', 'CampaignController@campaignByUser')->name('campaign.campaignByUser');
+Route::get('campaign/user/{user}', 'CampaignController@campaignByUser')->name('campaign.campaignByUser');
 
 
 /**
