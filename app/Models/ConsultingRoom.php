@@ -27,7 +27,11 @@ class ConsultingRoom extends Model
         return $this->belongsTo(Campaign::class);
     }
 
-    public function consulting_room(){
+    public function doctor(){
         return $this->hasMany(Doctor::class);
+    }
+
+    public function doctor_schedule(){
+        return $this->hasMany(DoctorSchedule::class);
     }
 }
