@@ -40,4 +40,14 @@ class SpecialityService extends Model
     public function doctor_schedule(){
         return $this->hasMany(DoctorSchedule::class);
     }
+
+    public function schedule(){
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function temporal_schedule(){
+        return $this->hasMany(TemporalSchedule::class);
+    }
+
+
 }
