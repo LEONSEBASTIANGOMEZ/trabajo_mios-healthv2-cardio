@@ -21,7 +21,7 @@ class CampaignController extends Controller
     {
         try{
             // return $this->successResponse(Campaign::orderBy('created_at', 'DESC')->paginate(10));
-            return $this->successResponse(Campaign::all());
+            return $this->successResponse(Campaign::orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
@@ -214,7 +214,7 @@ class CampaignController extends Controller
     public function paginate($per_page)
     {
         try{
-            return $this->successResponse(Campaign::paginate($per_page), $per_page);
+            return $this->successResponse(Campaign::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }

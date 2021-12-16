@@ -20,7 +20,7 @@ class ProcedureController extends Controller
     {
         try{
             // return $this->successResponse(Procedure::orderBy('created_at', 'DESC')->paginate(10));
-            return $this->successResponse(Procedure::all());
+            return $this->successResponse(Procedure::orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
@@ -220,7 +220,7 @@ class ProcedureController extends Controller
     public function paginate($per_page)
     {
         try{
-            return $this->successResponse(Procedure::paginate($per_page), $per_page);
+            return $this->successResponse(Procedure::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
