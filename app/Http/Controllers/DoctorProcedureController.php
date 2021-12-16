@@ -103,25 +103,7 @@ class DoctorProcedureController extends Controller
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
-    }    
-
-
-    /**
-     * Display a listing of the resource by consultingRoom.
-     * @author:  Yanelis Sardoth
-     * Fecha creación:  2021/12/15
-     * @return \Illuminate\Http\Response
-     */
-    public function doctorProcedureByUserGroupBySpeciality($user)
-    {
-        try{
-            return $this->successResponse(SpecialityService::all());
-        } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
-        }
-    }    
-
-
+    }
 
     /**
      * Show the form for editing the specified resource.
@@ -196,5 +178,20 @@ class DoctorProcedureController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
         }
 
+    }
+
+    /**
+     * Display a listing of the resource by user group by speciality
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/16
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorProcedureByUserGroupBySpeciality($user)
+    {
+        try{
+            return $this->successResponse(DoctorProcedure::select('speciality_id')->where('user_id',$user)->groupBy('speciality_id')->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
     }
 }
