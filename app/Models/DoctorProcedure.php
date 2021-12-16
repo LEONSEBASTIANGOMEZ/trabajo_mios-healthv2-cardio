@@ -27,7 +27,7 @@ class DoctorProcedure extends Model
     }
 
     public function procedure(){
-        return $this->belongsTo(Procedure::class);
+        return $this->belongsTo(Procedure::class, 'procedure_id');
     }
 
 }
