@@ -20,8 +20,10 @@ class DoctorProcedure extends Model
         'deleted_at'
     ];
 
+    protected $with = array('speciality_service','procedure');
+
     public function speciality(){
-        return $this->belongsTo(SpecialityService::class);
+        return $this->belongsTo(SpecialityService::class, 'speciality_id');
     }
 
     public function procedure(){
