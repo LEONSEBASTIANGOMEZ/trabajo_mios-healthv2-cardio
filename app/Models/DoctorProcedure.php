@@ -22,7 +22,7 @@ class DoctorProcedure extends Model
 
     protected $with = array('speciality_service','procedure');
 
-    public function speciality(){
+    public function speciality_service(){
         return $this->belongsTo(SpecialityService::class, 'speciality_id');
     }
 
