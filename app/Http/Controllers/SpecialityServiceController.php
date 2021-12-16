@@ -237,4 +237,7 @@ class SpecialityServiceController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+ 
+
 }

@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class DoctorProcedure extends Model
+{
+    //
+    protected $fillable=[
+        'user_id',
+        'speciality_id',
+        'procedure_id'
+    ];
+
+    protected $hidden=[
+        'created_at',
+        'updated_at',
+        'deleted_at'
+    ];
+
+    public function speciality(){
+        return $this->belongsTo(SpecialityService::class);
+    }
+
+    public function procedure(){
+        return $this->belongsTo(Procedure::class);
+    }
+
+}

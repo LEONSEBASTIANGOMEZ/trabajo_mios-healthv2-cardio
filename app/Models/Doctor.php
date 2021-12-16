@@ -52,4 +52,6 @@ class Doctor extends Model
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
     }
+
+
 }

@@ -49,5 +49,8 @@ class SpecialityService extends Model
         return $this->hasMany(TemporalSchedule::class);
     }
 
+    public function doctorProcedure(){
+        return $this->hasMany(DoctorProcedure::class);
+    }
 
 }
