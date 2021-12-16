@@ -229,7 +229,7 @@ class ProcedureController extends Controller
     /**
      * Display a listing of the resource by speciality.
      * @author:  Cesar Cuellar
-     * Fecha creación:  2021/12/02
+     * Fecha creación:  2021/12/16
      * @return \Illuminate\Http\Response
      */
     public function procedureBySpeciality($speciality)
