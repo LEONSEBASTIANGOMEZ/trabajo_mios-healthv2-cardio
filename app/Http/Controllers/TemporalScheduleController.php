@@ -174,7 +174,6 @@ class TemporalScheduleController extends Controller
     public function agendamientoHours(Request $request)
     {
         $rules= [
-            'campaign_id'  => 'required',
             'procedure_id' => 'required',
             'date'         => 'required|date'
         ];
