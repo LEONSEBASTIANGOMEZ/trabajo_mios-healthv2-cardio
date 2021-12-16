@@ -88,7 +88,7 @@ class SpecialityServiceSeeder extends Seeder
             [  //15
                 'name' => 'COUNTRY ONCOLOGIA',
                 'campaign_id' => 1,
-                'template_id' => 1
+                'template_id' => 2
             ],
             [  //16
                 'name' => 'COUNTRY RADIOLOGIA',

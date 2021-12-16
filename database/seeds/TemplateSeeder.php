@@ -15,10 +15,67 @@ class TemplateSeeder extends Seeder
        //'data' => '{"name": "Oncología"}'
         $templates= [
             [
-                'name' => 'Clínica Country - Oncología',
+                'name' => 'Sin datos adicionales',
                 'data' => 
-                '{"sections":[{"name_section":"Gestión","fields":[{"id":201,"type":"options","key":"entity","controlType":"dropdown","label":"Entidad M.P","value":"","required":true,"canAdd":false,"options":[{"id":1,"name":"null"}],"minLength":1,"maxLength":1000,"inReport":false,"preloaded":false,"isSon":false,"dependencies":[],"disabled":false,"cols":1,"editRoles":["admin","agente"],"seeRoles":["admin","agente"]},{"id":202,"type":"options","key":"first_time","controlType":"dropdown","label":"Primera Vez","value":"","required":true,"canAdd":false,"options":[{"id":1,"name":"Si"},{"id":1,"name":"No"}],"minLength":1,"maxLength":1000,"inReport":false,"isSon":false,"preloaded":false,"dependencies":[],"disabled":false,"cols":1,"editRoles":["admin","agente"],"seeRoles":["admin","agente"]},{"id":203,"type":"text","key":"father_name","controlType":"textbox","label":"Nombre del padre","value":"","required":true,"canAdd":false,"options":[],"minLength":1,"maxLength":1000,"inReport":false,"isSon":false,"preloaded":false,"dependencies":[],"disabled":false,"cols":2,"editRoles":["admin","agente"],"seeRoles":["admin","agente"]},{"id":204,"type":"text","key":"mother_name","controlType":"textbox","label":"Nombre de la madre","value":"","required":true,"canAdd":false,"options":[],"minLength":1,"maxLength":1000,"inReport":false,"isSon":false,"preloaded":false,"dependencies":[],"disabled":false,"cols":2,"editRoles":["admin","agente"],"seeRoles":["admin","agente"]},{"id":205,"type":"text","key":"observations","controlType":"textarea","label":"Observaciones","value":"","required":true,"canAdd":false,"options":[],"minLength":1,"maxLength":1000,"inReport":false,"isSon":false,"preloaded":false,"dependencies":[],"disabled":false,"cols":2,"editRoles":["admin","agente"],"seeRoles":["admin","agente"]},{"id":206,"type":"options","key":"wait_list","controlType":"dropdown","label":"Lista de espera","value":"","required":true,"canAdd":false,"options":[{"id":1,"name":"Si"},{"id":1,"name":"No"}],"minLength":1,"maxLength":1000,"inReport":false,"isSon":false,"preloaded":false,"dependencies":[],"disabled":false,"cols":1,"editRoles":["admin","agente"],"seeRoles":["admin","agente"]},{"id":209,"type":"number","key":"phone_number_service","controlType":"textbox","label":"Número telefónico","value":"","required":true,"canAdd":false,"options":[],"minLength":1,"maxLength":1000,"inReport":false,"isSon":false,"preloaded":false,"dependencies":[],"disabled":false,"cols":1,"editRoles":["admin","agente"],"seeRoles":["admin","agente"]}],"type_section":1,"collapse":true,"duplicar":false}]}'
-            ]                      
+                '{}'
+            ] ,            
+            [
+                'name' => 'Clinica Country - Oncologia',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Clinica Country - Cardiologia',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Clinica Country - Radiologia',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Clinica Country - Materno fetal',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'C La colina',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Soat y clinica de heridas',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'C country PET',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'C country Neumologia ',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'C Country anestesiologia',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'C country gastroenterologia',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Consultorios medicos COP',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Procedimiento de menores',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Materno fetal office park ',
+                'data' => '{}'
+            ] ,
+            [
+                'name' => 'Oncologia office park',
+                'data' => '{}'
+            ] 
+                    
 
         ];
 
