@@ -19,7 +19,7 @@ class SpecialityServiceController extends Controller
     public function index()
     {
         try{
-            return $this->successResponse(SpecialityService::all());
+            return $this->successResponse(SpecialityService::orderBy('name', 'asc')->get());
 
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
@@ -217,7 +217,7 @@ class SpecialityServiceController extends Controller
     public function paginate($per_page)
     {
         try{
-            return $this->successResponse(SpecialityService::paginate($per_page), $per_page);
+            return $this->successResponse(SpecialityService::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
@@ -238,6 +238,6 @@ class SpecialityServiceController extends Controller
         }
     }
 
- 
+
 
 }
