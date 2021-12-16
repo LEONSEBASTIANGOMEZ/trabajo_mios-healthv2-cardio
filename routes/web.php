@@ -205,6 +205,25 @@ Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@pagi
 
 
 /**
+ * @author:  Yanelis Sardoth
+ * Fecha creación:  2021/12/15
+ * Servicios CRUD Doctor-procedure
+ */
+Route::get('doctor-procedure', 'DoctorProcedureController@index')->name('doctor-procedure.index');
+Route::post('doctor-procedure', 'DoctorProcedureController@store')->name('doctor-procedure.store');
+Route::get('doctor-procedure/{id}', 'DoctorProcedureController@show')->name('doctor-procedure.show');
+Route::get('doctor-procedure/user/{id}', 'DoctorProcedureController@doctorProcedureByUser')->name('doctor-procedure.doctorProcedureByUser');
+Route::get('doctor-procedure/groupby-speciality/user/{id}','DoctorProcedureController@doctorProcedureByUserGroupBySpeciality')->name('doctor-procedure.doctorProcedureByUserGroupBySpeciality');
+Route::put('doctor-procedure', 'DoctorProcedureController@update')->name('doctor-procedure.update');
+Route::delete('doctor-procedure/{id}', 'DoctorProcedureController@destroy')->name('doctor-procedure.destroy');
+Route::delete('doctor-procedure/restore/{id}', 'DoctorProcedureController@restore')->name('doctor-procedure.restore');
+//Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
+// Route::post('doctor-schedule/agendamiento', 'DoctorScheduleController@agendamiento')->name('doctor-schedule.agendamiento');
+
+
+
+
+/**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/29
  * Servicios CRUD Schedulle

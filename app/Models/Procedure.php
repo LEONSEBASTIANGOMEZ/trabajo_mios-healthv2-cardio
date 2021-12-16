@@ -43,4 +43,9 @@ class Procedure extends Model
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
     }
+
+    public function DoctorProcedure(){
+        return $this->hasMany(DoctorProcedure::class);
+    }
+
 }
