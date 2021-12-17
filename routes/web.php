@@ -238,6 +238,12 @@ Route::delete('schedule/{id}', 'ScheduleController@destroy')->name('schedule.des
 Route::delete('schedule/restore/{id}', 'ScheduleController@restore')->name('schedule.restore');
 Route::get('schedule/paginate/{per_page}', 'ScheduleController@paginate')->name('schedule.paginate');
 Route::post('schedule/agendamiento', 'ScheduleController@agendamiento')->name('schedule.agendamiento');
+Route::get('schedule/client/{client}', 'ScheduleController@scheduleByclient')->name('schedule.scheduleByclient');
+Route::get('schedule/confirmation/{id}', 'ScheduleController@confirmation')->name('schedule.confirmation');
+Route::get('schedule/cancel/{id}', 'ScheduleController@cancel')->name('schedule.cancel');
+Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
+
+
 
 Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agendamiento')->name('temporal-schedule.agendamiento');
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');

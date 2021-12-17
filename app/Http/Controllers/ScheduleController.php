@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Schedule;
 use App\Models\Doctor;
+use App\Models\Procedure;
+use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 // use Illuminate\Support\Collection;
@@ -234,19 +236,66 @@ class ScheduleController extends Controller
         }
     }
 
-        /**
-     * Display a listing of the resource paginate.
+
+    /**
+     * Display a listing of the resource by client.
      * @author:  Cesar Cuellar
-     * Fecha creación:  2021/12/07
-     * @param  \Illuminate\Http\Request  $request
+     * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function agendamiento(Request $request)
+    public function scheduleByclient($client)
+    {
+        try{
+            return $this->successResponse(Schedule::where('client_id',$client)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/17
+     * @return \Illuminate\Http\Response
+     */
+    public function confirmation($id)
+    {
+        try{
+            $Schedule = Schedule::where('id',$id)->update(['state' => 13]);
+            $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 13]);
+            return "Confirmacion exitosa";
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/17
+     * @return \Illuminate\Http\Response
+     */
+    public function cancel($id)
+    {
+        try{
+            $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11]);
+            $Schedule         = Schedule::where('id', $id)->delete();
+            return "Cancelacion exitosa";
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource by procedure groupbydAY.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/17
+     * @return \Illuminate\Http\Response
+     */
+    public function scheduleByprocedureGroupByDay(Request $request)
     {
         $rules= [
-            'campaign_id' => 'required',
-            'start_date'  => 'required|date',
-            'end_date'    => 'required|date'
+            'procedure_id'         => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -256,59 +305,23 @@ class ScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
-                date_default_timezone_set("America/Bogota");
-                $start_date = strtotime($request->start_date);
-                $end_date   = strtotime($request->end_date);
-                if ($start_date > $end_date) {
-                    return $this->errorResponse('La fecha de inicio no puede ser mayor que la fecha final', 400);
-                }else{
-                    $campaign_id = $request->campaign_id;
-                    while ($start_date <= $end_date) {
-                        $start_date = date("Y-m-d",$start_date);
-                        $start_day  = date("N", strtotime($start_date));
-                        $Doctor     = Doctor::where('data->day',$start_day)
-                        ->join('consulting_rooms', function ($join) use ($campaign_id) {
-                            $join->on('doctors.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
-                        })->select('*','doctors.id')->get();
-                        // return $Doctor;
-
-                        foreach ($Doctor as $value) {
-                            $start     = date("H:i", strtotime($value->data['start']));
-                            $start     = strtotime($start);
-                            $end       = date("H:i", strtotime($value->data['end']));
-                            $end       = strtotime($end);
-                            $registros = array();
-                            while ($start < $end) {
-                                $start      = date("H:i",$start);
-                                $start_time = $start;
-                                $start      = strtotime($start."+ 5 minute");
-                                $end_time   = date("H:i",$start);
-                                $registros[] =  [
-                                    "doctor_id"           => $value->id
-                                    ,"state"              => 11
-                                    ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
-                                    ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
-                                    ,"speciality_id"      => $value->speciality_id
-                                    ,"consulting_room_id" => $value->consulting_room_id
-                                ];
-                                Schedule::create([
-                                    "doctor_id"           => $value->id
-                                    ,"state"              => 11
-                                    ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
-                                    ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
-                                    ,"speciality_id"      => $value->speciality_id
-                                    ,"consulting_room_id" => $value->consulting_room_id
-                                ]);
-                            }
-                            // return $registros;
-                        }
-                        $start_date = strtotime($start_date."+ 1 days");
-                    }
-                    return "Registros insertados exitosamente";
+                $filter = array();
+                $procedure_id = $request->procedure_id;
+                $Procedure = Procedure::find($procedure_id);
+                if ($request->doctor_id != null) {
+                    $filter[] = ['doctor_id', $request->doctor_id];
                 }
+                $filter[] = ['state', 11];
+                $filter[] = ['procedure_id', $request->procedure_id];
+                $TemporalSchedule = TemporalSchedule::select('start')->where($filter)->get();
+
+                return $TemporalSchedule;
+
             }
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
         }
     }
+
+
 }
