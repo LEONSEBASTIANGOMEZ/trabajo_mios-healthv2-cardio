@@ -230,7 +230,7 @@ class ConsultingRoomController extends Controller
     public function consultingRoomByCampaign($campaign)
     {
         try{
-            return $this->successResponse(ConsultingRoom::where('campaign_id',$campaign)->get());
+            return $this->successResponse(ConsultingRoom::where('campaign_id',$campaign)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }

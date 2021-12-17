@@ -235,7 +235,7 @@ class ProcedureController extends Controller
     public function procedureBySpeciality($speciality)
     {
         try{
-            return $this->successResponse(Procedure::where('speciality_id',$speciality)->get());
+            return $this->successResponse(Procedure::where('speciality_id',$speciality)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
