@@ -18,7 +18,12 @@ class TemporalScheduleController extends Controller
      */
     public function index()
     {
-        //
+        try{
+            return $this->successResponse(TemporalSchedule::all());
+
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
     }
 
     /**
@@ -48,9 +53,19 @@ class TemporalScheduleController extends Controller
      * @param  \App\Models\TemporalSchedule  $temporalSchedule
      * @return \Illuminate\Http\Response
      */
-    public function show(TemporalSchedule $temporalSchedule)
+    public function show($id)
     {
-        //
+        try{
+            if (TemporalSchedule::find($id)){
+                $response= TemporalSchedule::find($id);
+                return $this->successResponse($response, $id);
+            }
+            else{
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+        }
     }
 
     /**
@@ -287,7 +302,11 @@ class TemporalScheduleController extends Controller
                         'schedule_id'  => $Schedule->id
                     ]);
                 }
-                return "Se agendo la cita exitosamente";
+                //return "Se agendo la cita exitosamente";
+                return array(
+                    'message' => "Se agendo la cita exitosamente",
+                    'status => 200'
+                    );                
             }
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);

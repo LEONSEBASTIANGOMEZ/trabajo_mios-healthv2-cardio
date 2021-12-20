@@ -276,4 +276,21 @@ class DoctorController extends Controller
     }
 
 
+    /**
+     * Display a listing of the resource by procedure.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2021/12/17
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorBySpeciality($speciality)
+    {
+        try{
+            $Procedure = Procedure::find($speciality);
+            return $this->successResponse(Doctor::select('user_id','speciality_id')->where('speciality_id',$speciality)->distinct()->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+
 }
