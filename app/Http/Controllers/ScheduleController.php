@@ -7,6 +7,7 @@ use App\Models\Doctor;
 use App\Models\Procedure;
 use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
@@ -286,16 +287,18 @@ class ScheduleController extends Controller
         }
     }
 
+
     /**
-     * Display a listing of the resource by procedure groupbydAY.
+     * Display a listing of the resource by procedure groupbByDay.
      * @author:  Cesar Cuellar
-     * Fecha creación:  2021/12/17
+     * Fecha creación:  2021/12/20
      * @return \Illuminate\Http\Response
      */
     public function scheduleByprocedureGroupByDay(Request $request)
     {
+        // 'timestamp'    => 'required|date_format:Y-m-d H:i:s'
         $rules= [
-            'procedure_id'         => 'required'
+            'procedure_id' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -305,17 +308,21 @@ class ScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
-                $filter = array();
-                $procedure_id = $request->procedure_id;
-                $Procedure = Procedure::find($procedure_id);
+                $request['procedure_id'] = $request->procedure_id;
                 if ($request->doctor_id != null) {
-                    $filter[] = ['doctor_id', $request->doctor_id];
+                    $request['doctor_id'] = $request->doctor_id;
                 }
-                $filter[] = ['state', 11];
-                $filter[] = ['procedure_id', $request->procedure_id];
-                $TemporalSchedule = TemporalSchedule::select('start')->where($filter)->get();
-
-                return $TemporalSchedule;
+                $TemporalSchedule = TemporalSchedule::selectRaw('DATE(start) as start')
+                ->groupBy(DB::raw('DATE(start)'))
+                ->get();
+                $response = array();
+                foreach ($TemporalSchedule as $value) {
+                    $request['timestamp'] = date('Y-m-d H:i:s', strtotime("$value->start 00:00:00"));
+                    $times = GetScheduleAvailableByDay($request);
+                    $quantity = sizeof($times);
+                    $response[] = ['date' => $value->start, 'times' => $times, 'quantity' => $quantity];
+                }
+                return $response;
 
             }
         } catch (\Throwable $th) {
