@@ -67,7 +67,7 @@ class ParameterSeeder extends Seeder
                 "parameter_type_id" => 2
             ],
             [
-                "name" => "Cumplido",
+                "name" => "Cancelada",
                 "parameter_type_id" => 2
             ]
 

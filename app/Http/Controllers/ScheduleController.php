@@ -263,7 +263,11 @@ class ScheduleController extends Controller
         try{
             $Schedule = Schedule::where('id',$id)->update(['state' => 13]);
             $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 13]);
-            return "Confirmacion exitosa";
+
+            return array(
+                'message' => "Confirmacion exitosa",
+                'status => 200'
+                );              
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
@@ -280,7 +284,10 @@ class ScheduleController extends Controller
         try{
             $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11]);
             $Schedule         = Schedule::where('id', $id)->delete();
-            return "Cancelacion exitosa";
+            return array(
+                'message' => "Cancelacion exitosa",
+                'status => 200'
+                );              
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
