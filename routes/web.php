@@ -242,6 +242,7 @@ Route::get('schedule/client/{client}', 'ScheduleController@scheduleByclient')->n
 Route::get('schedule/confirmation/{id}', 'ScheduleController@confirmation')->name('schedule.confirmation');
 Route::get('schedule/cancel/{id}', 'ScheduleController@cancel')->name('schedule.cancel');
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
+Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');
 
 
 
