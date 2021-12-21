@@ -253,6 +253,7 @@ class ScheduleController extends Controller
         }
     }
 
+
     /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
@@ -338,15 +339,14 @@ class ScheduleController extends Controller
     }
 
 
-        /**
-     * Display a listing of the resource by procedure groupByDay.
+    /**
+     * Display a listing of the resourcenext schedule by procedure.
      * @author:  Cesar Cuellar
-     * Fecha creación:  2021/12/20
+     * Fecha creación:  2021/12/21
      * @return \Illuminate\Http\Response
      */
     public function nextScheduleByprocedure(Request $request)
     {
-        // 'timestamp'    => 'required|date_format:Y-m-d H:i:s'
         $rules= [
             'procedure_id' => 'required',
             'quantity'     => 'required'
@@ -384,4 +384,20 @@ class ScheduleController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource paginate by client.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/21
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateScheduleByclient($per_page,$client)
+    {
+        try{
+            return $this->successResponse(Schedule::where('client_id',$client)->paginate($per_page), $per_page);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
 }
