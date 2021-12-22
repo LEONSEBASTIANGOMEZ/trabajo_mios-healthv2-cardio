@@ -253,6 +253,7 @@ class ScheduleController extends Controller
         }
     }
 
+
     /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
@@ -268,7 +269,7 @@ class ScheduleController extends Controller
             return array(
                 'message' => "Confirmacion exitosa",
                 'status => 200'
-                );              
+                );
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
@@ -288,7 +289,7 @@ class ScheduleController extends Controller
             return array(
                 'message' => "Cancelacion exitosa",
                 'status => 200'
-                );              
+                );
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
@@ -296,7 +297,7 @@ class ScheduleController extends Controller
 
 
     /**
-     * Display a listing of the resource by procedure groupbByDay.
+     * Display a listing of the resource by procedure groupByDay.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/20
      * @return \Illuminate\Http\Response
@@ -337,5 +338,66 @@ class ScheduleController extends Controller
         }
     }
 
+
+    /**
+     * Display a listing of the resourcenext schedule by procedure.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/21
+     * @return \Illuminate\Http\Response
+     */
+    public function nextScheduleByprocedure(Request $request)
+    {
+        $rules= [
+            'procedure_id' => 'required',
+            'quantity'     => 'required'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try{
+            if ($validator->fails()){
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
+            else{
+                $date                  = strtotime(date('Y-m-d'));
+                $timestamp             = date('Y-m-d H:i:s');
+                $request['timestamp']  = $timestamp;
+                $timestamp             = strtotime($timestamp);
+                $maxDateAvailable      = TemporalSchedule::where('state',11)->max(DB::raw('DATE(start)'));
+                $maxDateAvailable      = strtotime($maxDateAvailable);
+                $response              = array();
+                while ($date <= $maxDateAvailable) {
+                    $times = GetScheduleAvailableByDay($request);
+                    foreach ($times as $value) {
+                        $response[] = ['date' =>  date('Y-m-d',$date),"times"=>$value];
+                        if (sizeof($response) == $request->quantity) {
+                            return $response;
+                        }
+                    }
+                    $date                 = date('Y-m-d H:i:s',strtotime(date('Y-m-d H:i:s',$date)."+ 1 days"));
+                    $request['timestamp'] = $date;
+                    $date                 = strtotime($date);
+                }
+                return $response;
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource paginate by client.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/21
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateScheduleByclient($per_page,$client)
+    {
+        try{
+            return $this->successResponse(Schedule::where('client_id',$client)->paginate($per_page), $per_page);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
 
 }
