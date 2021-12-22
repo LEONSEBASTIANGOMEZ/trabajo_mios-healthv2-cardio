@@ -403,4 +403,22 @@ class ScheduleController extends Controller
         }
     }
 
+    /**
+     * Display a listing of the resource by client.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/22
+     * @return \Illuminate\Http\Response
+     */
+    public function scheduleByDoctor($doctor)
+    {
+        try{
+            return $this->successResponse(Schedule::where([
+                ['doctor_id',$doctor],
+                ['state', 11]
+            ])->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
 }
