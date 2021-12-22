@@ -227,8 +227,8 @@ class TemporalScheduleController extends Controller
                 }
                 $TemporalSchedule = TemporalSchedule::where($filter)
                 ->whereDate('start', '<=', $request->date)
-                ->groupBy('start','doctor_id','speciality_id')
-                ->select('start','doctor_id','speciality_id')
+                ->groupBy('start','doctor_id','speciality_id','id')
+                ->select('start','doctor_id','speciality_id','id')
                 ->get();
                 $response = array();
                 foreach ($TemporalSchedule as $value) {
@@ -240,11 +240,11 @@ class TemporalScheduleController extends Controller
                         ['state',11],
                         ['speciality_id', $value['speciality_id']]
                     ])
-                    ->groupBy('start')
-                    ->select('start')
+                    ->groupBy('start', 'id')
+                    ->select('start','id')
                     ->get();
                     if (($duration/5) == sizeof($consulta)) {
-                        $response[] =  date('H:i:s', strtotime($value['start']));
+                        $response[] =  ['id'=> $value['id'],'times'=>date('H:i:s', strtotime($value['start']))];
                     }
                 }
                 return $response;
@@ -310,7 +310,7 @@ class TemporalScheduleController extends Controller
                 return array(
                     'message' => "Se agendo la cita exitosamente",
                     'status => 200'
-                    );                
+                    );
             }
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
