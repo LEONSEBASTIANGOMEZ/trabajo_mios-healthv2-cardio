@@ -16,6 +16,7 @@ class CreateConsultingRoomsTable extends Migration
         Schema::create('consulting_rooms', function (Blueprint $table) {
             $table->id();
             $table->string('name',120);
+            $table->string('address',120);
             $table->foreignId('campaign_id')->constrained('campaigns');
             $table->timestamps();
             $table->softDeletes();
