@@ -359,6 +359,9 @@ class ScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
+                if ($request->doctor_id != null) {
+                    $request['doctor_id'] = $request->doctor_id;
+                }
                 $date                  = strtotime(date('Y-m-d'));
                 $timestamp             = date('Y-m-d H:i:s');
                 $request['timestamp']  = $timestamp;
