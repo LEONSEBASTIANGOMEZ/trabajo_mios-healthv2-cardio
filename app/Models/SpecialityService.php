@@ -21,6 +21,9 @@ class SpecialityService extends Model
         'deleted_at'
     ];
 
+
+    protected $with = array('campaign');
+
     public function campaign(){
         return $this->belongsTo(Campaign::class);
     }
@@ -40,4 +43,17 @@ class SpecialityService extends Model
     public function doctor_schedule(){
         return $this->hasMany(DoctorSchedule::class);
     }
+
+    public function schedule(){
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function temporal_schedule(){
+        return $this->hasMany(TemporalSchedule::class);
+    }
+
+    public function doctorProcedure(){
+        return $this->hasMany(DoctorProcedure::class);
+    }
+
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Doctor;
+use App\Models\Procedure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 // use Illuminate\Support\Collection;
@@ -253,6 +254,39 @@ class DoctorController extends Controller
     {
         try{
             return $this->successResponse(Doctor::where('user_id',$user)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource by procedure.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/16
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorByProcedure($procedure)
+    {
+        try{
+            $Procedure = Procedure::find($procedure);
+            return $this->successResponse(Doctor::where('speciality_id',$Procedure->speciality_id)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+
+    /**
+     * Display a listing of the resource by procedure.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2021/12/17
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorBySpeciality($speciality)
+    {
+        try{
+            $Procedure = Procedure::find($speciality);
+            return $this->successResponse(Doctor::select('user_id','speciality_id')->where('speciality_id',$speciality)->distinct()->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }

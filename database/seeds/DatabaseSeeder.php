@@ -14,6 +14,9 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
 
+        /*$sql = "ALTER TABLE temporal_schedules MODIFY COLUMN client_id bigint; ALTER TABLE temporal_schedulle MODIFY COLUMN procedure_id bigint";
+        DB::unprepared($sql);*/
+
         //$this->call(TemplateSeeder::class);
         $this->call(CampaignSeeder::class);   
         $this->call(TemplateSeeder::class);           

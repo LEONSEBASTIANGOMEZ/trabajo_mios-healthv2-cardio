@@ -53,6 +53,22 @@ class ParameterSeeder extends Seeder
             [
                 "name" => "Permiso especial de permanencia",
                 "parameter_type_id" => 1
+            ],
+            [
+                "name" => "Sin agendar",
+                "parameter_type_id" => 2
+            ],
+            [
+                "name" => "Agendado",
+                "parameter_type_id" => 2
+            ],
+            [
+                "name" => "Confirmado",
+                "parameter_type_id" => 2
+            ],
+            [
+                "name" => "Cancelada",
+                "parameter_type_id" => 2
             ]
 
         ];

@@ -25,7 +25,7 @@ class Procedure extends Model
     protected $with = array('speciality_service');
 
     public function speciality_service(){
-        return $this->belongsTo(SpecialityService::class);
+        return $this->belongsTo(SpecialityService::class, 'speciality_id');
     }
 
     public function doctor_procedure_quota(){
@@ -43,4 +43,9 @@ class Procedure extends Model
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
     }
+
+    public function DoctorProcedure(){
+        return $this->hasMany(DoctorProcedure::class);
+    }
+
 }

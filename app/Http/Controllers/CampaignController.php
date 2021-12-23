@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Campaign;
+use App\Models\CampaignUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 // use Illuminate\Support\Collection;
@@ -20,7 +21,7 @@ class CampaignController extends Controller
     {
         try{
             // return $this->successResponse(Campaign::orderBy('created_at', 'DESC')->paginate(10));
-            return $this->successResponse(Campaign::all());
+            return $this->successResponse(Campaign::orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
@@ -213,26 +214,26 @@ class CampaignController extends Controller
     public function paginate($per_page)
     {
         try{
-            return $this->successResponse(Campaign::paginate($per_page), $per_page);
+            return $this->successResponse(Campaign::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
 
-    // /**
-    //  * Display a listing of the resource by doctor.
-    //  * @author:  Cesar Cuellar
-    //  * Fecha creación:  2021/12/03
-    //  * @return \Illuminate\Http\Response
-    //  */
-    // public function campaignByUser($doctor)
-    // {
-    //     try{
-    //         // return $this->successResponse(Campaign::where('user_id',$doctor)->get());
-    //     } catch (\Throwable $th) {
-    //         return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
-    //     }
-    // }
+    /**
+     * Display a listing of the resource by user.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/13
+     * @return \Illuminate\Http\Response
+     */
+    public function campaignByUser($user)
+    {
+        try{
+            return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id',$user)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
 }
 
 

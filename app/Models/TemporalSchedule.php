@@ -15,7 +15,10 @@ class TemporalSchedule extends Model
         'end',
         'state',
         'client_id',
-        'procedure_id'   
+        'procedure_id',
+        'consulting_room_id',
+        'speciality_id',
+        'schedule_id'
     ];
 
     protected $hidden= [
@@ -23,6 +26,8 @@ class TemporalSchedule extends Model
         'updated_at',
         'deleted_at'
     ];
+
+    protected $with = array('doctor','client','procedure','speciality_service','consulting_room','schedule');
 
     public function doctor(){
         return $this->belongsTo(Doctor::class);
@@ -35,5 +40,16 @@ class TemporalSchedule extends Model
     public function procedure(){
         return $this->belongsTo(Procedure::class);
     }
- 
+
+    public function speciality_service(){
+        return $this->belongsTo(SpecialityService::class, 'speciality_id');
+    }
+
+    public function consulting_room(){
+        return $this->belongsTo(ConsultingRoom::class);
+    }
+
+    public function schedule(){
+        return $this->belongsTo(Schedule::class);
+    }
 }

@@ -16,8 +16,10 @@ class ParameterTypeSeeder extends Seeder
         [
             [
                 "name" => "Tipo documento"
-            ]
-
+            ],
+            [
+                "name" => "Estado cita"
+            ],
 
         ];
 
