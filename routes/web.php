@@ -31,6 +31,7 @@ Route::put('campaign', 'CampaignController@update')->name('campaign.update');
 Route::delete('campaign/{id}', 'CampaignController@destroy')->name('campaign.destroy');
 Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('campaign.restore');
 Route::get('campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
+Route::get('campaign/paginate/{per_page}/filter/{filter?}', 'CampaignController@paginateFilter')->name('campaign.paginateFilter');
 Route::get('campaign/user/{user}', 'CampaignController@campaignByUser')->name('campaign.campaignByUser');
 
 
@@ -76,6 +77,7 @@ Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
+Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureController@paginateFilter')->name('procedure.paginateFilter');
 
 /**
  * @author:  Cesar Cuellar
@@ -161,6 +163,7 @@ Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')-
 Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
 Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
+Route::get('speciality-service/paginate/{per_page}/filter/{filter?}', 'SpecialityServiceController@paginateFilter')->name('speciality-service.paginateFilter');
 
 
 /**
@@ -176,6 +179,7 @@ Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name(
 Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
 Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@paginate')->name('consulting-room.paginate');
 Route::get('consulting-room/campaign/{campaign}', 'ConsultingRoomController@consultingRoomByCampaign')->name('consulting-room.consultingRoomByCampaign');
+Route::get('consulting-room/paginate/{per_page}/filter/{filter?}', 'ConsultingRoomController@paginateFilter')->name('consulting-room.paginateFilter');
 
 /**
  * @author:  Cesar Cuellar

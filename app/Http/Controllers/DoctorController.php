@@ -52,7 +52,9 @@ class DoctorController extends Controller
             'speciality_id'      => 'required',
             'consulting_room_id' => 'required',
             'preferent'          => 'required',
-            'data'               => 'required'
+            'data.day'           => 'required',
+            'data.start'         => 'required',
+            'data.end'           => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -62,6 +64,21 @@ class DoctorController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
+                $Doctor = Doctor::where([
+                    ['data->day',$request->data['day']],
+                    ['consulting_room_id',$request->consulting_room_id]
+                ])->get();
+                if (sizeof($Doctor)) {
+                    $start  = strtotime($request->data['start']);
+                    $end    = strtotime($request->data['end']);
+                    foreach ($Doctor as $value) {
+                        $register_start = strtotime($value->data['start']);
+                        $register_end   = strtotime($value->data['end']);
+                        if ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end))) {
+                            return ["El horario ".$request->data['start']." - ".$request->data['end']. "en el consultorio #".$request->consulting_room_id." ya se encuentra ocupado" => $value];
+                        }
+                    }
+                }
                 $data = Doctor::create($request->all());
                 $response= $data;
                 return $this->successResponse($response, $request->all());

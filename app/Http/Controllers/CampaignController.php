@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Campaign;
 use App\Models\CampaignUser;
+use App\Models\Doctor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -220,6 +222,7 @@ class CampaignController extends Controller
         }
     }
 
+
     /**
      * Display a listing of the resource by user.
      * @author:  Cesar Cuellar
@@ -230,6 +233,25 @@ class CampaignController extends Controller
     {
         try{
             return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id',$user)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
+     * Display a listing of the resource paginate filter.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/23
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateFilter($per_page, $filter = '')
+    {
+        try{
+            if ($filter == '') {
+                return $this->successResponse(Campaign::orderBy('name', 'asc')->paginate($per_page), $per_page);
+            }else{
+                return $this->successResponse(Campaign::where('name','like','%'.$filter.'%')->orderBy('name', 'asc')->paginate($per_page), $per_page);
+            }
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
