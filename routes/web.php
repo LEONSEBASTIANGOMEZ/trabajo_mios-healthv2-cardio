@@ -77,6 +77,7 @@ Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
+Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureController@paginateFilter')->name('procedure.paginateFilter');
 
 /**
  * @author:  Cesar Cuellar
@@ -178,6 +179,7 @@ Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name(
 Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
 Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@paginate')->name('consulting-room.paginate');
 Route::get('consulting-room/campaign/{campaign}', 'ConsultingRoomController@consultingRoomByCampaign')->name('consulting-room.consultingRoomByCampaign');
+Route::get('consulting-room/paginate/{per_page}/filter/{filter?}', 'ConsultingRoomController@paginateFilter')->name('consulting-room.paginateFilter');
 
 /**
  * @author:  Cesar Cuellar
