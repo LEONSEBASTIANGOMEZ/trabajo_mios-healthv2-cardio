@@ -252,13 +252,6 @@ class CampaignController extends Controller
             }else{
                 return $this->successResponse(Campaign::where('name','like','%'.$filter.'%')->orderBy('name', 'asc')->paginate($per_page), $per_page);
             }
-
-            // return Doctor::where('speciality_id',23)
-            // ->orWhereHas('speciality_service', function ($query) use ($filter) {
-            //     return $query->where('name', '=', $filter);
-            // })->orderBy('id', 'asc')->paginate($per_page);
-
-            // return $this->successResponse(Campaign::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
