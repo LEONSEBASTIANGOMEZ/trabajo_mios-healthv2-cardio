@@ -309,5 +309,4 @@ class DoctorController extends Controller
         }
     }
 
-
 }
