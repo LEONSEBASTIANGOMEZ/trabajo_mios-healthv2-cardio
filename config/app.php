@@ -124,6 +124,26 @@ return [
     'cipher' => 'AES-256-CBC',
 
     /*
+           
+    |--------------------------------------------------------------------------
+
+    | Application notificacion Back
+
+    |--------------------------------------------------------------------------
+
+    |
+
+    | Esta variable hace el apuntamiento al backen de notificacion
+
+    | "hace referencia al metodo de consulta de usuarios"
+
+    |
+
+    */
+
+    'notificationBack' => env('URL_BACKEND_NOTIFICATION', ''),
+
+    /*
     |--------------------------------------------------------------------------
     | Autoloaded Service Providers
     |--------------------------------------------------------------------------

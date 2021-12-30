@@ -6,11 +6,24 @@ use App\Models\TemporalSchedule;
 use App\Models\Doctor;
 use App\Models\Procedure;
 use App\Models\Schedule;
+use App\Models\Client;
+
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Storage;
+
 class TemporalScheduleController extends Controller
 {
+
+    private $NotificationServices;
+
+    public function __construct(NotificationService $notificationServices)
+    {
+        $this->notificationServices = $notificationServices;
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -272,6 +285,7 @@ class TemporalScheduleController extends Controller
         $validator = Validator::make($request->all(), $rules);
 
         try{
+
             if ($validator->fails()){
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
@@ -306,6 +320,30 @@ class TemporalScheduleController extends Controller
                         'schedule_id'  => $Schedule->id
                     ]);
                 }
+
+                /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/
+                $dataClient = Client::find($request->client_id)->data;
+                $procedureId = $request->procedure_id;
+                $temporalScheduleMail = TemporalSchedule::find($temporal_schedule_id);
+                $now = new \DateTime();
+
+                /**Email Notification Begin Code */
+                $to = [];
+                array_push($to,$dataClient['email']);
+                $cc = [];
+                $cco = [];
+                $subject = 'Cita Agendada';
+                $params = '<div><p>Bogotá, '.$now->format('d-m-Y').' </p><br><p>Señor(a)<br><b>'.$dataClient['first_name'].' '.$dataClient['last_name'].'</b><br>Reciba un cordial saludo, la presente con el fin de remitir la preparación para su cita de '.$temporalScheduleMail->procedure->name.' agendado para el día '.$temporalScheduleMail->start.', procedimiento que se efectuara en el '.$temporalScheduleMail->consulting_room->name.' en la direccion '.$temporalScheduleMail->consulting_room->address.'.<br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo<br><br>Gracias por elegirnos.<br>'.$temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
+                $document[] = ['file' => Storage::get($procedureId.'.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
+
+                /**Sms Notification Begin Code*/
+                $bodySms = 'Sr(a) '.$dataClient['first_name'].' '.$dataClient['last_name'].' programo con '.$temporalScheduleMail->consulting_room->campaign->name.' una cita de '.$temporalScheduleMail->procedure->name.' el '.$temporalScheduleMail->start.' en Direccion .Info 5300470, Favor Debe llegar 20 minutos de anticipación';
+                $toSms = $dataClient['mobile1'];
+
+
+                $this->notificationServices->sendEmail($params,$subject,$to,$cc,$cco,$document);
+                //$this->notificationServices->sendSms($toSms, $bodySms);
+
                 //return "Se agendo la cita exitosamente";
                 return array(
                     'message' => "Se agendo la cita exitosamente",
