@@ -161,6 +161,8 @@ Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')-
 Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
 Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
+Route::get('speciality-service/doctor/{doctor}', 'SpecialityServiceController@specialityByDoctor')->name('speciality-service.specialityByDoctor');
+
 
 
 /**
@@ -245,7 +247,7 @@ Route::get('schedule/cancel/{id}', 'ScheduleController@cancel')->name('schedule.
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
 Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');
 Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->name('schedule.scheduleByDoctor');
-Route::get('schedule/client/paginate/{per_page}/{campaign}/{client}', 'ScheduleController@paginateScheduleByclientAndCampaign')->name('schedule.paginateScheduleByclientAndCampaign');
+Route::get('schedule/client/paginate/{per_page}/{campaign}/{doctor}/{client}', 'ScheduleController@paginateScheduleByclientAndCampaign')->name('schedule.paginateScheduleByclientAndCampaign');
 
 
 
