@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Schedule;
 use App\Models\Doctor;
 use App\Models\Procedure;
+use App\Models\SpecialityService;
 use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -420,5 +421,32 @@ class ScheduleController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource paginate by client.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/21
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateScheduleByclientAndCampaign($per_page,$campaign,$client)
+    {
+        try{
+            if ($client!=null){
+                $speciality_service = SpecialityService::where('campaign_id',$campaign);
+                //return $this->successResponse(Doctor::where('speciality_id',$Procedure->speciality_id)->get());
+                return $this->successResponse(Schedule::where([['client_id',$client],['speciality_id.campaign.id',$campaign]])->paginate($per_page), $per_page);
+            }
+            else{
+                $speciality = SpecialityService::where('campaign_id',$campaign)->first();
+                return $this->successResponse(Schedule::where([['speciality_id',$speciality->id]])->paginate($per_page), $per_page);
+            }
+
+            
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+
 
 }

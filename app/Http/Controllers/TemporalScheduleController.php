@@ -172,7 +172,11 @@ class TemporalScheduleController extends Controller
                         }
                         $start_date = strtotime($start_date."+ 1 days");
                     }
-                    return "Registros insertados exitosamente";
+                    //return "Registros insertados exitosamente";
+                    return array(
+                        'message' => "Registros insertados exitosamente",
+                        'status => 200'
+                        );                      
                 }
             }
         } catch (\Throwable $th) {

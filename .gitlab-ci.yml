@@ -1,0 +1,14 @@
+stages:
+    -  develop
+deploy:
+    only:
+        - develop
+        - merge request
+        
+    stage: develop
+    script:
+        - cd /var/www/html/mios-healthv2
+        - git pull
+
+    tags:
+        - health-back-develop
