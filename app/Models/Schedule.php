@@ -19,7 +19,9 @@ class Schedule extends Model
         'procedure_id',
         'consulting_room_id',
         'speciality_id',
-        'sender'
+        'sender',
+        'date_client',
+        'first_date'
     ];
 
     protected $hidden= [

@@ -64,39 +64,35 @@ class NotificationService
 
     public function enviarSMS( String $telefono, String $mensaje){
         
-        $mensaje = $mensaje;
         $phone = '57'.$telefono;
-        
+
+
         \Log::info($phone);
 
-        $curl = curl_init();
-        
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => "https://ejj6rq.api.infobip.com/sms/2/text/advanced",
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => "",
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => "POST",
-            CURLOPT_POSTFIELDS =>"{\"messages\":[{\"from\":\"890703\",\"destinations\":[{\"to\":\".$phone.\"}],\"text\":\"$mensaje\",\"deliveryTimeWindow\":{\"from\":{\"hour\":6,\"minute\":0},\"to\":{\"hour\":23,\"minute\":30},\"days\":[\"MONDAY\",\"TUESDAY\",\"WEDNESDAY\",\"THURSDAY\",\"FRIDAY\",\"SATURDAY\",\"SUNDAY\"]}}],\"bulkId\":\"BULK-ID-123-xyz\",\"tracking\":{\"track\":\"SMS\",\"type\":\"MY_CAMPAIGN\"}}",
-            CURLOPT_HTTPHEADER => array(
-                "Authorization: App 8a5190c537e0cd2a46c7acc05e046447-cf0af015-4817-4b45-91ca-03526a7691d1",
-                "Content-Type: application/json",
-                "Accept: application/json"
-            ),
-        ));
-        
-        $response = curl_exec($curl);
-        
-        curl_close($curl);
-        // echo $response;
-        
-        \Log::info('sms');
-        \Log::info($response);
+        $post['to'] = array($telefono);
+        $post['text'] = $mensaje;
+        $post['from'] = "Montechelo";
+        #$post['dlr-url'] = "http://mi.server.com/notifica.php?idenvio=7584&remitente=%p&tel=%P&estado=%d";
+        $user ="Montechelo";
+        $password ="XLzu88@!";
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, "https://omni-sms.montechelo.com.co/Api/rest/message");
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($post));
+        curl_setopt($ch, CURLOPT_HTTPHEADER,
+        array(
+        "Accept: application/json",
+        "Authorization: Basic ".base64_encode($user.":".$password)));
+        $result = curl_exec ($ch);
 
-        return $response;
+        \Log::info($user);
+        \Log::info($password);
+        \Log::info(base64_encode($user.":".$password));
+        \Log::info($result);
+
+        return $result;
+
     }
 
 }

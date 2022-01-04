@@ -279,7 +279,9 @@ class TemporalScheduleController extends Controller
         $rules= [
             'temporal_schedule_id' => 'required',
             'client_id'            => 'required',
-            'procedure_id'         => 'required'
+            'procedure_id'         => 'required',
+            'remitente'            => 'required',
+            'date_client'          => 'required|date'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -307,7 +309,10 @@ class TemporalScheduleController extends Controller
                     'client_id'          => $request->client_id,
                     'procedure_id'       => $request->procedure_id,
                     'speciality_id'      => $TemporalSchedule->speciality_id,
-                    'consulting_room_id' => $TemporalSchedule->consulting_room_id
+                    'consulting_room_id' => $TemporalSchedule->consulting_room_id,
+                    'sender'             => $request->remitente,
+                    'date_client'        => date('Y-m-d H:i:s', strtotime("$request->date_client")),
+                    'first_date'         => date('Y-m-d H:i:s')
                 ]);
 
                 for ($i=0; $i < ($duration/5); $i++) {
@@ -343,6 +348,7 @@ class TemporalScheduleController extends Controller
 
                 $this->notificationServices->sendEmail($params,$subject,$to,$cc,$cco,$document);
                 //$this->notificationServices->sendSms($toSms, $bodySms);
+                $this->notificationServices->enviarSMS($toSms, $bodySms);
 
                 //return "Se agendo la cita exitosamente";
                 return array(
