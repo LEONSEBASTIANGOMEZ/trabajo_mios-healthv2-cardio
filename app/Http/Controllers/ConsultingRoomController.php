@@ -235,4 +235,27 @@ class ConsultingRoomController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource paginate filter.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/27
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateFilter($per_page, $filter = '')
+    {
+        try{
+            if ($filter == '') {
+                return $this->successResponse(ConsultingRoom::orderBy('name', 'asc')->paginate($per_page), $per_page);
+            }else{
+                return $this->successResponse(ConsultingRoom::where('name','like','%'.$filter.'%')
+                ->orWhereHas('campaign', function ($query) use ($filter) {
+                    return $query->where('name','like','%'.$filter.'%');
+                })
+                ->orderBy('name', 'asc')->paginate($per_page), $per_page);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
 }
