@@ -18,7 +18,8 @@ class Schedule extends Model
         'client_id',
         'procedure_id',
         'consulting_room_id',
-        'speciality_id'
+        'speciality_id',
+        'sender'
     ];
 
     protected $hidden= [
@@ -41,7 +42,6 @@ class Schedule extends Model
         return $this->belongsTo(Procedure::class);
     }
 
-
     public function speciality_service(){
         return $this->belongsTo(SpecialityService::class, 'speciality_id');
     }
@@ -52,5 +52,9 @@ class Schedule extends Model
 
     public function schedule(){
         return $this->hasMany(Schedule::class);
+    }
+
+    public function doctorSender(){
+        return $this->belongsTo(Doctor::class, 'sender');
     }
 }
