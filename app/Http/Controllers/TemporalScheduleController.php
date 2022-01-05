@@ -343,13 +343,13 @@ class TemporalScheduleController extends Controller
 
                 /**Sms Notification Begin Code*/
                 $bodySms = 'Sr(a) '.$dataClient['first_name'].' '.$dataClient['last_name'].' programo con '.$temporalScheduleMail->consulting_room->campaign->name.' una cita de '.$temporalScheduleMail->procedure->name.' el '.$temporalScheduleMail->start.' en Direccion .Info 5300470, Favor Debe llegar 20 minutos de anticipación';
-                $toSms = $dataClient['mobile1'];
-
+                $toSms = [];
+                array_push($toSms, $dataClient['mobile1']);
+                array_push($toSms, $dataClient['mobile2']);
 
                 $this->notificationServices->sendEmail($params,$subject,$to,$cc,$cco,$document);
-                //$this->notificationServices->sendSms($toSms, $bodySms);
-                $this->notificationServices->enviarSMS($toSms, $bodySms);
-
+                $this->notificationServices->sendSms($toSms, $bodySms, 2);
+                
                 //return "Se agendo la cita exitosamente";
                 return array(
                     'message' => "Se agendo la cita exitosamente",
