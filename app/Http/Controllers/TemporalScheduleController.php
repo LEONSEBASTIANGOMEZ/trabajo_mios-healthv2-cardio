@@ -7,6 +7,7 @@ use App\Models\Doctor;
 use App\Models\Procedure;
 use App\Models\Schedule;
 use App\Models\Client;
+use App\Models\History;
 
 use DateTime;
 use Illuminate\Http\Request;
@@ -279,9 +280,7 @@ class TemporalScheduleController extends Controller
         $rules= [
             'temporal_schedule_id' => 'required',
             'client_id'            => 'required',
-            'procedure_id'         => 'required',
-            'remitente'            => 'required',
-            'date_client'          => 'required|date'
+            'procedure_id'         => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -311,8 +310,18 @@ class TemporalScheduleController extends Controller
                     'speciality_id'      => $TemporalSchedule->speciality_id,
                     'consulting_room_id' => $TemporalSchedule->consulting_room_id,
                     'sender'             => $request->remitente,
-                    'date_client'        => date('Y-m-d H:i:s', strtotime("$request->date_client")),
+                    'date_client'        => $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")): null,
                     'first_date'         => date('Y-m-d H:i:s')
+                ]);
+
+                $History = History::create([
+                    'client_id'          => $request->client_id,
+                    'procedure_id'       => $request->procedure_id,
+                    'doctor_id'          => $TemporalSchedule->doctor_id,
+                    'action'             => '15',
+                    'data'               => $Schedule,
+                    'tipifications_id'   => $request->motivo,
+                    'schedules_id'       => $Schedule->id,
                 ]);
 
                 for ($i=0; $i < ($duration/5); $i++) {

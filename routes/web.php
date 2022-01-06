@@ -96,19 +96,6 @@ Route::get('doctor/user/{user}', 'DoctorController@doctorByUser')->name('doctor.
 Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
 Route::get('doctor/speciality/{speciality}', 'DoctorController@doctorBySpeciality')->name('doctor.doctorBySpeciality');
 
-// /**
-//  * @author:  Cesar Cuellar
-//  * Fecha creación:  2021/11/24
-//  * Servicios CRUD Tipification
-//  */
-// Route::get('tipification', 'TipificationController@index')->name('tipification.index');
-// Route::post('tipification', 'TipificationController@store')->name('tipification.store');
-// Route::get('tipification/{id}', 'TipificationController@show')->name('tipification.show');
-// Route::put('tipification', 'TipificationController@update')->name('tipification.update');
-// Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
-// Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
-
-
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/26
@@ -260,3 +247,15 @@ Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agenda
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');
 Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
 
+ /**
+  * @author:  Cesar Cuellar
+  * Fecha creación:  2021/11/24
+  * Servicios CRUD Tipification
+  */
+Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
+// Route::get('tipification', 'TipificationController@index')->name('tipification.index');
+// Route::post('tipification', 'TipificationController@store')->name('tipification.store');
+// Route::get('tipification/{id}', 'TipificationController@show')->name('tipification.show');
+// Route::put('tipification', 'TipificationController@update')->name('tipification.update');
+// Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
+// Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
