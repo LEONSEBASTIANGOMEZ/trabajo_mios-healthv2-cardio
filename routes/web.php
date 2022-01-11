@@ -96,19 +96,6 @@ Route::get('doctor/user/{user}', 'DoctorController@doctorByUser')->name('doctor.
 Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
 Route::get('doctor/speciality/{speciality}', 'DoctorController@doctorBySpeciality')->name('doctor.doctorBySpeciality');
 
-// /**
-//  * @author:  Cesar Cuellar
-//  * Fecha creación:  2021/11/24
-//  * Servicios CRUD Tipification
-//  */
-// Route::get('tipification', 'TipificationController@index')->name('tipification.index');
-// Route::post('tipification', 'TipificationController@store')->name('tipification.store');
-// Route::get('tipification/{id}', 'TipificationController@show')->name('tipification.show');
-// Route::put('tipification', 'TipificationController@update')->name('tipification.update');
-// Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
-// Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
-
-
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/26
@@ -163,6 +150,7 @@ Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')-
 Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
 Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
+Route::get('speciality-service/doctor/{doctor}', 'SpecialityServiceController@specialityByDoctor')->name('speciality-service.specialityByDoctor');
 Route::get('speciality-service/paginate/{per_page}/filter/{filter?}', 'SpecialityServiceController@paginateFilter')->name('speciality-service.paginateFilter');
 
 
@@ -245,11 +233,11 @@ Route::post('schedule/agendamiento', 'ScheduleController@agendamiento')->name('s
 Route::get('schedule/client/{client}', 'ScheduleController@scheduleByclient')->name('schedule.scheduleByclient');
 Route::get('schedule/paginate/{per_page}/client/{client}', 'ScheduleController@paginateScheduleByclient')->name('schedule.paginateScheduleByclient');
 Route::get('schedule/confirmation/{id}', 'ScheduleController@confirmation')->name('schedule.confirmation');
-Route::get('schedule/cancel/{id}', 'ScheduleController@cancel')->name('schedule.cancel');
+Route::get('schedule/cancel/{id}/{tipify}', 'ScheduleController@cancel')->name('schedule.cancel');
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
 Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');
 Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->name('schedule.scheduleByDoctor');
-Route::get('schedule/client/paginate/{per_page}/{campaign}/{client}', 'ScheduleController@paginateScheduleByclientAndCampaign')->name('schedule.paginateScheduleByclientAndCampaign');
+Route::get('schedule/client/paginate/{per_page}/{campaign}/{doctor}/{client}', 'ScheduleController@paginateScheduleByclientAndCampaign')->name('schedule.paginateScheduleByclientAndCampaign');
 
 
 
@@ -259,3 +247,15 @@ Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agenda
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');
 Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
 
+ /**
+  * @author:  Cesar Cuellar
+  * Fecha creación:  2021/11/24
+  * Servicios CRUD Tipification
+  */
+Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
+// Route::get('tipification', 'TipificationController@index')->name('tipification.index');
+// Route::post('tipification', 'TipificationController@store')->name('tipification.store');
+// Route::get('tipification/{id}', 'TipificationController@show')->name('tipification.show');
+// Route::put('tipification', 'TipificationController@update')->name('tipification.update');
+// Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
+// Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');

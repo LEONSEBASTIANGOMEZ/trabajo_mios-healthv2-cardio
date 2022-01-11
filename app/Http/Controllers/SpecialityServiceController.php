@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Models\Doctor;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -239,7 +240,23 @@ class SpecialityServiceController extends Controller
     }
 
     /**
-     * Display a listing of the resource paginate filter.
+     * Display a listing of the resource by campaign.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/02
+     * @return \Illuminate\Http\Response
+     */
+    public function specialityByDoctor($doctor)
+    {
+        try{
+    
+            return $this->successResponse(Doctor::select('speciality_id')->where('user_id',$doctor)->distinct()->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+    
+    /**Display a listing of the resource paginate filter.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/27
      * @return \Illuminate\Http\Response

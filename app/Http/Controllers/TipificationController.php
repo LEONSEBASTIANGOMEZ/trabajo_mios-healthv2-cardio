@@ -88,6 +88,28 @@ class TipificationController extends Controller
     }
 
     /**
+     * Display the specified resource.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/24
+     * @param  \App\Models\Tipification  $Tipification
+     * @return \Illuminate\Http\Response
+     */
+    public function tipificationByAction($action)
+    {
+        try{
+            if (Tipification::where('action',$action)){
+                $response= Tipification::where('action',$action)->get();
+                return $this->successResponse($response);
+            }
+            else{
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+        }
+    }
+
+    /**
      * Show the form for editing the specified resource.
      *
      * @param  \App\Models\Tipification  $Tipification

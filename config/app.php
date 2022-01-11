@@ -124,6 +124,49 @@ return [
     'cipher' => 'AES-256-CBC',
 
     /*
+           
+    |--------------------------------------------------------------------------
+
+    | Application notificacion Back
+
+    |--------------------------------------------------------------------------
+
+    |
+
+    | Esta variable hace el apuntamiento al backen de notificacion
+
+    | "hace referencia al metodo de consulta de usuarios"
+
+    |
+
+    */
+
+    'notificationBack' => env('URL_BACKEND_NOTIFICATION', ''),
+
+
+    /*
+           
+    |--------------------------------------------------------------------------
+
+    | Application nomina Back
+
+    |--------------------------------------------------------------------------
+
+    |
+
+    | Esta variable hace el apuntamiento al backen de nomina
+
+    | "hace referencia al metodo de consulta de dias habiles y no habiles"
+
+    |
+
+    */
+
+    'nominaBack' => env('URL_BACKEND_NOMINA', ''),
+
+    
+
+    /*
     |--------------------------------------------------------------------------
     | Autoloaded Service Providers
     |--------------------------------------------------------------------------

@@ -10,11 +10,13 @@ class Tipification extends Model
     use SoftDeletes;
     protected $fillable = [
         'name',
-        'template_id'
+        'action',
     ];
 
-
-
     protected $hidden = ['created_at','updated_at','deleted_at'];
+
+    public function action(){
+        return $this->belongsTo(Parameter::class, 'action');
+    }
 
 }

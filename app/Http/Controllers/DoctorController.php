@@ -51,10 +51,7 @@ class DoctorController extends Controller
             'user_id'            => 'required',
             'speciality_id'      => 'required',
             'consulting_room_id' => 'required',
-            'preferent'          => 'required',
-            'data.day'           => 'required',
-            'data.start'         => 'required',
-            'data.end'           => 'required'
+            'data'               => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Schedule;
 use App\Models\Doctor;
+use App\Models\History;
 use App\Models\Procedure;
 use App\Models\SpecialityService;
 use App\Models\TemporalSchedule;
@@ -264,8 +265,18 @@ class ScheduleController extends Controller
     public function confirmation($id)
     {
         try{
+            $ScheduleHistory = Schedule::find($id);
             $Schedule = Schedule::where('id',$id)->update(['state' => 13]);
             $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 13]);
+            
+            $History = History::create([
+                'client_id'          => $ScheduleHistory->client_id,
+                'procedure_id'       => $ScheduleHistory->procedure_id,
+                'doctor_id'          => $ScheduleHistory->doctor_id,
+                'data'               => $ScheduleHistory,
+                'tipifications_id'   => 17,
+                'schedules_id'       => $ScheduleHistory->id,
+            ]);
 
             return array(
                 'message' => "Confirmacion exitosa",
@@ -282,11 +293,22 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function cancel($id)
+    public function cancel($id, $tipify)
     {
         try{
             $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11]);
+            $ScheduleHistory  = Schedule::find($id);
             $Schedule         = Schedule::where('id', $id)->delete();
+           
+            $History = History::create([
+                'client_id'          => $ScheduleHistory->client_id,
+                'procedure_id'       => $ScheduleHistory->procedure_id,
+                'doctor_id'          => $ScheduleHistory->doctor_id,
+                'data'               => $ScheduleHistory,
+                'tipifications_id'   => $tipify,
+                'schedules_id'       => $ScheduleHistory->id,
+            ]);
+
             return array(
                 'message' => "Cancelacion exitosa",
                 'status => 200'
@@ -423,30 +445,87 @@ class ScheduleController extends Controller
     }
 
     /**
-     * Display a listing of the resource paginate by client.
-     * @author:  Cesar Cuellar
-     * Fecha creación:  2021/12/21
+     * Display a listing of the schedule paginate by campaign,doctor and client.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2021/12/29
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclientAndCampaign($per_page,$campaign,$client)
+    public function paginateScheduleByclientAndCampaign($per_page,$campaign,$doctor,$client)
     {
         try{
-            if ($client!=null){
-                $speciality_service = SpecialityService::where('campaign_id',$campaign);
-                //return $this->successResponse(Doctor::where('speciality_id',$Procedure->speciality_id)->get());
-                return $this->successResponse(Schedule::where([['client_id',$client],['speciality_id.campaign.id',$campaign]])->paginate($per_page), $per_page);
+            if($campaign=='null'){
+                $specialities = SpecialityService::get();
             }
             else{
-                $speciality = SpecialityService::where('campaign_id',$campaign)->first();
-                return $this->successResponse(Schedule::where([['speciality_id',$speciality->id]])->paginate($per_page), $per_page);
+                $specialities = SpecialityService::where('campaign_id',$campaign)->get();                
             }
 
-            
+
+            $speciality_ids = [];
+            foreach ($specialities as $key => $value) {
+                $speciality_ids[]=$value->id;
+            }       
+            $doctors = Doctor::where('user_id',$doctor)->get();
+            $doctor_ids = [];
+            foreach ($doctors as $key => $value) {
+                $doctor_ids[]=$value->id;
+            }       
+
+            $datos=array();
+            switch ($campaign){
+                case ("null"):
+
+                        if($doctor=='null'){
+                            return array(
+                                'message' => "La campaña es obligatoria",
+                                'status => 201'
+                                );                            
+                   
+                        }
+                        else{
+                            if($client=='null'){
+                              
+                                $datos= Schedule::whereIn('speciality_id',$speciality_ids)->paginate($per_page);                                
+                                //$datos= Schedule::whereIn('doctor_id',$doctor_ids)
+                                //->paginate($per_page);
+                            }
+                            else{
+
+                                $datos= Schedule::whereIn('speciality_id',$speciality_ids)->paginate($per_page);    
+                                /*$datos= Schedule::where('client_id',$client)
+                                ->whereIn('doctor_id',$doctor_ids)
+                                ->paginate($per_page);*/
+                            }
+                        }                    
+    
+                default:
+                    if($doctor=='null'){
+                        if($client=='null'){
+                            $datos= Schedule::whereIn('speciality_id',$speciality_ids)->paginate($per_page);
+                        }
+                        else{
+                            $datos= Schedule::where('client_id',$client)->whereIn('speciality_id',$speciality_ids)->paginate($per_page);
+                        }                     
+                    }
+                    else{
+                        if($client=='null'){
+                            $datos= Schedule::whereIn('speciality_id',$speciality_ids)
+                            ->whereIn('doctor_id',$doctor_ids)
+                            ->paginate($per_page);
+                        }
+                        else{
+                            $datos= Schedule::where('client_id',$client)
+                            ->whereIn('speciality_id',$speciality_ids)
+                            ->whereIn('doctor_id',$doctor_ids)
+                            ->paginate($per_page);
+                        }
+                    }                    
+            }
+            return $this->successResponse($datos);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
 
-
-
 }
+
