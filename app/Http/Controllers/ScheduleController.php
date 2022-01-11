@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Schedule;
 use App\Models\Doctor;
+use App\Models\History;
 use App\Models\Procedure;
 use App\Models\SpecialityService;
 use App\Models\TemporalSchedule;
@@ -264,8 +265,18 @@ class ScheduleController extends Controller
     public function confirmation($id)
     {
         try{
+            $ScheduleHistory = Schedule::find($id);
             $Schedule = Schedule::where('id',$id)->update(['state' => 13]);
             $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 13]);
+            
+            $History = History::create([
+                'client_id'          => $ScheduleHistory->client_id,
+                'procedure_id'       => $ScheduleHistory->procedure_id,
+                'doctor_id'          => $ScheduleHistory->doctor_id,
+                'data'               => $ScheduleHistory,
+                'tipifications_id'   => 17,
+                'schedules_id'       => $ScheduleHistory->id,
+            ]);
 
             return array(
                 'message' => "Confirmacion exitosa",
@@ -282,11 +293,22 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function cancel($id)
+    public function cancel($id, $tipify)
     {
         try{
             $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11]);
+            $ScheduleHistory  = Schedule::find($id);
             $Schedule         = Schedule::where('id', $id)->delete();
+           
+            $History = History::create([
+                'client_id'          => $ScheduleHistory->client_id,
+                'procedure_id'       => $ScheduleHistory->procedure_id,
+                'doctor_id'          => $ScheduleHistory->doctor_id,
+                'data'               => $ScheduleHistory,
+                'tipifications_id'   => $tipify,
+                'schedules_id'       => $ScheduleHistory->id,
+            ]);
+
             return array(
                 'message' => "Cancelacion exitosa",
                 'status => 200'

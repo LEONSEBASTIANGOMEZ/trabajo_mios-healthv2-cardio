@@ -13,16 +13,21 @@ use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Services\NotificationService;
+use App\Services\NominaService;
+
 use Illuminate\Support\Facades\Storage;
 
 class TemporalScheduleController extends Controller
 {
 
-    private $NotificationServices;
+    private $notificationServices;
+    private $nominaServices;
 
-    public function __construct(NotificationService $notificationServices)
+    public function __construct(NotificationService $notificationServices, NominaService $nominaServices)
     {
         $this->notificationServices = $notificationServices;
+        $this->nominaServices = $nominaServices;
+
     }
 
     /**
@@ -144,6 +149,9 @@ class TemporalScheduleController extends Controller
                 if ($start_date > $end_date) {
                     return $this->errorResponse('La fecha de inicio no puede ser mayor que la fecha final', 400);
                 }else{
+
+                    $getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
+
                     $campaign_id = $request->campaign_id;
                     while ($start_date <= $end_date) {
                         $start_date = date("Y-m-d",$start_date);
@@ -152,37 +160,29 @@ class TemporalScheduleController extends Controller
                         ->join('consulting_rooms', function ($join) use ($campaign_id) {
                             $join->on('doctors.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
                         })->select('*','doctors.id')->get();
-                        // return $Doctor;
-
                         foreach ($Doctor as $value) {
                             $start     = date("H:i", strtotime($value->data['start']));
                             $start     = strtotime($start);
                             $end       = date("H:i", strtotime($value->data['end']));
                             $end       = strtotime($end);
-                            $registros = array();
                             while ($start < $end) {
                                 $start      = date("H:i",$start);
                                 $start_time = $start;
                                 $start      = strtotime($start."+ 5 minute");
                                 $end_time   = date("H:i",$start);
-                                $registros[] =  [
-                                    "doctor_id"           => $value->id
-                                    ,"state"              => 11
-                                    ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
-                                    ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
-                                    ,"speciality_id"      => $value->speciality_id
-                                    ,"consulting_room_id" => $value->consulting_room_id
-                                ];
-                                TemporalSchedule::create([
-                                    "doctor_id"           => $value->id
-                                    ,"state"              => 11
-                                    ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
-                                    ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
-                                    ,"speciality_id"      => $value->speciality_id
-                                    ,"consulting_room_id" => $value->consulting_room_id
-                                ]);
+                                
+                                if( in_array($start_date, $getHabilityDays['habilityDates']) ){
+                                   
+                                    TemporalSchedule::create([
+                                        "doctor_id"           => $value->id
+                                        ,"state"              => 11
+                                        ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
+                                        ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
+                                        ,"speciality_id"      => $value->speciality_id
+                                        ,"consulting_room_id" => $value->consulting_room_id
+                                    ]);
+                                }
                             }
-                            // return $registros;
                         }
                         $start_date = strtotime($start_date."+ 1 days");
                     }
@@ -318,7 +318,6 @@ class TemporalScheduleController extends Controller
                     'client_id'          => $request->client_id,
                     'procedure_id'       => $request->procedure_id,
                     'doctor_id'          => $TemporalSchedule->doctor_id,
-                    'action'             => '15',
                     'data'               => $Schedule,
                     'tipifications_id'   => $request->motivo,
                     'schedules_id'       => $Schedule->id,
