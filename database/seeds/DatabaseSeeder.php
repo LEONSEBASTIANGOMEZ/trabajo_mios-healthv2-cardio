@@ -25,6 +25,9 @@ class DatabaseSeeder extends Seeder
         $this->call(ConsultingRoomSeeder::class);  
         $this->call(ParameterTypeSeeder::class);  
         $this->call(ParameterSeeder::class);  
+        $this->call(TipificationSeeder::class);  
+
+
 
         //$this->call(ProcedureSeeder::class);   
 

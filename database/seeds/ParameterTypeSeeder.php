@@ -20,6 +20,9 @@ class ParameterTypeSeeder extends Seeder
             [
                 "name" => "Estado cita"
             ],
+            [
+                "name" => "Acción"
+            ],
 
         ];
 
