@@ -14,8 +14,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Services\NotificationService;
 use App\Services\NominaService;
-
+use Exception;
 use Illuminate\Support\Facades\Storage;
+
+use function GuzzleHttp\Promise\exception_for;
 
 class TemporalScheduleController extends Controller
 {
@@ -170,9 +172,9 @@ class TemporalScheduleController extends Controller
                                 $start_time = $start;
                                 $start      = strtotime($start."+ 5 minute");
                                 $end_time   = date("H:i",$start);
-                                
+
                                 if( in_array($start_date, $getHabilityDays['habilityDates']) ){
-                                   
+
                                     TemporalSchedule::create([
                                         "doctor_id"           => $value->id
                                         ,"state"              => 11
@@ -190,7 +192,7 @@ class TemporalScheduleController extends Controller
                     return array(
                         'message' => "Registros insertados exitosamente",
                         'status => 200'
-                        );                      
+                        );
                 }
             }
         } catch (\Throwable $th) {
@@ -347,7 +349,12 @@ class TemporalScheduleController extends Controller
                 $cco = [];
                 $subject = 'Cita Agendada';
                 $params = '<div><p>Bogotá, '.$now->format('d-m-Y').' </p><br><p>Señor(a)<br><b>'.$dataClient['first_name'].' '.$dataClient['last_name'].'</b><br>Reciba un cordial saludo, la presente con el fin de remitir la preparación para su cita de '.$temporalScheduleMail->procedure->name.' agendado para el día '.$temporalScheduleMail->start.', procedimiento que se efectuara en el '.$temporalScheduleMail->consulting_room->name.' en la direccion '.$temporalScheduleMail->consulting_room->address.'.<br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo<br><br>Gracias por elegirnos.<br>'.$temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
-                $document[] = ['file' => Storage::get($procedureId.'.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
+
+                try {
+                    $document[] = ['file' => Storage::get($procedureId.'.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
+                } catch(Exception $e){
+                    $document[] = [];
+                }
 
                 /**Sms Notification Begin Code*/
                 $bodySms = 'Sr(a) '.$dataClient['first_name'].' '.$dataClient['last_name'].' programo con '.$temporalScheduleMail->consulting_room->campaign->name.' una cita de '.$temporalScheduleMail->procedure->name.' el '.$temporalScheduleMail->start.' en Direccion .Info 5300470, Favor Debe llegar 20 minutos de anticipación';
@@ -357,7 +364,7 @@ class TemporalScheduleController extends Controller
 
                 $this->notificationServices->sendEmail($params,$subject,$to,$cc,$cco,$document);
                 $this->notificationServices->sendSms($toSms, $bodySms, 2);
-                
+
                 //return "Se agendo la cita exitosamente";
                 return array(
                     'message' => "Se agendo la cita exitosamente",
