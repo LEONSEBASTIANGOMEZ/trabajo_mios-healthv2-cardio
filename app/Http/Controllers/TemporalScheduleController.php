@@ -8,6 +8,8 @@ use App\Models\Procedure;
 use App\Models\Schedule;
 use App\Models\Client;
 use App\Models\History;
+use App\Models\Campaign;
+
 
 use DateTime;
 use Illuminate\Http\Request;
@@ -124,6 +126,40 @@ class TemporalScheduleController extends Controller
     }
 
     /**
+     * Display the specified resource.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2022/01/17
+     * @param  \App\Models\Campaign  $campaign
+     * @return \Illuminate\Http\Response
+     */
+    public function maxDateAgendamiento($campaign)
+    {
+        //
+        try{
+            if (Campaign::find($campaign)){
+                date_default_timezone_set("America/Bogota");
+                $maxDate= strtotime(TemporalSchedule::max('start'));
+                $fechaActual = strtotime(date('Y-m-d'));
+
+                if ($maxDate>$fechaActual){
+                    return $this->successResponse(date('Y-m-d', $maxDate));
+                }
+                else{
+                    return $this->successResponse(date('Y-m-d'));
+                }
+
+            }
+            else{
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+        }
+    }
+
+
+
+    /**
      * Display a listing of the resource
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/14
@@ -145,54 +181,68 @@ class TemporalScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
+                
+                $maxDate= strtotime(TemporalSchedule::max('start'));
+                $fechaActual = strtotime(date('Y-m-d'));
+                if ($maxDate<$fechaActual){
+                    $maxDate= $fechaActual;
+                }
+
                 date_default_timezone_set("America/Bogota");
                 $start_date = strtotime($request->start_date);
                 $end_date   = strtotime($request->end_date);
                 if ($start_date > $end_date) {
                     return $this->errorResponse('La fecha de inicio no puede ser mayor que la fecha final', 400);
                 }else{
+                    if ($start_date<$maxDate){
+                        return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la última fecha programada', 400);
+                    }
+                    else{
+                        $getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
 
-                    $getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
-
-                    $campaign_id = $request->campaign_id;
-                    while ($start_date <= $end_date) {
-                        $start_date = date("Y-m-d",$start_date);
-                        $start_day  = date("N", strtotime($start_date));
-                        $Doctor     = Doctor::where('data->day',$start_day)
-                        ->join('consulting_rooms', function ($join) use ($campaign_id) {
-                            $join->on('doctors.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
-                        })->select('*','doctors.id')->get();
-                        foreach ($Doctor as $value) {
-                            $start     = date("H:i", strtotime($value->data['start']));
-                            $start     = strtotime($start);
-                            $end       = date("H:i", strtotime($value->data['end']));
-                            $end       = strtotime($end);
-                            while ($start < $end) {
-                                $start      = date("H:i",$start);
-                                $start_time = $start;
-                                $start      = strtotime($start."+ 5 minute");
-                                $end_time   = date("H:i",$start);
-
-                                if( in_array($start_date, $getHabilityDays['habilityDates']) ){
-
-                                    TemporalSchedule::create([
-                                        "doctor_id"           => $value->id
-                                        ,"state"              => 11
-                                        ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
-                                        ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
-                                        ,"speciality_id"      => $value->speciality_id
-                                        ,"consulting_room_id" => $value->consulting_room_id
-                                    ]);
+                        $campaign_id = $request->campaign_id;
+                        while ($start_date <= $end_date) {
+                            $start_date = date("Y-m-d",$start_date);
+                            $start_day  = date("N", strtotime($start_date));
+                            $Doctor     = Doctor::where('data->day',$start_day)
+                            ->join('consulting_rooms', function ($join) use ($campaign_id) {
+                                $join->on('doctors.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
+                            })->select('*','doctors.id')->get();
+                            foreach ($Doctor as $value) {
+                                $start     = date("H:i", strtotime($value->data['start']));
+                                $start     = strtotime($start);
+                                $end       = date("H:i", strtotime($value->data['end']));
+                                $end       = strtotime($end);
+                                while ($start < $end) {
+                                    $start      = date("H:i",$start);
+                                    $start_time = $start;
+                                    $start      = strtotime($start."+ 5 minute");
+                                    $end_time   = date("H:i",$start);
+    
+                                    if( in_array($start_date, $getHabilityDays['habilityDates']) ){
+    
+                                        TemporalSchedule::create([
+                                            "doctor_id"           => $value->id
+                                            ,"state"              => 11
+                                            ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
+                                            ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
+                                            ,"speciality_id"      => $value->speciality_id
+                                            ,"consulting_room_id" => $value->consulting_room_id
+                                        ]);
+                                    }
                                 }
                             }
+                            $start_date = strtotime($start_date."+ 1 days");
                         }
-                        $start_date = strtotime($start_date."+ 1 days");
+                        //return "Registros insertados exitosamente";
+                        return array(
+                            'message' => "Registros insertados exitosamente",
+                            'status => 200'
+                            );
                     }
-                    //return "Registros insertados exitosamente";
-                    return array(
-                        'message' => "Registros insertados exitosamente",
-                        'status => 200'
-                        );
+
+
+
                 }
             }
         } catch (\Throwable $th) {

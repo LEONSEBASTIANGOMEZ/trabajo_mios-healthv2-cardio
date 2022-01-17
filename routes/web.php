@@ -241,11 +241,13 @@ Route::get('schedule/client/paginate/{per_page}/{campaign}/{doctor}/{client}', '
 
 
 
-Route::get('temporal-schedule', 'TemporalScheduleController@index')->name('schedule.index');
-Route::get('temporal-schedule/{id}', 'TemporalScheduleController@show')->name('schedule.show');
+Route::get('temporal-schedule', 'TemporalScheduleController@index')->name('temporal-schedule.index');
+Route::get('temporal-schedule/{id}', 'TemporalScheduleController@show')->name('temporal-schedule.show');
 Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agendamiento')->name('temporal-schedule.agendamiento');
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');
 Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
+Route::get('temporal-schedule/maxAgendamiento/{campaign}', 'TemporalScheduleController@maxDateAgendamiento')->name('temporal-schedule.maxDateAgendamiento');
+
 
  /**
   * @author:  Cesar Cuellar
