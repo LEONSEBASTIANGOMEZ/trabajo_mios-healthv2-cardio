@@ -23,6 +23,9 @@ class ParameterTypeSeeder extends Seeder
             [
                 "name" => "Acción"
             ],
+            [
+                "name" => "Entidad M.P."
+            ]
 
         ];
 

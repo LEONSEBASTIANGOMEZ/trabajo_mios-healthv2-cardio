@@ -89,6 +89,9 @@ class ParameterController extends Controller
         }
     }
 
+
+
+
     /**
      * Show the form for editing the specified resource.
      * @author:  Cesar Cuellar
@@ -220,4 +223,29 @@ class ParameterController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+
+    /**
+     * Display the specified resource.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2022/01/18
+     * @param  \App\Models\Parameter  $Parameter
+     * @return \Illuminate\Http\Response
+     */
+    public function byType($type_id)
+    {
+        try{
+            if (Parameter::where('parameter_type_id',$type_id)->get()){
+                $response= Parameter::where('parameter_type_id',$type_id)->get();
+                return $this->successResponse($response, $type_id);
+            }
+            else{
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+        }
+    }
+
+
 }

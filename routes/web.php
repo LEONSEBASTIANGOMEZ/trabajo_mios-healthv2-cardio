@@ -121,6 +121,7 @@ Route::put('parameter', 'ParameterController@update')->name('parameter.update');
 Route::delete('parameter/{id}', 'ParameterController@destroy')->name('parameter.destroy');
 Route::delete('parameter/restore/{id}', 'ParameterController@restore')->name('parameter.restore');
 Route::get('parameter/paginate/{per_page}', 'ParameterController@paginate')->name('parameter.paginate');
+Route::get('parameter/byType/{type_id}', 'ParameterController@byType')->name('parameter.byType');
 
 
 /**
