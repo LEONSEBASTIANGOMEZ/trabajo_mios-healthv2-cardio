@@ -14,7 +14,8 @@ class CreateAlterSchedulesTable extends Migration
     public function up()
     {
         Schema::table('schedules', function (Blueprint $table) {
-            $table->Integer('sender');
+            $table->bigInteger('sender')->nullable();
+            $table->string('entity')->nullable();
         });
     }
 

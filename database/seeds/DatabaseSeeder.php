@@ -27,8 +27,6 @@ class DatabaseSeeder extends Seeder
         $this->call(ParameterSeeder::class);  
         $this->call(TipificationSeeder::class);  
 
-
-
         //$this->call(ProcedureSeeder::class);   
 
         /*$this->call(ApplicationParameterSeeder::class);
@@ -40,6 +38,10 @@ class DatabaseSeeder extends Seeder
         $this->call(SimulatorSeeder::class);*/
         //$this->call(ManagementGroupSeeder::class);
         //$this->call(ManagementElementSeeder::class);
+
+
+
+
 
     }
 
