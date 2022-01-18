@@ -16,7 +16,9 @@ class History extends Model
         'doctor_id',
         'action',
         'observations',
-        'data'  
+        'data',
+        'tipifications_id',
+        'schedules_id'
     ];
 
     protected $hidden= [
@@ -39,7 +41,15 @@ class History extends Model
 
     public function procedure(){
         return $this->belongsTo(Procedure::class);
-    }    
+    }  
+    
+    public function tipifications(){
+        return $this->belongsTo(Tipification::class, 'tipifications_id');
+    }
+
+    public function schedules(){
+        return $this->belongsTo(schedule::class, 'schedules_id');
+    }
 
 
 }

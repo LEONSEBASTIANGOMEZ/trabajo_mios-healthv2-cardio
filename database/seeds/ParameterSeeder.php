@@ -69,6 +69,30 @@ class ParameterSeeder extends Seeder
             [
                 "name" => "Cancelada",
                 "parameter_type_id" => 2
+            ],
+            [
+                "name" => "Agendar",
+                "parameter_type_id" => 3
+            ],
+            [
+                "name" => "Cancelar",
+                "parameter_type_id" => 3
+            ],
+            [
+                "name" => "Confirmar",
+                "parameter_type_id" => 3
+            ],
+            [
+                "name" => "Reagendar",
+                "parameter_type_id" => 3
+            ],
+            [
+                "name" => "Información",
+                "parameter_type_id" => 3
+            ],
+            [
+                "name" => "No agendado",
+                "parameter_type_id" => 3
             ]
 
         ];

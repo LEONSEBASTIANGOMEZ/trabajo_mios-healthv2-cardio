@@ -16,8 +16,8 @@ class CreateTemporalSchedulesTable extends Migration
         Schema::create('temporal_schedules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('doctor_id')->constrained('doctors');
-            $table->timestamp('start');
-            $table->timestamp('end');
+            $table->timestamp('start')->nullable();
+            $table->timestamp('end')->nullable();
             $table->foreignId('state')->constrained('parameters')->nullable();
             $table->foreignId('client_id')->constrained('clients')->nullable()->default('NULL');
             $table->foreignId('procedure_id')->constrained('procedures')->nullable()->default('NULL');
