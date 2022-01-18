@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Traits\RequestService;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Exception;
 
 
 class NominaService
