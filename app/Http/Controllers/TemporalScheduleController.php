@@ -343,6 +343,8 @@ class TemporalScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
             else{
+                $dataClient = Client::find($request->client_id)->data;
+                $entity= $dataClient['entity'];
                 $procedure_id         = $request->procedure_id;
                 $temporal_schedule_id = $request->temporal_schedule_id;
 
@@ -362,9 +364,12 @@ class TemporalScheduleController extends Controller
                     'speciality_id'      => $TemporalSchedule->speciality_id,
                     'consulting_room_id' => $TemporalSchedule->consulting_room_id,
                     'sender'             => $request->remitente,
+                    'entity'             => $entity,
                     'date_client'        => $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")): null,
                     'first_date'         => date('Y-m-d H:i:s')
                 ]);
+
+
 
                 $History = History::create([
                     'client_id'          => $request->client_id,
@@ -387,7 +392,7 @@ class TemporalScheduleController extends Controller
                 }
 
                 /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/
-                $dataClient = Client::find($request->client_id)->data;
+
                 $procedureId = $request->procedure_id;
                 $temporalScheduleMail = TemporalSchedule::find($temporal_schedule_id);
                 $now = new \DateTime();
@@ -424,5 +429,7 @@ class TemporalScheduleController extends Controller
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
         }
+
+
     }
 }

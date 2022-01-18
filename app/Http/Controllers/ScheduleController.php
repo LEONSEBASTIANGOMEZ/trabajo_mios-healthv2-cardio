@@ -394,8 +394,27 @@ class ScheduleController extends Controller
                 $response              = array();
                 while ($date <= $maxDateAvailable) {
                     $times = GetScheduleAvailableByDay($request);
+                    $speciality_id= Procedure::where('id',$request['procedure_id'])->first()->speciality_id;
+                    
                     foreach ($times as $value) {
-                        $response[] = ['date' =>  date('Y-m-d',$date),"times"=>$value];
+                        if ($request->doctor_id != null) {
+                            //$request['doctor_id'] = $request->doctor_id;
+                            $id= TemporalSchedule::where('speciality_id',$speciality_id)                                
+                                ->where('state',11)
+                                ->where('doctor_id',$request['doctor_id'])
+                                ->where('start',date('Y-m-d',$date)." ".$value)
+                                ->first();
+    
+                        }
+                        else{
+                            $id= TemporalSchedule::where('speciality_id',$speciality_id)                                
+                                ->where('state',11)
+                                ->where('start',date('Y-m-d',$date)." ".$value)
+                                ->first();                          
+                        }
+        
+
+                        $response[] = ['id'=>$id->id,'date' =>  date('Y-m-d',$date),"times"=>$value];
                         if (sizeof($response) == $request->quantity) {
                             return $response;
                         }

@@ -93,7 +93,145 @@ class ParameterSeeder extends Seeder
             [
                 "name" => "No agendado",
                 "parameter_type_id" => 3
-            ]
+            ],
+
+            [
+                "name" => "ALLIANZ MEDICAL GOLD",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "ALLIANZ MEDICAL PLUS",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "BAVARIA",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLMEDICA DIAMANTE ELITE",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLMEDICA DIAMANTE SUPERIOR",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLMEDICA HUMANA",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLMEDICA OCEANO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLMEDICA ZAFIRO ELITE",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLMEDICA ZAFIRO ELITE SUPERIOR",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLMEDICA ZAFIRO EXCLUSIVO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLPATRIA FESALUD",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLPATRIA ORIGINAL",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COLSANITAS",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COMPENSAR PLAN COMPLEMENTARIO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COOMEVA INTERNACIONAL",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COOMEVA ORO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "COOMEVA PLATA JOVEN",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "ECOPETROL",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "HDI(GENERAL)",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "LIBERTY SEGUROS",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS CAFE EXCELSO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS CAFE EXPRESS",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS CELESTE",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS CEREZA EXCELSO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS INDIGO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS PERGAMINO EXCELSO",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS SELECTO JOVEN",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "MEDPLUS TURQUESA",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "METLIFE",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "PANAMERICANA LIFE",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "PARTICULAR",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "SEGUROS BOLIVAR",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "SURAMERICANA MP",
+                "parameter_type_id" => 4
+            ],
+            [
+                "name" => "SURAMERICANA POLIZA",
+                "parameter_type_id" => 4
+            ],
+
 
         ];
 
