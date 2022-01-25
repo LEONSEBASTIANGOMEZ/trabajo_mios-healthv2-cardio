@@ -134,18 +134,20 @@ class TemporalScheduleController extends Controller
      */
     public function maxDateAgendamiento($campaign)
     {
+
+
         //
         try{
             if (Campaign::find($campaign)){
                 date_default_timezone_set("America/Bogota");
-                $maxDate= strtotime(TemporalSchedule::max('start'));
+                $maxDate= strtotime(TemporalSchedule::where('campaign_id',$campaign)->max('start'));
                 $fechaActual = strtotime(date('Y-m-d'));
 
                 if ($maxDate>$fechaActual){
                     return $this->successResponse(date('Y-m-d', $maxDate));
                 }
                 else{
-                    return $this->successResponse(date('Y-m-d'));
+                    return $this->successResponse('No existe ninguna programación aún.');
                 }
 
             }
@@ -182,7 +184,7 @@ class TemporalScheduleController extends Controller
             }
             else{
                 
-                $maxDate= strtotime(TemporalSchedule::max('start'));
+                $maxDate= strtotime(TemporalSchedule::where('campaign_id',$request->campaign_id)->max('start'));
                 $fechaActual = strtotime(date('Y-m-d'));
                 if ($maxDate<$fechaActual){
                     $maxDate= $fechaActual;
@@ -227,6 +229,7 @@ class TemporalScheduleController extends Controller
                                             ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
                                             ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
                                             ,"speciality_id"      => $value->speciality_id
+                                            ,"campaign_id"        => $request->campaign_id
                                             ,"consulting_room_id" => $value->consulting_room_id
                                         ]);
                                     }
@@ -236,7 +239,7 @@ class TemporalScheduleController extends Controller
                         }
                         //return "Registros insertados exitosamente";
                         return array(
-                            'message' => "Registros insertados exitosamente",
+                            'message' => "Registros insertados exitosamente".$maxDate,
                             'status => 200'
                             );
                     }

@@ -59,4 +59,8 @@ class Schedule extends Model
     public function doctorSender(){
         return $this->belongsTo(Doctor::class, 'sender');
     }
+
+    public function temporal_schedule(){
+        return $this->hasMany(TemporalSchedule::class);
+    }        
 }

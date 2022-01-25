@@ -18,7 +18,8 @@ class TemporalSchedule extends Model
         'procedure_id',
         'consulting_room_id',
         'speciality_id',
-        'schedule_id'
+        'schedule_id',
+        'campaign_id'
     ];
 
     protected $hidden= [
@@ -52,4 +53,8 @@ class TemporalSchedule extends Model
     public function schedule(){
         return $this->belongsTo(Schedule::class);
     }
+
+    public function campaign(){
+        return $this->belongsTo(Campaign::class);
+    }    
 }

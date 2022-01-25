@@ -17,9 +17,14 @@ class CampaignSeeder extends Seeder
         $campaigns =  [
             [
                 'name' => 'Clínica Country',
+                'created_at' => date("Y-m-d h:i:s"),
+                'updated_at' => date("Y-m-d h:i:s")
             ],
             [
-                'name' => 'Clínica Colina'
+                'name' => 'Clínica Colina',
+                'created_at' => date("Y-m-d h:i:s"),
+                'updated_at' => date("Y-m-d h:i:s")
+
             ]
             /*,
             [

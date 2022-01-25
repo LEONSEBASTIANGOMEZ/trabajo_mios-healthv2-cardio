@@ -37,4 +37,11 @@ class Campaign extends Model
     public function consulting_room(){
         return $this->hasMany(ConsultingRoom::class);
     }
+
+    /*Relacion uno a muchos inversa
+    * @author:  Yanelis Sardoth Blanchar
+    */   
+    public function temporal_schedule(){
+        return $this->hasMany(TemporalSchedule::class);
+    }    
 }
