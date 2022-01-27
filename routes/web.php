@@ -264,3 +264,18 @@ Route::get('tipificationByAction/{action}', 'TipificationController@tipification
 // Route::put('tipification', 'TipificationController@update')->name('tipification.update');
 // Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
 // Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
+
+/**
+ * @author:  Yanelis Sardoth
+ * Fecha creación:  2022/01/26
+ * Servicios CRUD Doctor-user
+ */
+Route::get('doctor-user', 'DoctorUserController@index')->name('doctor-user.index');
+Route::post('doctor-user', 'DoctorUserController@store')->name('doctor-user.store');
+Route::get('doctor-user/{id}', 'DoctorUserController@show')->name('doctor-user.show');
+Route::put('doctor-user', 'DoctorUserController@update')->name('doctor-user.update');
+Route::delete('doctor-user/{id}', 'DoctorUserController@destroy')->name('doctor-user.destroy');
+Route::delete('doctor-user/restore/{id}', 'DoctorUserController@restore')->name('doctor-user.restore');
+Route::get('doctor-user/paginate/{per_page}', 'DoctorUserController@paginate')->name('doctor-user.paginate');
+Route::get('doctor-user/user/{user}', 'DoctorUserController@campaignByUser')->name('doctor-user.campaignByUser');
+Route::get('doctor-user/paginate/{per_page}/filter/{filter?}', 'DoctorUserController@paginateFilter')->name('doctor-user.paginateFilter');
