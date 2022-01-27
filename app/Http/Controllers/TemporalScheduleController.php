@@ -362,6 +362,7 @@ class TemporalScheduleController extends Controller
                     'start'              => $TemporalSchedule->start,
                     'end'                => $end,
                     'state'              => 12,
+                    'campaign_id'        => $TemporalSchedule->speciality_service->campaign_id,
                     'client_id'          => $request->client_id,
                     'procedure_id'       => $request->procedure_id,
                     'speciality_id'      => $TemporalSchedule->speciality_id,

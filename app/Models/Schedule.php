@@ -19,6 +19,7 @@ class Schedule extends Model
         'procedure_id',
         'consulting_room_id',
         'speciality_id',
+        'campaign_id',
         'sender',
         'date_client',
         'first_date'
@@ -31,6 +32,11 @@ class Schedule extends Model
     ];
 
     protected $with = array('doctor','client','procedure','speciality_service','consulting_room');
+
+    public function campaign(){
+        return $this->belongsTo(Campaign::class);
+    }
+
 
     public function doctor(){
         return $this->belongsTo(Doctor::class);

@@ -238,7 +238,9 @@ Route::get('schedule/cancel/{id}/{tipify}', 'ScheduleController@cancel')->name('
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
 Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');
 Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->name('schedule.scheduleByDoctor');
-Route::get('schedule/client/paginate/{per_page}/{campaign}/{doctor}/{client}', 'ScheduleController@paginateScheduleByclientAndCampaign')->name('schedule.paginateScheduleByclientAndCampaign');
+Route::get('schedule/client/paginate/{per_page}/{criterion}/{id}/{client}', 'ScheduleController@paginateScheduleByclientAndCriterion')->name('schedule.paginateScheduleByclientAndCriterion');
+Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleByclientAndCriterion')->name('schedule.scheduleByclientAndCriterion');
+//Route::get('schedule/client/doctor/paginate/{per_page}/{doctor}/{client}', 'ScheduleController@paginateScheduleByclientAndDoctor')->name('schedule.paginateScheduleByclientAndDoctor');
 
 
 

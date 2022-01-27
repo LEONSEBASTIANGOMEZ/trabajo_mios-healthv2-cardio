@@ -44,4 +44,12 @@ class Campaign extends Model
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
     }    
+
+    /*Relacion uno a muchos inversa
+    * @author:  Yanelis Sardoth Blanchar
+    */  
+    public function schedule(){
+        return $this->hasMany(Schedule::class);
+    }
+
 }
