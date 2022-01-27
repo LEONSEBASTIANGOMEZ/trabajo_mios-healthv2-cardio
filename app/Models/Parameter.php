@@ -26,4 +26,12 @@ class Parameter extends Model
         return $this->belongsTo(ParameterType::class);
     }
 
+
+    public function schedule(){
+        return $this->hasMany(Schedule::class);
+    }
+
+    public function tipification(){
+        return $this->hasMany(Tipification::class);
+    }
 }

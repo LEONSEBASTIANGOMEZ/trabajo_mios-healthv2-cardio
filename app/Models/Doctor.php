@@ -27,7 +27,7 @@ class Doctor extends Model
         'data' => 'array'
     ];
 
-    protected $with = array('speciality_service','consulting_room');
+    protected $with = array('doctor_user','speciality_service','consulting_room');
 
     public function doctor_user(){
         return $this->belongsTo(DoctorUser::class, 'speciality_id');

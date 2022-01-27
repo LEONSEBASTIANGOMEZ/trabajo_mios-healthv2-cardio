@@ -15,8 +15,13 @@ class Tipification extends Model
 
     protected $hidden = ['created_at','updated_at','deleted_at'];
 
-    public function action(){
+    protected $with = array('action_object');
+
+    public function action_object(){
         return $this->belongsTo(Parameter::class, 'action');
     }
 
+    public function history(){
+        return $this->hasMany(History::class);
+    }
 }

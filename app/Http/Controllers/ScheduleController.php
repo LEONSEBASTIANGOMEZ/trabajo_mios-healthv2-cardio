@@ -276,8 +276,8 @@ class ScheduleController extends Controller
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipifications_id'   => 17,
-                'schedules_id'       => $ScheduleHistory->id,
+                'tipification_id'   => 25,
+                'schedule_id'       => $ScheduleHistory->id,
             ]);
 
             return array(
@@ -307,7 +307,7 @@ class ScheduleController extends Controller
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipifications_id'   => $tipify,
+                'tipification_id'   => $tipify,
                 'schedules_id'       => $ScheduleHistory->id,
             ]);
 
@@ -438,14 +438,31 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/21
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclient($per_page,$client)
+    /*public function paginateScheduleByclient($per_page,$client)
     {
         try{
             return $this->successResponse(Schedule::where('client_id',$client)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
+    }*/
+
+    /**
+     * Display a listing of the resource paginate by client.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/21
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateScheduleByclient($per_page,$client)
+    {
+        try{
+            
+            return $this->successResponse(History::where('client_id',$client)->paginate($per_page), $per_page);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
     }
+
 
     /**
      * Display a listing of the resource by client.

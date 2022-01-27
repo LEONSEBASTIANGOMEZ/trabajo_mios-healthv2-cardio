@@ -380,8 +380,8 @@ class TemporalScheduleController extends Controller
                     'procedure_id'       => $request->procedure_id,
                     'doctor_id'          => $TemporalSchedule->doctor_id,
                     'data'               => $Schedule,
-                    'tipifications_id'   => $request->motivo,
-                    'schedules_id'       => $Schedule->id,
+                    'tipification_id'   => $request->motivo,
+                    'schedule_id'       => $Schedule->id,
                 ]);
 
                 for ($i=0; $i < ($duration/5); $i++) {
