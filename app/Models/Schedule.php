@@ -19,6 +19,7 @@ class Schedule extends Model
         'procedure_id',
         'consulting_room_id',
         'speciality_id',
+        'campaign_id',
         'sender',
         'date_client',
         'first_date'
@@ -30,7 +31,12 @@ class Schedule extends Model
         'deleted_at'
     ];
 
-    protected $with = array('doctor','client','procedure','speciality_service','consulting_room');
+    protected $with = array('campaign','doctor_sender','doctor','client','procedure','speciality_service','consulting_room','state_object');
+
+    public function campaign(){
+        return $this->belongsTo(Campaign::class);
+    }
+
 
     public function doctor(){
         return $this->belongsTo(Doctor::class);
@@ -52,11 +58,21 @@ class Schedule extends Model
         return $this->belongsTo(ConsultingRoom::class);
     }
 
-    public function schedule(){
-        return $this->hasMany(Schedule::class);
+
+    public function doctor_sender(){
+        return $this->belongsTo(DoctorUser::class, 'sender');
     }
 
-    public function doctorSender(){
-        return $this->belongsTo(Doctor::class, 'sender');
+    public function temporal_schedule(){
+        return $this->hasMany(TemporalSchedule::class);
+    }        
+
+    public function history(){
+        return $this->hasMany(History::class);
     }
+
+    public function state_object(){
+        return $this->belongsTo(Parameter::class, 'state');
+    }    
+
 }

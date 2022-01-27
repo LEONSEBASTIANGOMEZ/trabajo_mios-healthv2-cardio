@@ -14,8 +14,8 @@ class CreateAlterHistoriesTable extends Migration
     public function up()
     {
         Schema::table('histories', function (Blueprint $table) {
-            $table->Integer('tipifications_id');
-            $table->Integer('schedules_id');
+            $table->foreignId('tipification_id')->constrained('tipifications');
+            $table->foreignId('schedule_id')->constrained('schedules');                        
         });
     }
 

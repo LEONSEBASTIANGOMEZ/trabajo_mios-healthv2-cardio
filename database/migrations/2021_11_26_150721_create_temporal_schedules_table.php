@@ -22,6 +22,7 @@ class CreateTemporalSchedulesTable extends Migration
             $table->foreignId('client_id')->nullable()->constrained('clients')->default('NULL');
             $table->foreignId('procedure_id')->nullable()->constrained('procedures')->default('NULL');
             $table->foreignId('speciality_id')->constrained('speciality_services')->nullable();
+            $table->foreignId('campaign_id')->constrained('campaigns');
             $table->foreignId('consulting_room_id')->constrained('consulting_rooms')->nullable();
             $table->foreignId('schedule_id')->nullable()->constrained('schedules')->default('NULL');
             $table->timestamps();
