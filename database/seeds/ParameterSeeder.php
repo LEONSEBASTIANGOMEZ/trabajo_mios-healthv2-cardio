@@ -395,7 +395,6 @@ class ParameterSeeder extends Seeder
 
             ],
 
-
         ];
 
         Parameter::insert($parameters);

@@ -120,9 +120,25 @@ class TemporalScheduleController extends Controller
      * @param  \App\Models\TemporalSchedule  $temporalSchedule
      * @return \Illuminate\Http\Response
      */
-    public function destroy(TemporalSchedule $temporalSchedule)
+    public function destroy($id)
     {
-        //
+        try{
+            $id_int = (int)$id;
+            
+            if (TemporalSchedule::find($id)){
+
+                $temporal_schedule = TemporalSchedule::where('id',$id_int)->forceDelete();
+
+                return $this->successResponse($temporal_schedule, $id);
+            }
+            else{
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+        }
+
+
     }
 
     /**
@@ -322,6 +338,63 @@ class TemporalScheduleController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
         }
     }
+
+
+    /**
+     * Display a listing of the resource
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/14
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function agendamientoHoursDoctor(Request $request)
+    {
+        $rules= [
+            'doctor_id' => 'required',
+            'date'         => 'required|date'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try{
+            if ($validator->fails()){
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
+            else{
+
+                $datetime_min       = strtotime(date('Y-m-d H:i:s'));
+                $datetime_parameter = strtotime(date('Y-m-d H:i:s', strtotime("$request->date ".date("H:i:s"))));
+                if ($datetime_min >= $datetime_parameter) {
+                    $start_min = $datetime_min;
+                }else{
+                    $start_min = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 00:00:00")));
+                }
+                $start_min = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 00:00:00")));
+                $start_max = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 23:59:59")));
+                $start_min = date("Y-m-d H:i:s",$start_min);
+                $start_max = date("Y-m-d H:i:s",$start_max);
+
+
+
+                $filter = array();
+                $filter = [
+                    ['start', '>=', $start_min],   
+                    ['start', '<=', $start_max],   
+                    ['doctor_id', $request->doctor_id]
+                ];
+
+                $response = TemporalSchedule::where($filter)
+                ->groupBy('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state')
+                ->select('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state')
+                ->get();
+                return $response;
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+        }
+    }
+
+
 
     /**
      * Display a listing of the resource
