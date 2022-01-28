@@ -30,7 +30,7 @@ class Doctor extends Model
     protected $with = array('doctor_user','speciality_service','consulting_room');
 
     public function doctor_user(){
-        return $this->belongsTo(DoctorUser::class, 'speciality_id');
+        return $this->belongsTo(DoctorUser::class, 'user_id');
     }
 
 

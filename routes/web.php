@@ -250,6 +250,8 @@ Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agenda
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');
 Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
 Route::get('temporal-schedule/maxAgendamiento/{campaign}', 'TemporalScheduleController@maxDateAgendamiento')->name('temporal-schedule.maxDateAgendamiento');
+Route::post('temporal-schedule/agendamiento/doctor/hours', 'TemporalScheduleController@agendamientoHoursDoctor')->name('temporal-schedule.agendamientoHoursDoctor');
+Route::delete('temporal-schedule/destroy/{id}', 'TemporalScheduleController@destroy')->name('temporal-schedule.destroy');
 
 
  /**
