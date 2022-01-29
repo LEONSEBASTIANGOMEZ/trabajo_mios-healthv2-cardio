@@ -532,20 +532,21 @@ class ScheduleController extends Controller
     public function scheduleByclientAndCriterion($criterion,$id)
     {
         try{
-            $field="";
+
             switch ($criterion) {
                 case ("campaign"):
-                    $field="campaign_id";
+                    $datos= Schedule::where('campaign_id',$id)->get();
                     break;
                 case ("speciality"):
-                    $field="speciality_id";
+                    $datos= Schedule::where("speciality_id",$id)->get();
                     break;            
                 case ("doctor"):
-                    $field="doctor_id";
+                    $doctors= Doctor::where("user_id",$id)->get();
+                    $datos= Schedule::whereIn("doctor_id",$doctors->id)->get();
                     break;
             }
             
-            $datos= Schedule::where($field,$id)->get();
+            
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);

@@ -124,7 +124,7 @@ class TemporalScheduleController extends Controller
     {
         try{
             $id_int = (int)$id;
-            
+
             if (TemporalSchedule::find($id)){
 
                 $temporal_schedule = TemporalSchedule::where('id',$id_int)->forceDelete();
@@ -384,8 +384,8 @@ class TemporalScheduleController extends Controller
                 ];
 
                 $response = TemporalSchedule::where($filter)
-                ->groupBy('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state')
-                ->select('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state')
+                ->groupBy('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state', 'consulting_room_id')
+                ->select('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state', 'consulting_room_id')
                 ->get();
                 return $response;
             }
