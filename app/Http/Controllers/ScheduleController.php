@@ -165,6 +165,7 @@ class ScheduleController extends Controller
     {
         try{
             if(Schedule::find($id)){
+                
                 Schedule::where('id', $id)->delete();
                 return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
             }

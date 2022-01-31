@@ -86,6 +86,7 @@ Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureControlle
  */
 Route::get('doctor', 'DoctorController@index')->name('doctor.index');
 Route::post('doctor', 'DoctorController@store')->name('doctor.store');
+Route::post('doctor/add', 'DoctorController@add')->name('doctor.add');
 Route::get('doctor/{id}', 'DoctorController@show')->name('doctor.show');
 Route::put('doctor', 'DoctorController@update')->name('doctor.update');
 Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
@@ -248,10 +249,12 @@ Route::get('temporal-schedule', 'TemporalScheduleController@index')->name('tempo
 Route::get('temporal-schedule/{id}', 'TemporalScheduleController@show')->name('temporal-schedule.show');
 Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agendamiento')->name('temporal-schedule.agendamiento');
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');
+Route::post('temporal-schedule/agendamiento-doctor', 'TemporalScheduleController@agendamientoDoctor')->name('temporal-schedule.agendamientoDoctor');
 Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
 Route::get('temporal-schedule/maxAgendamiento/{campaign}', 'TemporalScheduleController@maxDateAgendamiento')->name('temporal-schedule.maxDateAgendamiento');
 Route::post('temporal-schedule/agendamiento/doctor/hours', 'TemporalScheduleController@agendamientoHoursDoctor')->name('temporal-schedule.agendamientoHoursDoctor');
-Route::delete('temporal-schedule/destroy/{id}', 'TemporalScheduleController@destroy')->name('temporal-schedule.destroy');
+Route::delete('temporal-schedule/destroy/{id}/{user_id}', 'TemporalScheduleController@destroy')->name('temporal-schedule.destroy');
+Route::post('temporal-schedule/destroy-range', 'TemporalScheduleController@destroyRange')->name('temporal-schedule.destroyRange');
 
 
  /**
@@ -281,3 +284,4 @@ Route::delete('doctor-user/restore/{id}', 'DoctorUserController@restore')->name(
 Route::get('doctor-user/paginate/{per_page}', 'DoctorUserController@paginate')->name('doctor-user.paginate');
 Route::get('doctor-user/user/{user}', 'DoctorUserController@campaignByUser')->name('doctor-user.campaignByUser');
 Route::get('doctor-user/paginate/{per_page}/filter/{filter?}', 'DoctorUserController@paginateFilter')->name('doctor-user.paginateFilter');
+Route::post('doctor-user/by-criterion', 'DoctorUserController@byCriterion')->name('doctor-user.byCriterion');
