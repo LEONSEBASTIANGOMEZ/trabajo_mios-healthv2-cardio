@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Schedule;
 use App\Models\Doctor;
+use App\Models\Client;
 use App\Models\History;
 use App\Models\Procedure;
 use App\Models\SpecialityService;
@@ -56,6 +57,7 @@ class ScheduleController extends Controller
             'start'              => 'required',
             'end'                => 'required',
             'state'              => 'required',
+            'campaign_id'        => 'required',
             'client_id'          => 'required',
             'procedure_id'       => 'required',
             'consulting_room_id' => 'required',
@@ -163,6 +165,7 @@ class ScheduleController extends Controller
     {
         try{
             if(Schedule::find($id)){
+                
                 Schedule::where('id', $id)->delete();
                 return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
             }
@@ -274,8 +277,8 @@ class ScheduleController extends Controller
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipifications_id'   => 17,
-                'schedules_id'       => $ScheduleHistory->id,
+                'tipification_id'   => 25,
+                'schedule_id'       => $ScheduleHistory->id,
             ]);
 
             return array(
@@ -296,7 +299,7 @@ class ScheduleController extends Controller
     public function cancel($id, $tipify)
     {
         try{
-            $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11]);
+            $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11,'client_id'=>null,'procedure_id'=>null,'schedule_id'=>null]);
             $ScheduleHistory  = Schedule::find($id);
             $Schedule         = Schedule::where('id', $id)->delete();
            
@@ -305,7 +308,7 @@ class ScheduleController extends Controller
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipifications_id'   => $tipify,
+                'tipification_id'   => $tipify,
                 'schedules_id'       => $ScheduleHistory->id,
             ]);
 
@@ -436,14 +439,31 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/21
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclient($per_page,$client)
+    /*public function paginateScheduleByclient($per_page,$client)
     {
         try{
             return $this->successResponse(Schedule::where('client_id',$client)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
+    }*/
+
+    /**
+     * Display a listing of the resource paginate by client.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/21
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateScheduleByclient($per_page,$client)
+    {
+        try{
+            
+            return $this->successResponse(History::where('client_id',$client)->paginate($per_page), $per_page);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
     }
+
 
     /**
      * Display a listing of the resource by client.
@@ -463,13 +483,86 @@ class ScheduleController extends Controller
         }
     }
 
+
     /**
      * Display a listing of the schedule paginate by campaign,doctor and client.
      * @author:  Yanelis Sardoth
      * Fecha creación:  2021/12/29
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclientAndCampaign($per_page,$campaign,$doctor,$client)
+    public function paginateScheduleByclientAndCriterion($per_page,$criterion,$id,$client_identification)
+    {
+        try{
+            $field="";
+            switch ($criterion) {
+                case ("campaign"):
+                    $field="campaign_id";
+                    break;
+                case ("speciality"):
+                    $field="speciality_id";
+                    break;            
+                case ("doctor"):
+                    $field="doctor_id";
+                    break;
+            }
+            
+            if($client_identification=='null'){
+                $datos= Schedule::where($field,$id)->paginate($per_page);
+            }
+            else{
+                $resp= Client::where('identification',$client_identification)->first();
+                $client=null;
+                if($resp){
+                    $client=$resp['id'];
+                }
+                $datos= Schedule::where('client_id',$client)->where($field,$id)->paginate($per_page);
+            }                     
+            return $this->successResponse($datos);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+
+    /**
+     * Display a listing of the schedule paginate by campaign,doctor and client.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2021/12/29
+     * @return \Illuminate\Http\Response
+     */
+    public function scheduleByclientAndCriterion($criterion,$id)
+    {
+        try{
+
+            switch ($criterion) {
+                case ("campaign"):
+                    $datos= Schedule::where('campaign_id',$id)->get();
+                    break;
+                case ("speciality"):
+                    $datos= Schedule::where("speciality_id",$id)->get();
+                    break;            
+                case ("doctor"):
+                    $doctors= Doctor::where("user_id",$id)->get();
+                    $datos= Schedule::whereIn("doctor_id",$doctors->id)->get();
+                    break;
+            }
+            
+            
+            return $this->successResponse($datos);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+        }
+    }
+
+
+
+    /**
+     * Display a listing of the schedule paginate by campaign,doctor and client.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2021/12/29
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateScheduleByclientAndCampaignDoctor($per_page,$campaign,$doctor,$client)
     {
         try{
             if($campaign=='null'){
@@ -545,6 +638,9 @@ class ScheduleController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+
+
 
 }
 

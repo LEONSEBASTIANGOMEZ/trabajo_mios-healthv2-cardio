@@ -15,16 +15,28 @@ class ParameterTypeSeeder extends Seeder
         $parametersType= 
         [
             [
-                "name" => "Tipo documento"
+                "name" => "Tipo documento",
+                'created_at' => date("Y-m-d h:i:s"),
+                'updated_at' => date("Y-m-d h:i:s")
+
             ],
             [
-                "name" => "Estado cita"
+                "name" => "Estado cita",
+                'created_at' => date("Y-m-d h:i:s"),
+                'updated_at' => date("Y-m-d h:i:s")
+
             ],
             [
-                "name" => "Acción"
+                "name" => "Acción",
+                'created_at' => date("Y-m-d h:i:s"),
+                'updated_at' => date("Y-m-d h:i:s")
+
             ],
             [
-                "name" => "Entidad M.P."
+                "name" => "Entidad M.P.",
+                'created_at' => date("Y-m-d h:i:s"),
+                'updated_at' => date("Y-m-d h:i:s")
+
             ]
 
         ];

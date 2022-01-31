@@ -17,15 +17,18 @@ class History extends Model
         'action',
         'observations',
         'data',
-        'tipifications_id',
-        'schedules_id'
+        'tipification_id',
+        'schedule_id'
     ];
 
     protected $hidden= [
-        'created_at',
+        //'created_at',
         'updated_at',
         'deleted_at'
     ];
+
+    protected $with = array('doctor','client','procedure','tipification','schedule');
+
 
     protected $casts = [
         'data' =>'array'
@@ -43,13 +46,14 @@ class History extends Model
         return $this->belongsTo(Procedure::class);
     }  
     
-    public function tipifications(){
-        return $this->belongsTo(Tipification::class, 'tipifications_id');
+    public function tipification(){
+        return $this->belongsTo(Tipification::class);
     }
 
-    public function schedules(){
-        return $this->belongsTo(schedule::class, 'schedules_id');
+    public function schedule(){
+        return $this->belongsTo(Schedule::class);
     }
 
 
 }
+

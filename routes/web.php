@@ -86,6 +86,7 @@ Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureControlle
  */
 Route::get('doctor', 'DoctorController@index')->name('doctor.index');
 Route::post('doctor', 'DoctorController@store')->name('doctor.store');
+Route::post('doctor/add', 'DoctorController@add')->name('doctor.add');
 Route::get('doctor/{id}', 'DoctorController@show')->name('doctor.show');
 Route::put('doctor', 'DoctorController@update')->name('doctor.update');
 Route::delete('doctor/{id}', 'DoctorController@destroy')->name('doctor.destroy');
@@ -238,7 +239,9 @@ Route::get('schedule/cancel/{id}/{tipify}', 'ScheduleController@cancel')->name('
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
 Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');
 Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->name('schedule.scheduleByDoctor');
-Route::get('schedule/client/paginate/{per_page}/{campaign}/{doctor}/{client}', 'ScheduleController@paginateScheduleByclientAndCampaign')->name('schedule.paginateScheduleByclientAndCampaign');
+Route::get('schedule/client/paginate/{per_page}/{criterion}/{id}/{client}', 'ScheduleController@paginateScheduleByclientAndCriterion')->name('schedule.paginateScheduleByclientAndCriterion');
+Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleByclientAndCriterion')->name('schedule.scheduleByclientAndCriterion');
+//Route::get('schedule/client/doctor/paginate/{per_page}/{doctor}/{client}', 'ScheduleController@paginateScheduleByclientAndDoctor')->name('schedule.paginateScheduleByclientAndDoctor');
 
 
 
@@ -246,8 +249,12 @@ Route::get('temporal-schedule', 'TemporalScheduleController@index')->name('tempo
 Route::get('temporal-schedule/{id}', 'TemporalScheduleController@show')->name('temporal-schedule.show');
 Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agendamiento')->name('temporal-schedule.agendamiento');
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');
+Route::post('temporal-schedule/agendamiento-doctor', 'TemporalScheduleController@agendamientoDoctor')->name('temporal-schedule.agendamientoDoctor');
 Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
 Route::get('temporal-schedule/maxAgendamiento/{campaign}', 'TemporalScheduleController@maxDateAgendamiento')->name('temporal-schedule.maxDateAgendamiento');
+Route::post('temporal-schedule/agendamiento/doctor/hours', 'TemporalScheduleController@agendamientoHoursDoctor')->name('temporal-schedule.agendamientoHoursDoctor');
+Route::delete('temporal-schedule/destroy/{id}/{user_id}', 'TemporalScheduleController@destroy')->name('temporal-schedule.destroy');
+Route::post('temporal-schedule/destroy-range', 'TemporalScheduleController@destroyRange')->name('temporal-schedule.destroyRange');
 
 
  /**
@@ -262,3 +269,19 @@ Route::get('tipificationByAction/{action}', 'TipificationController@tipification
 // Route::put('tipification', 'TipificationController@update')->name('tipification.update');
 // Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
 // Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
+
+/**
+ * @author:  Yanelis Sardoth
+ * Fecha creación:  2022/01/26
+ * Servicios CRUD Doctor-user
+ */
+Route::get('doctor-user', 'DoctorUserController@index')->name('doctor-user.index');
+Route::post('doctor-user', 'DoctorUserController@store')->name('doctor-user.store');
+Route::get('doctor-user/{id}', 'DoctorUserController@show')->name('doctor-user.show');
+Route::put('doctor-user', 'DoctorUserController@update')->name('doctor-user.update');
+Route::delete('doctor-user/{id}', 'DoctorUserController@destroy')->name('doctor-user.destroy');
+Route::delete('doctor-user/restore/{id}', 'DoctorUserController@restore')->name('doctor-user.restore');
+Route::get('doctor-user/paginate/{per_page}', 'DoctorUserController@paginate')->name('doctor-user.paginate');
+Route::get('doctor-user/user/{user}', 'DoctorUserController@campaignByUser')->name('doctor-user.campaignByUser');
+Route::get('doctor-user/paginate/{per_page}/filter/{filter?}', 'DoctorUserController@paginateFilter')->name('doctor-user.paginateFilter');
+Route::post('doctor-user/by-criterion', 'DoctorUserController@byCriterion')->name('doctor-user.byCriterion');
