@@ -87,6 +87,9 @@ class DoctorController extends Controller
         }
     }
 
+
+
+
     /**
      * Display the specified resource.
      * @author:  Cesar Cuellar
@@ -306,5 +309,8 @@ class DoctorController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
+
+
+
 
 }

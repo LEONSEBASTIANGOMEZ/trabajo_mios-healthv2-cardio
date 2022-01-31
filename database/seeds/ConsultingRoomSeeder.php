@@ -18,21 +18,21 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 1',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")                
             ],
             [
                 'name' => 'Consultorio 2',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
             ],
             [
                 'name' => 'Consultorio 3',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -41,7 +41,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 619',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -49,7 +49,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio Especialistas',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -57,7 +57,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio Especialistas (EX)',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -65,7 +65,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio Especialistas (EX2)',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -73,7 +73,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'ECO 1 Centro de diagnóstico',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -81,7 +81,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'ECO 1 Clínica',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -89,7 +89,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Enfermería',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -97,7 +97,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Hemato-onco MB',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -105,7 +105,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Office Park Consultorio 0',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -113,7 +113,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Office Park Consultorio 2',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -121,7 +121,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Office Park Consultorio 3',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -129,7 +129,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Office Park Consultorio 4',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -137,7 +137,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Office Park Consultorio 5',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -146,7 +146,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Office Park Consultorio 6',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -154,7 +154,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Office Park Consultorio 8',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -162,7 +162,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Osteodensitometría',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -170,7 +170,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 1',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -178,7 +178,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 2',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -186,7 +186,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 3',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -194,7 +194,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 4 Mamografía',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -202,7 +202,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 5 Mamografía',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -210,7 +210,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 6 Mamografía',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -218,7 +218,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Cardiología',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -226,7 +226,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Colposcopias',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -234,7 +234,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Curación Heridas',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -242,7 +242,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala de Fluoroscopia',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -250,7 +250,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Electrocardiogramas',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -258,7 +258,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Inst. monitores',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -266,7 +266,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Mamografia',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -274,7 +274,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala monitor cardiaco',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -282,7 +282,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Neonatologia',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -290,7 +290,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala pre pruebas de esfuerzo',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -298,7 +298,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Terapia física',
                 'campaign_id' => 1,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -306,7 +306,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Cirugía plástica',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -314,7 +314,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 201',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -322,7 +322,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 201 CLC',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -330,7 +330,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 202 CLC',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -338,7 +338,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 203 CLC',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -346,7 +346,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 204 CLC',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -354,7 +354,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 207',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -362,7 +362,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 501-3 OP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -370,7 +370,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 504 OP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -378,7 +378,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 504 -OP-122',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -386,7 +386,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 507-4 OP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -394,7 +394,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 510-1 OP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -402,7 +402,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 510-2 OP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -410,7 +410,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 510-3 OP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -418,7 +418,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Consultorio 511 -2 OP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -426,7 +426,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Ecocardiograma pediátrico',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -434,7 +434,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'OrtoDHP',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -442,7 +442,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'OrtoNFR',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -450,7 +450,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Radiología',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -458,7 +458,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 1',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -466,7 +466,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 2',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -474,7 +474,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 2 Cardiología',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -482,7 +482,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala 3 Cardiología',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -490,7 +490,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Cardiología',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -498,7 +498,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Sala Rx.',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 
@@ -506,7 +506,7 @@ class ConsultingRoomSeeder extends Seeder
             [
                 'name' => 'Terapia Física Sala 2',
                 'campaign_id' => 2,
-                'address' => '',
+                'address' => 'Calle 1234',
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 

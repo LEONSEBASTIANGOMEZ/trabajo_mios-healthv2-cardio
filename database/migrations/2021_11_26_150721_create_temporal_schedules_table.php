@@ -25,6 +25,7 @@ class CreateTemporalSchedulesTable extends Migration
             $table->foreignId('campaign_id')->constrained('campaigns');
             $table->foreignId('consulting_room_id')->constrained('consulting_rooms')->nullable();
             $table->foreignId('schedule_id')->nullable()->constrained('schedules')->default('NULL');
+            $table->bigInteger('user_delete')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
