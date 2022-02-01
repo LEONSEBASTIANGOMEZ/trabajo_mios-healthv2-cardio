@@ -27,7 +27,8 @@ class History extends Model
         'deleted_at'
     ];
 
-    protected $with = array('doctor','client','procedure','tipification','schedule');
+    //protected $with = array('doctor','client','procedure','tipification','schedule');
+    protected $with = array('doctor','client','procedure','tipification');
 
 
     protected $casts = [
@@ -50,9 +51,9 @@ class History extends Model
         return $this->belongsTo(Tipification::class);
     }
 
-    public function schedule(){
+    /*public function schedule(){
         return $this->belongsTo(Schedule::class);
-    }
+    }*/
 
 
 }
