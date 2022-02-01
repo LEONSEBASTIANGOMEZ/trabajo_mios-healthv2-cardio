@@ -71,7 +71,7 @@ class DoctorController extends Controller
                     foreach ($Doctor as $value) {
                         $register_start = strtotime($value->data['start']);
                         $register_end   = strtotime($value->data['end']);
-                        if ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end))) {
+                        if ( ($value->doctor_id != $request->user_id ) &&   ((($start >= $register_start) && ($start < $register_end )) || (($register_start >= $start) && ($register_start < $end)))) {
                             //return ["El horario ".$request->data['start']." - ".$request->data['end']. "en el consultorio #".$request->consulting_room_id." ya se encuentra ocupado" => $value];
                             return $this->errorResponse("El horario ".$request->data['start']." - ".$request->data['end']. "en el consultorio #".$request->consulting_room_id." ya se encuentra ocupado", 413);
                         }
@@ -86,7 +86,6 @@ class DoctorController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
         }
     }
-
 
 
 
@@ -309,7 +308,6 @@ class DoctorController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
     }
-
 
 
 

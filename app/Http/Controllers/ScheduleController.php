@@ -12,6 +12,7 @@ use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -91,13 +92,14 @@ class ScheduleController extends Controller
     public function show($id)
     {
         try{
-            if (Schedule::find($id)){
+            //if (Schedule::find($id)){
                 $response= Schedule::find($id);
                 return $this->successResponse($response, $id);
-            }
-            else{
+            //}
+            /*else{
+                
                 return $this->errorResponse('El recurso solicitado no existe', 400);
-            }
+            }*/
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
         }
@@ -278,7 +280,7 @@ class ScheduleController extends Controller
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
                 'tipification_id'   => 25,
-                'schedule_id'       => $ScheduleHistory->id,
+                //'schedule_id'       => $ScheduleHistory->id,
             ]);
 
             return array(
@@ -300,18 +302,22 @@ class ScheduleController extends Controller
     {
         try{
             $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11,'client_id'=>null,'procedure_id'=>null,'schedule_id'=>null]);
+            Log::info("schedule cancel 1");
             $ScheduleHistory  = Schedule::find($id);
-            $Schedule         = Schedule::where('id', $id)->delete();
+
            
+            Log::info("schedule cancel 2");
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
                 'tipification_id'   => $tipify,
-                'schedules_id'       => $ScheduleHistory->id,
+                //'schedule_id'       => $ScheduleHistory->id
             ]);
-
+            Log::info("schedule cancel 3");
+            $Schedule         = Schedule::where('id', $id)->delete();
+            Log::info("schedule cancel 4");
             return array(
                 'message' => "Cancelacion exitosa",
                 'status => 200'
@@ -319,7 +325,10 @@ class ScheduleController extends Controller
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
+
+
     }
+
 
 
     /**
@@ -454,11 +463,16 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/21
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclient($per_page,$client)
+    public function paginateScheduleByclient($per_page,$client, $campaign)
     {
         try{
-            
-            return $this->successResponse(History::where('client_id',$client)->paginate($per_page), $per_page);
+            $specialities= SpecialityService::where('campaign_id',$campaign)->get();
+
+            $procedures = Procedure::whereIn("speciality_id",$specialities)->get();
+
+
+            return $this->successResponse(History::where('client_id',$client)->whereIn('procedure_id',$procedures)->orderBy('created_at','desc')->paginate($per_page), $per_page);
+            //return $this->successResponse(History::where('client_id',$client)->whereNotIn('tipification_id', [15])->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
         }
