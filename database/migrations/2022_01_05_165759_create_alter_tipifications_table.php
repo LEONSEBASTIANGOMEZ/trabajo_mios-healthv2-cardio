@@ -14,7 +14,6 @@ class CreateAlterTipificationsTable extends Migration
     public function up()
     {
         Schema::table('tipifications', function (Blueprint $table) {
-            //$table->Integer('action');
             $table->foreignId('action')->constrained('parameters');            
         });
     }

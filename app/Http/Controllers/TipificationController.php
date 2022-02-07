@@ -16,11 +16,10 @@ class TipificationController extends Controller
      */
     public function index()
     {
-        try{
+        try {
             return $this->successResponse(Tipification::all());
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -31,7 +30,6 @@ class TipificationController extends Controller
      */
     public function create()
     {
-
     }
 
     /**
@@ -44,24 +42,22 @@ class TipificationController extends Controller
     public function store(Request $request)
     {
         //
-        $rules= [
+        $rules = [
             'name'         => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 $data = Tipification::create($request->all());
-                $response= $data;
+                $response = $data;
                 return $this->successResponse($response, $request->all());
             }
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -74,16 +70,15 @@ class TipificationController extends Controller
      */
     public function show($id)
     {
-        try{
-            if (Tipification::find($id)){
-                $response= Tipification::find($id);
+        try {
+            if (Tipification::find($id)) {
+                $response = Tipification::find($id);
                 return $this->successResponse($response, $id);
-            }
-            else{
+            } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
     }
 
@@ -96,16 +91,15 @@ class TipificationController extends Controller
      */
     public function tipificationByAction($action)
     {
-        try{
-            if (Tipification::where('action',$action)){
-                $response= Tipification::where('action',$action)->get();
+        try {
+            if (Tipification::where('action', $action)) {
+                $response = Tipification::where('action', $action)->get();
                 return $this->successResponse($response);
-            }
-            else{
+            } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
     }
 
@@ -131,25 +125,23 @@ class TipificationController extends Controller
     public function update(Request $request)
     {
         //
-        $rules= [
+        $rules = [
             'id'           => 'required',
             'name'         => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 Tipification::where('id', $request->id)->update($request->all());
-                $response= Tipification::where('id', $request->id);
+                $response = Tipification::where('id', $request->id);
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -162,22 +154,19 @@ class TipificationController extends Controller
      */
     public function destroy($id)
     {
-        try{
-            if(Tipification::find($id)){
+        try {
+            if (Tipification::find($id)) {
                 Tipification::where('id', $id)->delete();
                 return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
-            }
-            else{
-                if(Tipification::onlyTrashed()->find($id)){
+            } else {
+                if (Tipification::onlyTrashed()->find($id)) {
                     return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
-                }
-                else{
+                } else {
                     return $this->errorResponse('No existe el recurso requerido', 400);
                 }
             }
-        }
-        catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -190,22 +179,19 @@ class TipificationController extends Controller
      */
     public function restore($id)
     {
-        try{
-            if(Tipification::onlyTrashed()->find($id)){
+        try {
+            if (Tipification::onlyTrashed()->find($id)) {
                 Tipification::onlyTrashed()->find($id)->restore();
                 return $this->successResponse("Recurso recuperado de manera satisfactoria", $id);
-            }
-            else{
-                if(Tipification::find($id)){
+            } else {
+                if (Tipification::find($id)) {
                     return $this->errorResponse('El recurso no ha sido eliminado con anterioridad', 400);
-                }
-                else{
+                } else {
                     return $this->errorResponse('El recurso no existe', 400);
                 }
             }
-        }
-        catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
         }
     }
 }
