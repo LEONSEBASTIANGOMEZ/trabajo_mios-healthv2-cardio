@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\DB;
  * @param [type] $request
  * @return array
  */
-function GetScheduleAvailableByDay($request){
+function GetScheduleAvailableByDay($request)
+{
     $filter = array();
     $procedure_id = $request['procedure_id'];
     $timestamp    = $request['timestamp'];
@@ -21,7 +22,7 @@ function GetScheduleAvailableByDay($request){
 
     $filter = [
         ['start', '>=', $timestamp],
-        ['state',11],
+        ['state', 11],
         ['speciality_id', $Procedure->speciality_id]
     ];
     if (isset($request['doctor_id'])) {
@@ -31,24 +32,24 @@ function GetScheduleAvailableByDay($request){
     }
 
     $TemporalSchedule = TemporalSchedule::where($filter)
-    ->whereDate('start', '<=', $date)
-    ->groupBy('start','doctor_id','speciality_id')
-    ->select('start','doctor_id','speciality_id')
-    ->get();
+        ->whereDate('start', '<=', $date)
+        ->groupBy('start', 'doctor_id', 'speciality_id')
+        ->select('start', 'doctor_id', 'speciality_id')
+        ->get();
     $response = array();
     foreach ($TemporalSchedule as $value) {
-        $datetime_max = date('Y-m-d H:i:s', strtotime($value['start']."+ $duration minute"));
+        $datetime_max = date('Y-m-d H:i:s', strtotime($value['start'] . "+ $duration minute"));
         $consulta = TemporalSchedule::where([
-            ["doctor_id",$value['doctor_id']],
-            ['start', '>=',$value['start']],
-            ['start', '<',$datetime_max],
-            ['state',11],
+            ["doctor_id", $value['doctor_id']],
+            ['start', '>=', $value['start']],
+            ['start', '<', $datetime_max],
+            ['state', 11],
             ['speciality_id', $value['speciality_id']]
         ])
-        ->groupBy('start')
-        ->select('start')
-        ->get();
-        if (($duration/5) == sizeof($consulta)) {
+            ->groupBy('start')
+            ->select('start')
+            ->get();
+        if (($duration / 5) == sizeof($consulta)) {
             $response[] =  date('H:i:s', strtotime($value['start']));
         }
     }
