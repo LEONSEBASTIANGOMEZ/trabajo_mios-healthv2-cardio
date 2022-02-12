@@ -12,7 +12,7 @@ use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Log;
+
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -273,11 +273,11 @@ class ScheduleController extends Controller
     {
         try {
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
-            Log::info("schedule cancel 1");
+
             $ScheduleHistory  = Schedule::find($id);
 
 
-            Log::info("schedule cancel 2");
+
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
@@ -287,9 +287,9 @@ class ScheduleController extends Controller
                 'user_id'            => $user_id
 
             ]);
-            Log::info("schedule cancel 3");
+
             $Schedule         = Schedule::where('id', $id)->delete();
-            Log::info("schedule cancel 4");
+
             return array(
                 'message' => "Cancelacion exitosa",
                 'status => 200'
@@ -313,11 +313,9 @@ class ScheduleController extends Controller
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['user_delete' => $user_id]);
             TemporalSchedule::where('schedule_id', $id)->delete();
 
-            Log::info("schedule cancel 1");
             $ScheduleHistory  = Schedule::find($id);
 
 
-            Log::info("schedule cancel 2");
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
@@ -327,9 +325,9 @@ class ScheduleController extends Controller
                 'user_id'            => $user_id
 
             ]);
-            Log::info("schedule cancel 3");
+
             $Schedule         = Schedule::where('id', $id)->delete();
-            Log::info("schedule cancel 4");
+
             return array(
                 'message' => "Cancelacion exitosa",
                 'status => 200'
@@ -458,31 +456,17 @@ class ScheduleController extends Controller
     public function paginateScheduleByclient($per_page, $client, $campaign)
     {
         try {
-            Log::info("voy schedulle by client cliente= " . $client . " campaign= " . $campaign);
-
-            Log::info("voy schedulle by client 1");
-
-
 
             $specialities = SpecialityService::select('id')->where('campaign_id', (int)$campaign)->get();
-            Log::info("voy schedulle by client 2");
-            Log::info("Especialities= " . $specialities);
-
-
 
             $procedures = Procedure::select('id')->whereIn("speciality_id", $specialities)->get();
-
-
-
-            Log::info("voy schedulle by client 3");
-            Log::info("Procedures= " . $procedures);
-            Log::info("voy schedulle by client 4");
             return $this->successResponse(History::where('client_id', (int)$client)->whereIn('procedure_id', $procedures)->orderBy('created_at', 'desc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            Log::warning("Error en schedulle by client= " + $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
+
+
 
 
     /**
@@ -514,28 +498,39 @@ class ScheduleController extends Controller
     {
         try {
             $field = "";
+
+            $client = null;
+            $resp = Client::where('identification', $client_identification)->first();
+            if ($resp) {
+                $client = $resp['id'];
+            }           
+
             switch ($criterion) {
                 case ("campaign"):
-                    $field = "campaign_id";
+                    if ($client_identification == 'null') {
+                        $datos = Schedule::where('campaign_id', $id)->orderBy('start')->paginate($per_page);
+                    } else {
+                        $datos = Schedule::where('client_id', $client)->where('campaign_id', $id)->orderBy('start')->paginate($per_page);
+                    }                        
                     break;
                 case ("speciality"):
-                    $field = "speciality_id";
+                    if ($client_identification == 'null') {
+                        $datos = Schedule::where('speciality_id', $id)->paginate($per_page);
+                    } else {
+                        $datos = Schedule::where('client_id', $client)->where('speciality_id', $id)->orderBy('start')->paginate($per_page);
+                    }                    
                     break;
                 case ("doctor"):
-                    $field = "doctor_id";
+                    $doctors = Doctor::where('user_id', $id)->select('id')->get();
+
+                    if ($client_identification == 'null') {
+                        $datos = Schedule::whereIn('doctor_id', $doctors)->orderBy('start')->paginate($per_page);
+                    } else {
+                        $datos = Schedule::where('client_id', $client)->whereIn('doctor_id', $doctors)->orderBy('start')->paginate($per_page);
+                    }
                     break;
             }
 
-            if ($client_identification == 'null') {
-                $datos = Schedule::where($field, $id)->paginate($per_page);
-            } else {
-                $resp = Client::where('identification', $client_identification)->first();
-                $client = null;
-                if ($resp) {
-                    $client = $resp['id'];
-                }
-                $datos = Schedule::where('client_id', $client)->where($field, $id)->paginate($per_page);
-            }
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
