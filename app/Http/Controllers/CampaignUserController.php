@@ -205,7 +205,8 @@ class CampaignUserController extends Controller
     public function campaignByUser($user)
     {
         try {
-            return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id', $user)->groupBy('campaign_id')->get());
+            //return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id', $user)->groupBy('campaign_id')->get());
+            return $this->successResponse(CampaignUser::where('user_id', $user)->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
