@@ -67,9 +67,6 @@ class Schedule extends Model
         return $this->hasMany(TemporalSchedule::class);
     }        
 
-    public function history(){
-        return $this->hasMany(History::class);
-    }
 
     public function state_object(){
         return $this->belongsTo(Parameter::class, 'state');

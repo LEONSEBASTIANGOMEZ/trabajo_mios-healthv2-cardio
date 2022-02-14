@@ -12,12 +12,13 @@ use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
 class ScheduleController extends Controller
 {
-/**
+    /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/29
@@ -25,11 +26,10 @@ class ScheduleController extends Controller
      */
     public function index()
     {
-        try{
+        try {
             return $this->successResponse(Schedule::all());
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -52,7 +52,7 @@ class ScheduleController extends Controller
      */
     public function store(Request $request)
     {
-        $rules= [
+        $rules = [
             'doctor_id'          => 'required',
             'start'              => 'required',
             'end'                => 'required',
@@ -66,18 +66,16 @@ class ScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 $data = Schedule::create($request->all());
-                $response= $data;
+                $response = $data;
                 return $this->successResponse($response, $request->all());
             }
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -90,16 +88,12 @@ class ScheduleController extends Controller
      */
     public function show($id)
     {
-        try{
-            if (Schedule::find($id)){
-                $response= Schedule::find($id);
-                return $this->successResponse($response, $id);
-            }
-            else{
-                return $this->errorResponse('El recurso solicitado no existe', 400);
-            }
+        try {
+
+            $response = Schedule::find($id);
+            return $this->successResponse($response, $id);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
     }
 
@@ -125,7 +119,7 @@ class ScheduleController extends Controller
      */
     public function update(Request $request)
     {
-        $rules= [
+        $rules = [
             'id'                 => 'required',
             'doctor_id'          => 'required',
             'start'              => 'required',
@@ -139,18 +133,16 @@ class ScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 Schedule::where('id', $request->id)->update($request->all());
-                $response= Schedule::where('id', $request->id);
+                $response = Schedule::where('id', $request->id);
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -163,23 +155,20 @@ class ScheduleController extends Controller
      */
     public function destroy($id)
     {
-        try{
-            if(Schedule::find($id)){
-                
+        try {
+            if (Schedule::find($id)) {
+
                 Schedule::where('id', $id)->delete();
                 return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
-            }
-            else{
-                if(Schedule::onlyTrashed()->find($id)){
+            } else {
+                if (Schedule::onlyTrashed()->find($id)) {
                     return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
-                }
-                else{
+                } else {
                     return $this->errorResponse('No existe el recurso requerido', 400);
                 }
             }
-        }
-        catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -192,40 +181,23 @@ class ScheduleController extends Controller
      */
     public function restore($id)
     {
-        try{
-            if(Schedule::onlyTrashed()->find($id)){
+        try {
+            if (Schedule::onlyTrashed()->find($id)) {
                 Schedule::onlyTrashed()->find($id)->restore();
                 return $this->successResponse("Recurso recuperado de manera satisfactoria", $id);
-            }
-            else{
-                if(Schedule::find($id)){
+            } else {
+                if (Schedule::find($id)) {
                     return $this->errorResponse('El recurso no ha sido eliminado con anterioridad', 400);
-                }
-                else{
+                } else {
                     return $this->errorResponse('El recurso no existe', 400);
                 }
             }
-        }
-        catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
         }
     }
 
-    // /**
-    //  * Display a listing of the resource paginate.
-    //  * @author:  Cesar Cuellar
-    //  * Fecha creación:  2021/11/30
-    //  * @return \Illuminate\Http\Response
-    //  */
-    // public function paginate($items, $perPage,$setDefaultOption = true, $options = [])
-    // {
-    //     if($setDefaultOption){
-    //         $options = ['path' => request()->url(), 'query' => request()->query()];
-    //     }
-    //     $page = request()->input('page', 1); // Get the current page or default to 1
-    //     $items = $items instanceof Collection ? $items : Collection::make($items);
-    //     return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
-    // }
+
 
     /**
      * Display a listing of the resource paginate.
@@ -235,10 +207,10 @@ class ScheduleController extends Controller
      */
     public function paginate($per_page)
     {
-        try{
+        try {
             return $this->successResponse(Schedule::paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -251,10 +223,10 @@ class ScheduleController extends Controller
      */
     public function scheduleByclient($client)
     {
-        try{
-            return $this->successResponse(Schedule::where('client_id',$client)->get());
+        try {
+            return $this->successResponse(Schedule::where('client_id', $client)->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -265,28 +237,29 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function confirmation($id)
+    public function confirmation($id, $user_id)
     {
-        try{
+        try {
             $ScheduleHistory = Schedule::find($id);
-            $Schedule = Schedule::where('id',$id)->update(['state' => 13]);
-            $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 13]);
-            
+            $Schedule = Schedule::where('id', $id)->update(['state' => 13]);
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['state' => 13]);
+
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'   => 25,
-                'schedule_id'       => $ScheduleHistory->id,
+                'tipification_id'    => 25,
+                'user_id'            => $user_id
+
             ]);
 
             return array(
                 'message' => "Confirmacion exitosa",
                 'status => 200'
-                );
+            );
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -296,28 +269,71 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function cancel($id, $tipify)
+    public function cancel($id, $tipify, $user_id)
     {
-        try{
-            $TemporalSchedule = TemporalSchedule::where('schedule_id',$id)->update(['state' => 11,'client_id'=>null,'procedure_id'=>null,'schedule_id'=>null]);
+        try {
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
+
             $ScheduleHistory  = Schedule::find($id);
-            $Schedule         = Schedule::where('id', $id)->delete();
-           
+
+
+
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'   => $tipify,
-                'schedules_id'       => $ScheduleHistory->id,
+                'tipification_id'    => $tipify,
+                'user_id'            => $user_id
+
             ]);
+
+            $Schedule         = Schedule::where('id', $id)->delete();
 
             return array(
                 'message' => "Cancelacion exitosa",
                 'status => 200'
-                );
+            );
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+
+    /**
+     * Display a listing of the resource.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/17
+     * @return \Illuminate\Http\Response
+     */
+    public function cancelAndBlock($id, $tipify, $user_id)
+    {
+        try {
+
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['user_delete' => $user_id]);
+            TemporalSchedule::where('schedule_id', $id)->delete();
+
+            $ScheduleHistory  = Schedule::find($id);
+
+
+            $History = History::create([
+                'client_id'          => $ScheduleHistory->client_id,
+                'procedure_id'       => $ScheduleHistory->procedure_id,
+                'doctor_id'          => $ScheduleHistory->doctor_id,
+                'data'               => $ScheduleHistory,
+                'tipification_id'    => $tipify,
+                'user_id'            => $user_id
+
+            ]);
+
+            $Schedule         = Schedule::where('id', $id)->delete();
+
+            return array(
+                'message' => "Cancelacion exitosa",
+                'status => 200'
+            );
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -330,25 +346,24 @@ class ScheduleController extends Controller
      */
     public function scheduleByprocedureGroupByDay(Request $request)
     {
-        // 'timestamp'    => 'required|date_format:Y-m-d H:i:s'
-        $rules= [
+
+        $rules = [
             'procedure_id' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 $request['procedure_id'] = $request->procedure_id;
                 if ($request->doctor_id != null) {
                     $request['doctor_id'] = $request->doctor_id;
                 }
                 $TemporalSchedule = TemporalSchedule::selectRaw('DATE(start) as start')
-                ->groupBy(DB::raw('DATE(start)'))
-                ->get();
+                    ->groupBy(DB::raw('DATE(start)'))
+                    ->get();
                 $response = array();
                 foreach ($TemporalSchedule as $value) {
                     $request['timestamp'] = date('Y-m-d H:i:s', strtotime("$value->start 00:00:00"));
@@ -357,10 +372,9 @@ class ScheduleController extends Controller
                     $response[] = ['date' => $value->start, 'times' => $times, 'quantity' => $quantity];
                 }
                 return $response;
-
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -373,18 +387,17 @@ class ScheduleController extends Controller
      */
     public function nextScheduleByprocedure(Request $request)
     {
-        $rules= [
+        $rules = [
             'procedure_id' => 'required',
             'quantity'     => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 if ($request->doctor_id != null) {
                     $request['doctor_id'] = $request->doctor_id;
                 }
@@ -392,46 +405,47 @@ class ScheduleController extends Controller
                 $timestamp             = date('Y-m-d H:i:s');
                 $request['timestamp']  = $timestamp;
                 $timestamp             = strtotime($timestamp);
-                $maxDateAvailable      = TemporalSchedule::where('state',11)->max(DB::raw('DATE(start)'));
+                $maxDateAvailable      = TemporalSchedule::where('state', 11)->max(DB::raw('DATE(start)'));
                 $maxDateAvailable      = strtotime($maxDateAvailable);
                 $response              = array();
                 while ($date <= $maxDateAvailable) {
                     $times = GetScheduleAvailableByDay($request);
-                    $speciality_id= Procedure::where('id',$request['procedure_id'])->first()->speciality_id;
-                    
+                    $speciality_id = Procedure::where('id', $request['procedure_id'])->first()->speciality_id;
+
                     foreach ($times as $value) {
                         if ($request->doctor_id != null) {
-                            //$request['doctor_id'] = $request->doctor_id;
-                            $id= TemporalSchedule::where('speciality_id',$speciality_id)                                
-                                ->where('state',11)
-                                ->where('doctor_id',$request['doctor_id'])
-                                ->where('start',date('Y-m-d',$date)." ".$value)
-                                ->first();
-    
-                        }
-                        else{
-                            $id= TemporalSchedule::where('speciality_id',$speciality_id)                                
-                                ->where('state',11)
-                                ->where('start',date('Y-m-d',$date)." ".$value)
-                                ->first();                          
-                        }
-        
 
-                        $response[] = ['id'=>$id->id,'date' =>  date('Y-m-d',$date),"times"=>$value];
+                            $id = TemporalSchedule::where('speciality_id', $speciality_id)
+                                ->where('state', 11)
+                                ->where('doctor_id', $request['doctor_id'])
+                                ->where('start', date('Y-m-d', $date) . " " . $value)
+                                ->first();
+                        } else {
+                            $id = TemporalSchedule::where('speciality_id', $speciality_id)
+                                ->where('state', 11)
+                                ->where('start', date('Y-m-d', $date) . " " . $value)
+                                ->first();
+                        }
+
+
+                        $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
                         if (sizeof($response) == $request->quantity) {
                             return $response;
                         }
                     }
-                    $date                 = date('Y-m-d H:i:s',strtotime(date('Y-m-d H:i:s',$date)."+ 1 days"));
+                    $date                 = date('Y-m-d H:i:s', strtotime(date('Y-m-d H:i:s', $date) . "+ 1 days"));
                     $request['timestamp'] = $date;
                     $date                 = strtotime($date);
                 }
                 return $response;
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
+
+
+
 
     /**
      * Display a listing of the resource paginate by client.
@@ -439,30 +453,20 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/21
      * @return \Illuminate\Http\Response
      */
-    /*public function paginateScheduleByclient($per_page,$client)
+    public function paginateScheduleByclient($per_page, $client, $campaign, $sort_field, $sort_order)
     {
-        try{
-            return $this->successResponse(Schedule::where('client_id',$client)->paginate($per_page), $per_page);
-        } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
-        }
-    }*/
+        try {
 
-    /**
-     * Display a listing of the resource paginate by client.
-     * @author:  Cesar Cuellar
-     * Fecha creación:  2021/12/21
-     * @return \Illuminate\Http\Response
-     */
-    public function paginateScheduleByclient($per_page,$client)
-    {
-        try{
-            
-            return $this->successResponse(History::where('client_id',$client)->paginate($per_page), $per_page);
+            $specialities = SpecialityService::select('id')->where('campaign_id', (int)$campaign)->get();
+
+            $procedures = Procedure::select('id')->whereIn("speciality_id", $specialities)->get();
+            return $this->successResponse(History::where('client_id', (int)$client)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
+
+
 
 
     /**
@@ -473,13 +477,13 @@ class ScheduleController extends Controller
      */
     public function scheduleByDoctor($doctor)
     {
-        try{
+        try {
             return $this->successResponse(Schedule::where([
-                ['doctor_id',$doctor],
+                ['doctor_id', $doctor],
                 ['state', 11]
             ])->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -490,67 +494,77 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/29
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclientAndCriterion($per_page,$criterion,$id,$client_identification)
+    public function paginateScheduleByclientAndCriterion($per_page, $criterion, $id, $client_identification)
     {
-        try{
-            $field="";
-            switch ($criterion) {
-                case ("campaign"):
-                    $field="campaign_id";
-                    break;
-                case ("speciality"):
-                    $field="speciality_id";
-                    break;            
-                case ("doctor"):
-                    $field="doctor_id";
-                    break;
-            }
-            
-            if($client_identification=='null'){
-                $datos= Schedule::where($field,$id)->paginate($per_page);
-            }
-            else{
-                $resp= Client::where('identification',$client_identification)->first();
-                $client=null;
-                if($resp){
-                    $client=$resp['id'];
-                }
-                $datos= Schedule::where('client_id',$client)->where($field,$id)->paginate($per_page);
-            }                     
-            return $this->successResponse($datos);
-        } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
-        }
-    }
+        try {
+            $field = "";
 
-
-    /**
-     * Display a listing of the schedule paginate by campaign,doctor and client.
-     * @author:  Yanelis Sardoth
-     * Fecha creación:  2021/12/29
-     * @return \Illuminate\Http\Response
-     */
-    public function scheduleByclientAndCriterion($criterion,$id)
-    {
-        try{
+            $client = null;
+            $resp = Client::where('identification', $client_identification)->first();
+            if ($resp) {
+                $client = $resp['id'];
+            }           
 
             switch ($criterion) {
                 case ("campaign"):
-                    $datos= Schedule::where('campaign_id',$id)->get();
+                    if ($client_identification == 'null') {
+                        $datos = Schedule::where('campaign_id', $id)->orderBy('start')->paginate($per_page);
+                    } else {
+                        $datos = Schedule::where('client_id', $client)->where('campaign_id', $id)->orderBy('start')->paginate($per_page);
+                    }                        
                     break;
                 case ("speciality"):
-                    $datos= Schedule::where("speciality_id",$id)->get();
-                    break;            
+                    if ($client_identification == 'null') {
+                        $datos = Schedule::where('speciality_id', $id)->paginate($per_page);
+                    } else {
+                        $datos = Schedule::where('client_id', $client)->where('speciality_id', $id)->orderBy('start')->paginate($per_page);
+                    }                    
+                    break;
                 case ("doctor"):
-                    $doctors= Doctor::where("user_id",$id)->get();
-                    $datos= Schedule::whereIn("doctor_id",$doctors->id)->get();
+                    $doctors = Doctor::where('user_id', $id)->select('id')->get();
+
+                    if ($client_identification == 'null') {
+                        $datos = Schedule::whereIn('doctor_id', $doctors)->orderBy('start')->paginate($per_page);
+                    } else {
+                        $datos = Schedule::where('client_id', $client)->whereIn('doctor_id', $doctors)->orderBy('start')->paginate($per_page);
+                    }
                     break;
             }
-            
-            
+
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+
+    /**
+     * Display a listing of the schedule paginate by campaign,doctor and client.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2021/12/29
+     * @return \Illuminate\Http\Response
+     */
+    public function scheduleByclientAndCriterion($criterion, $id)
+    {
+        try {
+
+            switch ($criterion) {
+                case ("campaign"):
+                    $datos = Schedule::where('campaign_id', $id)->get();
+                    break;
+                case ("speciality"):
+                    $datos = Schedule::where("speciality_id", $id)->get();
+                    break;
+                case ("doctor"):
+                    $doctors = Doctor::where("user_id", $id)->get();
+                    $datos = Schedule::whereIn("doctor_id", $doctors->id)->get();
+                    break;
+            }
+
+
+            return $this->successResponse($datos);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -562,85 +576,68 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/29
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclientAndCampaignDoctor($per_page,$campaign,$doctor,$client)
+    public function paginateScheduleByclientAndCampaignDoctor($per_page, $campaign, $doctor, $client)
     {
-        try{
-            if($campaign=='null'){
+        try {
+            if ($campaign == 'null') {
                 $specialities = SpecialityService::get();
-            }
-            else{
-                $specialities = SpecialityService::where('campaign_id',$campaign)->get();                
+            } else {
+                $specialities = SpecialityService::where('campaign_id', $campaign)->get();
             }
 
 
             $speciality_ids = [];
             foreach ($specialities as $key => $value) {
-                $speciality_ids[]=$value->id;
-            }       
-            $doctors = Doctor::where('user_id',$doctor)->get();
+                $speciality_ids[] = $value->id;
+            }
+            $doctors = Doctor::where('user_id', $doctor)->get();
             $doctor_ids = [];
             foreach ($doctors as $key => $value) {
-                $doctor_ids[]=$value->id;
-            }       
+                $doctor_ids[] = $value->id;
+            }
 
-            $datos=array();
-            switch ($campaign){
+            $datos = array();
+            switch ($campaign) {
                 case ("null"):
 
-                        if($doctor=='null'){
-                            return array(
-                                'message' => "La campaña es obligatoria",
-                                'status => 201'
-                                );                            
-                   
-                        }
-                        else{
-                            if($client=='null'){
-                              
-                                $datos= Schedule::whereIn('speciality_id',$speciality_ids)->paginate($per_page);                                
-                                //$datos= Schedule::whereIn('doctor_id',$doctor_ids)
-                                //->paginate($per_page);
-                            }
-                            else{
+                    if ($doctor == 'null') {
+                        return array(
+                            'message' => "La campaña es obligatoria",
+                            'status => 201'
+                        );
+                    } else {
+                        if ($client == 'null') {
 
-                                $datos= Schedule::whereIn('speciality_id',$speciality_ids)->paginate($per_page);    
-                                /*$datos= Schedule::where('client_id',$client)
-                                ->whereIn('doctor_id',$doctor_ids)
-                                ->paginate($per_page);*/
-                            }
-                        }                    
-    
-                default:
-                    if($doctor=='null'){
-                        if($client=='null'){
-                            $datos= Schedule::whereIn('speciality_id',$speciality_ids)->paginate($per_page);
+                            $datos = Schedule::whereIn('speciality_id', $speciality_ids)->paginate($per_page);
+                        } else {
+
+                            $datos = Schedule::whereIn('speciality_id', $speciality_ids)->paginate($per_page);
                         }
-                        else{
-                            $datos= Schedule::where('client_id',$client)->whereIn('speciality_id',$speciality_ids)->paginate($per_page);
-                        }                     
                     }
-                    else{
-                        if($client=='null'){
-                            $datos= Schedule::whereIn('speciality_id',$speciality_ids)
-                            ->whereIn('doctor_id',$doctor_ids)
-                            ->paginate($per_page);
+
+                default:
+                    if ($doctor == 'null') {
+                        if ($client == 'null') {
+                            $datos = Schedule::whereIn('speciality_id', $speciality_ids)->paginate($per_page);
+                        } else {
+                            $datos = Schedule::where('client_id', $client)->whereIn('speciality_id', $speciality_ids)->paginate($per_page);
                         }
-                        else{
-                            $datos= Schedule::where('client_id',$client)
-                            ->whereIn('speciality_id',$speciality_ids)
-                            ->whereIn('doctor_id',$doctor_ids)
-                            ->paginate($per_page);
+                    } else {
+                        if ($client == 'null') {
+                            $datos = Schedule::whereIn('speciality_id', $speciality_ids)
+                                ->whereIn('doctor_id', $doctor_ids)
+                                ->paginate($per_page);
+                        } else {
+                            $datos = Schedule::where('client_id', $client)
+                                ->whereIn('speciality_id', $speciality_ids)
+                                ->whereIn('doctor_id', $doctor_ids)
+                                ->paginate($per_page);
                         }
-                    }                    
+                    }
             }
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
-
-
-
-
 }
-

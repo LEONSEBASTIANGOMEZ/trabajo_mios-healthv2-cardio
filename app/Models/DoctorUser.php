@@ -26,22 +26,23 @@ class DoctorUser extends Model
         'deleted_at'
     ];
 
-    //protected $with = array('doctor');
 
 
 
-        /*Relacion uno a muchos inversa
+    /*Relacion uno a muchos inversa
     * @author:  Yanelis Sardoth Blanchar
-    */   
-    public function doctor(){
+    */
+    public function doctor()
+    {
         return $this->hasMany(Doctor::class);
     }
 
 
     /*Relacion uno a muchos inversa
     * @author:  Yanelis Sardoth Blanchar
-    */   
-    public function schedule(){
+    */
+    public function schedule()
+    {
         return $this->hasMany(Schedule::class);
     }
 }

@@ -3,7 +3,9 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use DB;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class DisableBrokenPromisesCommand extends Command
 {
@@ -42,6 +44,6 @@ class DisableBrokenPromisesCommand extends Command
         $cantidad_encontradas = $prometas_rotas->count();
         $prometas_rotas->update(['promise_state_id'=>162]);
         $this->info('Se han inhabilitado '.$cantidad_encontradas.' promesas rotas.');
-         \Log::info('Se han inhabilitado '.$cantidad_encontradas.' promesas rotas.');
+        Log::info('Se han inhabilitado '.$cantidad_encontradas.' promesas rotas.');
     }
 }

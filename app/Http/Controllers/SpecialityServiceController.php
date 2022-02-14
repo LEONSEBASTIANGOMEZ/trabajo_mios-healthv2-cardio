@@ -19,11 +19,10 @@ class SpecialityServiceController extends Controller
      */
     public function index()
     {
-        try{
+        try {
             return $this->successResponse(SpecialityService::orderBy('name', 'asc')->get());
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -46,7 +45,7 @@ class SpecialityServiceController extends Controller
      */
     public function store(Request $request)
     {
-        $rules= [
+        $rules = [
             'name'        => 'required',
             'campaign_id' => 'required',
             'template_id' => 'required'
@@ -54,18 +53,16 @@ class SpecialityServiceController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 $data = SpecialityService::create($request->all());
-                $response= $data;
+                $response = $data;
                 return $this->successResponse($response, $request->all());
             }
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -78,16 +75,15 @@ class SpecialityServiceController extends Controller
      */
     public function show($id)
     {
-        try{
-            if (SpecialityService::find($id)){
-                $response= SpecialityService::find($id);
+        try {
+            if (SpecialityService::find($id)) {
+                $response = SpecialityService::find($id);
                 return $this->successResponse($response, $id);
-            }
-            else{
+            } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
     }
 
@@ -113,7 +109,7 @@ class SpecialityServiceController extends Controller
      */
     public function update(Request $request)
     {
-        $rules= [
+        $rules = [
             'id'          => 'required',
             'name'        => 'required',
             'campaign_id' => 'required',
@@ -122,18 +118,16 @@ class SpecialityServiceController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 SpecialityService::where('id', $request->id)->update($request->all());
-                $response= SpecialityService::where('id', $request->id);
+                $response = SpecialityService::where('id', $request->id);
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -146,22 +140,19 @@ class SpecialityServiceController extends Controller
      */
     public function destroy($id)
     {
-        try{
-            if(SpecialityService::find($id)){
+        try {
+            if (SpecialityService::find($id)) {
                 SpecialityService::where('id', $id)->delete();
                 return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
-            }
-            else{
-                if(SpecialityService::onlyTrashed()->find($id)){
+            } else {
+                if (SpecialityService::onlyTrashed()->find($id)) {
                     return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
-                }
-                else{
+                } else {
                     return $this->errorResponse('No existe el recurso requerido', 400);
                 }
             }
-        }
-        catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -174,40 +165,23 @@ class SpecialityServiceController extends Controller
      */
     public function restore($id)
     {
-        try{
-            if(SpecialityService::onlyTrashed()->find($id)){
+        try {
+            if (SpecialityService::onlyTrashed()->find($id)) {
                 SpecialityService::onlyTrashed()->find($id)->restore();
                 return $this->successResponse("Recurso recuperado de manera satisfactoria", $id);
-            }
-            else{
-                if(SpecialityService::find($id)){
+            } else {
+                if (SpecialityService::find($id)) {
                     return $this->errorResponse('El recurso no ha sido eliminado con anterioridad', 400);
-                }
-                else{
+                } else {
                     return $this->errorResponse('El recurso no existe', 400);
                 }
             }
-        }
-        catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: '.$th, 500);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
         }
     }
 
-    // /**
-    //  * Display a listing of the resource paginate.
-    //  * @author:  Cesar Cuellar
-    //  * Fecha creación:  2021/11/30
-    //  * @return \Illuminate\Http\Response
-    //  */
-    // public function paginate($items, $perPage,$setDefaultOption = true, $options = [])
-    // {
-    //     if($setDefaultOption){
-    //         $options = ['path' => request()->url(), 'query' => request()->query()];
-    //     }
-    //     $page = request()->input('page', 1); // Get the current page or default to 1
-    //     $items = $items instanceof Collection ? $items : Collection::make($items);
-    //     return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
-    // }
+
 
     /**
      * Display a listing of the resource paginate.
@@ -217,10 +191,10 @@ class SpecialityServiceController extends Controller
      */
     public function paginate($per_page)
     {
-        try{
+        try {
             return $this->successResponse(SpecialityService::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -232,10 +206,10 @@ class SpecialityServiceController extends Controller
      */
     public function specialityByCampaign($campaign)
     {
-        try{
-            return $this->successResponse(SpecialityService::where('campaign_id',$campaign)->orderBy('name', 'asc')->get());
+        try {
+            return $this->successResponse(SpecialityService::where('campaign_id', $campaign)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -247,15 +221,15 @@ class SpecialityServiceController extends Controller
      */
     public function specialityByDoctor($doctor)
     {
-        try{
-    
-            return $this->successResponse(Doctor::select('speciality_id')->where('user_id',$doctor)->distinct()->get());
+        try {
+
+            return $this->successResponse(Doctor::select('speciality_id')->where('user_id', $doctor)->distinct()->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
-    
+
     /**Display a listing of the resource paginate filter.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/27
@@ -263,19 +237,18 @@ class SpecialityServiceController extends Controller
      */
     public function paginateFilter($per_page, $filter = '')
     {
-        try{
+        try {
             if ($filter == '') {
                 return $this->successResponse(SpecialityService::orderBy('name', 'asc')->paginate($per_page), $per_page);
-            }else{
-                return $this->successResponse(SpecialityService::where('name','like','%'.$filter.'%')
-                ->orWhereHas('campaign', function ($query) use ($filter) {
-                    return $query->where('name','like','%'.$filter.'%');
-                })
-                ->orderBy('name', 'asc')->paginate($per_page), $per_page);
+            } else {
+                    return $this->successResponse(SpecialityService::where('name', 'like', '%' . $filter . '%')
+                    ->orWhereHas('campaign', function ($query) use ($filter) {
+                        return $query->where('name', 'like', '%' . $filter . '%');
+                    })
+                    ->orderBy('name', 'asc')->paginate($per_page), $per_page);                    
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
-
 }

@@ -32,7 +32,6 @@ class TemporalScheduleController extends Controller
     {
         $this->notificationServices = $notificationServices;
         $this->nominaServices = $nominaServices;
-
     }
 
     /**
@@ -42,11 +41,10 @@ class TemporalScheduleController extends Controller
      */
     public function index()
     {
-        try{
+        try {
             return $this->successResponse(TemporalSchedule::all());
-
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
 
@@ -79,16 +77,15 @@ class TemporalScheduleController extends Controller
      */
     public function show($id)
     {
-        try{
-            if (TemporalSchedule::find($id)){
-                $response= TemporalSchedule::find($id);
+        try {
+            if (TemporalSchedule::find($id)) {
+                $response = TemporalSchedule::find($id);
                 return $this->successResponse($response, $id);
-            }
-            else{
+            } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
     }
 
@@ -121,28 +118,25 @@ class TemporalScheduleController extends Controller
      * @param  \App\Models\TemporalSchedule  $temporalSchedule
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id,$user)
+    public function destroy($id, $user)
     {
-        try{
+        try {
             $id_int = (int)$id;
 
-            if (TemporalSchedule::find($id)){
-                $TemporalSchedule = TemporalSchedule::where('id',$id)
-                ->update([
-                    'user_delete' => $user,
-                ]);
-                //$temporal_schedule = TemporalSchedule::where('id',$id_int)->forceDelete();
+            if (TemporalSchedule::find($id)) {
+                $TemporalSchedule = TemporalSchedule::where('id', $id)
+                    ->update([
+                        'user_delete' => $user,
+                    ]);
+
                 $temporal_schedule = TemporalSchedule::find($id_int)->delete();
                 return $this->successResponse($temporal_schedule, $id);
-            }
-            else{
+            } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
-
-
     }
 
     /**
@@ -154,51 +148,44 @@ class TemporalScheduleController extends Controller
     public function destroyRange(Request $request)
     {
 
-        $rules= [
+        $rules = [
             'range_id' => 'required',
             'user_id'  => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
+        try {
 
-            if ($validator->fails()){
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
-                $id_no_found="";
-                $cont_no_found=0;
-                foreach ($request->range_id  as $id_object){
+            } else {
+                $id_no_found = "";
+                $cont_no_found = 0;
+                foreach ($request->range_id  as $id_object) {
                     $id_int = (int)$id_object['id'];
 
-                    if (TemporalSchedule::find($id_int)){
+                    if (TemporalSchedule::find($id_int)) {
 
-                        $TemporalSchedule = TemporalSchedule::where('id',$id_int)
-                        ->update([
-                            'user_delete' => $request->user_id,
-                        ]);
+                        $TemporalSchedule = TemporalSchedule::where('id', $id_int)
+                            ->update([
+                                'user_delete' => $request->user_id,
+                            ]);
 
-                        //$temporal_schedule = TemporalSchedule::where('id',$id_int)->forceDelete();
                         TemporalSchedule::find($id_int)->delete();
-                    }
-                    else{
+                    } else {
                         $cont_no_found++;
-                        $id_no_found+=','.$id_int;
+                        $id_no_found += ',' . $id_int;
                     }
                 }
-                if ($cont_no_found==0){
+                if ($cont_no_found == 0) {
                     return $this->successResponse("Rango bloqueado satisfactoriamente", $request->range_id);
-
+                } else {
+                    return $this->successResponse("Los siguientes ids no fueron encontrados= " . $id_no_found, $request->range_id);
                 }
-                else{
-                    return $this->successResponse("Los siguientes ids no fueron encontrados= ".$id_no_found, $request->range_id);
-
-                }
-
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
     }
 
@@ -215,28 +202,23 @@ class TemporalScheduleController extends Controller
      */
     public function maxDateAgendamiento($campaign)
     {
-
-
         //
-        try{
-            if (Campaign::find($campaign)){
+        try {
+            if (Campaign::find($campaign)) {
                 date_default_timezone_set("America/Bogota");
-                $maxDate= strtotime(TemporalSchedule::where('campaign_id',$campaign)->max('start'));
+                $maxDate = strtotime(TemporalSchedule::where('campaign_id', $campaign)->max('start'));
                 $fechaActual = strtotime(date('Y-m-d'));
 
-                if ($maxDate>$fechaActual){
+                if ($maxDate) {
                     return $this->successResponse(date('Y-m-d', $maxDate));
-                }
-                else{
+                } else {
                     return $this->successResponse('No existe ninguna programación aún.');
                 }
-
-            }
-            else{
+            } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
         }
     }
 
@@ -251,7 +233,7 @@ class TemporalScheduleController extends Controller
      */
     public function agendamiento(Request $request)
     {
-        $rules= [
+        $rules = [
             'campaign_id' => 'required',
             'start_date'  => 'required|date',
             'end_date'    => 'required|date'
@@ -259,16 +241,15 @@ class TemporalScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
-                
-                $maxDate= strtotime(TemporalSchedule::where('campaign_id',$request->campaign_id)->max('start'));
+            } else {
+
+                $maxDate = strtotime(TemporalSchedule::where('campaign_id', $request->campaign_id)->max('start'));
                 $fechaActual = strtotime(date('Y-m-d'));
-                if ($maxDate<$fechaActual){
-                    $maxDate= $fechaActual;
+                if ($maxDate < $fechaActual) {
+                    $maxDate = $fechaActual;
                 }
 
                 date_default_timezone_set("America/Bogota");
@@ -276,61 +257,51 @@ class TemporalScheduleController extends Controller
                 $end_date   = strtotime($request->end_date);
                 if ($start_date > $end_date) {
                     return $this->errorResponse('La fecha de inicio no puede ser mayor que la fecha final', 400);
-                }else{
-                    if ($start_date<$maxDate){
-                        return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la última fecha programada', 400);
-                    }
-                    else{
+                } else {
+                    if ($start_date < $maxDate) {
+                        return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la última fecha programada o a la fecha actual', 400);
+                    } else {
                         $getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
 
                         $campaign_id = $request->campaign_id;
                         while ($start_date <= $end_date) {
-                            $start_date = date("Y-m-d",$start_date);
+                            $start_date = date("Y-m-d", $start_date);
                             $start_day  = date("N", strtotime($start_date));
-                            $Doctor     = Doctor::where('data->day',$start_day)
-                            ->join('consulting_rooms', function ($join) use ($campaign_id) {
-                                $join->on('doctors.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
-                            })->select('*','doctors.id')->get();
+                            $Doctor     = Doctor::where('data->day', $start_day)
+                                ->join('consulting_rooms', function ($join) use ($campaign_id) {
+                                    $join->on('doctors.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
+                                })->select('*', 'doctors.id')->get();
                             foreach ($Doctor as $value) {
                                 $start     = date("H:i", strtotime($value->data['start']));
                                 $start     = strtotime($start);
                                 $end       = date("H:i", strtotime($value->data['end']));
                                 $end       = strtotime($end);
                                 while ($start < $end) {
-                                    $start      = date("H:i",$start);
+                                    $start      = date("H:i", $start);
                                     $start_time = $start;
-                                    $start      = strtotime($start."+ 5 minute");
-                                    $end_time   = date("H:i",$start);
-    
-                                    if( in_array($start_date, $getHabilityDays['habilityDates']) ){
-    
+                                    $start      = strtotime($start . "+ 5 minute");
+                                    $end_time   = date("H:i", $start);
+
+                                    if (in_array($start_date, $getHabilityDays['habilityDates'])) {
+
                                         TemporalSchedule::create([
-                                            "doctor_id"           => $value->id
-                                            ,"state"              => 11
-                                            ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
-                                            ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
-                                            ,"speciality_id"      => $value->speciality_id
-                                            ,"campaign_id"        => $request->campaign_id
-                                            ,"consulting_room_id" => $value->consulting_room_id
+                                            "doctor_id"           => $value->id, "state"              => 11, "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")), "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")), "speciality_id"      => $value->speciality_id, "campaign_id"        => $request->campaign_id, "consulting_room_id" => $value->consulting_room_id
                                         ]);
                                     }
                                 }
                             }
-                            $start_date = strtotime($start_date."+ 1 days");
+                            $start_date = strtotime($start_date . "+ 1 days");
                         }
-                        //return "Registros insertados exitosamente";
+
                         return array(
-                            'message' => "Registros insertados exitosamente".$maxDate,
+                            'message' => "Registros insertados exitosamente" . $maxDate,
                             'status => 200'
-                            );
+                        );
                     }
-
-
-
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -343,10 +314,10 @@ class TemporalScheduleController extends Controller
      */
     public function agendamientoDoctor(Request $request)
     {
-        $rules= [
+        $rules = [
             'doctor_id'         => 'required',
             'speciality_id'     => 'required',
-            'consulting_room_id'=> 'required',
+            'consulting_room_id' => 'required',
             'start'        => 'required',
             'end'          => 'required',
             'day'               => 'required|date',
@@ -356,70 +327,59 @@ class TemporalScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
 
                 date_default_timezone_set("America/Bogota");
-                $start_date = strtotime($request->day);
-            
+                $start_date = strtotime($request->day . "+ 1 days");
+
                 $end_date   = strtotime($request->day);
 
 
-                $start_date = date("Y-m-d",$start_date);
+                $start_date = date("Y-m-d", $start_date);
                 $start     = date("H:i", strtotime($request->start));
                 $start     = strtotime($start);
                 $end       = date("H:i", strtotime($request->end));
                 $end       = strtotime($end);
-                $Doctor     = Doctor::where('user_id',$request->doctor_id)->get();
+                $Doctor     = Doctor::where('user_id', $request->doctor_id)->get();
                 foreach ($Doctor as $value) {
 
                     while ($start < $end) {
 
-                        $start      = date("H:i",$start);
-                    
+                        $start      = date("H:i", $start);
+
                         $start_time = $start;
 
-                        $start      = strtotime($start."+ 5 minute");
+                        $start      = strtotime($start . "+ 5 minute");
 
-                        $end_time   = date("H:i",$start);
+                        $end_time   = date("H:i", $start);
 
 
-                        $temporalSchedule=TemporalSchedule::where([
-                            ['start',date('Y-m-d H:i:s', strtotime("$start_date $start_time"))],
-                            ['doctor_id',$value->id]
-                            ])->get();
- 
-                        if (sizeof($temporalSchedule)==0){
+                        $temporalSchedule = TemporalSchedule::where([
+                            ['start', date('Y-m-d H:i:s', strtotime("$start_date $start_time"))],
+                            ['doctor_id', $value->id]
+                        ])->get();
+
+                        if (sizeof($temporalSchedule) == 0) {
 
                             TemporalSchedule::create([
-                                "doctor_id"           => $value->id
-                                ,"state"              => 11
-                                ,"start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time"))
-                                ,"end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time"))
-                                ,"speciality_id"      => $request->speciality_id
-                                ,"campaign_id"        => $request->campaign_id
-                                ,"consulting_room_id" => $request->consulting_room_id
+                                "doctor_id"           => $value->id, "state"              => 11, "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")), "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")), "speciality_id"      => $request->speciality_id, "campaign_id"        => $request->campaign_id, "consulting_room_id" => $request->consulting_room_id
                             ]);
                         }
-
-
                     }
                 }
 
 
-                //return "Registros insertados exitosamente";
+
                 return array(
                     'message' => "Registros insertados exitosamente",
                     'status => 200'
-                    );
-
-
+                );
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -433,64 +393,76 @@ class TemporalScheduleController extends Controller
      */
     public function agendamientoHours(Request $request)
     {
-        $rules= [
+        $rules = [
             'procedure_id' => 'required',
             'date'         => 'required|date'
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 $filter = array();
                 $procedure_id = $request->procedure_id;
                 $Procedure = Procedure::find($procedure_id);
                 $duration  = $Procedure->duration;
                 $datetime_min       = strtotime(date('Y-m-d H:i:s'));
-                $datetime_parameter = strtotime(date('Y-m-d H:i:s', strtotime("$request->date ".date("H:i:s"))));
+                $datetime_parameter = strtotime(date('Y-m-d H:i:s', strtotime("$request->date " . date("H:i:s"))));
                 if ($datetime_min >= $datetime_parameter) {
                     $start_min = $datetime_min;
-                }else{
+                } else {
                     $start_min = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 00:00:00")));
                 }
-                $start_min = date("Y-m-d H:i:s",$start_min);
+                $start_min = date("Y-m-d H:i:s", $start_min);
                 $filter = [
                     ['start', '>=', $start_min],
-                    ['state',11],
+                    ['state', 11],
                     ['speciality_id', $Procedure->speciality_id]
                 ];
                 if ($request->doctor_id != null) {
                     $filter[] = ['doctor_id', $request->doctor_id];
                 }
+
+
                 $TemporalSchedule = TemporalSchedule::where($filter)
-                ->whereDate('start', '<=', $request->date)
-                ->groupBy('start','doctor_id','speciality_id','id')
-                ->select('start','doctor_id','speciality_id','id')
-                ->get();
+                    ->whereDate('start', '<=', $request->date)
+                    ->groupBy('start', 'doctor_id', 'speciality_id')
+                    ->select('start', 'doctor_id', 'speciality_id')
+                    ->get();
+
                 $response = array();
+
                 foreach ($TemporalSchedule as $value) {
-                    $datetime_max = date('Y-m-d H:i:s', strtotime($value['start']."+ $duration minute"));
+                    $datetime_max = date('Y-m-d H:i:s', strtotime($value['start'] . "+ $duration minute"));
                     $consulta = TemporalSchedule::where([
-                        ["doctor_id",$value['doctor_id']],
-                        ['start', '>=',$value['start']],
-                        ['start', '<',$datetime_max],
-                        ['state',11],
+                        ["doctor_id", $value['doctor_id']],
+                        ['start', '>=', $value['start']],
+                        ['start', '<', $datetime_max],
+                        ['state', 11],
                         ['speciality_id', $value['speciality_id']]
                     ])
-                    ->groupBy('start', 'id')
-                    ->select('start','id')
-                    ->get();
-                    if (($duration/5) == sizeof($consulta)) {
-                        $response[] =  ['id'=> $value['id'],'times'=>date('H:i:s', strtotime($value['start']))];
+                        ->groupBy('start')
+                        ->select('start')
+                        ->get();
+                    if (($duration / 5) == sizeof($consulta)) {
+                        $consulta1 = TemporalSchedule::where([
+                            ["doctor_id", $value['doctor_id']],
+                            ['start', '=', $value['start']],
+                            ['state', 11],
+                            ['speciality_id', $value['speciality_id']]
+                        ])
+                            ->groupBy('id', 'start')
+                            ->select('id', 'start')
+                            ->get();
+                        $response[] =  ['id' => $consulta1[0]['id'], 'times' => date('H:i:s', strtotime($consulta1[0]['start']))];
                     }
                 }
                 return $response;
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -504,54 +476,53 @@ class TemporalScheduleController extends Controller
      */
     public function agendamientoHoursDoctor(Request $request)
     {
-        $rules= [
+        $rules = [
             'doctor_id' => 'required',
             'date'         => 'required|date'
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
-            if ($validator->fails()){
+        try {
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
 
                 $datetime_min       = strtotime(date('Y-m-d H:i:s'));
-                $datetime_parameter = strtotime(date('Y-m-d H:i:s', strtotime("$request->date ".date("H:i:s"))));
+                $datetime_parameter = strtotime(date('Y-m-d H:i:s', strtotime("$request->date " . date("H:i:s"))));
                 if ($datetime_min >= $datetime_parameter) {
                     $start_min = $datetime_min;
-                }else{
+                } else {
                     $start_min = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 00:00:00")));
                 }
                 $start_min = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 00:00:00")));
                 $start_max = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 23:59:59")));
-                $start_min = date("Y-m-d H:i:s",$start_min);
-                $start_max = date("Y-m-d H:i:s",$start_max);
+                $start_min = date("Y-m-d H:i:s", $start_min);
+                $start_max = date("Y-m-d H:i:s", $start_max);
 
 
-                $doctors=Doctor::where('user_id',$request->doctor_id)->get();
-                $doctorsArray=[];
-                foreach ($doctors as $doctor){
-                    $doctorsArray[]=$doctor['id'];
+                $doctors = Doctor::where('user_id', $request->doctor_id)->get();
+                $doctorsArray = [];
+                foreach ($doctors as $doctor) {
+                    $doctorsArray[] = $doctor['id'];
                 }
 
 
                 $filter = array();
                 $filter = [
-                    ['start', '>=', $start_min],   
+                    ['start', '>=', $start_min],
                     ['start', '<=', $start_max]
                 ];
 
                 $response = TemporalSchedule::where($filter)
-                ->whereIn('doctor_id',$doctorsArray)
-                ->groupBy('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state', 'consulting_room_id')
-                ->select('start','doctor_id','client_id','procedure_id','speciality_id','id', 'state', 'consulting_room_id')
-                ->get();
+                    ->whereIn('doctor_id', $doctorsArray)
+                    ->groupBy('start', 'doctor_id', 'client_id', 'procedure_id', 'speciality_id', 'id', 'state', 'consulting_room_id')
+                    ->select('start', 'doctor_id', 'client_id', 'procedure_id', 'speciality_id', 'id', 'state', 'consulting_room_id')
+                    ->get();
                 return $response;
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
 
@@ -566,30 +537,31 @@ class TemporalScheduleController extends Controller
      */
     public function agendamientoRegister(Request $request)
     {
-        $rules= [
+        $rules = [
             'temporal_schedule_id' => 'required',
             'client_id'            => 'required',
-            'procedure_id'         => 'required'
+            'procedure_id'         => 'required',
+            'user_id'              => 'required',
+
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        try{
+        try {
 
-            if ($validator->fails()){
+            if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }
-            else{
+            } else {
                 $dataClient = Client::find($request->client_id)->data;
-                $entity= $dataClient['entity'];
+                $entity = $dataClient['entity'];
                 $procedure_id         = $request->procedure_id;
                 $temporal_schedule_id = $request->temporal_schedule_id;
 
                 $Procedure = Procedure::find($procedure_id);
                 $duration  = $Procedure->duration;
-                $id_end    = ($temporal_schedule_id + ($duration/5))-1;
+                $id_end    = ($temporal_schedule_id + ($duration / 5)) - 1;
                 $TemporalSchedule = TemporalSchedule::find($temporal_schedule_id);
-                $end              = TemporalSchedule::where('id',$id_end)->value('end');
+                $end              = TemporalSchedule::where('id', $id_end)->value('end');
 
                 $Schedule = Schedule::create([
                     'doctor_id'          => $TemporalSchedule->doctor_id,
@@ -603,8 +575,8 @@ class TemporalScheduleController extends Controller
                     'consulting_room_id' => $TemporalSchedule->consulting_room_id,
                     'sender'             => $request->remitente,
                     'entity'             => $entity,
-                    'date_client'        => $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")): null,
-                    'first_date'         => date('Y-m-d H:i:s')
+                    'date_client'        => $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null,
+                    'first_date'         => $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null,
                 ]);
 
 
@@ -615,18 +587,19 @@ class TemporalScheduleController extends Controller
                     'doctor_id'          => $TemporalSchedule->doctor_id,
                     'data'               => $Schedule,
                     'tipification_id'   => $request->motivo,
-                    'schedule_id'       => $Schedule->id,
+                    'user_id'           => $request->user_id
+
                 ]);
 
-                for ($i=0; $i < ($duration/5); $i++) {
+                for ($i = 0; $i < ($duration / 5); $i++) {
                     $id = $temporal_schedule_id + $i;
-                    $TemporalSchedule = TemporalSchedule::where('id',$id)
-                    ->update([
-                        'state'        => 12,
-                        'procedure_id' => $procedure_id,
-                        'client_id'    => $request->client_id,
-                        'schedule_id'  => $Schedule->id
-                    ]);
+                    $TemporalSchedule = TemporalSchedule::where('id', $id)
+                        ->update([
+                            'state'        => 12,
+                            'procedure_id' => $procedure_id,
+                            'client_id'    => $request->client_id,
+                            'schedule_id'  => $Schedule->id
+                        ]);
                 }
 
                 /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/
@@ -637,37 +610,35 @@ class TemporalScheduleController extends Controller
 
                 /**Email Notification Begin Code */
                 $to = [];
-                array_push($to,$dataClient['email']);
+                array_push($to, $dataClient['email']);
                 $cc = [];
                 $cco = [];
                 $subject = 'Cita Agendada';
-                $params = '<div><p>Bogotá, '.$now->format('d-m-Y').' </p><br><p>Señor(a)<br><b>'.$dataClient['first_name'].' '.$dataClient['last_name'].'</b><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de '.$temporalScheduleMail->procedure->name.' agendada para el día '.$temporalScheduleMail->start.', procedimiento que se efectuará en la dirección '.$temporalScheduleMail->consulting_room->address.' '.$temporalScheduleMail->consulting_room->name.'.<br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.<br><br>Gracias por elegirnos.<br>'.$temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
+                $params = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $temporalScheduleMail->procedure->name . ' agendada para el día ' . $temporalScheduleMail->start . ', procedimiento que se efectuará en la dirección ' . $temporalScheduleMail->consulting_room->address . ' ' . $temporalScheduleMail->consulting_room->name . '.<br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name . '</p></div>';
 
                 try {
-                    $document[] = ['file' => Storage::get($procedureId.'.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
-                } catch(Exception $e){
+                    $document[] = ['file' => Storage::get($procedureId . '.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
+                } catch (Exception $e) {
                     $document[] = [];
                 }
 
                 /**Sms Notification Begin Code*/
-                $bodySms = 'Sr(a) '.$dataClient['first_name'].' '.$dataClient['last_name'].' programo con '.$temporalScheduleMail->consulting_room->campaign->name.' una cita de '.$temporalScheduleMail->procedure->name.' el '.$temporalScheduleMail->start.' en Direccion .Info 5300470, Favor Debe llegar 20 minutos de anticipación';
+                $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . ' en Direccion .Info 5300470, Favor Debe llegar 20 minutos de anticipación';
                 $toSms = [];
                 array_push($toSms, $dataClient['mobile1']);
                 array_push($toSms, $dataClient['mobile2']);
 
-                $this->notificationServices->sendEmail($params,$subject,$to,$cc,$cco,$document);
+                $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
                 $this->notificationServices->sendSms($toSms, $bodySms, 2);
 
-                //return "Se agendo la cita exitosamente";
+
                 return array(
                     'message' => "Se agendo la cita exitosamente",
                     'status => 200'
-                    );
+                );
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: '.$th, 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
-
-
     }
 }
