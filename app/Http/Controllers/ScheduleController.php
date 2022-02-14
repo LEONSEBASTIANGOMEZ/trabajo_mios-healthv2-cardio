@@ -453,14 +453,14 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/21
      * @return \Illuminate\Http\Response
      */
-    public function paginateScheduleByclient($per_page, $client, $campaign)
+    public function paginateScheduleByclient($per_page, $client, $campaign, $sort_field, $sort_order)
     {
         try {
 
             $specialities = SpecialityService::select('id')->where('campaign_id', (int)$campaign)->get();
 
             $procedures = Procedure::select('id')->whereIn("speciality_id", $specialities)->get();
-            return $this->successResponse(History::where('client_id', (int)$client)->whereIn('procedure_id', $procedures)->orderBy('created_at', 'desc')->paginate($per_page), $per_page);
+            return $this->successResponse(History::where('client_id', (int)$client)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
