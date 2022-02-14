@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\Authentication;
+use Illuminate\Support\Facades\Auth;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -197,7 +198,6 @@ Route::put('doctor-schedule', 'DoctorScheduleController@update')->name('doctor-s
 Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name('doctor-schedule.destroy');
 Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
 Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
-// Route::post('doctor-schedule/agendamiento', 'DoctorScheduleController@agendamiento')->name('doctor-schedule.agendamiento');
 
 
 /**
@@ -213,8 +213,6 @@ Route::get('doctor-procedure/groupby-speciality/user/{id}','DoctorProcedureContr
 Route::put('doctor-procedure', 'DoctorProcedureController@update')->name('doctor-procedure.update');
 Route::delete('doctor-procedure/{id}', 'DoctorProcedureController@destroy')->name('doctor-procedure.destroy');
 Route::delete('doctor-procedure/restore/{id}', 'DoctorProcedureController@restore')->name('doctor-procedure.restore');
-//Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
-// Route::post('doctor-schedule/agendamiento', 'DoctorScheduleController@agendamiento')->name('doctor-schedule.agendamiento');
 
 
 
@@ -233,7 +231,7 @@ Route::delete('schedule/restore/{id}', 'ScheduleController@restore')->name('sche
 Route::get('schedule/paginate/{per_page}', 'ScheduleController@paginate')->name('schedule.paginate');
 Route::post('schedule/agendamiento', 'ScheduleController@agendamiento')->name('schedule.agendamiento');
 Route::get('schedule/client/{client}', 'ScheduleController@scheduleByclient')->name('schedule.scheduleByclient');
-Route::get('schedule/paginate/{per_page}/client/{client}/{campaign}', 'ScheduleController@paginateScheduleByclient')->name('schedule.paginateScheduleByclient');
+Route::get('schedule/paginate/{per_page}/client/{client}/{campaign}/{sort_field}/{sort_order}', 'ScheduleController@paginateScheduleByclient')->name('schedule.paginateScheduleByclient');
 Route::get('schedule/confirmation/{id}/{user_id}', 'ScheduleController@confirmation')->name('schedule.confirmation');
 Route::get('schedule/cancel/{id}/{tipify}/{user_id}', 'ScheduleController@cancel')->name('schedule.cancel');
 Route::get('schedule/cancel-block/{id}/{tipify}/{user_id}', 'ScheduleController@cancelAndBlock')->name('schedule.cancelAndBlock');
@@ -242,7 +240,6 @@ Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextSchedule
 Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->name('schedule.scheduleByDoctor');
 Route::get('schedule/client/paginate/{per_page}/{criterion}/{id}/{client}', 'ScheduleController@paginateScheduleByclientAndCriterion')->name('schedule.paginateScheduleByclientAndCriterion');
 Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleByclientAndCriterion')->name('schedule.scheduleByclientAndCriterion');
-//Route::get('schedule/client/doctor/paginate/{per_page}/{doctor}/{client}', 'ScheduleController@paginateScheduleByclientAndDoctor')->name('schedule.paginateScheduleByclientAndDoctor');
 
 
 
@@ -264,12 +261,6 @@ Route::post('temporal-schedule/destroy-range', 'TemporalScheduleController@destr
   * Servicios CRUD Tipification
   */
 Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
-// Route::get('tipification', 'TipificationController@index')->name('tipification.index');
-// Route::post('tipification', 'TipificationController@store')->name('tipification.store');
-// Route::get('tipification/{id}', 'TipificationController@show')->name('tipification.show');
-// Route::put('tipification', 'TipificationController@update')->name('tipification.update');
-// Route::delete('tipification/{id}', 'TipificationController@destroy')->name('tipification.destroy');
-// Route::delete('tipification/restore/{id}', 'TipificationController@restore')->name('tipification.restore');
 
 /**
  * @author:  Yanelis Sardoth
