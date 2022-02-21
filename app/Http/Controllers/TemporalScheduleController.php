@@ -261,7 +261,8 @@ class TemporalScheduleController extends Controller
                     if ($start_date < $maxDate) {
                         return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la última fecha programada o a la fecha actual', 400);
                     } else {
-                        $getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
+                        //$getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
+                        $getHabilityDays =[];
 
                         $campaign_id = $request->campaign_id;
                         while ($start_date <= $end_date) {
@@ -282,12 +283,12 @@ class TemporalScheduleController extends Controller
                                     $start      = strtotime($start . "+ 5 minute");
                                     $end_time   = date("H:i", $start);
 
-                                    if (in_array($start_date, $getHabilityDays['habilityDates'])) {
+                                    //if (in_array($start_date, $getHabilityDays['habilityDates'])) {
 
                                         TemporalSchedule::create([
                                             "doctor_id"           => $value->id, "state"              => 11, "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")), "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")), "speciality_id"      => $value->speciality_id, "campaign_id"        => $request->campaign_id, "consulting_room_id" => $value->consulting_room_id
                                         ]);
-                                    }
+                                    //}
                                 }
                             }
                             $start_date = strtotime($start_date . "+ 1 days");
