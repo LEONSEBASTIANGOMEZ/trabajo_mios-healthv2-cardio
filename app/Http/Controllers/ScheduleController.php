@@ -460,12 +460,12 @@ class ScheduleController extends Controller
             $specialities = SpecialityService::select('id')->where('campaign_id', (int)$campaign)->get();
 
             $procedures = Procedure::select('id')->whereIn("speciality_id", $specialities)->get();
+
             return $this->successResponse(History::where('client_id', (int)$client)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
-
 
 
 
@@ -521,8 +521,8 @@ class ScheduleController extends Controller
                     }                    
                     break;
                 case ("doctor"):
-                    $doctors = Doctor::where('user_id', $id)->select('id')->get();
-
+                    $doctors = Doctor::select("id")->where('user_id', $id)->get();
+                    //$datos= $doctors;
                     if ($client_identification == 'null') {
                         $datos = Schedule::whereIn('doctor_id', $doctors)->orderBy('start')->paginate($per_page);
                     } else {
@@ -556,8 +556,9 @@ class ScheduleController extends Controller
                     $datos = Schedule::where("speciality_id", $id)->get();
                     break;
                 case ("doctor"):
-                    $doctors = Doctor::where("user_id", $id)->get();
-                    $datos = Schedule::whereIn("doctor_id", $doctors->id)->get();
+                    $doctors = Doctor::select('id')->where("user_id", $id)->get();
+                    $datos = Schedule::whereIn("doctor_id", $doctors)->get();
+                    //$datos= "{'mensaje':'Voy por aquí'}";
                     break;
             }
 
