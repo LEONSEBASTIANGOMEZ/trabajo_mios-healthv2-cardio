@@ -286,7 +286,13 @@ class TemporalScheduleController extends Controller
                                     //if (in_array($start_date, $getHabilityDays['habilityDates'])) {
 
                                         TemporalSchedule::create([
-                                            "doctor_id"           => $value->id, "state"              => 11, "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")), "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")), "speciality_id"      => $value->speciality_id, "campaign_id"        => $request->campaign_id, "consulting_room_id" => $value->consulting_room_id
+                                            "doctor_id"=> $value->id, 
+                                            "state"=> 11, 
+                                            "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")), 
+                                            "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")), 
+                                            "speciality_id"=> $value->speciality_id, 
+                                            "campaign_id"=> $request->campaign_id, 
+                                            "consulting_room_id" => $value->consulting_room_id
                                         ]);
                                     //}
                                 }
