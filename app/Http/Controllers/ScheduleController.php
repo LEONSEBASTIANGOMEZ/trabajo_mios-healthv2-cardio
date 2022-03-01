@@ -467,8 +467,7 @@ class ScheduleController extends Controller
         }
     }
 
-
-
+    
     /**
      * Display a listing of the resource by client.
      * @author:  Cesar Cuellar
