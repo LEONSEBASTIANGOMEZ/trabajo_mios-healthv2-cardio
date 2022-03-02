@@ -34,6 +34,7 @@ class DoctorUserController extends Controller
     public function create()
     {
         //
+        //
     }
 
     /**
