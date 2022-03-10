@@ -56,9 +56,15 @@ class DoctorProcedureController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
-                $data = DoctorProcedure::create($request->all());
-                $response = $data;
-                return $this->successResponse($response, $request->all());
+                if ( DoctorProcedure::where("user_id",$request->user_id)
+                    ->where("speciality_id",$request->speciality_id)->where("procedure_id",$request->procedure_id)->count() == 0){
+                        $data = DoctorProcedure::create($request->all());
+                        $response = $data;
+                        return $this->successResponse($response, $request->all());    
+                }
+                else{
+                    return $this->errorResponse('El exámen seleccionado ya ha sido adicionado con anterioridad.', 500);                    
+                }
             }
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
