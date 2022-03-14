@@ -16,6 +16,7 @@ class CreateTipificationsTable extends Migration
         Schema::create('tipifications', function (Blueprint $table) {
             $table->id();
             $table->string('name',120);
+            $table->foreignId('action')->constrained('parameters');     
             $table->timestamps();
             $table->softDeletes();
         });

@@ -47,10 +47,10 @@ class DoctorScheduleController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'doctor_id' => 'required',
-            'day'       => 'required',
-            'start'     => 'required',
-            'end'       => 'required'
+            'doctor_id'            => 'required',
+            'speciality_id'      => 'required',
+            'consulting_room_id' => 'required',
+            'data'               => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -59,8 +59,25 @@ class DoctorScheduleController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
+                $DoctorSchedule = DoctorSchedule::where([
+                    ['data->day', $request->data['day']],
+                    ['consulting_room_id', $request->consulting_room_id]
+                ])->get();
+                if (sizeof($DoctorSchedule)) {
+                    $start  = strtotime($request->data['start']);
+                    $end    = strtotime($request->data['end']);
+                    foreach ($DoctorSchedule as $value) {
+                        $register_start = strtotime($value->data['start']);
+                        $register_end   = strtotime($value->data['end']);
+                        if (($value->doctor_id != $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+                            return $this->errorResponse("El horario " . $request->data['start'] . " - " . $request->data['end'] . "en el consultorio #" . $request->consulting_room_id . " ya se encuentra ocupado", 413);
+                        }
+                    }
+                };
                 $data = DoctorSchedule::create($request->all());
                 $response = $data;
+
+
                 return $this->successResponse($response, $request->all());
             }
         } catch (\Throwable $th) {
@@ -113,12 +130,11 @@ class DoctorScheduleController extends Controller
     {
         $rules = [
             'id'                 => 'required',
-            'doctor_id'          => 'required',
+            'doctor_id'            => 'required',
             'speciality_id'      => 'required',
             'consulting_room_id' => 'required',
-            'day'                => 'required',
-            'start'              => 'required',
-            'end'                => 'required'
+            'preferent'          => 'required',
+            'data'               => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -202,4 +218,38 @@ class DoctorScheduleController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
+
+
+    /**
+     * Display a listing of the resource by consultingRoom.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/02
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorByConsultingRoom($consultingRoom)
+    {
+        try {
+            return $this->successResponse(DoctorSchedule::where('consulting_room_id', $consultingRoom)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+
+        /**
+     * Display a listing of the resource by user.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/03
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorScheduleByDoctor($doctor_id)
+    {
+        try {
+            return $this->successResponse(DoctorSchedule::where('doctor_id', $doctor_id)->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+
 }

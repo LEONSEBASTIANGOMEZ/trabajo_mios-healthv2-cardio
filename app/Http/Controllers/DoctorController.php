@@ -6,6 +6,8 @@ use App\Models\Doctor;
 use App\Models\Procedure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Models\DoctorProcedure;
+use Illuminate\Support\Facades\Hash;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -47,10 +49,10 @@ class DoctorController extends Controller
     {
         //
         $rules = [
-            'user_id'            => 'required',
-            'speciality_id'      => 'required',
-            'consulting_room_id' => 'required',
-            'data'               => 'required',
+            'first_name' => 'required',
+            'last_name' => 'required',
+            'email' => 'required',
+            'identification' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -59,21 +61,7 @@ class DoctorController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
-                $Doctor = Doctor::where([
-                    ['data->day', $request->data['day']],
-                    ['consulting_room_id', $request->consulting_room_id]
-                ])->get();
-                if (sizeof($Doctor)) {
-                    $start  = strtotime($request->data['start']);
-                    $end    = strtotime($request->data['end']);
-                    foreach ($Doctor as $value) {
-                        $register_start = strtotime($value->data['start']);
-                        $register_end   = strtotime($value->data['end']);
-                        if (($value->doctor_id != $request->user_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                            return $this->errorResponse("El horario " . $request->data['start'] . " - " . $request->data['end'] . "en el consultorio #" . $request->consulting_room_id . " ya se encuentra ocupado", 413);
-                        }
-                    }
-                }
+                $request->password = Hash::make($request->identification);
                 $data = Doctor::create($request->all());
                 $response = $data;
                 return $this->successResponse($response, $request->all());
@@ -81,6 +69,7 @@ class DoctorController extends Controller
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
+
     }
 
 
@@ -129,12 +118,10 @@ class DoctorController extends Controller
     {
         //
         $rules = [
-            'id'                 => 'required',
-            'user_id'            => 'required',
-            'speciality_id'      => 'required',
-            'consulting_room_id' => 'required',
-            'preferent'          => 'required',
-            'data'               => 'required'
+            'first_name' => 'required',
+            'last_name' => 'required',
+            'email' => 'required',
+            'identification' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -219,6 +206,34 @@ class DoctorController extends Controller
     }
 
     /**
+     * Display a listing of the resource paginate filter.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2022/01/26
+     * @return \Illuminate\Http\Response
+     */
+    public function paginateFilter($per_page, $filter = '')
+    {
+        try {
+            if ($filter == '') {
+                return $this->successResponse(Doctor::orderBy('first_name', 'asc')->paginate($per_page), $per_page);
+            } else {
+                return $this->successResponse(Doctor::where('first_name', 'like', '%' . $filter . '%')
+                    ->orWhere('last_name', 'like', '%' . $filter . '%')
+                    ->orWhere('identification', 'like', '%' . $filter . '%')
+                    ->orWhere('email', 'like', '%' . $filter . '%')
+                    ->orderBy('first_name', 'asc')
+                    ->paginate($per_page), $per_page);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+
+
+
+
+    /**
      * Display a listing of the resource by consultingRoom.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/02
@@ -242,7 +257,7 @@ class DoctorController extends Controller
     public function doctorByUser($user)
     {
         try {
-            return $this->successResponse(Doctor::where('user_id', $user)->get());
+            return $this->successResponse(Doctor::where('id', $user)->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
@@ -257,8 +272,10 @@ class DoctorController extends Controller
     public function doctorByProcedure($procedure)
     {
         try {
-            $Procedure = Procedure::find($procedure);
-            return $this->successResponse(Doctor::where('speciality_id', $Procedure->speciality_id)->get());
+            //$Procedure = Procedure::find($procedure);
+            //return $this->successResponse(Doctor::where('speciality_id', $Procedure->speciality_id)->get());
+            return $this->successResponse(DoctorProcedure::where('procedure_id', $procedure)->get());
+
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
@@ -274,10 +291,39 @@ class DoctorController extends Controller
     public function doctorBySpeciality($speciality)
     {
         try {
-            $Procedure = Procedure::find($speciality);
-            return $this->successResponse(Doctor::select('user_id', 'speciality_id')->where('speciality_id', $speciality)->distinct()->get());
+            //$Procedure = Procedure::find($speciality);
+            //return $this->successResponse(Doctor::select('user_id', 'speciality_id')->where('speciality_id', $speciality)->distinct()->get());
+            return $this->successResponse(DoctorProcedure::select('doctor_id', 'speciality_id')->where('speciality_id', $speciality)->distinct()->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
+
+    /**
+     * Display a listing of the resource paginate filter.
+     * @author:  Yanelis Sardoth
+     * Fecha creación:  2022/01/26
+     * @return \Illuminate\Http\Response
+     */
+    public function byCriterion(Request $request)
+    {
+        $rules = [
+            'criterion' => 'required',
+            'value' => 'required',
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try {
+            if ($validator->fails()) {
+                return $this->errorResponse($validator->errors()->first(), 400);
+            } else {
+                $response = Doctor::where($request->criterion, $request->value)->get();
+                return $this->successResponse($response);
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+        }
+    }
+
 }

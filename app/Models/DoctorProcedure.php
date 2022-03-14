@@ -9,7 +9,7 @@ class DoctorProcedure extends Model
 {
     //
     protected $fillable=[
-        'user_id',
+        'doctor_id',
         'speciality_id',
         'procedure_id'
     ];
@@ -20,7 +20,11 @@ class DoctorProcedure extends Model
         'deleted_at'
     ];
 
-    protected $with = array('speciality_service','procedure');
+    protected $with = array('doctor','speciality_service','procedure');
+
+    public function doctor(){
+        return $this->belongsTo(Doctor::class);
+    }
 
     public function speciality_service(){
         return $this->belongsTo(SpecialityService::class, 'speciality_id');
