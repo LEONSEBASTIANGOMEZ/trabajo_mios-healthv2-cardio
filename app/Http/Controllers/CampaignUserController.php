@@ -57,9 +57,15 @@ class CampaignUserController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
-                $data = CampaignUser::create($request->all());
-                $response = $data;
-                return $this->successResponse($response, $request->all());
+                if (CampaignUser::where("campaign_id",$request->campaign_id)->where("user_id", $request->user_id)->count() == 0) {
+                    $data = CampaignUser::create($request->all());
+                    $response = $data;
+                    return $this->successResponse($response, $request->all());
+                }
+                else{
+                    return $this->errorResponse('Ya el usuario está asignado a la clínica seleccionada', 500);
+                }
+
             }
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);

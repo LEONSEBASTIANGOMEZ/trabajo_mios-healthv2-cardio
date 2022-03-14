@@ -58,9 +58,14 @@ class CampaignController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
-                $data = Campaign::create($request->all());
-                $response = $data;
-                return $this->successResponse($response, $request->all());
+                if (Campaign::where("name",$request->name)->count() == 0){
+                    $data = Campaign::create($request->all());
+                    $response = $data;
+                    return $this->successResponse($response, $request->all());
+                }
+                else{
+                    return $this->errorResponse('Existe una campaña con el mismo nombre.', 500);
+                }
             }
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);

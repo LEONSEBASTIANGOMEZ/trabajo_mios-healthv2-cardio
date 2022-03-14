@@ -503,32 +503,24 @@ class ScheduleController extends Controller
             if ($resp) {
                 $client = $resp['id'];
             }           
-
+            $field="";
             switch ($criterion) {
                 case ("campaign"):
-                    if ($client_identification == 'null') {
-                        $datos = Schedule::where('campaign_id', $id)->orderBy('start')->paginate($per_page);
-                    } else {
-                        $datos = Schedule::where('client_id', $client)->where('campaign_id', $id)->orderBy('start')->paginate($per_page);
-                    }                        
+                    $field= 'campaign_id';
                     break;
                 case ("speciality"):
-                    if ($client_identification == 'null') {
-                        $datos = Schedule::where('speciality_id', $id)->paginate($per_page);
-                    } else {
-                        $datos = Schedule::where('client_id', $client)->where('speciality_id', $id)->orderBy('start')->paginate($per_page);
-                    }                    
+                    $field= 'speciality_id';
                     break;
                 case ("doctor"):
-                    $doctors = Doctor::select("id")->where('user_id', $id)->get();
-                    //$datos= $doctors;
-                    if ($client_identification == 'null') {
-                        $datos = Schedule::whereIn('doctor_id', $doctors)->orderBy('start')->paginate($per_page);
-                    } else {
-                        $datos = Schedule::where('client_id', $client)->whereIn('doctor_id', $doctors)->orderBy('start')->paginate($per_page);
-                    }
+                    $field= 'doctor_id';
                     break;
             }
+            if ($client_identification == 'null') {
+                $datos = Schedule::where($field, $id)->orderBy('start', 'desc')->paginate($per_page);
+            } else {
+                $datos = Schedule::where('client_id', $client)->where($field, $id)->orderBy('start', 'desc')->paginate($per_page);
+            }                    
+
 
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
