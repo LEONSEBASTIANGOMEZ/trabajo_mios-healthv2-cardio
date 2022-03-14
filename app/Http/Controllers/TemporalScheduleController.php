@@ -9,6 +9,7 @@ use App\Models\Schedule;
 use App\Models\Client;
 use App\Models\History;
 use App\Models\Campaign;
+use App\Models\DoctorSchedule;
 use Illuminate\Support\Facades\Log;
 
 
@@ -268,11 +269,11 @@ class TemporalScheduleController extends Controller
                         while ($start_date <= $end_date) {
                             $start_date = date("Y-m-d", $start_date);
                             $start_day  = date("N", strtotime($start_date));
-                            $Doctor     = Doctor::where('data->day', $start_day)
+                            $DoctorSchedule     = DoctorSchedule::where('data->day', $start_day)
                                 ->join('consulting_rooms', function ($join) use ($campaign_id) {
-                                    $join->on('doctors.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
-                                })->select('*', 'doctors.id')->get();
-                            foreach ($Doctor as $value) {
+                                    $join->on('doctor_schedules.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
+                                })->select('*', 'doctor_schedules.id')->get();
+                            foreach ($DoctorSchedule as $value) {
                                 $start     = date("H:i", strtotime($value->data['start']));
                                 $start     = strtotime($start);
                                 $end       = date("H:i", strtotime($value->data['end']));
@@ -286,7 +287,7 @@ class TemporalScheduleController extends Controller
                                     //if (in_array($start_date, $getHabilityDays['habilityDates'])) {
 
                                         TemporalSchedule::create([
-                                            "doctor_id"=> $value->id, 
+                                            "doctor_id"=> $value->doctor_id, 
                                             "state"=> 11, 
                                             "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")), 
                                             "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")), 
@@ -350,33 +351,35 @@ class TemporalScheduleController extends Controller
                 $start     = strtotime($start);
                 $end       = date("H:i", strtotime($request->end));
                 $end       = strtotime($end);
-                $Doctor     = Doctor::where('user_id', $request->doctor_id)->get();
-                foreach ($Doctor as $value) {
+                //$Doctor     = Doctor::where('id', $request->doctor_id)->get();
+                //foreach ($Doctor as $value) {
 
                     while ($start < $end) {
 
                         $start      = date("H:i", $start);
-
                         $start_time = $start;
-
                         $start      = strtotime($start . "+ 5 minute");
-
                         $end_time   = date("H:i", $start);
-
 
                         $temporalSchedule = TemporalSchedule::where([
                             ['start', date('Y-m-d H:i:s', strtotime("$start_date $start_time"))],
-                            ['doctor_id', $value->id]
+                            ['doctor_id',  $request->doctor_id]
                         ])->get();
 
                         if (sizeof($temporalSchedule) == 0) {
 
                             TemporalSchedule::create([
-                                "doctor_id"           => $value->id, "state"              => 11, "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")), "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")), "speciality_id"      => $request->speciality_id, "campaign_id"        => $request->campaign_id, "consulting_room_id" => $request->consulting_room_id
+                                "doctor_id"           =>  $request->doctor_id,
+                                "state"              => 11, 
+                                "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")), 
+                                "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")), 
+                                "speciality_id"      => $request->speciality_id, 
+                                "campaign_id"        => $request->campaign_id, 
+                                "consulting_room_id" => $request->consulting_room_id
                             ]);
                         }
                     }
-                }
+                //}
 
 
 
@@ -507,14 +510,6 @@ class TemporalScheduleController extends Controller
                 $start_min = date("Y-m-d H:i:s", $start_min);
                 $start_max = date("Y-m-d H:i:s", $start_max);
 
-
-                $doctors = Doctor::where('user_id', $request->doctor_id)->get();
-                $doctorsArray = [];
-                foreach ($doctors as $doctor) {
-                    $doctorsArray[] = $doctor['id'];
-                }
-
-
                 $filter = array();
                 $filter = [
                     ['start', '>=', $start_min],
@@ -522,7 +517,7 @@ class TemporalScheduleController extends Controller
                 ];
 
                 $response = TemporalSchedule::where($filter)
-                    ->whereIn('doctor_id', $doctorsArray)
+                    ->where('doctor_id', $request->doctor_id)
                     ->groupBy('start', 'doctor_id', 'client_id', 'procedure_id', 'speciality_id', 'id', 'state', 'consulting_room_id')
                     ->select('start', 'doctor_id', 'client_id', 'procedure_id', 'speciality_id', 'id', 'state', 'consulting_room_id')
                     ->get();
@@ -598,6 +593,7 @@ class TemporalScheduleController extends Controller
 
                 ]);
 
+                /*Se marcan como agendado los espacios necesarios para la cita dependiendo de su duración   */
                 for ($i = 0; $i < ($duration / 5); $i++) {
                     $id = $temporal_schedule_id + $i;
                     $TemporalSchedule = TemporalSchedule::where('id', $id)
@@ -607,6 +603,17 @@ class TemporalScheduleController extends Controller
                             'client_id'    => $request->client_id,
                             'schedule_id'  => $Schedule->id
                         ]);
+
+                /*Se marcan los mismos espacios de tiempo con el mismo médico y en otra especialidad como médico ocupado con otra cita  */
+
+                    $espacio= TemporalSchedule::find($id);
+                    TemporalSchedule::where('start', $espacio->start)
+                        ->where('doctor_id',$espacio->doctor_id)
+                        ->where('id','<>', $id)
+                        ->update([
+                            'state'        => 55,
+                            'schedule_id'  => $Schedule->id
+                        ]);                     
                 }
 
                 /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/

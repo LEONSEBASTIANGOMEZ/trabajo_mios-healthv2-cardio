@@ -14,9 +14,11 @@ class DoctorSchedule extends Model
         'doctor_id',
         'speciality_id',
         'consulting_room_id',
-        'day',
-        'start',
-        'end'
+        'data'
+    ];
+
+    protected $casts = [
+        'data' =>'array'
     ];
 
     protected $hidden=[
@@ -25,7 +27,13 @@ class DoctorSchedule extends Model
         'deleted_at'
     ];
 
-    protected $with = array('speciality_service','consulting_room');
+    protected $with = array('doctor','speciality_service','consulting_room');
+
+
+
+    public function doctor(){
+        return $this->belongsTo(Doctor::class);
+    }
 
     public function speciality_service(){
         return $this->belongsTo(SpecialityService::class, 'speciality_id');

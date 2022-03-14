@@ -15,7 +15,7 @@ class CreateDoctorProceduresTable extends Migration
     {
         Schema::create('doctor_procedures', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('user_id');
+            $table->foreignId('doctor_id')->constrained('doctors');
             $table->foreignId('speciality_id')->constrained('speciality_services');
             $table->foreignId('procedure_id')->constrained('procedures');
             $table->timestamps();

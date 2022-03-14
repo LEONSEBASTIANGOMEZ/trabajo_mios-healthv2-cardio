@@ -18,7 +18,9 @@ class CreateHistoriesTable extends Migration
             $table->foreignId('client_id')->constrained('clients');
             $table->foreignId('procedure_id')->constrained('procedures');
             $table->foreignId('doctor_id')->constrained('doctors');
-            $table->json('data');            
+            $table->json('data');   
+            $table->foreignId('tipification_id')->constrained('tipifications');
+            $table->integer('user_id');                     
             $table->timestamps();
             $table->softDeletes();
         });

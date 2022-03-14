@@ -25,6 +25,9 @@ class CreateSchedulesTable extends Migration
             $table->foreignId('consulting_room_id')->constrained('consulting_rooms')->nullable();
             $table->timestamp('date_client')->nullable();
             $table->timestamp('first_date')->nullable();
+            $table->foreignId('sender')->nullable()->constrained('doctors');
+            $table->string('entity')->nullable();
+            $table->foreignId('campaign_id')->nullable()->constrained('campaigns')->default('NULL');
 
             $table->timestamps();
             $table->softDeletes();

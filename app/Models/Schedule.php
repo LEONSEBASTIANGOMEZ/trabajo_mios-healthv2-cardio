@@ -60,7 +60,7 @@ class Schedule extends Model
 
 
     public function doctor_sender(){
-        return $this->belongsTo(DoctorUser::class, 'sender');
+        return $this->belongsTo(Doctor::class, 'sender');
     }
 
     public function temporal_schedule(){

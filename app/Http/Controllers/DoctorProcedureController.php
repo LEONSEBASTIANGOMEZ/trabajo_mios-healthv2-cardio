@@ -6,6 +6,7 @@ use App\Models\DoctorProcedure;
 use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class DoctorProcedureController extends Controller
 {
@@ -45,7 +46,7 @@ class DoctorProcedureController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'user_id'            => 'required',
+            'doctor_id'            => 'required',
             'speciality_id'            => 'required',
             'procedure_id'      => 'required'
         ];
@@ -56,7 +57,7 @@ class DoctorProcedureController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
-                if ( DoctorProcedure::where("user_id",$request->user_id)
+                if ( DoctorProcedure::where("doctor_id",$request->doctor_id)
                     ->where("speciality_id",$request->speciality_id)->where("procedure_id",$request->procedure_id)->count() == 0){
                         $data = DoctorProcedure::create($request->all());
                         $response = $data;
@@ -101,7 +102,7 @@ class DoctorProcedureController extends Controller
     public function doctorProcedureByUser($user)
     {
         try {
-            return $this->successResponse(DoctorProcedure::where('user_id', $user)->get());
+            return $this->successResponse(DoctorProcedure::where('doctor_id', $user)->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
@@ -185,7 +186,7 @@ class DoctorProcedureController extends Controller
     public function doctorProcedureByUserGroupBySpeciality($user)
     {
         try {
-            return $this->successResponse(DoctorProcedure::select('speciality_id')->where('user_id', $user)->groupBy('speciality_id')->get());
+            return $this->successResponse(DoctorProcedure::select('speciality_id')->where('doctor_id', $user)->groupBy('speciality_id')->get());
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
