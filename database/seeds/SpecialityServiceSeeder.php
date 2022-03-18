@@ -180,7 +180,7 @@ class SpecialityServiceSeeder extends Seeder
             [  //21
                 'name' => 'ANESTESIOLOGíA',
                 'campaign_id' => 2,
-                'template_id' => 6,
+                'template_id' => 16,
                 'created_at' => date("Y-m-d h:i:s"),
                 'updated_at' => date("Y-m-d h:i:s")
 

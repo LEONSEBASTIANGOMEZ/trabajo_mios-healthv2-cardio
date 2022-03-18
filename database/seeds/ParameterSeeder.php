@@ -395,7 +395,14 @@ class ParameterSeeder extends Seeder
                     'updated_at' => date("Y-m-d h:i:s")
 
                 ],
-
+                [
+                    "name" => "Médico ocupado con otra cita",
+                    "parameter_type_id" => 2,
+                    'created_at' => date("Y-m-d h:i:s"),
+                    'updated_at' => date("Y-m-d h:i:s")
+    
+                ],
+    
             ];
 
         Parameter::insert($parameters);
