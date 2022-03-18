@@ -446,6 +446,25 @@ class ScheduleController extends Controller
 
 
 
+    /**
+     * Display a listing of the resource paginate by client.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/21
+     * @return \Illuminate\Http\Response
+     */
+    public function scheduleCalendarByclient($client, $campaign)
+    {
+        try {
+
+            return $this->successResponse(Schedule::where('client_id', (int)$client)->where('campaign_id', (int)$campaign)->where('state',12)->orderBy('start')->get());
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+
+
+
 
     /**
      * Display a listing of the resource paginate by client.
@@ -461,6 +480,7 @@ class ScheduleController extends Controller
 
             $procedures = Procedure::select('id')->whereIn("speciality_id", $specialities)->get();
 
+            //return $this->successResponse(History::where('client_id', (int)$client)->where('data->state','!=',55)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
             return $this->successResponse(History::where('client_id', (int)$client)->where('data->state','!=',55)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
