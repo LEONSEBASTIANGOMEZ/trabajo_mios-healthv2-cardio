@@ -401,7 +401,7 @@ class TemporalScheduleController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function agendamientoHours(Request $request)
+    public function agendamientoHours_old(Request $request)
     {
         $rules = [
             'procedure_id' => 'required',
@@ -475,6 +475,93 @@ class TemporalScheduleController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
         }
     }
+
+
+    /**
+     * Display a listing of the resource
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/12/14
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function agendamientoHours(Request $request)
+    {
+        $rules = [
+            'procedure_id' => 'required',
+            'date'         => 'required|date'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        try {
+            if ($validator->fails()) {
+                return $this->errorResponse($validator->errors()->first(), 400);
+            } else {
+                $filter = array();
+                $procedure_id = $request->procedure_id;
+                $Procedure = Procedure::find($procedure_id);
+                $duration  = $Procedure->duration;
+                $datetime_min       = strtotime(date('Y-m-d H:i:s'));
+                $datetime_parameter = strtotime(date('Y-m-d H:i:s', strtotime("$request->date " . date("H:i:s"))));
+                if ($datetime_min >= $datetime_parameter) {
+                    $start_min = $datetime_min;
+                } else {
+                    $start_min = strtotime(date('Y-m-d H:i:s', strtotime("$request->date 00:00:00")));
+                }
+                $start_min = date("Y-m-d H:i:s", $start_min);
+                $filter = [
+                    ['start', '>=', $start_min],
+                    ['state', 11],
+                    ['speciality_id', $Procedure->speciality_id]
+                ];
+                if ($request->doctor_id != null) {
+                    $filter[] = ['doctor_id', $request->doctor_id];
+                }
+
+
+                $TemporalSchedule = TemporalSchedule::where($filter)
+                    ->whereDate('start', '<=', $request->date)
+                    ->groupBy('start', 'doctor_id', 'speciality_id')
+                    ->select('start', 'doctor_id', 'speciality_id')
+                    ->get();
+
+                $response = array();
+
+                foreach ($TemporalSchedule as $value) {
+                    if (($request->doctor && $request->doctor_id==$value['doctor_id']) || !$request->doctor){
+                        $datetime_max = date('Y-m-d H:i:s', strtotime($value['start'] . "+ $duration minute"));
+                        $consulta = TemporalSchedule::where([
+                            ["doctor_id", $value['doctor_id']],
+                            ['start', '>=', $value['start']],
+                            ['start', '<', $datetime_max],
+                            ['state', 11],
+                            ['speciality_id', $value['speciality_id']]
+                        ])
+                            ->groupBy('start')
+                            ->select('start')
+                            ->get();
+                        if (($duration / 5) == sizeof($consulta)) {
+                            $consulta1 = TemporalSchedule::where([
+                                ["doctor_id", $value['doctor_id']],
+                                ['start', '=', $value['start']],
+                                ['state', 11],
+                                ['speciality_id', $value['speciality_id']]
+                            ])
+                                ->groupBy('id', 'start')
+                                ->select('id', 'start')
+                                ->get();
+                            $response[] =  ['id' => $consulta1[0]['id'], 'times' => date('H:i:s', strtotime($consulta1[0]['start']))];
+                        }
+    
+                    }
+                }
+                return $response;
+            }
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+        }
+    }
+
 
 
     /**

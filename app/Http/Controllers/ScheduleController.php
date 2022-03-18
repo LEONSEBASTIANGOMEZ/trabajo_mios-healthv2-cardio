@@ -461,7 +461,7 @@ class ScheduleController extends Controller
 
             $procedures = Procedure::select('id')->whereIn("speciality_id", $specialities)->get();
 
-            return $this->successResponse(History::where('client_id', (int)$client)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
+            return $this->successResponse(History::where('client_id', (int)$client)->where('data->state','!=',55)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
