@@ -6,6 +6,7 @@ use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Doctor;
+use Illuminate\Support\Facades\Log;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -22,7 +23,8 @@ class SpecialityServiceController extends Controller
         try {
             return $this->successResponse(SpecialityService::orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -62,7 +64,8 @@ class SpecialityServiceController extends Controller
                 return $this->successResponse($response, $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -83,7 +86,8 @@ class SpecialityServiceController extends Controller
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
     }
 
@@ -127,7 +131,8 @@ class SpecialityServiceController extends Controller
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -152,7 +157,8 @@ class SpecialityServiceController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -177,7 +183,8 @@ class SpecialityServiceController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -194,7 +201,8 @@ class SpecialityServiceController extends Controller
         try {
             return $this->successResponse(SpecialityService::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -209,7 +217,8 @@ class SpecialityServiceController extends Controller
         try {
             return $this->successResponse(SpecialityService::where('campaign_id', $campaign)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -225,7 +234,8 @@ class SpecialityServiceController extends Controller
 
             return $this->successResponse(Doctor::select('speciality_id')->where('user_id', $doctor)->distinct()->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::info('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -248,7 +258,8 @@ class SpecialityServiceController extends Controller
                     ->orderBy('name', 'asc')->paginate($per_page), $per_page);                    
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 }

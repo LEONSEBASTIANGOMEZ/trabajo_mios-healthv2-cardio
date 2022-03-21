@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -25,7 +26,8 @@ class DoctorController extends Controller
 
             return $this->successResponse(Doctor::all());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::info('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -67,7 +69,8 @@ class DoctorController extends Controller
                 return $this->successResponse($response, $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);            
         }
 
     }
@@ -91,7 +94,8 @@ class DoctorController extends Controller
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
+            Log::info('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);            
         }
     }
 
@@ -135,7 +139,8 @@ class DoctorController extends Controller
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);            
         }
     }
 
@@ -160,7 +165,8 @@ class DoctorController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -185,7 +191,8 @@ class DoctorController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);            
         }
     }
 
@@ -201,7 +208,8 @@ class DoctorController extends Controller
         try {
             return $this->successResponse(Doctor::paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
         }
     }
 
@@ -225,7 +233,8 @@ class DoctorController extends Controller
                     ->paginate($per_page), $per_page);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
         }
     }
 
@@ -244,7 +253,8 @@ class DoctorController extends Controller
         try {
             return $this->successResponse(Doctor::where('consulting_room_id', $consultingRoom)->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
         }
     }
 
@@ -259,7 +269,8 @@ class DoctorController extends Controller
         try {
             return $this->successResponse(Doctor::where('id', $user)->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -277,7 +288,8 @@ class DoctorController extends Controller
             return $this->successResponse(DoctorProcedure::where('procedure_id', $procedure)->get());
 
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -295,7 +307,8 @@ class DoctorController extends Controller
             //return $this->successResponse(Doctor::select('user_id', 'speciality_id')->where('speciality_id', $speciality)->distinct()->get());
             return $this->successResponse(DoctorProcedure::select('doctor_id', 'speciality_id')->where('speciality_id', $speciality)->distinct()->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -322,7 +335,8 @@ class DoctorController extends Controller
                 return $this->successResponse($response);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 

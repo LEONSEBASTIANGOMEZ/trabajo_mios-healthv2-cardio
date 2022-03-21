@@ -12,6 +12,7 @@ use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
@@ -29,7 +30,8 @@ class ScheduleController extends Controller
         try {
             return $this->successResponse(Schedule::all());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -75,7 +77,8 @@ class ScheduleController extends Controller
                 return $this->successResponse($response, $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -93,7 +96,8 @@ class ScheduleController extends Controller
             $response = Schedule::find($id);
             return $this->successResponse($response, $id);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
     }
 
@@ -142,7 +146,8 @@ class ScheduleController extends Controller
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -168,7 +173,8 @@ class ScheduleController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -193,7 +199,8 @@ class ScheduleController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -210,7 +217,8 @@ class ScheduleController extends Controller
         try {
             return $this->successResponse(Schedule::paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -226,7 +234,8 @@ class ScheduleController extends Controller
         try {
             return $this->successResponse(Schedule::where('client_id', $client)->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -259,7 +268,8 @@ class ScheduleController extends Controller
                 'status => 200'
             );
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -295,7 +305,8 @@ class ScheduleController extends Controller
                 'status => 200'
             );
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -333,7 +344,8 @@ class ScheduleController extends Controller
                 'status => 200'
             );
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::erro('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -374,7 +386,8 @@ class ScheduleController extends Controller
                 return $response;
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -440,7 +453,8 @@ class ScheduleController extends Controller
                 return $response;
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -458,7 +472,8 @@ class ScheduleController extends Controller
 
             return $this->successResponse(Schedule::where('client_id', (int)$client)->where('campaign_id', (int)$campaign)->where('state',12)->orderBy('start')->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -481,9 +496,11 @@ class ScheduleController extends Controller
             $procedures = Procedure::select('id')->whereIn("speciality_id", $specialities)->get();
 
             //return $this->successResponse(History::where('client_id', (int)$client)->where('data->state','!=',55)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
+            //return $this->successResponse(History::where('client_id', (int)$client)->where('data->state','!=',55)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
             return $this->successResponse(History::where('client_id', (int)$client)->where('data->state','!=',55)->whereIn('procedure_id', $procedures)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -502,7 +519,8 @@ class ScheduleController extends Controller
                 ['state', 11]
             ])->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -544,7 +562,8 @@ class ScheduleController extends Controller
 
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -576,7 +595,8 @@ class ScheduleController extends Controller
 
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -649,7 +669,8 @@ class ScheduleController extends Controller
             }
             return $this->successResponse($datos);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 }

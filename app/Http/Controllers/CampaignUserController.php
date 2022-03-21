@@ -6,6 +6,7 @@ use App\Models\CampaignUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -23,7 +24,8 @@ class CampaignUserController extends Controller
 
             return $this->successResponse(CampaignUser::all());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);            
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -63,12 +65,13 @@ class CampaignUserController extends Controller
                     return $this->successResponse($response, $request->all());
                 }
                 else{
-                    return $this->errorResponse('Ya el usuario está asignado a la clínica seleccionada', 500);
+                    return $this->errorResponse('Ya el usuario está asignado a la clínica seleccionada', 500);                    
                 }
 
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -89,7 +92,8 @@ class CampaignUserController extends Controller
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);            
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
     }
 
@@ -132,7 +136,8 @@ class CampaignUserController extends Controller
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);            
         }
     }
 
@@ -157,7 +162,8 @@ class CampaignUserController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);            
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -182,7 +188,8 @@ class CampaignUserController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);            
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -198,7 +205,8 @@ class CampaignUserController extends Controller
         try {
             return $this->successResponse(CampaignUser::paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
         }
     }
 
@@ -214,7 +222,8 @@ class CampaignUserController extends Controller
             //return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id', $user)->groupBy('campaign_id')->get());
             return $this->successResponse(CampaignUser::where('user_id', $user)->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
         }
     }
 }
