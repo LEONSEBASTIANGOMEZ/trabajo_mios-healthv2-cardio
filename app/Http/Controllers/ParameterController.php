@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Parameter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -21,7 +22,8 @@ class ParameterController extends Controller
         try {
             return $this->successResponse(Parameter::orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -60,7 +62,8 @@ class ParameterController extends Controller
                 return $this->successResponse($response, $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -81,7 +84,8 @@ class ParameterController extends Controller
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
     }
 
@@ -127,7 +131,8 @@ class ParameterController extends Controller
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -152,7 +157,8 @@ class ParameterController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -177,7 +183,8 @@ class ParameterController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -193,7 +200,8 @@ class ParameterController extends Controller
         try {
             return $this->successResponse(Parameter::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -215,7 +223,8 @@ class ParameterController extends Controller
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
         } catch (\Throwable $th) {
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th, 500);
+            Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
     }
 }

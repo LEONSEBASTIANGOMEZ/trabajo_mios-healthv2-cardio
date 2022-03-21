@@ -201,6 +201,7 @@ Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name(
 Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
 Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
 Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
+Route::get('doctor-schedule/speciality/doctor/{speciality_id}/{doctor_id}', 'DoctorScheduleController@doctorScheduleBySpecialityDoctor')->name('doctor-schedule.doctorScheduleBySpecialityDoctor');
 
 
 /**
@@ -267,19 +268,11 @@ Route::post('temporal-schedule/destroy-range', 'TemporalScheduleController@destr
   */
 Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
 
+
+
 /**
  * @author:  Yanelis Sardoth
  * Fecha creación:  2022/01/26
  * Servicios CRUD Doctor-user
  */
-/*Route::get('doctor-user', 'DoctorUserController@index')->name('doctor-user.index');
-Route::post('doctor-user', 'DoctorUserController@store')->name('doctor-user.store');
-Route::get('doctor-user/{id}', 'DoctorUserController@show')->name('doctor-user.show');
-Route::put('doctor-user', 'DoctorUserController@update')->name('doctor-user.update');
-Route::delete('doctor-user/{id}', 'DoctorUserController@destroy')->name('doctor-user.destroy');
-Route::delete('doctor-user/restore/{id}', 'DoctorUserController@restore')->name('doctor-user.restore');
-Route::get('doctor-user/paginate/{per_page}', 'DoctorUserController@paginate')->name('doctor-user.paginate');
-Route::get('doctor-user/user/{user}', 'DoctorUserController@campaignByUser')->name('doctor-user.campaignByUser');
-Route::get('doctor-user/paginate/{per_page}/filter/{filter?}', 'DoctorUserController@paginateFilter')->name('doctor-user.paginateFilter');
-Route::post('doctor-user/by-criterion', 'DoctorUserController@byCriterion')->name('doctor-user.byCriterion');
-*/
+Route::get('history/paginate/{per_page}/client/{client}/{campaign}/{sort_field}/{sort_order}', 'HistoryController@paginateHistoryByclient')->name('history.paginateHistoryByclient');
