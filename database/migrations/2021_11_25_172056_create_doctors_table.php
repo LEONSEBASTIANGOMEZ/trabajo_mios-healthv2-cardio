@@ -15,11 +15,11 @@ class CreateDoctorsTable extends Migration
     {
         Schema::create('doctors', function (Blueprint $table) {
             $table->id();
-            $table->bigInteger('user_id');
-            $table->foreignId('speciality_id')->constrained('speciality_services');
-            $table->foreignId('consulting_room_id')->constrained('consulting_rooms');
-            $table->boolean('preferent')->index();
-            $table->json('data');
+            $table->string('email',120)->unique();
+            $table->string('first_name',120);
+            $table->string('last_name',120);
+            $table->string('identification',120)->unique();
+            $table->string('password',120);
             $table->timestamps();
             $table->softDeletes();
         });

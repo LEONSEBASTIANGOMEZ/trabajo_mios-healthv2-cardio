@@ -16,14 +16,20 @@ class History extends Model
         'doctor_id',
         'action',
         'observations',
-        'data'  
+        'data',
+        'tipification_id',
+        'schedule_id',
+        'user_id'
     ];
 
     protected $hidden= [
-        'created_at',
         'updated_at',
         'deleted_at'
     ];
+
+
+    protected $with = array('doctor','client','procedure','tipification');
+
 
     protected $casts = [
         'data' =>'array'
@@ -39,7 +45,12 @@ class History extends Model
 
     public function procedure(){
         return $this->belongsTo(Procedure::class);
-    }    
+    }  
+    
+    public function tipification(){
+        return $this->belongsTo(Tipification::class);
+    }
 
 
 }
+

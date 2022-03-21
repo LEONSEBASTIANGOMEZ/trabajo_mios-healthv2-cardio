@@ -14,33 +14,13 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
 
-        /*$sql = "ALTER TABLE temporal_schedules MODIFY COLUMN client_id bigint; ALTER TABLE temporal_schedulle MODIFY COLUMN procedure_id bigint";
-        DB::unprepared($sql);*/
-
-        //$this->call(TemplateSeeder::class);
-        $this->call(CampaignSeeder::class);   
-        $this->call(TemplateSeeder::class);           
-        $this->call(SpecialityServiceSeeder::class);   
-        $this->call(ProcedureSeeder::class);   
-        $this->call(ConsultingRoomSeeder::class);  
-        $this->call(ParameterTypeSeeder::class);  
-        $this->call(ParameterSeeder::class);  
-
-        //$this->call(ProcedureSeeder::class);   
-
-        /*$this->call(ApplicationParameterSeeder::class);
         $this->call(CampaignSeeder::class);
-        $this->call(GeneralParameterTypeSeeder::class);
-        $this->call(GeneralParameterSeeder::class);
-        $this->call(FilterSeeder::class);
+        $this->call(TemplateSeeder::class);
+        $this->call(SpecialityServiceSeeder::class);
+        $this->call(ProcedureSeeder::class);
+        $this->call(ConsultingRoomSeeder::class);
+        $this->call(ParameterTypeSeeder::class);
         $this->call(ParameterSeeder::class);
-        $this->call(SimulatorSeeder::class);*/
-        //$this->call(ManagementGroupSeeder::class);
-        //$this->call(ManagementElementSeeder::class);
-
+        $this->call(TipificationSeeder::class);
     }
-
-
-
-
 }

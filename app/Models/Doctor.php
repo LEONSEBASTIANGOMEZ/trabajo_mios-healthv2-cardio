@@ -10,12 +10,14 @@ class Doctor extends Model
     //
     use SoftDeletes;
 
+    use SoftDeletes;
+
     protected $fillable = [
-        'user_id',
-        'speciality_id',
-        'consulting_room_id',
-        'preferent',
-        'data'
+        'email',
+        'first_name',
+        'last_name',
+        'identification',
+        'password'
     ];
 
     protected $hidden = [
@@ -24,11 +26,9 @@ class Doctor extends Model
         'deleted_at'
     ];
 
-    protected $casts =[
-        'data' => 'array'
-    ];
 
     protected $with = array('speciality_service','consulting_room');
+
 
     public function speciality_service(){
         return $this->belongsTo(SpecialityService::class, 'speciality_id');
@@ -38,9 +38,6 @@ class Doctor extends Model
         return $this->belongsTo(ConsultingRoom::class);
     }
 
-    public function doctor_procedure_quota(){
-        return $this->hasMany(DoctorProcedureQuota::class);
-    }
 
     public function schedule(){
         return $this->hasMany(Schedule::class);
