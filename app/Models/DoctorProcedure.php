@@ -4,10 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DoctorProcedure extends Model
 {
     //
+
+    use SoftDeletes;
+    
     protected $fillable=[
         'doctor_id',
         'speciality_id',

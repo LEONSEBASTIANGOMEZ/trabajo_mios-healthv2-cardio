@@ -40,6 +40,11 @@ class SpecialityService extends Model
         return $this->hasMany(Doctor::class);
     }
 
+    public function user(){
+        return $this->hasMany(User::class);
+    }
+
+
     public function doctor_schedule(){
         return $this->hasMany(DoctorSchedule::class);
     }
@@ -54,6 +59,10 @@ class SpecialityService extends Model
 
     public function doctorProcedure(){
         return $this->hasMany(DoctorProcedure::class);
+    }
+
+    public function user_speciality(){
+        return $this->hasMany(UserSpeciality::class);
     }
 
 }
