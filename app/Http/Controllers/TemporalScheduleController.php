@@ -751,7 +751,7 @@ class TemporalScheduleController extends Controller
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
         }
     }
 }
