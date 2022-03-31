@@ -402,7 +402,20 @@ class ParameterSeeder extends Seeder
                     'updated_at' => date("Y-m-d h:i:s")
     
                 ],
+                [
+                    "name" => "Cliente asistió",
+                    "parameter_type_id" => 2,
+                    'created_at' => date("Y-m-d h:i:s"),
+                    'updated_at' => date("Y-m-d h:i:s")
     
+                ],
+                [
+                    "name" => "Cliente no asistió",
+                    "parameter_type_id" => 2,
+                    'created_at' => date("Y-m-d h:i:s"),
+                    'updated_at' => date("Y-m-d h:i:s")
+    
+                ],                    
             ];
 
         Parameter::insert($parameters);
