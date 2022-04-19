@@ -227,17 +227,19 @@ class SpecialityServiceController extends Controller
 
     public function specialityByCampaignEntity(Request $request)
     {
-        try {
+        // try {
             $entity = Entity::where('name', $request->entity)->first();
-            $entityService = EntityService::where('entity_id',$entity->id)->get();
-            return $this->successResponse(SpecialityService::where('campaign_id', $request->campaignId)
-                                                            ->whereIn('id', $entityService)
+
+            $entityService = EntityService::where('entity_id',$entity->id)->get()->pluck('specialityService_id');
+
+            return $this->successResponse(SpecialityService::whereIn('id', $entityService)
+                                                            ->where('campaign_id', $request->campaignId)
                                                             ->orderBy('name', 'asc')
                                                             ->get());
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        // }
     }
 
     /**
