@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SpecialityService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use App\Models\Doctor;
+use App\Models\Entity;
+use App\Models\EntityService;
+use Illuminate\Http\Request;
+use App\Models\SpecialityService;
 use Illuminate\Support\Facades\Log;
+use App\Models\EntitySpecialityservice;
+use Illuminate\Support\Facades\Validator;
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -222,6 +225,21 @@ class SpecialityServiceController extends Controller
         }
     }
 
+    public function specialityByCampaignEntity(Request $request)
+    {
+        try {
+            $entity = Entity::where('name', $request->entity)->first();
+            $entityService = EntityService::where('entity_id',$entity->id)->get();
+            return $this->successResponse(SpecialityService::where('campaign_id', $request->campaignId)
+                                                            ->whereIn('id', $entityService)
+                                                            ->orderBy('name', 'asc')
+                                                            ->get());
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
     /**
      * Display a listing of the resource by campaign.
      * @author:  Cesar Cuellar
@@ -255,7 +273,7 @@ class SpecialityServiceController extends Controller
                     ->orWhereHas('campaign', function ($query) use ($filter) {
                         return $query->where('name', 'like', '%' . $filter . '%');
                     })
-                    ->orderBy('name', 'asc')->paginate($per_page), $per_page);                    
+                    ->orderBy('name', 'asc')->paginate($per_page), $per_page);
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);

@@ -14,6 +14,7 @@ class DoctorSchedule extends Model
         'doctor_id',
         'speciality_id',
         'consulting_room_id',
+        'date',
         'data'
     ];
 

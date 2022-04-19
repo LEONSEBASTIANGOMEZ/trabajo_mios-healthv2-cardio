@@ -293,12 +293,12 @@ class TemporalScheduleController extends Controller
                                     //if (in_array($start_date, $getHabilityDays['habilityDates'])) {
 
                                         TemporalSchedule::create([
-                                            "doctor_id"=> $value->doctor_id, 
-                                            "state"=> 11, 
-                                            "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")), 
-                                            "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")), 
-                                            "speciality_id"=> $value->speciality_id, 
-                                            "campaign_id"=> $request->campaign_id, 
+                                            "doctor_id"=> $value->doctor_id,
+                                            "state"=> 11,
+                                            "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
+                                            "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
+                                            "speciality_id"=> $value->speciality_id,
+                                            "campaign_id"=> $request->campaign_id,
                                             "consulting_room_id" => $value->consulting_room_id
                                         ]);
                                     //}
@@ -342,7 +342,7 @@ class TemporalScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try {
+        // try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -377,11 +377,11 @@ class TemporalScheduleController extends Controller
 
                             TemporalSchedule::create([
                                 "doctor_id"           =>  $request->doctor_id,
-                                "state"              => 11, 
-                                "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")), 
-                                "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")), 
-                                "speciality_id"      => $request->speciality_id, 
-                                "campaign_id"        => $request->campaign_id, 
+                                "state"              => 11,
+                                "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
+                                "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
+                                "speciality_id"      => $request->speciality_id,
+                                "campaign_id"        => $request->campaign_id,
                                 "consulting_room_id" => $request->consulting_room_id
                             ]);
                         }
@@ -395,10 +395,10 @@ class TemporalScheduleController extends Controller
                     'status => 200'
                 );
             }
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        // }
     }
 
 
@@ -502,7 +502,7 @@ class TemporalScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try {
+        // try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -561,15 +561,15 @@ class TemporalScheduleController extends Controller
                                 ->get();
                             $response[] =  ['id' => $consulta1[0]['id'], 'times' => date('H:i:s', strtotime($consulta1[0]['start']))];
                         }
-    
+
                     }
                 }
                 return $response;
             }
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        // }
     }
 
 
@@ -647,7 +647,7 @@ class TemporalScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try {
+        // try {
 
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
@@ -711,7 +711,7 @@ class TemporalScheduleController extends Controller
                         ->update([
                             'state'        => 55,
                             'schedule_id'  => $Schedule->id
-                        ]);                     
+                        ]);
                 }
 
                 /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/
@@ -740,8 +740,8 @@ class TemporalScheduleController extends Controller
                 array_push($toSms, $dataClient['mobile1']);
                 array_push($toSms, $dataClient['mobile2']);
 
-                $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
-                $this->notificationServices->sendSms($toSms, $bodySms, 2);
+                // $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
+                // $this->notificationServices->sendSms($toSms, $bodySms, 2);
 
 
                 return array(
@@ -749,9 +749,9 @@ class TemporalScheduleController extends Controller
                     'status => 200'
                 );
             }
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
-        }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
+        // }
     }
 }
