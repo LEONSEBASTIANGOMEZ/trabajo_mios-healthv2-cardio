@@ -370,7 +370,19 @@ class DoctorScheduleController extends Controller
         }
     }
 
+    public function blockSchedules(Request $request){
+        $dateStart = date("Y-m-d", strtotime($request->dateStart));
+        $dateEnd = date("Y-m-d", strtotime($request->dateEnd));
+        $hourStart =  date("H:i", strtotime($request->hourStart));
+        $hourEnd =  date("H:i", strtotime($request->hourEnd));
 
+        $temporalSchedules = TemporalSchedule::where('doctor_id','=',$request->doctorId)
+                                            ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
+                                            ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
+                                            ->where('schedule_id','<>',null)
+                                            ->get()->keyBy('schedule_id')->groupBy('schedule_id');
+        return $this->successResponse($temporalSchedules);
+    }
 
 
 }
