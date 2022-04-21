@@ -230,6 +230,7 @@ class SpecialityServiceController extends Controller
         // try {
             $entity = Entity::where('name', $request->entity)->first();
 
+
             $entityService = EntityService::where('entity_id',$entity->id)->get()->pluck('specialityService_id');
 
             return $this->successResponse(SpecialityService::whereIn('id', $entityService)

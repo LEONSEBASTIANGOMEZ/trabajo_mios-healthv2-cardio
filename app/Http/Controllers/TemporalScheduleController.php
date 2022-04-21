@@ -657,27 +657,42 @@ class TemporalScheduleController extends Controller
                 $procedure_id         = $request->procedure_id;
                 $temporal_schedule_id = $request->temporal_schedule_id;
 
-                $Procedure = Procedure::find($procedure_id);
+                $Procedure = Procedure::where('id',$procedure_id)->first();
                 $duration  = $Procedure->duration;
                 $id_end    = ($temporal_schedule_id + ($duration / 5)) - 1;
-                $TemporalSchedule = TemporalSchedule::find($temporal_schedule_id);
+                $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)->first();
                 $end              = TemporalSchedule::where('id', $id_end)->value('end');
 
-                $Schedule = Schedule::create([
-                    'doctor_id'          => $TemporalSchedule->doctor_id,
-                    'start'              => $TemporalSchedule->start,
-                    'end'                => $end,
-                    'state'              => 12,
-                    'campaign_id'        => $TemporalSchedule->speciality_service->campaign_id,
-                    'client_id'          => $request->client_id,
-                    'procedure_id'       => $request->procedure_id,
-                    'speciality_id'      => $TemporalSchedule->speciality_id,
-                    'consulting_room_id' => $TemporalSchedule->consulting_room_id,
-                    'sender'             => $request->remitente,
-                    'entity'             => $entity,
-                    'date_client'        => $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null,
-                    'first_date'         => $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null,
-                ]);
+                $Schedule = new Schedule();
+                $Schedule->doctor_id = $TemporalSchedule->doctor_id;
+                $Schedule->start = $TemporalSchedule->start;
+                $Schedule->end = $end;
+                $Schedule->state = 12;
+                $Schedule->campaign_id = $TemporalSchedule->speciality_service->campaign_id;
+                $Schedule->client_id = $request->client_id;
+                $Schedule->procedure_id = $request->procedure_id;
+                $Schedule->speciality_id = $TemporalSchedule->speciality_id;
+                $Schedule->consulting_room_id = $TemporalSchedule->consulting_room_id;
+                $Schedule->sender = $request->remitente["id"];
+                $Schedule->entity = $entity;
+                $Schedule->date_client = $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null;
+                $Schedule->first_date = $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null;
+                $Schedule->save();
+                // $Schedule = Schedule::create([
+                //     'doctor_id'          => $TemporalSchedule->doctor_id,
+                //     'start'              => $TemporalSchedule->start,
+                //     'end'                => $end,
+                //     'state'              => 12,
+                //     'campaign_id'        => $TemporalSchedule->speciality_service->campaign_id,
+                //     'client_id'          => $request->client_id,
+                //     'procedure_id'       => $request->procedure_id,
+                //     'speciality_id'      => $TemporalSchedule->speciality_id,
+                //     'consulting_room_id' => $TemporalSchedule->consulting_room_id,
+                //     'sender'             => $request->remitente,
+                //     'entity'             => $entity,
+                //     'date_client'        => $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null,
+                //     'first_date'         => $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null,
+                // ]);
 
 
 
