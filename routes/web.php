@@ -280,6 +280,7 @@ Route::get('tipificationByAction/{action}', 'TipificationController@tipification
 Route::get('history/paginate/{per_page}/client/{client}/{campaign}/{sort_field}/{sort_order}', 'HistoryController@paginateHistoryByclient')->name('history.paginateHistoryByclient');
 
 Route::get('entities', 'EntityController@index')->name('entity.index');
+Route::get('entities/{campaignId}', 'EntityController@entitiesByCampign')->name('entity.bycampaign');
 
 Route::get('entitiesbyspeciality', 'EntitySpecialityserviceController@entitiesBySpeciality')->name('entity.index');
 Route::get('specialitiesbyentity', 'EntitySpecialityserviceController@specialitiesByEntity')->name('entity.index');
