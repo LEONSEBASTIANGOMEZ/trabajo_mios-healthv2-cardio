@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ConsultingRoom;
 use App\Models\Doctor;
-use App\Models\DoctorSchedule;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use App\Models\DoctorSchedule;
+use App\Models\TemporalSchedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
 
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
@@ -49,10 +51,14 @@ class DoctorScheduleController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'doctor_id'            => 'required',
-            'speciality_id'      => 'required',
-            'consulting_room_id' => 'required',
-            'data'               => 'required',
+            'doctor_id'             => 'required',
+            'speciality_id'         => 'required',
+            'consulting_room_id'    => 'required',
+            'dateStart'             => 'required',
+            'dateEnd'               => 'required',
+            'days'                  => 'required',
+            'hourStart'             => 'required',
+            'hourEnd'               => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -61,31 +67,79 @@ class DoctorScheduleController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
-                $DoctorSchedule = DoctorSchedule::where([
-                    ['data->day', $request->data['day']],
-                    ['consulting_room_id', $request->consulting_room_id]
-                ])->get();
-                if (sizeof($DoctorSchedule)) {
-                    $start  = strtotime($request->data['start']);
-                    $end    = strtotime($request->data['end']);
-                    foreach ($DoctorSchedule as $value) {
-                        $register_start = strtotime($value->data['start']);
-                        $register_end   = strtotime($value->data['end']);
-                        if (($value->doctor_id != $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                            return $this->errorResponse("El horario " . $request->data['start'] . " - " . $request->data['end'] . "en el consultorio #" . $request->consulting_room_id . " ya se encuentra ocupado", 413);
+                $validatesDates = $this->validateDayOfTheWeek($request->dateStart, $request->dateEnd, $request->days);
+
+                foreach ($validatesDates as $validatesDate) {
+                    $DoctorSchedule = DoctorSchedule::where('date', $validatesDate["date"])
+                                                    ->where('consulting_room_id', $request->consulting_room_id)
+                                                    ->get();
+
+                    if(sizeof($DoctorSchedule)){
+                        $start  = strtotime($request->hourStart);
+                        $end    = strtotime($request->hourEnd);
+                        foreach ($DoctorSchedule as $value) {
+                            $register_start = strtotime($value->data['start']);
+                            $register_end   = strtotime($value->data['end']);
+                            if (($value->doctor_id != $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+                                return $this->errorResponse("El horario " . $request->data['start'] . " - " . $request->data['end'] . "en el consultorio #" . $request->consulting_room_id . ", para la fecha " . $validatesDate->date." ya se encuentra ocupado", 413);
+                            }
                         }
                     }
-                };
-                $data = DoctorSchedule::create($request->all());
-                $response = $data;
+                }
+                $responseData = [];
+                foreach ($validatesDates as $validatesDate) {
+                    $data = DoctorSchedule::create([
+                        'doctor_id' => $request->doctor_id,
+                        'speciality_id' => $request->speciality_id,
+                        'consulting_room_id' => $request->consulting_room_id,
+                        'date' => $validatesDate["date"],
+                        'data' => [
+                                    "start" => $request->hourStart,
+                                    "end" => $request->hourEnd,
+                                    "day" => $validatesDate["day"]
+                        ],
+                        'generate' => 0
+                    ]);
 
-
-                return $this->successResponse($response, $request->all());
+                    array_push($responseData, $data);
+                }
+                return $this->successResponse($responseData, $request->all());
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
+    }
+
+    /**
+     * Funcion que extrae las fechas que corresponden a los dias seleccionados en un rango de fechas.
+     * @author:  Jair Celis
+     * Fecha creación:  2022/04/13
+     * @param  dateStart fecha de inicio.
+     * @param  dateStart fecha de finalizacion.
+     * @return days dias a verificar en formato numero.
+     */
+    public function validateDayOfTheWeek($dateStart, $dateEnd, $days){
+        // date_default_timezone_set('America/Bogota');
+        $dates = [];
+        $dateStart= date('Y-m-d', strtotime("$dateStart"));
+        $dateStartOriginal = $dateStart;
+        $dateEnd= date('Y-m-d', strtotime("$dateEnd"));
+        foreach ($days as $day) {
+            $dateStart = $dateStartOriginal;
+            while ($dateStart <= $dateEnd) {
+                $dateStartDay = date("N", strtotime($dateStart));
+                if($dateStartDay == $day){
+                    $dateObj = [
+                        "date" => $dateStart,
+                        "day" => $day
+                    ];
+                    array_push($dates, $dateObj);
+                }
+                $dateStart = date('Y-m-d', strtotime($dateStart . "+ 1 days"));
+            }
+        }
+        return $dates;
     }
 
     /**
@@ -155,6 +209,44 @@ class DoctorScheduleController extends Controller
             Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
+    }
+
+    public function generate($id){
+        $doctorSchedule = DoctorSchedule::find($id);
+
+        $start_date = date("Y-m-d", strtotime($doctorSchedule->date));
+
+        $start = date("H:i", strtotime($doctorSchedule->data['start']));
+        $start = strtotime($start);
+        $end = date("H:i", strtotime($doctorSchedule->data['end']));
+        $end = strtotime($end);
+
+        $campaignId = ConsultingRoom::find($doctorSchedule->consulting_room_id);
+
+        while ($start < $end) {
+            $start      = date("H:i", $start);
+            $start_time = $start;
+            $start      = strtotime($start . "+ 5 minute");
+            $end_time   = date("H:i", $start);
+
+            TemporalSchedule::create([
+                "doctor_id"=> $doctorSchedule->doctor_id,
+                "state"=> 11,
+                "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
+                "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
+                "speciality_id"=> $doctorSchedule->speciality_id,
+                "campaign_id"=> $campaignId->campaign_id,
+                "consulting_room_id" => $doctorSchedule->consulting_room_id
+            ]);
+        }
+
+        $doctorSchedule->generate = 1;
+        $doctorSchedule->save();
+
+        return array(
+            'message' => "Registros insertados exitosamente.",
+            'status => 200'
+        );
     }
 
     /**
@@ -278,7 +370,19 @@ class DoctorScheduleController extends Controller
         }
     }
 
+    public function blockSchedules(Request $request){
+        $dateStart = date("Y-m-d", strtotime($request->dateStart));
+        $dateEnd = date("Y-m-d", strtotime($request->dateEnd));
+        $hourStart =  date("H:i", strtotime($request->hourStart));
+        $hourEnd =  date("H:i", strtotime($request->hourEnd));
 
+        $temporalSchedules = TemporalSchedule::where('doctor_id','=',$request->doctorId)
+                                            ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
+                                            ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
+                                            ->where('schedule_id','<>',null)
+                                            ->get()->keyBy('schedule_id')->groupBy('schedule_id');
+        return $this->successResponse($temporalSchedules);
+    }
 
 
 }

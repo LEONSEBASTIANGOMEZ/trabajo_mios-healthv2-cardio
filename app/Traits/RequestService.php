@@ -13,7 +13,8 @@ trait RequestService
     {
 
             $client = new Client([
-            'base_uri' => $this->baseUri
+                'verify' => false,
+                'base_uri' => $this->baseUri
             ]);
 
             $headers['api_service'] = 'health';

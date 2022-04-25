@@ -7,7 +7,7 @@ deploy:
         
     stage: quality
     script:
-        - cd /var/www/html/mios-healthv2
+        - cd /var/www/mios/mios-backend/mios-healthv2
         - git pull
 
     tags:
