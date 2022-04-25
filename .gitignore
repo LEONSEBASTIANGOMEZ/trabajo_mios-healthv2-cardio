@@ -12,9 +12,7 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
-<<<<<<< HEAD
 composer.lock
 packge-lock.json
-=======
 /storage/framework/laravel-excel
->>>>>>> 7f6be50dc7e0de81af20f35132e60512fed97310
+/auth_keys/*
