@@ -24,7 +24,9 @@ class SpecialityServiceController extends Controller
     public function index()
     {
         try {
-            return $this->successResponse(SpecialityService::orderBy('name', 'asc')->get());
+            return $this->successResponse(SpecialityService::orderBy('name', 'asc')
+                                                            ->with('campaign')
+                                                            ->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);

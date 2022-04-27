@@ -284,5 +284,5 @@ Route::get('entities/{campaignId}', 'EntityController@entitiesByCampign')->name(
 
 Route::get('entitiesbyspeciality', 'EntitySpecialityserviceController@entitiesBySpeciality')->name('entity.index');
 Route::get('specialitiesbyentity', 'EntitySpecialityserviceController@specialitiesByEntity')->name('entity.index');
-Route::get('preferred-doctor', 'PreferredDoctorController@index')->name('preferred-doctor.index');
-Route::get('refered-doctor', 'ReferringDoctorController@index')->name('refered-doctor.index');
+Route::get('preferred-doctor/{specialityId}', 'PreferredDoctorController@index')->name('preferred-doctor.index');
+Route::get('refered-doctor/{specialityId}', 'ReferringDoctorController@index')->name('refered-doctor.index');
