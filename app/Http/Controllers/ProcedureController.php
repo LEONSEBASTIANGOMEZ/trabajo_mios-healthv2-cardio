@@ -117,8 +117,7 @@ class ProcedureController extends Controller
             'id'            => 'required',
             'name'          => 'required',
             'speciality_id' => 'required',
-            'duration'      => 'required',
-            'data'          => 'required'
+            'duration'      => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
