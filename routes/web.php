@@ -78,6 +78,7 @@ Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
+Route::get('procedure/campaign/{speciality}', 'ProcedureController@procedureByCampaign')->name('procedure.procedureByCampaign');
 Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureController@paginateFilter')->name('procedure.paginateFilter');
 
 /**
@@ -286,3 +287,7 @@ Route::get('entitiesbyspeciality', 'EntitySpecialityserviceController@entitiesBy
 Route::get('specialitiesbyentity', 'EntitySpecialityserviceController@specialitiesByEntity')->name('entity.index');
 Route::get('preferred-doctor/{specialityId}', 'PreferredDoctorController@index')->name('preferred-doctor.index');
 Route::get('refered-doctor/{specialityId}', 'ReferringDoctorController@index')->name('refered-doctor.index');
+
+Route::get('consultingroom-procedure/{consultingRoomId}', 'ConsultingroomProcedureController@consultingRoomByRoom')->name('consultingroom-procedure.byroom');
+Route::get('consultingroom-procedure/{procedureId}', 'ConsultingroomProcedureController@consultingRoomByProcedure')->name('consultingroom-procedure.byprocedure');
+Route::put('consultingroom-procedure', 'ConsultingroomProcedureController@update')->name('consultingroom-procedure.update');
