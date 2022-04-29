@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Procedure;
+use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
@@ -216,6 +217,17 @@ class ProcedureController extends Controller
     {
         try {
             return $this->successResponse(Procedure::where('speciality_id', $speciality)->orderBy('name', 'asc')->get());
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
+    public function procedureByCampaign($campaign){
+        try {
+            $specialities = SpecialityService::where('campaign_id',$campaign)->get()->pluck('id');
+
+            return $this->successResponse(Procedure::whereIn('speciality_id', $specialities)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
