@@ -663,8 +663,6 @@ class TemporalScheduleController extends Controller
                 $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)->first();
                 $end              = TemporalSchedule::where('id', $id_end)->value('end');
 
-                return $this->errorResponse($request->remitente["id"], 500);
-
                 $Schedule = new Schedule();
                 $Schedule->doctor_id = $TemporalSchedule->doctor_id;
                 $Schedule->start = $TemporalSchedule->start;
