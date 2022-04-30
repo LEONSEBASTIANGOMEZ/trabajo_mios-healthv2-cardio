@@ -663,8 +663,6 @@ class TemporalScheduleController extends Controller
                 $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)->first();
                 $end              = TemporalSchedule::where('id', $id_end)->value('end');
 
-                return $this->errorResponse($request->remitente["id"], 500);
-
                 $Schedule = new Schedule();
                 $Schedule->doctor_id = $TemporalSchedule->doctor_id;
                 $Schedule->start = $TemporalSchedule->start;
@@ -676,27 +674,11 @@ class TemporalScheduleController extends Controller
                 $Schedule->speciality_id = $TemporalSchedule->speciality_id;
                 $Schedule->consulting_room_id = $TemporalSchedule->consulting_room_id;
                 $Schedule->sender = $request->remitente["id"];
+                $Schedule->prefered_doctor = $request->preferente["id"];
                 $Schedule->entity = $entity;
                 $Schedule->date_client = $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null;
                 $Schedule->first_date = $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null;
                 $Schedule->save();
-                // $Schedule = Schedule::create([
-                //     'doctor_id'          => $TemporalSchedule->doctor_id,
-                //     'start'              => $TemporalSchedule->start,
-                //     'end'                => $end,
-                //     'state'              => 12,
-                //     'campaign_id'        => $TemporalSchedule->speciality_service->campaign_id,
-                //     'client_id'          => $request->client_id,
-                //     'procedure_id'       => $request->procedure_id,
-                //     'speciality_id'      => $TemporalSchedule->speciality_id,
-                //     'consulting_room_id' => $TemporalSchedule->consulting_room_id,
-                //     'sender'             => $request->remitente,
-                //     'entity'             => $entity,
-                //     'date_client'        => $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null,
-                //     'first_date'         => $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null,
-                // ]);
-
-
 
                 $History = History::create([
                     'client_id'          => $request->client_id,
