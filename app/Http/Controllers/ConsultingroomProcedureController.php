@@ -15,6 +15,13 @@ class ConsultingroomProcedureController extends Controller
         return $procedures;
     }
 
+    public function consultingRoomByProcedure($procedureId){
+        $consultingRooms = ConsultingroomProcedure::where('procedure_id',$procedureId)
+                                                ->with('consultingroom')
+                                                ->get();
+        return $consultingRooms;
+    }
+
     public function update(Request $request){
         $consultingRoomProcedure = ConsultingroomProcedure::where('consultingRoom_id',$request->consultingRoom)
                                                             ->delete();
