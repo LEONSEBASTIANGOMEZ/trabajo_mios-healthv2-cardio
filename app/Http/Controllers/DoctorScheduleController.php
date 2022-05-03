@@ -63,12 +63,10 @@ class DoctorScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
                 $validatesDates = $this->validateDayOfTheWeek($request->dateStart, $request->dateEnd, $request->days);
-
                 foreach ($validatesDates as $validatesDate) {
                     $DoctorSchedule = DoctorSchedule::where('date', $validatesDate["date"])
                                                     ->where('consulting_room_id', $request->consulting_room_id)
@@ -81,7 +79,10 @@ class DoctorScheduleController extends Controller
                             $register_start = strtotime($value->data['start']);
                             $register_end   = strtotime($value->data['end']);
                             if (($value->doctor_id != $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                                return $this->errorResponse("El horario " . $request->data['start'] . " - " . $request->data['end'] . "en el consultorio #" . $request->consulting_room_id . ", para la fecha " . $validatesDate->date." ya se encuentra ocupado", 413);
+                                return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $request->date." ya se encuentra ocupado por el doctor ".$value->doctor->first_name." ".$value->doctor->last_name, 413);
+                            }
+                            if (($value->doctor_id = $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+                                return $this->errorResponse("El horario ya se encontraba generado", 413);
                             }
                         }
                     }
@@ -105,10 +106,6 @@ class DoctorScheduleController extends Controller
                 }
                 return $this->successResponse($responseData, $request->all());
             }
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        }
     }
 
     /**
@@ -120,14 +117,14 @@ class DoctorScheduleController extends Controller
      * @return days dias a verificar en formato numero.
      */
     public function validateDayOfTheWeek($dateStart, $dateEnd, $days){
-        // date_default_timezone_set('America/Bogota');
+        date_default_timezone_set('America/Bogota');
         $dates = [];
-        $dateStart= date('Y-m-d', strtotime("$dateStart"));
+        $dateStart= date('Y-m-d', strtotime($dateStart . "+ 1 days"));
         $dateStartOriginal = $dateStart;
-        $dateEnd= date('Y-m-d', strtotime("$dateEnd"));
+        $dateEnd= date('Y-m-d', strtotime($dateEnd . "+ 1 days"));
         foreach ($days as $day) {
             $dateStart = $dateStartOriginal;
-            while ($dateStart <= $dateEnd) {
+            do {
                 $dateStartDay = date("N", strtotime($dateStart));
                 if($dateStartDay == $day){
                     $dateObj = [
@@ -136,8 +133,8 @@ class DoctorScheduleController extends Controller
                     ];
                     array_push($dates, $dateObj);
                 }
-                $dateStart = date('Y-m-d', strtotime($dateStart . "+ 1 days"));
-            }
+                $dateStart = date('Y-m-d', strtotime($dateStart));
+            }while ($dateStart < $dateEnd);
         }
         return $dates;
     }
