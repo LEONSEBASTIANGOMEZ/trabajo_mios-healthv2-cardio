@@ -289,5 +289,5 @@ Route::get('preferred-doctor/{specialityId}', 'PreferredDoctorController@index')
 Route::get('refered-doctor/{specialityId}', 'ReferringDoctorController@index')->name('refered-doctor.index');
 
 Route::get('consultingroom-procedure/{consultingRoomId}', 'ConsultingroomProcedureController@consultingRoomByRoom')->name('consultingroom-procedure.byroom');
-Route::get('consultingroom-procedure/{procedureId}', 'ConsultingroomProcedureController@consultingRoomByProcedure')->name('consultingroom-procedure.byprocedure');
+Route::get('consultingroom-procedure/procedure/{procedureId}', 'ConsultingroomProcedureController@consultingRoomByProcedure')->name('consultingroom-procedure.byprocedure');
 Route::put('consultingroom-procedure', 'ConsultingroomProcedureController@update')->name('consultingroom-procedure.update');
