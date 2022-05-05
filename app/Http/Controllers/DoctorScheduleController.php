@@ -86,6 +86,23 @@ class DoctorScheduleController extends Controller
                             }
                         }
                     }
+
+                    $doctorScheduleOwn = DoctorSchedule::where('date', $validatesDate["date"])
+                                                        ->where('doctor_id', $request->doctor_id)
+                                                        ->get();
+
+                    if(sizeof($doctorScheduleOwn)){
+                        $start  = strtotime($request->hourStart);
+                        $end    = strtotime($request->hourEnd);
+                        foreach ($doctorScheduleOwn as $value) {
+                            $register_start = strtotime($value->data['start']);
+                            $register_end   = strtotime($value->data['end']);
+                            if (((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+                                // return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $value->date." ya se encuentra ocupado por el doctor ".$value->doctor->first_name." ".$value->doctor->last_name, 413);
+                                return $this->errorResponse("El doctor ".$value->doctor->first_name." ".$value->doctor->last_name." ya tiene citas asignadas en el consultorio ".$value->consulting_room->name." en el rango horario ".$value->data['start'] . " - " . $value->data['end']." para la fecha ".$value->date.".", 413);
+                            }
+                        }
+                    }
                 }
                 $responseData = [];
                 foreach ($validatesDates as $validatesDate) {
@@ -101,7 +118,7 @@ class DoctorScheduleController extends Controller
                         ],
                         'generate' => 0
                     ]);
-
+                    $this->generate($data->id);
                     array_push($responseData, $data);
                 }
                 return $this->successResponse($responseData, $request->all());
@@ -342,12 +359,21 @@ class DoctorScheduleController extends Controller
      */
     public function doctorScheduleByDoctor($doctor_id)
     {
-        try {
-            return $this->successResponse(DoctorSchedule::where('doctor_id', $doctor_id)->get());
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        }
+        // try {
+            $today = date('Y-m-d');
+            $schedules = DoctorSchedule::where('doctor_id', $doctor_id)
+                                        ->where('date','>=',$today)
+                                        ->get();
+
+            foreach ($schedules as $schedule) {
+                $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
+            }
+            $schedules->sortBy('dateStart');
+            return $this->successResponse($schedules);
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        // }
     }
 
 

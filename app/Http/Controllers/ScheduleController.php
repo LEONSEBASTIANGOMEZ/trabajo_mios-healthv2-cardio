@@ -504,7 +504,7 @@ class ScheduleController extends Controller
         }
     }
 
-    
+
     /**
      * Display a listing of the resource by client.
      * @author:  Cesar Cuellar
@@ -540,7 +540,7 @@ class ScheduleController extends Controller
             $resp = Client::where('identification', $client_identification)->first();
             if ($resp) {
                 $client = $resp['id'];
-            }           
+            }
             $field="";
             switch ($criterion) {
                 case ("campaign"):
@@ -557,7 +557,7 @@ class ScheduleController extends Controller
                 $datos = Schedule::where($field, $id)->orderBy('start', 'desc')->paginate($per_page);
             } else {
                 $datos = Schedule::where('client_id', $client)->where($field, $id)->orderBy('start', 'desc')->paginate($per_page);
-            }                    
+            }
 
 
             return $this->successResponse($datos);
@@ -672,5 +672,9 @@ class ScheduleController extends Controller
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
+    }
+
+    public function scheduleClientByDoctor($doctorId){
+        return "TO DO";
     }
 }
