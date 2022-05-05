@@ -244,6 +244,7 @@ Route::get('schedule/cancel/{id}/{tipify}/{user_id}', 'ScheduleController@cancel
 Route::get('schedule/cancel-block/{id}/{tipify}/{user_id}', 'ScheduleController@cancelAndBlock')->name('schedule.cancelAndBlock');
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
 Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');
+Route::get('schedule/client/doctor/{doctor}', 'ScheduleController@scheduleClientByDoctor')->name('schedule.scheduleClientByDoctor');
 Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->name('schedule.scheduleByDoctor');
 Route::get('schedule/client/paginate/{per_page}/{criterion}/{id}/{client}', 'ScheduleController@paginateScheduleByclientAndCriterion')->name('schedule.paginateScheduleByclientAndCriterion');
 Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleByclientAndCriterion')->name('schedule.scheduleByclientAndCriterion');
