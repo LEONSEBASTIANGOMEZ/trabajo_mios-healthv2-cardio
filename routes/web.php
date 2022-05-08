@@ -216,7 +216,7 @@ Route::get('doctor-procedure', 'DoctorProcedureController@index')->name('doctor-
 Route::post('doctor-procedure', 'DoctorProcedureController@store')->name('doctor-procedure.store');
 Route::get('doctor-procedure/{id}', 'DoctorProcedureController@show')->name('doctor-procedure.show');
 Route::get('doctor-procedure/user/{id}', 'DoctorProcedureController@doctorProcedureByUser')->name('doctor-procedure.doctorProcedureByUser');
-Route::get('doctor-procedure/groupby-speciality/user/{id}','DoctorProcedureController@doctorProcedureByUserGroupBySpeciality')->name('doctor-procedure.doctorProcedureByUserGroupBySpeciality');
+Route::get('doctor-procedure/groupby-speciality/user/{id}', 'DoctorProcedureController@doctorProcedureByUserGroupBySpeciality')->name('doctor-procedure.doctorProcedureByUserGroupBySpeciality');
 Route::put('doctor-procedure', 'DoctorProcedureController@update')->name('doctor-procedure.update');
 Route::delete('doctor-procedure/{id}', 'DoctorProcedureController@destroy')->name('doctor-procedure.destroy');
 Route::delete('doctor-procedure/restore/{id}', 'DoctorProcedureController@restore')->name('doctor-procedure.restore');
@@ -265,11 +265,11 @@ Route::delete('temporal-schedule/destroy/{id}/{user_id}', 'TemporalScheduleContr
 Route::post('temporal-schedule/destroy-range', 'TemporalScheduleController@destroyRange')->name('temporal-schedule.destroyRange');
 
 
- /**
-  * @author:  Cesar Cuellar
-  * Fecha creación:  2021/11/24
-  * Servicios CRUD Tipification
-  */
+/**
+ * @author:  Cesar Cuellar
+ * Fecha creación:  2021/11/24
+ * Servicios CRUD Tipification
+ */
 Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
 
 
@@ -292,3 +292,6 @@ Route::get('refered-doctor/{specialityId}', 'ReferringDoctorController@index')->
 Route::get('consultingroom-procedure/{consultingRoomId}', 'ConsultingroomProcedureController@consultingRoomByRoom')->name('consultingroom-procedure.byroom');
 Route::get('consultingroom-procedure/procedure/{procedureId}', 'ConsultingroomProcedureController@consultingRoomByProcedure')->name('consultingroom-procedure.byprocedure');
 Route::put('consultingroom-procedure', 'ConsultingroomProcedureController@update')->name('consultingroom-procedure.update');
+
+Route::post('schedule/paginate', 'ScheduleController@paginateSchedule')->name('schedule.paginateSchedule');
+
