@@ -208,6 +208,5 @@ class HistoryController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.'.$th, 500);
         }
     }
-
 }
 

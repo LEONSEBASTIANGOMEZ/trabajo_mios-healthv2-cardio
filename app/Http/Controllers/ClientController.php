@@ -63,7 +63,7 @@ class ClientController extends Controller
                 return $this->successResponse($response, $request->all());
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);            
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
@@ -156,7 +156,7 @@ class ClientController extends Controller
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -182,7 +182,7 @@ class ClientController extends Controller
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -198,7 +198,7 @@ class ClientController extends Controller
             return $this->successResponse(Client::where('identification', $identification)->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
