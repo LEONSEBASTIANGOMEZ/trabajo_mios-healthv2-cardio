@@ -9,6 +9,8 @@ use App\Models\Schedule;
 use App\Models\Client;
 use App\Models\History;
 use App\Models\Campaign;
+use App\Models\ConsultingroomProcedure;
+use App\Models\DoctorProcedure;
 use App\Models\DoctorSchedule;
 use Illuminate\Support\Facades\Log;
 
@@ -512,6 +514,8 @@ class TemporalScheduleController extends Controller
                 $duration  = $Procedure->duration;
                 $datetime_min       = strtotime(date('Y-m-d H:i:s'));
                 $datetime_parameter = strtotime(date('Y-m-d H:i:s', strtotime("$request->date " . date("H:i:s"))));
+                $doctorsId = DoctorProcedure::where('procedure_id',$Procedure->id)->get()->pluck('doctor_id');
+                $consultingRoomsId = ConsultingroomProcedure::where('procedure_id',$Procedure->id)->get()->pluck('consultingRoom_id');
                 if ($datetime_min >= $datetime_parameter) {
                     $start_min = $datetime_min;
                 } else {
@@ -521,7 +525,7 @@ class TemporalScheduleController extends Controller
                 $filter = [
                     ['start', '>=', $start_min],
                     ['state', 11],
-                    ['speciality_id', $Procedure->speciality_id]
+                    ['campaign_id', $Procedure->speciality_service->campaign_id]
                 ];
                 if ($request->doctor_id != null) {
                     $filter[] = ['doctor_id', $request->doctor_id];
@@ -529,6 +533,8 @@ class TemporalScheduleController extends Controller
 
 
                 $TemporalSchedule = TemporalSchedule::where($filter)
+                    ->whereIn('consulting_room_id',$consultingRoomsId)
+                    ->whereIn('doctor_id',$doctorsId)
                     ->whereDate('start', '<=', $request->date)
                     ->groupBy('start', 'doctor_id', 'speciality_id')
                     ->select('start', 'doctor_id', 'speciality_id')

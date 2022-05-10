@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Schedule;
 use App\Models\Doctor;
 use App\Models\Client;
+use App\Models\ConsultingroomProcedure;
+use App\Models\DoctorProcedure;
 use App\Models\History;
 use App\Models\Procedure;
 use App\Models\SpecialityService;
@@ -391,6 +393,60 @@ class ScheduleController extends Controller
         }
     }
 
+    public function printScheduleByprocedureGroupByDay(Request $request)
+    {
+
+        $rules = [
+            'procedure_id' => 'required'
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
+        // try {
+            if ($validator->fails()) {
+                return $this->errorResponse($validator->errors()->first(), 400);
+            } else {
+                $request['procedure_id'] = $request->procedure_id;
+
+                $procedure = Procedure::where('id',$request->procedure_id)->first();
+
+                $filter = [
+                    ['start', '>=', date('Y-m-d H:i:s')],
+                    ['state', 11],
+                    ['campaign_id', $procedure->speciality_service->campaign_id]
+                ];
+
+                if ($request->doctor_id != null) {
+                    $request['doctor_id'] = $request->doctor_id;
+                    $filter[] = ['doctor_id', $request['doctor_id']];
+                }
+                $doctorsId = DoctorProcedure::where('procedure_id',$request->procedure_id)->get()->pluck('doctor_id');
+                $consultingRoomsId = ConsultingroomProcedure::where('procedure_id',$request->procedure_id)->get()->pluck('consultingRoom_id');
+                $TemporalSchedule = TemporalSchedule::selectRaw('DATE(start) as start')
+                    ->where($filter)
+                    ->whereIn('doctor_id',$doctorsId)
+                    ->whereIn('consulting_room_id',$consultingRoomsId)
+                    ->groupBy(DB::raw('DATE(start)'))
+                    ->take(60)
+                    ->get();
+
+                // $response = array();
+                // foreach ($TemporalSchedule as $value) {
+                //     $request['timestamp'] = date('Y-m-d H:i:s', strtotime("$value->start 00:00:00"));
+                //     $times = GetScheduleAvailableByDay($request);
+                //     $quantity = sizeof($times);
+                //     if($quantity != 0){
+                //         $response[] = ['date' => $value->start, 'times' => $times, 'quantity' => $quantity];
+                //     }
+                // }
+                return $TemporalSchedule;
+            }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        // }
+    }
+
 
     /**
      * Display a listing of the resourcenext schedule by procedure.
@@ -458,7 +514,71 @@ class ScheduleController extends Controller
         }
     }
 
+    public function printNextScheduleByprocedure(Request $request)
+    {
+        $rules = [
+            'procedure_id' => 'required',
+            'quantity'     => 'required'
+        ];
 
+        $validator = Validator::make($request->all(), $rules);
+
+        // try {
+            if ($validator->fails()) {
+                return $this->errorResponse($validator->errors()->first(), 400);
+            } else {
+                if ($request->doctor_id != null) {
+                    $request['doctor_id'] = $request->doctor_id;
+                }
+                $date                  = strtotime(date('Y-m-d'));
+                $timestamp             = date('Y-m-d H:i:s');
+                $request['timestamp']  = $timestamp;
+                $timestamp             = strtotime($timestamp);
+                $maxDateAvailable      = TemporalSchedule::where('state', 11)->max(DB::raw('DATE(start)'));
+                $maxDateAvailable      = strtotime($maxDateAvailable);
+                $response              = array();
+                $procedure = Procedure::where('id', $request['procedure_id'])->first();
+                $speciality_id = $procedure->speciality_id;
+                $campaign_id = $procedure->speciality_service->campaign_id;
+                $doctorsId = DoctorProcedure::where('procedure_id',$procedure->id)->get()->pluck('doctor_id');
+                $consultingRoomsId = ConsultingroomProcedure::where('procedure_id',$procedure->id)->get()->pluck('consultingRoom_id');
+
+                while ($date <= $maxDateAvailable) {
+                    $times = GetScheduleAvailableByDay($request);
+
+                    foreach ($times as $value) {
+                        if ($request->doctor_id != null) {
+                            $id = TemporalSchedule::where('campaign_id', $campaign_id)
+                                ->whereIn('consulting_room_id',$consultingRoomsId)
+                                ->where('state', 11)
+                                ->where('doctor_id', $request['doctor_id'])
+                                ->where('start', date('Y-m-d', $date) . " " . $value)
+                                ->first();
+                        } else {
+                            $id = TemporalSchedule::where('campaign_id', $campaign_id)
+                                ->whereIn('doctor_id',$doctorsId)
+                                ->whereIn('consulting_room_id',$consultingRoomsId)
+                                ->where('state', 11)
+                                ->where('start', date('Y-m-d', $date) . " " . $value)
+                                ->first();
+                        }
+
+                        $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                        if (sizeof($response) == $request->quantity) {
+                            return $response;
+                        }
+                    }
+                    $date                 = date('Y-m-d H:i:s', strtotime(date('Y-m-d H:i:s', $date) . "+ 1 days"));
+                    $request['timestamp'] = $date;
+                    $date                 = strtotime($date);
+                }
+                return $response;
+            }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        // }
+    }
 
     /**
      * Display a listing of the resource paginate by client.
