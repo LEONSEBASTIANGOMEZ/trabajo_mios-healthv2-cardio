@@ -136,9 +136,9 @@ class DoctorScheduleController extends Controller
     public function validateDayOfTheWeek($dateStart, $dateEnd, $days){
         date_default_timezone_set('America/Bogota');
         $dates = [];
-        $dateStart= date('Y-m-d', strtotime($dateStart . "+ 1 days"));
+        $dateStart= date('Y-m-d', strtotime($dateStart));
         $dateStartOriginal = $dateStart;
-        $dateEnd= date('Y-m-d', strtotime($dateEnd . "+ 1 days"));
+        $dateEnd= date('Y-m-d', strtotime($dateEnd));
         foreach ($days as $day) {
             $dateStart = $dateStartOriginal;
             do {
@@ -403,7 +403,8 @@ class DoctorScheduleController extends Controller
                                             ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
                                             ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
                                             ->where('schedule_id','<>',null)
-                                            ->get()->keyBy('schedule_id')->groupBy('schedule_id');
+                                            ->get();
+
         return $this->successResponse($temporalSchedules);
     }
 
