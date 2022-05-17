@@ -674,10 +674,10 @@ class TemporalScheduleController extends Controller
                 $Schedule->start = $TemporalSchedule->start;
                 $Schedule->end = $end;
                 $Schedule->state = 12;
-                $Schedule->campaign_id = $TemporalSchedule->speciality_service->campaign_id;
+                $Schedule->campaign_id = $Procedure->speciality_service->campaign_id;
                 $Schedule->client_id = $request->client_id;
                 $Schedule->procedure_id = $request->procedure_id;
-                $Schedule->speciality_id = $TemporalSchedule->speciality_id;
+                $Schedule->speciality_id = $Procedure->speciality_service->id;
                 $Schedule->consulting_room_id = $TemporalSchedule->consulting_room_id;
                 $Schedule->sender = $request->remitente["id"];
                 $Schedule->prefered_doctor = $request->preferente["id"];
