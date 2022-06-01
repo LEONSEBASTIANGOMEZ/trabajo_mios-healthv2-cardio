@@ -742,17 +742,17 @@ class TemporalScheduleController extends Controller
                 /**Sms Notification Begin Code*/
                 switch ($temporalScheduleMail->consulting_room->campaign->id) {
                     case 1:
-                        $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 5300470, Favor Debe llegar 20 minutos de anticipación';
+                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country se programo el' . $temporalScheduleMail->start . ' en ' . $temporalScheduleMail->consulting_room->address . '.Favor llegar 20 minutos antes';
                         break;
                     case 2:
-                        $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 4897000, Favor Debe llegar 20 minutos de anticipación';
+                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina se programo el' . $temporalScheduleMail->start . ' en ' . $temporalScheduleMail->consulting_room->address . '.Favor llegar 20 minutos antes';
                         break;
                     case 3:
-                        $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 4897002, Favor Debe llegar 20 minutos de anticipación';
+                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park se programo el' . $temporalScheduleMail->start . ' en ' . $temporalScheduleMail->consulting_room->address . '.Favor llegar 20 minutos antes';
                         break;
 
                     default:
-                        $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 5300470, Favor Debe llegar 20 minutos de anticipación';
+                    $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita se programo el' . $temporalScheduleMail->start . ' en ' . $temporalScheduleMail->consulting_room->address . '.Favor llegar 20 minutos antes';
                         break;
                 }
                 // $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 5300470, Favor Debe llegar 20 minutos de anticipación';
