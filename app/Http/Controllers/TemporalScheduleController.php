@@ -745,7 +745,19 @@ class TemporalScheduleController extends Controller
                 array_push($toSms, $dataClient['mobile1']);
                 array_push($toSms, $dataClient['mobile2']);
 
+                try {
+                    $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
+                } catch (\Throwable $th) {
+                    Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
+                }
+
+                try {
+                    $this->notificationServices->sendSms($toSms, $bodySms, 2);
+                } catch (\Throwable $th) {
+                    Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
+                }
                 // $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
+
                 // $this->notificationServices->sendSms($toSms, $bodySms, 2);
 
 
