@@ -7,6 +7,7 @@ use App\Models\Procedure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
+use App\Models\SpecialityService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 // use Illuminate\Support\Collection;
@@ -70,7 +71,7 @@ class DoctorController extends Controller
             }
         } catch (\Throwable $th) {
             Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
 
     }
@@ -95,7 +96,7 @@ class DoctorController extends Controller
             }
         } catch (\Throwable $th) {
             Log::info('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);            
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
     }
 
@@ -140,7 +141,7 @@ class DoctorController extends Controller
             }
         } catch (\Throwable $th) {
             Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -192,7 +193,7 @@ class DoctorController extends Controller
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
 
@@ -209,7 +210,7 @@ class DoctorController extends Controller
             return $this->successResponse(Doctor::paginate($per_page), $per_page);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -234,7 +235,7 @@ class DoctorController extends Controller
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -254,7 +255,7 @@ class DoctorController extends Controller
             return $this->successResponse(Doctor::where('consulting_room_id', $consultingRoom)->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);            
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
@@ -338,6 +339,14 @@ class DoctorController extends Controller
             Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
+    }
+
+    public function doctorByCampaign($campaignId) {
+
+        $specilityIds = SpecialityService::where('campaign_id',$campaignId)->get()->pluck('id');
+        $doctors = DoctorProcedure::select('doctor_id', 'speciality_id')->whereIn('speciality_id',$specilityIds)->distinct()->get();
+        return $this->successResponse($doctors);
+
     }
 
 }

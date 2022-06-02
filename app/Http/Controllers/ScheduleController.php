@@ -807,8 +807,6 @@ class ScheduleController extends Controller
             $client = Client::where('identification',$request->document_number)->first();
             if($request->doctor_id != null){
                 $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                                    ->where('speciality_id',$request->speciality_id)
-                                    ->where('procedure_id',$request->procedure_id)
                                     ->where('doctor_id',$request->doctor_id)
                                     ->where('client_id',$client->id)
                                     ->whereIn('state',[12,13,14])
@@ -816,71 +814,108 @@ class ScheduleController extends Controller
                                     ->orderBy('start')
                                     ->paginate($request->per_page);
             }else{
-                if($request->procedure_id != null){
-                    $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                                    ->where('speciality_id',$request->speciality_id)
-                                    ->where('procedure_id',$request->procedure_id)
-                                    ->where('client_id',$client->id)
-                                    ->whereIn('state',[12,13,14])
-                                    ->whereBetween('start', [$dateStart, $dateEnd])
-                                    ->orderBy('start')
-                                    ->paginate($request->per_page);
-                }else{
-                    if($request->speciality_id != null){
-                        $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                                        ->where('speciality_id',$request->speciality_id)
-                                        ->where('client_id',$client->id)
-                                        ->whereIn('state',[12,13,14])
-                                        ->whereBetween('start', [$dateStart, $dateEnd])
-                                        ->orderBy('start')
-                                        ->paginate($request->per_page);
-                    }else{
-                        $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                $schedules = Schedule::where('campaign_id',$request->campaign_id)
                             ->whereIn('state',[12,13,14])
                             ->where('client_id',$client->id)
                             ->whereBetween('start', [$dateStart, $dateEnd])
                             ->orderBy('start')
                             ->paginate($request->per_page);
-                    }
-                }
             }
         }else{
             if($request->doctor_id != null){
                 $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                                    ->where('speciality_id',$request->speciality_id)
-                                    ->where('procedure_id',$request->procedure_id)
                                     ->where('doctor_id',$request->doctor_id)
                                     ->whereIn('state',[12,13,14])
                                     ->whereBetween('start', [$dateStart, $dateEnd])
                                     ->orderBy('start')
                                     ->paginate($request->per_page);
             }else{
-                if($request->procedure_id != null){
-                    $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                                    ->where('speciality_id',$request->speciality_id)
-                                    ->where('procedure_id',$request->procedure_id)
-                                    ->whereIn('state',[12,13,14])
-                                    ->whereBetween('start', [$dateStart, $dateEnd])
-                                    ->orderBy('start')
-                                    ->paginate($request->per_page);
-                }else{
-                    if($request->speciality_id != null){
-                        $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                                        ->where('speciality_id',$request->speciality_id)
-                                        ->whereIn('state',[12,13,14])
-                                        ->whereBetween('start', [$dateStart, $dateEnd])
-                                        ->orderBy('start')
-                                        ->paginate($request->per_page);
-                    }else{
-                        $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                $schedules = Schedule::where('campaign_id',$request->campaign_id)
                             ->whereIn('state',[12,13,14])
                             ->whereBetween('start', [$dateStart, $dateEnd])
                             ->orderBy('start')
                             ->paginate($request->per_page);
-                    }
-                }
             }
         }
+
+        // if($request->document_number != null){
+        //     $client = Client::where('identification',$request->document_number)->first();
+        //     if($request->doctor_id != null){
+        //         $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                             ->where('speciality_id',$request->speciality_id)
+        //                             ->where('procedure_id',$request->procedure_id)
+        //                             ->where('doctor_id',$request->doctor_id)
+        //                             ->where('client_id',$client->id)
+        //                             ->whereIn('state',[12,13,14])
+        //                             ->whereBetween('start', [$dateStart, $dateEnd])
+        //                             ->orderBy('start')
+        //                             ->paginate($request->per_page);
+        //     }else{
+        //         if($request->procedure_id != null){
+        //             $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                             ->where('speciality_id',$request->speciality_id)
+        //                             ->where('procedure_id',$request->procedure_id)
+        //                             ->where('client_id',$client->id)
+        //                             ->whereIn('state',[12,13,14])
+        //                             ->whereBetween('start', [$dateStart, $dateEnd])
+        //                             ->orderBy('start')
+        //                             ->paginate($request->per_page);
+        //         }else{
+        //             if($request->speciality_id != null){
+        //                 $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                                 ->where('speciality_id',$request->speciality_id)
+        //                                 ->where('client_id',$client->id)
+        //                                 ->whereIn('state',[12,13,14])
+        //                                 ->whereBetween('start', [$dateStart, $dateEnd])
+        //                                 ->orderBy('start')
+        //                                 ->paginate($request->per_page);
+        //             }else{
+        //                 $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                     ->whereIn('state',[12,13,14])
+        //                     ->where('client_id',$client->id)
+        //                     ->whereBetween('start', [$dateStart, $dateEnd])
+        //                     ->orderBy('start')
+        //                     ->paginate($request->per_page);
+        //             }
+        //         }
+        //     }
+        // }else{
+        //     if($request->doctor_id != null){
+        //         $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                             ->where('speciality_id',$request->speciality_id)
+        //                             ->where('procedure_id',$request->procedure_id)
+        //                             ->where('doctor_id',$request->doctor_id)
+        //                             ->whereIn('state',[12,13,14])
+        //                             ->whereBetween('start', [$dateStart, $dateEnd])
+        //                             ->orderBy('start')
+        //                             ->paginate($request->per_page);
+        //     }else{
+        //         if($request->procedure_id != null){
+        //             $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                             ->where('speciality_id',$request->speciality_id)
+        //                             ->where('procedure_id',$request->procedure_id)
+        //                             ->whereIn('state',[12,13,14])
+        //                             ->whereBetween('start', [$dateStart, $dateEnd])
+        //                             ->orderBy('start')
+        //                             ->paginate($request->per_page);
+        //         }else{
+        //             if($request->speciality_id != null){
+        //                 $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                                 ->where('speciality_id',$request->speciality_id)
+        //                                 ->whereIn('state',[12,13,14])
+        //                                 ->whereBetween('start', [$dateStart, $dateEnd])
+        //                                 ->orderBy('start')
+        //                                 ->paginate($request->per_page);
+        //             }else{
+        //                 $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        //                     ->whereIn('state',[12,13,14])
+        //                     ->whereBetween('start', [$dateStart, $dateEnd])
+        //                     ->orderBy('start')
+        //                     ->paginate($request->per_page);
+        //             }
+        //         }
+        //     }
+        // }
 
         return $this->successResponse($schedules,$request->per_page);
         // try {

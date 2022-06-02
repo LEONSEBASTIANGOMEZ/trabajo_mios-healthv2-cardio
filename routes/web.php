@@ -100,6 +100,7 @@ Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')
 Route::get('doctor/speciality/{speciality}', 'DoctorController@doctorBySpeciality')->name('doctor.doctorBySpeciality');
 Route::get('doctor/paginate/{per_page}/filter/{filter?}', 'DoctorController@paginateFilter')->name('doctor.paginateFilter');
 Route::post('doctor/by-criterion', 'DoctorController@byCriterion')->name('doctor.byCriterion');
+Route::get('doctor/campaign/{campaign}', 'DoctorController@doctorByCampaign')->name('doctor.doctorByCampaign');
 
 /**
  * @author:  Cesar Cuellar
