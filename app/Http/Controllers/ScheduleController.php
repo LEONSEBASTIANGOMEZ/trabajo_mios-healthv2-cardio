@@ -981,7 +981,7 @@ class ScheduleController extends Controller
             array_push($rows, $row);
         }
 
-        $titleHeaders = ['Identificacion', 'Usuario', 'Telefono', 'Fecha y hora de la cita', 'Centro médico / Especialidad', 'procedure', 'medic', 'consulting_room', 'status'];
+        $titleHeaders = ['Identificacion', 'Usuario', 'Telefono', 'Fecha y hora de la cita', 'Centro médico / Especialidad', 'Examen', 'Doctor', 'Consultorio', 'Estado'];
 
         return Excel::download(new ConfirmationsExport($rows, $titleHeaders), 'AgendasPorConfirmar.xlsx');
     }
