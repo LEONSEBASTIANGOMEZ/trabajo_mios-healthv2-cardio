@@ -2,19 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Schedule;
-use App\Models\Doctor;
 use App\Models\Client;
-use App\Models\ConsultingroomProcedure;
-use App\Models\DoctorProcedure;
+use App\Models\Doctor;
 use App\Models\History;
+use App\Models\Schedule;
 use App\Models\Procedure;
-use App\Models\SpecialityService;
-use App\Models\TemporalSchedule;
 use Illuminate\Http\Request;
+use App\Models\DoctorProcedure;
+use App\Models\TemporalSchedule;
+use App\Models\SpecialityService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
+use App\Exports\ConfirmationsExport;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Models\ConsultingroomProcedure;
+use Illuminate\Support\Facades\Validator;
 
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
@@ -924,5 +926,63 @@ class ScheduleController extends Controller
         //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
         //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.'.$th, 500);
         // }
+    }
+
+    public function scheduleDownload(Request $request){
+
+        $dateStart = date('Y-m-d', strtotime($request->dateStart));
+        $dateEnd = date('Y-m-d', strtotime($request->dateEnd));
+
+        if($request->document_number != null){
+            $client = Client::where('identification',$request->document_number)->first();
+            if($request->doctor_id != null){
+                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                                    ->where('doctor_id',$request->doctor_id)
+                                    ->where('client_id',$client->id)
+                                    ->whereIn('state',[12,13,14])
+                                    ->whereBetween('start', [$dateStart, $dateEnd])
+                                    ->orderBy('start')
+                                    ->get();
+            }else{
+                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                            ->whereIn('state',[12,13,14])
+                            ->where('client_id',$client->id)
+                            ->whereBetween('start', [$dateStart, $dateEnd])
+                            ->orderBy('start')
+                            ->get();;
+            }
+        }else{
+            if($request->doctor_id != null){
+                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                                    ->where('doctor_id',$request->doctor_id)
+                                    ->whereIn('state',[12,13,14])
+                                    ->whereBetween('start', [$dateStart, $dateEnd])
+                                    ->orderBy('start')
+                                    ->get();;
+            }else{
+                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                            ->whereIn('state',[12,13,14])
+                            ->whereBetween('start', [$dateStart, $dateEnd])
+                            ->orderBy('start')
+                            ->get();
+            }
+        }
+        $rows = [];
+        foreach ($schedules as $schedule) {
+            $row['Identificacion'] = $schedule->client->identification;
+            $row['Usuario'] = $schedule->client->data['first_name']. ' ' .$schedule->client->data['last_name'];
+            $row['Telefono'] = $schedule->client->data['mobile1'];
+            $row['date'] = $schedule->start;
+            $row['campaign'] = $schedule->campaign->name. ' / ' .$schedule->procedure->speciality_service->name;
+            $row['procedure'] = $schedule->procedure->name;
+            $row['medic'] = $schedule->doctor->first_name. ' ' .$schedule->doctor->last_name;
+            $row['consulting_room'] = $schedule->consulting_room->name;
+            $row['status'] = $schedule->state_object->name;
+            array_push($rows, $row);
+        }
+
+        $titleHeaders = ['Identificacion', 'Usuario', 'Telefono', 'Fecha y hora de la cita', 'Centro médico / Especialidad', 'procedure', 'medic', 'consulting_room', 'status'];
+
+        return Excel::download(new ConfirmationsExport($rows, $titleHeaders), 'AgendasPorConfirmar.xlsx');
     }
 }

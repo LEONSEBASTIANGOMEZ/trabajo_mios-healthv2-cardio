@@ -297,4 +297,4 @@ Route::get('consultingroom-procedure/procedure/{procedureId}', 'ConsultingroomPr
 Route::put('consultingroom-procedure', 'ConsultingroomProcedureController@update')->name('consultingroom-procedure.update');
 
 Route::post('schedule/paginate', 'ScheduleController@paginateSchedule')->name('schedule.paginateSchedule');
-
+Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('schedule.scheduleDownload');
