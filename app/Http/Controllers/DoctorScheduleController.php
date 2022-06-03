@@ -50,6 +50,7 @@ class DoctorScheduleController extends Controller
      */
     public function store(Request $request)
     {
+        // return $request;
         $rules = [
             'doctor_id'             => 'required',
             'speciality_id'         => 'required',
@@ -67,6 +68,7 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
                 $validatesDates = $this->validateDayOfTheWeek($request->dateStart, $request->dateEnd, $request->days);
+                // dd($validatesDates);
                 foreach ($validatesDates as $validatesDate) {
                     $DoctorSchedule = DoctorSchedule::where('date', $validatesDate["date"])
                                                     ->where('consulting_room_id', $request->consulting_room_id)
