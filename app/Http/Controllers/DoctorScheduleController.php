@@ -91,6 +91,7 @@ class DoctorScheduleController extends Controller
                                                         ->where('doctor_id', $request->doctor_id)
                                                         ->get();
 
+
                     if(sizeof($doctorScheduleOwn)){
                         $start  = strtotime($request->hourStart);
                         $end    = strtotime($request->hourEnd);
@@ -394,19 +395,35 @@ class DoctorScheduleController extends Controller
     }
 
     public function blockSchedules(Request $request){
-        $dateStart = date("Y-m-d", strtotime($request->dateStart));
-        $dateEnd = date("Y-m-d", strtotime($request->dateEnd));
+
+        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
+        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
         $hourStart =  date("H:i", strtotime($request->hourStart));
         $hourEnd =  date("H:i", strtotime($request->hourEnd));
 
         $temporalSchedules = TemporalSchedule::where('doctor_id','=',$request->doctorId)
                                             ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
                                             ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
-                                            ->where('schedule_id','<>',null)
                                             ->get();
 
-        return $this->successResponse($temporalSchedules);
+        if(sizeof($temporalSchedules)==0){
+            return $this->errorResponse("No se encontraron agendas para bloquear en el rango: ".$dateStart."-".$dateEnd." ".$request->hourStart."-".$request->hourEnd, 413);
+        }
+
+        $temporalSchedulesAvailables = $temporalSchedules->where('state',11);
+
+        if(sizeof($temporalSchedulesAvailables)>=1){
+            foreach ($temporalSchedulesAvailables as $temporal) {
+                $temporal->state = 14;
+                $temporal->save();
+            }
+        }
+        $temporalSchedulesBusy = $temporalSchedules->whereIn('state',[12,13,58]);
+
+        $data = [
+            "temporalSchedulesAvailables" => $temporalSchedulesAvailables,
+            "temporalSchedulesBusy" => $temporalSchedulesBusy
+        ];
+        return $this->successResponse($data,200);
     }
-
-
 }
