@@ -68,12 +68,10 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
                 $validatesDates = $this->validateDayOfTheWeek($request->dateStart, $request->dateEnd, $request->days);
-                // dd($validatesDates);
                 foreach ($validatesDates as $validatesDate) {
                     $DoctorSchedule = DoctorSchedule::where('date', $validatesDate["date"])
                                                     ->where('consulting_room_id', $request->consulting_room_id)
                                                     ->get();
-
                     if(sizeof($DoctorSchedule)){
                         $start  = strtotime($request->hourStart);
                         $end    = strtotime($request->hourEnd);
@@ -136,15 +134,15 @@ class DoctorScheduleController extends Controller
      * @return days dias a verificar en formato numero.
      */
     public function validateDayOfTheWeek($dateStart, $dateEnd, $days){
-        date_default_timezone_set('America/Bogota');
         $dates = [];
-        $dateStart= date('Y-m-d', strtotime($dateStart));
+        $dateStart= date_format(date_create($dateStart), 'Y-m-d');
         $dateStartOriginal = $dateStart;
-        $dateEnd= date('Y-m-d', strtotime($dateEnd));
+        $dateEnd= date_format(date_create($dateEnd), 'Y-m-d');
         foreach ($days as $day) {
             $dateStart = $dateStartOriginal;
             do {
                 $dateStartDay = date("N", strtotime($dateStart));
+
                 if($dateStartDay == $day){
                     $dateObj = [
                         "date" => $dateStart,
@@ -152,8 +150,8 @@ class DoctorScheduleController extends Controller
                     ];
                     array_push($dates, $dateObj);
                 }
-                $dateStart = date('Y-m-d', strtotime($dateStart));
-            }while ($dateStart < $dateEnd);
+                $dateStart = date('Y-m-d', strtotime($dateStart . '+1 day'));
+            }while ($dateStart <= $dateEnd);
         }
         return $dates;
     }
