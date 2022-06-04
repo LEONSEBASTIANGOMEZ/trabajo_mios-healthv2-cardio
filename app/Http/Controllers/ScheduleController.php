@@ -802,8 +802,9 @@ class ScheduleController extends Controller
 
     public function paginateSchedule(Request $request)
     {
-        $dateStart = date('Y-m-d', strtotime($request->dateStart));
-        $dateEnd = date('Y-m-d', strtotime($request->dateEnd));
+        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
+        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+        $dateEnd = date('Y-m-d', strtotime($dateEnd . '+1 day'));
 
         if($request->document_number != null){
             $client = Client::where('identification',$request->document_number)->first();
@@ -929,9 +930,9 @@ class ScheduleController extends Controller
     }
 
     public function scheduleDownload(Request $request){
-
-        $dateStart = date('Y-m-d', strtotime($request->dateStart));
-        $dateEnd = date('Y-m-d', strtotime($request->dateEnd));
+        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
+        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+        $dateEnd = date('Y-m-d', strtotime($dateEnd . '+1 day'));
 
         if($request->document_number != null){
             $client = Client::where('identification',$request->document_number)->first();
