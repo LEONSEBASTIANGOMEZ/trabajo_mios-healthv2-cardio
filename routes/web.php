@@ -266,7 +266,8 @@ Route::get('temporal-schedule/maxAgendamiento/{campaign}', 'TemporalScheduleCont
 Route::post('temporal-schedule/agendamiento/doctor/hours', 'TemporalScheduleController@agendamientoHoursDoctor')->name('temporal-schedule.agendamientoHoursDoctor');
 Route::delete('temporal-schedule/destroy/{id}/{user_id}', 'TemporalScheduleController@destroy')->name('temporal-schedule.destroy');
 Route::post('temporal-schedule/destroy-range', 'TemporalScheduleController@destroyRange')->name('temporal-schedule.destroyRange');
-
+Route::post('temporal-schedule/select/', 'TemporalScheduleController@selectTemporal')->name('temporal-schedule.selectTemporal');
+Route::post('temporal-schedule/release/', 'TemporalScheduleController@releaseTemporal')->name('temporal-schedule.releaseTemporal');
 
 /**
  * @author:  Cesar Cuellar
