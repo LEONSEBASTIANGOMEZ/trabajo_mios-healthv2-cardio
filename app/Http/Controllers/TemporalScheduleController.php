@@ -803,10 +803,8 @@ class TemporalScheduleController extends Controller
     }
 
     public function selectTemporal(Request $request){
-        $dataClient = Client::find($request->client_id)->data;
-        $entity = $dataClient['entity'];
-        $procedure_id         = $request->procedure_id;
-        $temporal_schedule_id = $request->temporal_schedule_id;
+        $procedure_id         = $request['procedure_id'];
+        $temporal_schedule_id = $request['temporal_schedule_id'];
 
         $Procedure = Procedure::where('id',$procedure_id)->first();
         $duration  = $Procedure->duration;
@@ -829,9 +827,19 @@ class TemporalScheduleController extends Controller
                 return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
             }
         }
+        return $temporalScheduleBloscks;
     }
 
-    public function disselectTemporal(){
+    public function releaseTemporal(Request $request){
+        foreach ($request->temporals as $temporal) {
+            TemporalSchedule::where('id',$temporal)->update([
+                'state' => 11
+            ]);
+        }
 
+        return array(
+            'message' => "Se liberan los temporales",
+            'status => 200'
+        );
     }
 }
