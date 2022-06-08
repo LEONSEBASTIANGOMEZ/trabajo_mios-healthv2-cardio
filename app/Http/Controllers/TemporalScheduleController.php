@@ -665,6 +665,25 @@ class TemporalScheduleController extends Controller
 
                 $Procedure = Procedure::where('id',$procedure_id)->first();
                 $duration  = $Procedure->duration;
+                $numberOfTemporals = $duration/5;
+                $temporalScheduleBloscks = [];
+                for ($i=0; $i < $numberOfTemporals; $i++) {
+                    $TemporalScheduleBlock = TemporalSchedule::where('id',$temporal_schedule_id + $i)
+                                                        ->where('state', 11)
+                                                        ->first();
+
+                    if(!is_null($TemporalScheduleBlock)){
+                        $TemporalScheduleBlock->state = 12;
+                        $TemporalScheduleBlock->save();
+                        array_push($temporalScheduleBloscks, $TemporalScheduleBlock->id);
+                    } else {
+                        $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBloscks)
+                        ->update([
+                            'state' => 11
+                        ]);
+                        return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
+                    }
+                }
                 $id_end    = ($temporal_schedule_id + ($duration / 5)) - 1;
                 $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)->first();
                 $end              = TemporalSchedule::where('id', $id_end)->value('end');
@@ -760,21 +779,17 @@ class TemporalScheduleController extends Controller
                 array_push($toSms, $dataClient['mobile1']);
                 array_push($toSms, $dataClient['mobile2']);
 
-                try {
-                    $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
-                } catch (\Throwable $th) {
-                    Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
-                }
+                // try {
+                //     $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
+                // } catch (\Throwable $th) {
+                //     Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
+                // }
 
-                try {
-                    $this->notificationServices->sendSms($toSms, $bodySms, 2);
-                } catch (\Throwable $th) {
-                    Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
-                }
-                // $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
-
-                // $this->notificationServices->sendSms($toSms, $bodySms, 2);
-
+                // try {
+                //     $this->notificationServices->sendSms($toSms, $bodySms, 2);
+                // } catch (\Throwable $th) {
+                //     Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
+                // }
 
                 return array(
                     'message' => "Se agendo la cita exitosamente",
@@ -785,5 +800,38 @@ class TemporalScheduleController extends Controller
         //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
         //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
         // }
+    }
+
+    public function selectTemporal(Request $request){
+        $dataClient = Client::find($request->client_id)->data;
+        $entity = $dataClient['entity'];
+        $procedure_id         = $request->procedure_id;
+        $temporal_schedule_id = $request->temporal_schedule_id;
+
+        $Procedure = Procedure::where('id',$procedure_id)->first();
+        $duration  = $Procedure->duration;
+        $numberOfTemporals = $duration/5;
+        $temporalScheduleBloscks = [];
+        for ($i=0; $i < $numberOfTemporals; $i++) {
+            $TemporalScheduleBlock = TemporalSchedule::where('id',$temporal_schedule_id + $i)
+                                                ->where('state', 11)
+                                                ->first();
+
+            if(!is_null($TemporalScheduleBlock)){
+                $TemporalScheduleBlock->state = 12;
+                $TemporalScheduleBlock->save();
+                array_push($temporalScheduleBloscks, $TemporalScheduleBlock->id);
+            } else {
+                $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBloscks)
+                ->update([
+                    'state' => 11
+                ]);
+                return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
+            }
+        }
+    }
+
+    public function disselectTemporal(){
+
     }
 }
