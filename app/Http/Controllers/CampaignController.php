@@ -136,7 +136,7 @@ class CampaignController extends Controller
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);            
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
         }
     }
@@ -162,7 +162,7 @@ class CampaignController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);            
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
@@ -188,7 +188,7 @@ class CampaignController extends Controller
                 }
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);            
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
@@ -206,7 +206,7 @@ class CampaignController extends Controller
         try {
             return $this->successResponse(Campaign::orderBy('name', 'asc')->paginate($per_page), $per_page);
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);            
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
@@ -220,12 +220,12 @@ class CampaignController extends Controller
      */
     public function campaignByUser($user)
     {
-        try {
+        // try {
             return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id', $user)->get());
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);            
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
-        }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
+        // }
     }
 
     /**
@@ -243,7 +243,7 @@ class CampaignController extends Controller
                 return $this->successResponse(Campaign::where('name', 'like', '%' . $filter . '%')->orderBy('name', 'asc')->paginate($per_page), $per_page);
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);            
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
         }
     }
