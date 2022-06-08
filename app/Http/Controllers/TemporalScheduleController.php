@@ -665,25 +665,7 @@ class TemporalScheduleController extends Controller
 
                 $Procedure = Procedure::where('id',$procedure_id)->first();
                 $duration  = $Procedure->duration;
-                $numberOfTemporals = $duration/5;
-                $temporalScheduleBloscks = [];
-                for ($i=0; $i < $numberOfTemporals; $i++) {
-                    $TemporalScheduleBlock = TemporalSchedule::where('id',$temporal_schedule_id + $i)
-                                                        ->where('state', 11)
-                                                        ->first();
 
-                    if(!is_null($TemporalScheduleBlock)){
-                        $TemporalScheduleBlock->state = 12;
-                        $TemporalScheduleBlock->save();
-                        array_push($temporalScheduleBloscks, $TemporalScheduleBlock->id);
-                    } else {
-                        $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBloscks)
-                        ->update([
-                            'state' => 11
-                        ]);
-                        return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
-                    }
-                }
                 $id_end    = ($temporal_schedule_id + ($duration / 5)) - 1;
                 $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)->first();
                 $end              = TemporalSchedule::where('id', $id_end)->value('end');
