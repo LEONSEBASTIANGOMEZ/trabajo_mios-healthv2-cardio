@@ -127,7 +127,11 @@ class ProcedureController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
-                Procedure::where('id', $request->id)->update($request->all());
+                Procedure::where('id', $request->id)->update([
+                    'name'=>$request->name,
+                    'speciality_id'=>$request->speciality_id,
+                    'duration'=>$request->duration
+                ]);
                 $response = Procedure::where('id', $request->id);
                 return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
             }
