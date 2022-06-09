@@ -743,17 +743,24 @@ class TemporalScheduleController extends Controller
                 /**Sms Notification Begin Code*/
                 switch ($temporalScheduleMail->consulting_room->campaign->id) {
                     case 1:
-                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                        if($temporalScheduleMail->speciality_service->id == 10){
+                            break;
+                        }
+                        if($temporalScheduleMail->speciality_service->id == 5 || $temporalScheduleMail->speciality_service->id == 9){
+                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country sede  Office Park '.$temporalScheduleMail->consulting_room->address.' se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                        }else{
+                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                        }
                         break;
                     case 2:
-                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
                         break;
                     case 3:
-                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
                         break;
 
                     default:
-                    $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                    $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
                         break;
                 }
                 // $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 5300470, Favor Debe llegar 20 minutos de anticipación';
@@ -761,17 +768,17 @@ class TemporalScheduleController extends Controller
                 array_push($toSms, $dataClient['mobile1']);
                 array_push($toSms, $dataClient['mobile2']);
 
-                // try {
-                //     $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
-                // } catch (\Throwable $th) {
-                //     Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
-                // }
+                try {
+                    $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
+                } catch (\Throwable $th) {
+                    Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
+                }
 
-                // try {
-                //     $this->notificationServices->sendSms($toSms, $bodySms, 2);
-                // } catch (\Throwable $th) {
-                //     Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
-                // }
+                try {
+                    $this->notificationServices->sendSms($toSms, $bodySms, 2);
+                } catch (\Throwable $th) {
+                    Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
+                }
 
                 return array(
                     'message' => "Se agendo la cita exitosamente",
