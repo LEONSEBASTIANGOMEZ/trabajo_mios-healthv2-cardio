@@ -286,7 +286,9 @@ class ScheduleController extends Controller
     public function cancel($id, $tipify, $user_id)
     {
         try {
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)
+            ->where('state','<>',14)
+            ->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
 
             $ScheduleHistory  = Schedule::find($id);
 
@@ -325,8 +327,10 @@ class ScheduleController extends Controller
     {
         try {
 
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['user_delete' => $user_id]);
-            TemporalSchedule::where('schedule_id', $id)->delete();
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)
+            ->update(['state' => 14]);
+            // ->update(['user_delete' => $user_id]);
+            // TemporalSchedule::where('schedule_id', $id)->delete();
 
             $ScheduleHistory  = Schedule::find($id);
 
