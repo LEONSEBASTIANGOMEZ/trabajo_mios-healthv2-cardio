@@ -412,12 +412,11 @@ class DoctorScheduleController extends Controller
 
         $temporalSchedulesAvailables = $temporalSchedules->where('state',11);
 
-        if(sizeof($temporalSchedulesAvailables)>=1){
-            foreach ($temporalSchedulesAvailables as $temporal) {
-                $temporal->state = 14;
-                $temporal->save();
-            }
+        foreach ($temporalSchedules as $temporal) {
+            $temporal->state = 14;
+            $temporal->save();
         }
+
         $temporalSchedulesBusy = $temporalSchedules->whereIn('state',[12,13,58]);
 
         $data = [
