@@ -541,7 +541,6 @@ class TemporalScheduleController extends Controller
                     ->get();
 
                 $response = array();
-
                 foreach ($TemporalSchedule as $value) {
                     if (($request->doctor && $request->doctor_id==$value['doctor_id']) || !$request->doctor){
                         $datetime_max = date('Y-m-d H:i:s', strtotime($value['start'] . "+ $duration minute"));
@@ -570,7 +569,21 @@ class TemporalScheduleController extends Controller
 
                     }
                 }
-                return $response;
+                // return $response;
+                $validos = [];
+                foreach ($response as $key => $value) {
+                    if($key == 0){
+                        array_push($validos,$value);
+                    }else{
+                        if(strtotime($value['times']) < strtotime($validos[$key-1]['times'] . "+ $duration minute")){
+                            array_push($validos,$validos[$key-1]);
+                            unset($response[$key]);
+                        }else{
+                            array_push($validos,$value);
+                        }
+                    }
+                }
+                return array_values($response);
             }
         // } catch (\Throwable $th) {
         //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
