@@ -544,15 +544,16 @@ class ScheduleController extends Controller
                 $maxDateAvailable      = strtotime($maxDateAvailable);
                 $response              = array();
                 $procedure = Procedure::where('id', $request['procedure_id'])->first();
+                $duration  = $procedure->duration;
                 $speciality_id = $procedure->speciality_id;
                 $campaign_id = $procedure->speciality_service->campaign_id;
                 $doctorsId = DoctorProcedure::where('procedure_id',$procedure->id)->get()->pluck('doctor_id');
                 $consultingRoomsId = ConsultingroomProcedure::where('procedure_id',$procedure->id)->get()->pluck('consultingRoom_id');
-
+                $validos = [];
                 while ($date <= $maxDateAvailable) {
                     $times = GetScheduleAvailableByDay($request);
 
-                    foreach ($times as $value) {
+                    foreach ($times as $key=>$value) {
                         if ($request->doctor_id != null) {
                             $id = TemporalSchedule::where('campaign_id', $campaign_id)
                                 ->whereIn('consulting_room_id',$consultingRoomsId)
@@ -568,8 +569,19 @@ class ScheduleController extends Controller
                                 ->where('start', date('Y-m-d', $date) . " " . $value)
                                 ->first();
                         }
+                        if($key == 0){
+                            $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                            array_push($validos,$value);
+                        }else{
+                            if(strtotime($value) < strtotime($validos[$key-1] . "+ $duration minute")){
+                                array_push($validos,$validos[$key-1]);
+                            }else{
+                                array_push($validos,$value);
+                                $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                            }
+                        }
 
-                        $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                        // $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
                         if (sizeof($response) == $request->quantity) {
                             return $response;
                         }

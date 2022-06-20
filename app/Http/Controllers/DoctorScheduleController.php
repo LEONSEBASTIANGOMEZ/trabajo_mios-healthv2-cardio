@@ -271,6 +271,68 @@ class DoctorScheduleController extends Controller
      * @param  \App\Models\DoctorSchedule  $DoctorSchedule
      * @return \Illuminate\Http\Response
      */
+    public function destroyConfirmed($id)
+    {
+        try {
+            $doctorSchedule = DoctorSchedule::find($id);
+            $start_date = date("Y-m-d", strtotime($doctorSchedule->date));
+            $start = date("H:i", strtotime($doctorSchedule->data['start']));
+            $start = strtotime($start);
+            $end = date("H:i", strtotime($doctorSchedule->data['end']));
+            $end = strtotime($end);
+            $start      = date("H:i", $start);
+            $start_time = $start;
+            // $start      = strtotime($start . "+ 5 minute");
+            $end_time   = date("H:i", $end);
+            if ($doctorSchedule) {
+                $totalTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                                                    ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                                                    ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                                                    ->where('speciality_id', $doctorSchedule->speciality_id)
+                                                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                                                    ->get();
+
+                $permitTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                                                            ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                                                            ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                                                            ->where('speciality_id', $doctorSchedule->speciality_id)
+                                                            ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                                                            ->whereIn('state', [11,14])
+                                                            ->get();
+
+                if(count($totalTemporalSchedules) == count($permitTemporalSchedules)){
+                    DoctorSchedule::where('id', $id)->delete();
+                    TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                                                    ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                                                    ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                                                    ->where('speciality_id', $doctorSchedule->speciality_id)
+                                                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                                                    ->delete();
+                    return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+                }else{
+                    return $this->errorResponse('Agenda ocupada, primero bloquee o libere la agenda', 400);
+                }
+                // DoctorSchedule::where('id', $id)->delete();
+                // return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+            } else {
+                if (DoctorSchedule::onlyTrashed()->find($id)) {
+                    return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
+                } else {
+                    return $this->errorResponse('No existe el recurso requerido', 400);
+                }
+            }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
+        }
+    }
+    /**
+     * Remove the specified resource from storage.
+     * @author:  Cesar Cuellar
+     * Fecha creación:  2021/11/29
+     * @param  \App\Models\DoctorSchedule  $DoctorSchedule
+     * @return \Illuminate\Http\Response
+     */
     public function destroy($id)
     {
         try {
@@ -422,6 +484,39 @@ class DoctorScheduleController extends Controller
         $data = [
             "temporalSchedulesAvailables" => $temporalSchedulesAvailables,
             "temporalSchedulesBusy" => $temporalSchedulesBusy
+        ];
+        return $this->successResponse($data,200);
+    }
+
+    public function unlockSchedules(Request $request){
+
+        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
+        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+        $hourStart =  date("H:i", strtotime($request->hourStart));
+        $hourEnd =  date("H:i", strtotime($request->hourEnd));
+
+        $temporalSchedules = TemporalSchedule::where('doctor_id','=',$request->doctorId)
+                                            ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
+                                            ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
+                                            ->where('state',14)
+                                            ->get();
+
+        if(sizeof($temporalSchedules)==0){
+            return $this->errorResponse("No se encontraron agendas para desbloquear en el rango: ".$dateStart."-".$dateEnd." ".$request->hourStart."-".$request->hourEnd, 413);
+        }
+
+        $temporalSchedulesAvailables = $temporalSchedules->where('state',14);
+
+        foreach ($temporalSchedules as $temporal) {
+            $temporal->state = 11;
+            $temporal->save();
+        }
+
+        // $temporalSchedulesBusy = $temporalSchedules->whereIn('state',[12,13,58]);
+
+        $data = [
+            "temporalSchedulesAvailables" => $temporalSchedulesAvailables,
+            "temporalSchedulesBusy" => ''
         ];
         return $this->successResponse($data,200);
     }
