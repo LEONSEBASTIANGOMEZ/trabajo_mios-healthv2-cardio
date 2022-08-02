@@ -489,7 +489,6 @@ class DoctorScheduleController extends Controller
     }
 
     public function unlockSchedules(Request $request){
-
         $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
         $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
         $hourStart =  date("H:i", strtotime($request->hourStart));
@@ -500,6 +499,15 @@ class DoctorScheduleController extends Controller
                                             ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
                                             ->where('state',14)
                                             ->get();
+
+        $temporalSchedulesSelecteds = TemporalSchedule::where('doctor_id','=',$request->doctorId)
+                                                        ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
+                                                        ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
+                                                        ->where('state',12)
+                                                        ->whereNull('client_id')
+                                                        ->get();
+
+        $temporalSchedules = $temporalSchedules->concat($temporalSchedulesSelecteds);
 
         if(sizeof($temporalSchedules)==0){
             return $this->errorResponse("No se encontraron agendas para desbloquear en el rango: ".$dateStart."-".$dateEnd." ".$request->hourStart."-".$request->hourEnd, 413);
