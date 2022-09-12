@@ -26,7 +26,7 @@ class AddFieldCallDateInSchedulesTable extends Migration
     public function down()
     {
         Schema::table('schedules', function (Blueprint $table) {
-            $table->date('callDate')->nullable();
+            $table->dropColumn('callDate');
         });
     }
 }
