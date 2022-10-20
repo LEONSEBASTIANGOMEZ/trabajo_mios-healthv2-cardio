@@ -745,7 +745,7 @@ class TemporalScheduleController extends Controller
                 $cc = [];
                 $cco = [];
                 $subject = 'Cita Agendada';
-                $params = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b><br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $temporalScheduleMail->procedure->name . ' agendada para el día ' . $temporalScheduleMail->start . ', procedimiento que se efectuará en la dirección ' . $temporalScheduleMail->consulting_room->address . ' ' . $temporalScheduleMail->consulting_room->name . '.<br><br>Política de acompañamiento actual:<ul><li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li><li>Paciente menor de 5 años y mayor de 65 años.</li><li>Paciente con limitación física.</li></ul><br>' . '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name . '</p></div>';
+                $params = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b><br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $temporalScheduleMail->procedure->name . ' agendada para el día ' . $temporalScheduleMail->start . ', procedimiento que se efectuará en la dirección ' . $temporalScheduleMail->consulting_room->address . ' ' . $temporalScheduleMail->consulting_room->name . '.<br><br>Los pacientes que presenten alguna de estas condiciones deben venir con un acompañante adulto durante su atención.<ul><li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li><li>Paciente menor de 5 años y mayor de 65 años.</li><li>Paciente con limitación física.</li></ul><br>' . '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name . '</p></div>';
 
                 try {
                     $document[] = ['file' => Storage::get($procedureId . '.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
@@ -795,7 +795,7 @@ class TemporalScheduleController extends Controller
                 // $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 5300470, Favor Debe llegar 20 minutos de anticipación';
                 $toSms = [];
                 array_push($toSms, $dataClient['mobile1']);
-                array_push($toSms, $dataClient['mobile2']);
+                // array_push($toSms, $dataClient['mobile2']);
 
                 try {
                     if($temporalScheduleMail->speciality_service->id != 10){
