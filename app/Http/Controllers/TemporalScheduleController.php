@@ -795,7 +795,7 @@ class TemporalScheduleController extends Controller
                 // $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 5300470, Favor Debe llegar 20 minutos de anticipación';
                 $toSms = [];
                 array_push($toSms, $dataClient['mobile1']);
-                array_push($toSms, $dataClient['mobile2']);
+                // array_push($toSms, $dataClient['mobile2']);
 
                 try {
                     if($temporalScheduleMail->speciality_service->id != 10){
