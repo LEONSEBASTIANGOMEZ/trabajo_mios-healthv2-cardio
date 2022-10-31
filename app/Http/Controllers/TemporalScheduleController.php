@@ -747,9 +747,8 @@ class TemporalScheduleController extends Controller
                 $subject = 'Cita Agendada';
                 $params = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b><br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $temporalScheduleMail->procedure->name . ' agendada para el día ' . $temporalScheduleMail->start . ', procedimiento que se efectuará en la dirección ' . $temporalScheduleMail->consulting_room->address . ' ' . $temporalScheduleMail->consulting_room->name . '.<br><br>Los pacientes que presenten alguna de estas condiciones deben venir con un acompañante adulto durante su atención.<ul><li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li><li>Paciente menor de 5 años y mayor de 65 años.</li><li>Paciente con limitación física.</li><li>Mujeres en último trimestre de gestación</li></ul><br>';
 
-                $params1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name;
-                $params2 = '</p></div>';
-
+                $params1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
+                $params2 = '<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
 
                 try {
                     $document[] = ['file' => Storage::get($procedureId . '.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
