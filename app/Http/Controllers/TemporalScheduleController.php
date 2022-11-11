@@ -836,68 +836,45 @@ class TemporalScheduleController extends Controller
 
         $Procedure = Procedure::where('id',$procedure_id)->first();
         $duration  = $Procedure->duration;
-        $numberOfTemporals = $duration/5;
-            $TemporalScheduleBlockFirst = TemporalSchedule::where('id',$temporal_schedule_id)
-                                                ->where('state', 11)
-                                                ->first();
-                                                Log::info($TemporalScheduleBlockFirst);
 
+        $TemporalScheduleBlockFirst = TemporalSchedule::where('id',$temporal_schedule_id)
+                                            ->where('state', 11)
+                                            ->first();
+
+        if(!is_null($TemporalScheduleBlockFirst)){
             $start     = $TemporalScheduleBlockFirst->start;
             $end = new Carbon($TemporalScheduleBlockFirst->start);
             $end = $end->addMinutes($duration);
-            Log::info($duration);
-            Log::info($start);
-            Log::info($end);
-
 
             $temporalScheduleBlocks = TemporalSchedule::where('doctor_id',$TemporalScheduleBlockFirst->doctor_id)
                                                 ->where('start','>=',$start)
                                                 ->where('start','<',$end)
                                                 ->where('state', 11)
+                                                ->where('consulting_room_id', $TemporalScheduleBlockFirst->consulting_room_id)
                                                 ->get();
-                                                Log::info(count($temporalScheduleBlocks));
-                                                dd();
 
-            if(!is_null($TemporalScheduleBlockFirst)){
-                $temporalScheduleBlocks->state = 12;
-                $temporalScheduleBlocks->save();
-            } else {
-                $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBlocks)
-                ->update([
-                    'state' => 11
-                ]);
+            if(count($temporalScheduleBlocks) == ($duration/5)){
+                TemporalSchedule::whereIn('id', $temporalScheduleBlocks->pluck('id'))
+                                ->update([
+                                    'state' => 59
+                                ]);
+            }else{
                 return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
             }
-        // for ($i=0; $i < $numberOfTemporals; $i++) {
-        //     $TemporalScheduleBlock = TemporalSchedule::where('id',$temporal_schedule_id + $i)
-        //                                         ->where('state', 11)
-        //                                         ->first();
 
-        //     if(!is_null($TemporalScheduleBlock)){
-        //         $TemporalScheduleBlock->state = 12;
-        //         $TemporalScheduleBlock->save();
-        //         array_push($temporalScheduleBloscks, $TemporalScheduleBlock->id);
-        //     } else {
-        //         $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBloscks)
-        //         ->update([
-        //             'state' => 11
-        //         ]);
-        //         return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
-        //     }
-        // }
-        return $temporalScheduleBloscks;
+        } else {
+            return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
+        }
+
+        return $temporalScheduleBlocks;
     }
 
     public function releaseTemporal(Request $request){
-        foreach ($request->temporals as $temporal) {
-            TemporalSchedule::where('id',$temporal)->update([
-                'state' => 11
-            ]);
-        }
+        TemporalSchedule::whereIn('id', collect($request->temporals)->pluck('id'))
+                ->update([
+                    'state' => 11
+                ]);
 
-        return array(
-            'message' => "Se liberan los temporales",
-            'status => 200'
-        );
+        return $this->successResponse('Se liberan los temporales.', 200);
     }
 }
