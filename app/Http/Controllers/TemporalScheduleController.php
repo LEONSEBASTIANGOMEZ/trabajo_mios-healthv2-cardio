@@ -680,9 +680,41 @@ class TemporalScheduleController extends Controller
                 $Procedure = Procedure::where('id',$procedure_id)->first();
                 $duration  = $Procedure->duration;
 
-                $id_end    = ($temporal_schedule_id + ($duration / 5)) - 1;
-                $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)->first();
-                $end              = TemporalSchedule::where('id', $id_end)->value('end');
+                $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)
+                                                    ->where('state',59)
+                                                    ->first();
+
+                $start = $TemporalSchedule->start;
+                $end = new Carbon($TemporalSchedule->start);
+                $end = $end->addMinutes($duration);
+
+                $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$TemporalSchedule->doctor_id)
+                                                ->where('start','>=',$start)
+                                                ->where('start','<',$end)
+                                                ->where('state', 59)
+                                                ->where('consulting_room_id', $TemporalSchedule->consulting_room_id)
+                                                ->get();
+
+                if(count($temporalScheduleRegister)==$duration / 5){
+                    TemporalSchedule::whereIn('id', $temporalScheduleRegister->pluck('id'))
+                                ->update([
+                                    'state'        => 12,
+                                    'procedure_id' => $procedure_id,
+                                    'client_id'    => $request->client_id,
+                                ]);
+                    foreach ($temporalScheduleRegister as $temporalRegister) {
+                        $espacio= TemporalSchedule::find($temporalRegister->id);
+                        TemporalSchedule::where('start', $espacio->start)
+                                    ->where('doctor_id',$espacio->doctor_id)
+                                    ->where('id','<>', $temporalRegister->id)
+                                    ->update([
+                                        'state'        => 55,
+                                        'schedule_id'  => $temporalRegister->id
+                                    ]);
+                    }
+                }else{
+                    return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
+                }
 
                 $Schedule = new Schedule();
                 $Schedule->doctor_id = $TemporalSchedule->doctor_id;
@@ -712,27 +744,10 @@ class TemporalScheduleController extends Controller
                 ]);
 
                 /*Se marcan como agendado los espacios necesarios para la cita dependiendo de su duración   */
-                for ($i = 0; $i < ($duration / 5); $i++) {
-                    $id = $temporal_schedule_id + $i;
-                    $TemporalSchedule = TemporalSchedule::where('id', $id)
-                        ->update([
-                            'state'        => 12,
-                            'procedure_id' => $procedure_id,
-                            'client_id'    => $request->client_id,
-                            'schedule_id'  => $Schedule->id
-                        ]);
-
-                /*Se marcan los mismos espacios de tiempo con el mismo médico y en otra especialidad como médico ocupado con otra cita  */
-
-                    $espacio= TemporalSchedule::find($id);
-                    TemporalSchedule::where('start', $espacio->start)
-                        ->where('doctor_id',$espacio->doctor_id)
-                        ->where('id','<>', $id)
-                        ->update([
-                            'state'        => 55,
-                            'schedule_id'  => $Schedule->id
-                        ]);
-                }
+                TemporalSchedule::whereIn('id', $temporalScheduleRegister->pluck('id'))
+                                ->update([
+                                    'schedule_id'  => $Schedule->id
+                                ]);
 
                 /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/
 
