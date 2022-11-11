@@ -2,28 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TemporalSchedule;
-use App\Models\Doctor;
-use App\Models\Procedure;
-use App\Models\Schedule;
+use DateTime;
+use Exception;
+use Carbon\Carbon;
 use App\Models\Client;
+use App\Models\Doctor;
 use App\Models\History;
 use App\Models\Campaign;
-use App\Models\ConsultingroomProcedure;
-use App\Models\DoctorProcedure;
-use App\Models\DoctorSchedule;
-use Illuminate\Support\Facades\Log;
-
-
-
-use DateTime;
+use App\Models\Schedule;
+use App\Models\Procedure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use App\Services\NotificationService;
+use App\Models\DoctorSchedule;
+
+
+
+use App\Models\DoctorProcedure;
 use App\Services\NominaService;
-use Exception;
+use App\Models\TemporalSchedule;
+use Illuminate\Support\Facades\Log;
+use App\Services\NotificationService;
+use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Storage;
 
+use Illuminate\Support\Facades\Validator;
 use function GuzzleHttp\Promise\exception_for;
 
 class TemporalScheduleController extends Controller
@@ -836,24 +837,54 @@ class TemporalScheduleController extends Controller
         $Procedure = Procedure::where('id',$procedure_id)->first();
         $duration  = $Procedure->duration;
         $numberOfTemporals = $duration/5;
-        $temporalScheduleBloscks = [];
-        for ($i=0; $i < $numberOfTemporals; $i++) {
-            $TemporalScheduleBlock = TemporalSchedule::where('id',$temporal_schedule_id + $i)
+            $TemporalScheduleBlockFirst = TemporalSchedule::where('id',$temporal_schedule_id)
                                                 ->where('state', 11)
                                                 ->first();
+                                                Log::info($TemporalScheduleBlockFirst);
 
-            if(!is_null($TemporalScheduleBlock)){
-                $TemporalScheduleBlock->state = 12;
-                $TemporalScheduleBlock->save();
-                array_push($temporalScheduleBloscks, $TemporalScheduleBlock->id);
+            $start     = $TemporalScheduleBlockFirst->start;
+            $end = new Carbon($TemporalScheduleBlockFirst->start);
+            $end = $end->addMinutes($duration);
+            Log::info($duration);
+            Log::info($start);
+            Log::info($end);
+
+
+            $temporalScheduleBlocks = TemporalSchedule::where('doctor_id',$TemporalScheduleBlockFirst->doctor_id)
+                                                ->where('start','>=',$start)
+                                                ->where('start','<',$end)
+                                                ->where('state', 11)
+                                                ->get();
+                                                Log::info(count($temporalScheduleBlocks));
+                                                dd();
+
+            if(!is_null($TemporalScheduleBlockFirst)){
+                $temporalScheduleBlocks->state = 12;
+                $temporalScheduleBlocks->save();
             } else {
-                $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBloscks)
+                $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBlocks)
                 ->update([
                     'state' => 11
                 ]);
                 return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
             }
-        }
+        // for ($i=0; $i < $numberOfTemporals; $i++) {
+        //     $TemporalScheduleBlock = TemporalSchedule::where('id',$temporal_schedule_id + $i)
+        //                                         ->where('state', 11)
+        //                                         ->first();
+
+        //     if(!is_null($TemporalScheduleBlock)){
+        //         $TemporalScheduleBlock->state = 12;
+        //         $TemporalScheduleBlock->save();
+        //         array_push($temporalScheduleBloscks, $TemporalScheduleBlock->id);
+        //     } else {
+        //         $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBloscks)
+        //         ->update([
+        //             'state' => 11
+        //         ]);
+        //         return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
+        //     }
+        // }
         return $temporalScheduleBloscks;
     }
 
