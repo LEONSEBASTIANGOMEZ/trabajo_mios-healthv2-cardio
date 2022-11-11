@@ -2,28 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TemporalSchedule;
-use App\Models\Doctor;
-use App\Models\Procedure;
-use App\Models\Schedule;
+use DateTime;
+use Exception;
+use Carbon\Carbon;
 use App\Models\Client;
+use App\Models\Doctor;
 use App\Models\History;
 use App\Models\Campaign;
-use App\Models\ConsultingroomProcedure;
-use App\Models\DoctorProcedure;
-use App\Models\DoctorSchedule;
-use Illuminate\Support\Facades\Log;
-
-
-
-use DateTime;
+use App\Models\Schedule;
+use App\Models\Procedure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use App\Services\NotificationService;
+use App\Models\DoctorSchedule;
+
+
+
+use App\Models\DoctorProcedure;
 use App\Services\NominaService;
-use Exception;
+use App\Models\TemporalSchedule;
+use Illuminate\Support\Facades\Log;
+use App\Services\NotificationService;
+use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Storage;
 
+use Illuminate\Support\Facades\Validator;
 use function GuzzleHttp\Promise\exception_for;
 
 class TemporalScheduleController extends Controller
@@ -679,9 +680,42 @@ class TemporalScheduleController extends Controller
                 $Procedure = Procedure::where('id',$procedure_id)->first();
                 $duration  = $Procedure->duration;
 
-                $id_end    = ($temporal_schedule_id + ($duration / 5)) - 1;
-                $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)->first();
-                $end              = TemporalSchedule::where('id', $id_end)->value('end');
+                $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)
+                                                    ->where('state',59)
+                                                    ->first();
+
+                $start = $TemporalSchedule->start;
+                $end = new Carbon($TemporalSchedule->start);
+                $end = $end->addMinutes($duration);
+
+                $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$TemporalSchedule->doctor_id)
+                                                ->where('start','>=',$start)
+                                                ->where('start','<',$end)
+                                                ->where('state', 59)
+                                                ->where('client_id', $request->user_id)
+                                                ->where('consulting_room_id', $TemporalSchedule->consulting_room_id)
+                                                ->get();
+
+                if(count($temporalScheduleRegister)==$duration / 5){
+                    TemporalSchedule::whereIn('id', $temporalScheduleRegister->pluck('id'))
+                                ->update([
+                                    'state'        => 12,
+                                    'procedure_id' => $procedure_id,
+                                    'client_id'    => $request->client_id,
+                                ]);
+                    foreach ($temporalScheduleRegister as $temporalRegister) {
+                        $espacio= TemporalSchedule::find($temporalRegister->id);
+                        TemporalSchedule::where('start', $espacio->start)
+                                    ->where('doctor_id',$espacio->doctor_id)
+                                    ->where('id','<>', $temporalRegister->id)
+                                    ->update([
+                                        'state'        => 55,
+                                        'schedule_id'  => $temporalRegister->id
+                                    ]);
+                    }
+                }else{
+                    return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
+                }
 
                 $Schedule = new Schedule();
                 $Schedule->doctor_id = $TemporalSchedule->doctor_id;
@@ -711,27 +745,10 @@ class TemporalScheduleController extends Controller
                 ]);
 
                 /*Se marcan como agendado los espacios necesarios para la cita dependiendo de su duración   */
-                for ($i = 0; $i < ($duration / 5); $i++) {
-                    $id = $temporal_schedule_id + $i;
-                    $TemporalSchedule = TemporalSchedule::where('id', $id)
-                        ->update([
-                            'state'        => 12,
-                            'procedure_id' => $procedure_id,
-                            'client_id'    => $request->client_id,
-                            'schedule_id'  => $Schedule->id
-                        ]);
-
-                /*Se marcan los mismos espacios de tiempo con el mismo médico y en otra especialidad como médico ocupado con otra cita  */
-
-                    $espacio= TemporalSchedule::find($id);
-                    TemporalSchedule::where('start', $espacio->start)
-                        ->where('doctor_id',$espacio->doctor_id)
-                        ->where('id','<>', $id)
-                        ->update([
-                            'state'        => 55,
-                            'schedule_id'  => $Schedule->id
-                        ]);
-                }
+                TemporalSchedule::whereIn('id', $temporalScheduleRegister->pluck('id'))
+                                ->update([
+                                    'schedule_id'  => $Schedule->id
+                                ]);
 
                 /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/
 
@@ -832,41 +849,55 @@ class TemporalScheduleController extends Controller
     public function selectTemporal(Request $request){
         $procedure_id         = $request['procedure_id'];
         $temporal_schedule_id = $request['temporal_schedule_id'];
+        $user_id = $request['user_id'];
 
         $Procedure = Procedure::where('id',$procedure_id)->first();
         $duration  = $Procedure->duration;
-        $numberOfTemporals = $duration/5;
-        $temporalScheduleBloscks = [];
-        for ($i=0; $i < $numberOfTemporals; $i++) {
-            $TemporalScheduleBlock = TemporalSchedule::where('id',$temporal_schedule_id + $i)
-                                                ->where('state', 11)
-                                                ->first();
 
-            if(!is_null($TemporalScheduleBlock)){
-                $TemporalScheduleBlock->state = 12;
-                $TemporalScheduleBlock->save();
-                array_push($temporalScheduleBloscks, $TemporalScheduleBlock->id);
-            } else {
-                $TemporalSchedule = TemporalSchedule::whereIn('id', $temporalScheduleBloscks)
-                ->update([
-                    'state' => 11
-                ]);
+        $TemporalScheduleBlockFirst = TemporalSchedule::where('id',$temporal_schedule_id)
+                                            ->where('state', 11)
+                                            ->first();
+
+        if(!is_null($TemporalScheduleBlockFirst)){
+            $start     = $TemporalScheduleBlockFirst->start;
+            $end = new Carbon($TemporalScheduleBlockFirst->start);
+            $end = $end->addMinutes($duration);
+
+            $temporalScheduleBlocks = TemporalSchedule::where('doctor_id',$TemporalScheduleBlockFirst->doctor_id)
+                                                ->where('start','>=',$start)
+                                                ->where('start','<',$end)
+                                                ->where('state', 11)
+                                                ->where('consulting_room_id', $TemporalScheduleBlockFirst->consulting_room_id)
+                                                ->get();
+
+            if(count($temporalScheduleBlocks) == ($duration/5)){
+                TemporalSchedule::whereIn('id', $temporalScheduleBlocks->pluck('id'))
+                                ->update([
+                                    'state' => 59,
+                                    'client_id' => $user_id
+                                ]);
+            }else{
                 return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
             }
+
+        } else {
+            return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
         }
-        return $temporalScheduleBloscks;
+
+        return $temporalScheduleBlocks;
     }
 
     public function releaseTemporal(Request $request){
-        foreach ($request->temporals as $temporal) {
-            TemporalSchedule::where('id',$temporal)->update([
-                'state' => 11
-            ]);
+        try {
+            TemporalSchedule::whereIn('id', collect($request->temporals)->pluck('id'))
+                ->where('client_id',$request->user_id)
+                ->update([
+                    'state' => 11
+                ]);
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
         }
-
-        return array(
-            'message' => "Se liberan los temporales",
-            'status => 200'
-        );
+        return $this->successResponse('Se liberan los temporales.', 200);
     }
 }
