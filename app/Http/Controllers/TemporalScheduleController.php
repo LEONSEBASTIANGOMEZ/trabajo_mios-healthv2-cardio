@@ -692,6 +692,7 @@ class TemporalScheduleController extends Controller
                                                 ->where('start','>=',$start)
                                                 ->where('start','<',$end)
                                                 ->where('state', 59)
+                                                ->where('client_id', $request->user_id)
                                                 ->where('consulting_room_id', $TemporalSchedule->consulting_room_id)
                                                 ->get();
 
@@ -848,6 +849,7 @@ class TemporalScheduleController extends Controller
     public function selectTemporal(Request $request){
         $procedure_id         = $request['procedure_id'];
         $temporal_schedule_id = $request['temporal_schedule_id'];
+        $user_id = $request['user_id'];
 
         $Procedure = Procedure::where('id',$procedure_id)->first();
         $duration  = $Procedure->duration;
@@ -871,7 +873,8 @@ class TemporalScheduleController extends Controller
             if(count($temporalScheduleBlocks) == ($duration/5)){
                 TemporalSchedule::whereIn('id', $temporalScheduleBlocks->pluck('id'))
                                 ->update([
-                                    'state' => 59
+                                    'state' => 59,
+                                    'client_id' => $user_id
                                 ]);
             }else{
                 return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
@@ -885,11 +888,16 @@ class TemporalScheduleController extends Controller
     }
 
     public function releaseTemporal(Request $request){
-        TemporalSchedule::whereIn('id', collect($request->temporals)->pluck('id'))
+        try {
+            TemporalSchedule::whereIn('id', collect($request->temporals)->pluck('id'))
+                ->where('client_id',$request->user_id)
                 ->update([
                     'state' => 11
                 ]);
-
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
+        }
         return $this->successResponse('Se liberan los temporales.', 200);
     }
 }
