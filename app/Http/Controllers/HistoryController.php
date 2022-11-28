@@ -228,7 +228,7 @@ class HistoryController extends Controller
             $resp = $info->map(function($user) use($advisers) {
 
                 $rw_adviser = array_search($user->user_id, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
-                $user->adviser = $advisers[$rw_adviser]->username;
+                $user->adviser = $advisers[$rw_adviser]->name;
 
                 return $user;
                 });
