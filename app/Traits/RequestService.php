@@ -21,7 +21,7 @@ trait RequestService
             if (isset($this->secret)) {
                 $headers['Authorization'] = 'Bearer '.$this->secret;
             }
-            
+
             $response = $client->request($method,  $requestUrl,
                 [
                     'form_params' => $formParams,
@@ -42,5 +42,33 @@ trait RequestService
             }
             return $response->getBody()->getContents();
 
+    }
+    /**
+     * json en el cuerpo de la peticion
+     */
+    public function jsonRequest($method, $requestUrl, $formParams = [], $headers = [])
+    {
+        try {
+            $client = new Client([
+                'verify' => false,
+                'base_uri' => $this->baseUri
+            ]);
+            if (isset($this->secret)) {
+                $headers['Authorization'] = 'Bearer '.$this->secret;
+            }
+
+            $response = $client->request($method, env('LOCAL') ? 'public/' . $requestUrl : $requestUrl,
+                [
+                    'json' => $formParams,
+                    'headers' => $headers,
+                    'timeout' => 600,
+                    'connect_timeout' => 10
+                ]
+            );
+            return json_decode($response->getBody()->getContents());
+        } catch (\Throwable $e) {
+            \Log::error($e->getMessage());
+            return $e->getMessage();
+        }
     }
 }

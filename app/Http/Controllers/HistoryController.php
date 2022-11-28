@@ -6,9 +6,19 @@ use App\Models\History;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
+use App\Services\CiuService;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
 class HistoryController extends Controller
 {
+    private $ciuService;
+
+    public function __construct(CiuService $ciuService)
+    {
+        $this->ciuService = $ciuService;
+    }
+
     /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
@@ -202,10 +212,42 @@ class HistoryController extends Controller
     public function paginateHistoryByclient($per_page, $client, $campaign, $sort_field, $sort_order)
     {
         try {
-            return $this->successResponse(History::where('client_id', (int)$client)->where('data->campaign_id',$campaign)->where('data->state','!=',55)->orderBy($sort_field, $sort_order)->paginate($per_page), $per_page);
+
+             $info = History::where([
+                 ['client_id', (int)$client],
+                 ['data->campaign_id',$campaign],
+                 ['data->state','!=',55]
+             ])
+             ->orderBy($sort_field, $sort_order)
+             ->get();
+
+            $info_adviser = $info->pluck('user_id')->unique()->toArray();
+            $advisers = $this->ciuService->getMergeRrhhData($info_adviser);
+
+
+            $resp = $info->map(function($user) use($advisers) {
+
+                $rw_adviser = array_search($user->user_id, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
+                $user->adviser = $advisers[$rw_adviser]->username;
+
+                return $user;
+                });
+
+            //Se presenta problema al user la funcion paginado de Eloquent. Se usa Paginator para solventarlo
+            $totalGroup = $resp->count();
+            $page = Paginator::resolveCurrentPage('page');
+
+            $response = new LengthAwarePaginator($resp->forPage($page, $per_page), $totalGroup, $per_page, $page, [
+                'path' => Paginator::resolveCurrentPath(),
+                'pageName' => 'page',
+            ]);
+
+            return $this->successResponse($response);
+
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.'.$th, 500);
+            \Log::error('FALLA EN LA FUNCIÓN paginateHistoryByclient  DEL CONTROLADOR  HistoryController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_HC0001',$th->getMessage(),400);
         }
     }
 }
