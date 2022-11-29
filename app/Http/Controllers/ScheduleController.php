@@ -18,11 +18,15 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
 
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use App\Http\Controllers\TemporalScheduleController;
 
 class ScheduleController extends Controller
 {
+
+    public function __construct(TemporalScheduleController $states)
+    {
+        $this->states = $states;
+    }
     /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
@@ -257,13 +261,15 @@ class ScheduleController extends Controller
             $Schedule = Schedule::where('id', $id)->update(['state' => 13]);
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['state' => 13]);
 
+            $state = $this->states->statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
                 'tipification_id'    => 25,
-                'user_id'            => $user_id
+                'user_id'            => $user_id,
+                'state_id'            => $state['id']
 
             ]);
 
@@ -293,18 +299,19 @@ class ScheduleController extends Controller
             $ScheduleHistory  = Schedule::find($id);
 
 
-
+            $state_cancel = $this->states->statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
                 'tipification_id'    => $tipify,
-                'user_id'            => $user_id
+                'user_id'            => $user_id,
+                'state_id'            => $state_cancel['id']
 
             ]);
 
-            $Schedule         = Schedule::where('id', $id)->delete();
+            $Schedule         = Schedule::where('id', $id)->update(['state' => $state_cancel['id']]);
 
             return array(
                 'message' => "Cancelacion exitosa",
@@ -334,18 +341,18 @@ class ScheduleController extends Controller
 
             $ScheduleHistory  = Schedule::find($id);
 
-
+            $state = $this->states->statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
                 'tipification_id'    => $tipify,
-                'user_id'            => $user_id
-
+                'user_id'            => $user_id,
+                'state_id'            => $state['id']
             ]);
 
-            $Schedule         = Schedule::where('id', $id)->delete();
+            $Schedule         = Schedule::where('id', $id)->update(['state' => $state['id']]);
 
             return array(
                 'message' => "Cancelacion exitosa",

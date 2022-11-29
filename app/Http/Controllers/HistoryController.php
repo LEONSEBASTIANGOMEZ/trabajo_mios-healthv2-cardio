@@ -209,7 +209,7 @@ class HistoryController extends Controller
      * Fecha creación:  2021/12/21
      * @return \Illuminate\Http\Response
      */
-    public function paginateHistoryByclient($per_page, $client, $campaign, $sort_field, $sort_order)
+    public function paginateHistoryByclient(Request $request,$per_page, $client, $campaign, $sort_field, $sort_order)
     {
         try {
 
@@ -234,8 +234,11 @@ class HistoryController extends Controller
                 });
 
             //Se presenta problema al user la funcion paginado de Eloquent. Se usa Paginator para solventarlo
-            $totalGroup = $resp->count();
-            $page = Paginator::resolveCurrentPage('page');
+            $totalGroup = $info->count();
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $per_page == null ? 5 : $per_page;
+
+
 
             $response = new LengthAwarePaginator($resp->forPage($page, $per_page), $totalGroup, $per_page, $page, [
                 'path' => Paginator::resolveCurrentPath(),
