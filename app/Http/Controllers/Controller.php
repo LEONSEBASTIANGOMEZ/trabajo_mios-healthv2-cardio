@@ -25,4 +25,15 @@ class Controller extends BaseController
         $items = $items instanceof Collection ? $items : Collection::make($items);
         return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
     }
+    /**
+     * Eliminar registros innecesarios masivamente
+     */
+    public function deleteProtectedWith($data, $key_delete)
+    {
+        foreach ($key_delete as $key) {
+
+            unset($data[$key]);
+        }
+        return $data;
+    }
 }

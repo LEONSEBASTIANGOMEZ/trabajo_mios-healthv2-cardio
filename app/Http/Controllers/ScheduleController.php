@@ -938,53 +938,64 @@ class ScheduleController extends Controller
      */
     public function clientAppointments(Request $request)
     {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
 
+            //Se crea una sola consulta para acelerar la busqueda
+            $appointments = Schedule::join('clients', 'schedules.client_id', '=', 'clients.id')
+            ->join('procedures', 'schedules.procedure_id', '=', 'procedures.id')
+            ->join('doctors', 'schedules.doctor_id', '=', 'doctors.id')
+            ->join('parameters', 'schedules.state', '=', 'parameters.id')
+            ->join('speciality_services', 'schedules.speciality_id', '=', 'speciality_services.id')
+            ->join('consulting_rooms', 'schedules.consulting_room_id', '=', 'consulting_rooms.id')
+            ->join('histories', \DB::raw("json_extract(histories.data, '$.id')"),"=","schedules.id")
+            ->where('schedules.client_id',$request->client_id)
+            ->withTrashed()
+            ->orderBy('histories.id','DESC')
+            ->get([
+                'schedules.id AS id_schedule',
+                'schedules.created_at AS created_at',
+                'speciality_services.name AS specialty_name',
+                'procedures.name AS procedure_name',
+                \DB::raw("CONCAT(doctors.first_name,' ',doctors.last_name) AS  doctor_name"),
+                'schedules.start AS appointment_date',
+                'histories.user_id as adviser',
+                'parameters.name as state',
+                'parameters.id as state_id',
+            ]);
 
-        $page = $request->page == null ? 1 : $request->page;
-        $per_page = $request->per_page == null ? 5 : $request->per_page;
+            $info_adviser = $appointments->pluck('adviser')->unique()->toArray();
+            $advisers = $this->ciuService->getMergeRrhhData($info_adviser); //Se utliliza el merge de ciu en caso futuro de necesitar otra información del agente
 
-        //Se crea una sola consulta para acelerar la busqueda
-        $appointments = Schedule::join('clients', 'schedules.client_id', '=', 'clients.id')
-        ->join('procedures', 'schedules.procedure_id', '=', 'procedures.id')
-        ->join('doctors', 'schedules.doctor_id', '=', 'doctors.id')
-        ->join('parameters', 'schedules.state', '=', 'parameters.id')
-        ->join('speciality_services', 'schedules.speciality_id', '=', 'speciality_services.id')
-        ->join('consulting_rooms', 'schedules.consulting_room_id', '=', 'consulting_rooms.id')
-        ->join('histories', \DB::raw("json_extract(histories.data, '$.id')"),"=","schedules.id")
-        ->where('schedules.client_id',$request->client_id)
-        ->withTrashed()
-        ->orderBy('histories.id','DESC')
-        ->get([
-            'schedules.id AS id_schedule',
-            'schedules.created_at AS created_at',
-            'speciality_services.name AS specialty_name',
-            'procedures.name AS procedure_name',
-            \DB::raw("CONCAT(doctors.first_name,' ',doctors.last_name) AS  doctor_name"),
-            'schedules.start AS appointment_date',
-            'histories.user_id as adviser',
-            'parameters.name as state',
-            'parameters.id as state_id',
-        ]);
+            $resp = $appointments->map(function($appointment) use($advisers)  {
 
-        $info_adviser = $appointments->pluck('adviser')->unique()->toArray();
-        $advisers = $this->ciuService->getMergeRrhhData($info_adviser); //Se utliliza el merge de ciu en caso futuro de necesitar otra información del agente
+                $rw_adviser = array_search($appointment->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
+                $appointment->adviser = $advisers[$rw_adviser]->name;
 
-        $resp = $appointments->map(function($appointment) use($advisers)  {
+                $appointment = $appointment->toArray();
 
-            $rw_adviser = array_search($appointment->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
-            $appointment->adviser = $advisers[$rw_adviser]->name;
+                $key_delete = array('campaign','doctor_sender','doctor','client','procedure','speciality_service','consulting_room','state_object');
+                $info = $this->controller->deleteProtectedWith($appointment,  $key_delete );
 
-            return $appointment;
+                return $info;
 
-            });
+                });
 
-        $resp = $resp->toArray();
-        $unique = array_unique($resp, SORT_REGULAR);
+            $resp = $resp->toArray();
+            $unique = array_unique($resp, SORT_REGULAR);
 
-        //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent
-        $response = $this->controller->paginateTwo($unique, $per_page, $page);
+            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent
+            $response = $this->controller->paginateTwo($unique, $per_page, $page);
 
-        return $this->successResponse($response);
+            return $this->successResponse($response);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN clientAppointments  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0001',$th->getMessage(),400);
+
+        }
+
 
     }
 }
