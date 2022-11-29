@@ -52,7 +52,7 @@ class History extends Model
         return $this->belongsTo(Tipification::class);
     }
     public function state(){
-        return $this->belongsTo(Parameter::class,'id','state_id');
+        return $this->belongsTo(Parameter::class,'state_id','id');
     }
 
 

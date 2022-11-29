@@ -218,6 +218,7 @@ class HistoryController extends Controller
                  ['data->campaign_id',$campaign],
                  ['data->state','!=',55]
              ])
+             ->with('state')
              ->orderBy($sort_field, $sort_order)
              ->get();
 
@@ -230,6 +231,13 @@ class HistoryController extends Controller
                 $rw_adviser = array_search($user->user_id, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
                 $user->adviser = $advisers[$rw_adviser]->name;
 
+                //Dado que el estado no existia en la tabla historie se tomara la tipificación para dar un estado de la cita
+                if (empty($user->state)||$user->state == ''  ) {
+                    $name = $user->tipification['action_object']['name'];
+                    $user->state_name = $name;
+                }else {
+                    $user->state_name = $user->state['name'];
+                }
                 return $user;
                 });
 
@@ -237,7 +245,6 @@ class HistoryController extends Controller
             $totalGroup = $info->count();
             $page = $request->page == null ? 1 : $request->page;
             $per_page = $per_page == null ? 5 : $per_page;
-
 
 
             $response = new LengthAwarePaginator($resp->forPage($page, $per_page), $totalGroup, $per_page, $page, [
