@@ -26,8 +26,6 @@ class Schedule extends Model
     ];
 
     protected $hidden= [
-        'created_at',
-        'updated_at',
         'deleted_at'
     ];
 
@@ -65,11 +63,11 @@ class Schedule extends Model
 
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
-    }        
+    }
 
 
     public function state_object(){
         return $this->belongsTo(Parameter::class, 'state');
-    }    
+    }
 
 }

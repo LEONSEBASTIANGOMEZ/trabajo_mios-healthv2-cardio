@@ -17,15 +17,23 @@ use App\Exports\ConfirmationsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
 use App\Http\Controllers\TemporalScheduleController;
+use App\Services\CiuService;
+use  App\Http\Controllers\Controller;
+
+
 
 class ScheduleController extends Controller
 {
 
-    public function __construct(TemporalScheduleController $states)
+    public function __construct(TemporalScheduleController $states,CiuService $ciuService,Controller $controller)
     {
         $this->states = $states;
+        $this->ciuService = $ciuService;
+        $this->controller = $controller; //funciones generales
     }
     /**
      * Display a listing of the resource.
@@ -923,5 +931,60 @@ class ScheduleController extends Controller
         $titleHeaders = ['Identificacion', 'Usuario', 'Telefono', 'Fecha y hora de la cita', 'Centro médico / Especialidad', 'Examen', 'Doctor', 'Consultorio', 'Estado'];
 
         return Excel::download(new ConfirmationsExport($rows, $titleHeaders), 'AgendasPorConfirmar.xlsx');
+    }
+
+    /**
+     * Agendamientos y citas del cliente
+     */
+    public function clientAppointments(Request $request)
+    {
+
+
+        $page = $request->page == null ? 1 : $request->page;
+        $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+        //Se crea una sola consulta para acelerar la busqueda
+        $appointments = Schedule::join('clients', 'schedules.client_id', '=', 'clients.id')
+        ->join('procedures', 'schedules.procedure_id', '=', 'procedures.id')
+        ->join('doctors', 'schedules.doctor_id', '=', 'doctors.id')
+        ->join('parameters', 'schedules.state', '=', 'parameters.id')
+        ->join('speciality_services', 'schedules.speciality_id', '=', 'speciality_services.id')
+        ->join('consulting_rooms', 'schedules.consulting_room_id', '=', 'consulting_rooms.id')
+        ->join('histories', \DB::raw("json_extract(histories.data, '$.id')"),"=","schedules.id")
+        ->where('schedules.client_id',$request->client_id)
+        ->withTrashed()
+        ->orderBy('histories.id','DESC')
+        ->get([
+            'schedules.id AS id_schedule',
+            'schedules.created_at AS created_at',
+            'speciality_services.name AS specialty_name',
+            'procedures.name AS procedure_name',
+            \DB::raw("CONCAT(doctors.first_name,' ',doctors.last_name) AS  doctor_name"),
+            'schedules.start AS appointment_date',
+            'histories.user_id as adviser',
+            'parameters.name as state',
+            'parameters.id as state_id',
+        ]);
+
+        $info_adviser = $appointments->pluck('adviser')->unique()->toArray();
+        $advisers = $this->ciuService->getMergeRrhhData($info_adviser); //Se utliliza el merge de ciu en caso futuro de necesitar otra información del agente
+
+        $resp = $appointments->map(function($appointment) use($advisers)  {
+
+            $rw_adviser = array_search($appointment->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
+            $appointment->adviser = $advisers[$rw_adviser]->name;
+
+            return $appointment;
+
+            });
+
+        $resp = $resp->toArray();
+        $unique = array_unique($resp, SORT_REGULAR);
+
+        //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent
+        $response = $this->controller->paginateTwo($unique, $per_page, $page);
+
+        return $this->successResponse($response);
+
     }
 }

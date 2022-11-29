@@ -254,6 +254,7 @@ Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->n
 Route::get('schedule/client/paginate/{per_page}/{criterion}/{id}/{client}', 'ScheduleController@paginateScheduleByclientAndCriterion')->name('schedule.paginateScheduleByclientAndCriterion');
 Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleByclientAndCriterion')->name('schedule.scheduleByclientAndCriterion');
 Route::get('schedule/calendar/client/{client}/{campaign}', 'ScheduleController@scheduleCalendarByclient')->name('schedule.scheduleCalendarByclient');
+Route::get('client_appointments', 'ScheduleController@clientAppointments')->name('schedule.clientAppointments');
 
 
 //paginate/5/client/1/1
