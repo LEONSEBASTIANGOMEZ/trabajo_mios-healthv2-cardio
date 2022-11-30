@@ -230,7 +230,7 @@ class HistoryController extends Controller
             $resp = $info->map(function($user) use($advisers) {
 
                 $rw_adviser = array_search($user->user_id, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
-                $user->adviser = $advisers[$rw_adviser]->name;
+                $user->adviser = $advisers[$rw_adviser]->name ?? '';
 
                 //Dado que el estado no existia en la tabla historie se tomara la tipificación para dar un estado de la cita
                 if (empty($user->state)||$user->state == ''  ) {
@@ -320,7 +320,7 @@ class HistoryController extends Controller
             $stories->map(function($history) use($advisers)  {
 
                 $rw_adviser = array_search($history->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
-                $history->adviser = $advisers[$rw_adviser]->name;
+                $history->adviser = $advisers[$rw_adviser]->name ?? 'Agente no encontrado' ;
 
 
                 $data = json_decode($history->data,TRUE);
