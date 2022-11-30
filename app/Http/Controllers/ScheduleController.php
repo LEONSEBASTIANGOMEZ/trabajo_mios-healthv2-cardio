@@ -981,6 +981,7 @@ class ScheduleController extends Controller
                 'histories.user_id as adviser',
                 'parameters.name as state',
                 'parameters.id as state_id',
+                'clients.id as client_id',
             ]);
 
             $info_adviser = $appointments->pluck('adviser')->unique()->toArray();
