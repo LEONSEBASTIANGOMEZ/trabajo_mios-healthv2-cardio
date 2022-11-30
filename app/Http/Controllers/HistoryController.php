@@ -297,6 +297,7 @@ class HistoryController extends Controller
             ->whereRaw("JSON_EXTRACT(histories.data,'$.id') = ".$request->id_schedule)
             ->orderBy('histories.id','DESC')
             ->get([
+                'histories.data',
                 \DB::raw("json_extract(clients.data, '$.first_name') AS first_name_client"),
                 \DB::raw("json_extract(clients.data, '$.last_name') AS last_name_client"),
                 \DB::raw("CONCAT(doctors.first_name,' ',doctors.last_name) AS  doctor_name"),
@@ -321,6 +322,10 @@ class HistoryController extends Controller
                 $rw_adviser = array_search($history->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
                 $history->adviser = $advisers[$rw_adviser]->name;
 
+
+                $data = json_decode($history->data,TRUE);
+                $history->appointment_date =  $data['start'];
+
                 if (empty($history->state) || $history->state == '' ) { //pensado para los datos antiguos que no poseian un state en la tabla histories
                     $state = Parameter::whereId($history->tipification_action)->first();
                     $history->state =  $state->name ;
@@ -339,6 +344,8 @@ class HistoryController extends Controller
                 unset($history->first_name_client);
                 unset($history->tipification_action);
                 unset($history->last_name_client);
+                unset($history->data);
+
 
                 return $history;
 
