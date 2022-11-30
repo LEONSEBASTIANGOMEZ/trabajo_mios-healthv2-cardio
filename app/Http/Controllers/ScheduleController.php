@@ -975,6 +975,7 @@ class ScheduleController extends Controller
                 'schedules.created_at AS created_at',
                 'speciality_services.name AS specialty_name',
                 'procedures.name AS procedure_name',
+                'procedures.id AS procedure_id',
                 \DB::raw("CONCAT(doctors.first_name,' ',doctors.last_name) AS  doctor_name"),
                 'schedules.start AS appointment_date',
                 'histories.user_id as adviser',
