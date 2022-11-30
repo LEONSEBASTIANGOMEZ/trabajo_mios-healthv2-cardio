@@ -16,6 +16,10 @@ class newStateSeeder extends Seeder
             "name" => "Cancelada y Bloqueada",
             "parameter_type_id" => 2
         ]);
+        Parameter::create([
+            "name" => "Reagendado y bloqueado",
+            "parameter_type_id" => 2
+        ]);
 
     }
 }

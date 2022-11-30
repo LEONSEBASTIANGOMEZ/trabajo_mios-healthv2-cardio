@@ -991,8 +991,32 @@ class ScheduleController extends Controller
                 $rw_adviser = array_search($appointment->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
                 $appointment->adviser = $advisers[$rw_adviser]->name;
 
-                $appointment = $appointment->toArray();
+                //Mostrar o no iconos en el front de acuerdo al estado
+                $appointment->reschedule = false;
+                $appointment->appointment = false;
+                $appointment->cancel = false;
+                $appointment->confirm = false;
+                $appointment->cancel_and_block = false;
+                $appointment->reschedule_and_block = false;
 
+                switch ($appointment->state) {
+                    case 'Confirmado' || 'Confirmar':
+                        $appointment->reschedule = true;
+                        break;
+                    case 'Sin agendar':
+                        $appointment->appointment = true;
+                        break;
+                    case 'Agendado' || 'Agendar' || 'Confirmado' || 'Confirmar' || 'Reagendar' || 'Reagendado':
+                        $appointment->cancel = true;
+                        $appointment->cancel_and_block = true;
+                        $appointment->reschedule_and_block = true;
+                        break;
+                    case 'Agendado' || 'Agendar':
+                        $appointment->confirm = true;
+                        break;
+                }
+
+                $appointment = $appointment->toArray();
                 $key_delete = array('campaign','doctor_sender','doctor','client','procedure','speciality_service','consulting_room','state_object');
                 $info = $this->controller->deleteProtectedWith($appointment,  $key_delete );
 
