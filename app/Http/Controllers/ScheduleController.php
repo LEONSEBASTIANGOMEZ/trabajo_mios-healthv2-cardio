@@ -993,26 +993,24 @@ class ScheduleController extends Controller
 
                 //Mostrar o no iconos en el front de acuerdo al estado
                 $appointment->reschedule = false;
-                $appointment->appointment = false;
                 $appointment->cancel = false;
                 $appointment->confirm = false;
                 $appointment->cancel_and_block = false;
                 $appointment->reschedule_and_block = false;
 
                 switch ($appointment->state) {
-                    case 'Confirmado' || 'Confirmar':
+                    case 'Agendado' || 'Agendar' || 'Reagendar' || 'Reagendado':
                         $appointment->reschedule = true;
-                        break;
-                    case 'Sin agendar':
-                        $appointment->appointment = true;
-                        break;
-                    case 'Agendado' || 'Agendar' || 'Confirmado' || 'Confirmar' || 'Reagendar' || 'Reagendado':
+                        $appointment->confirm = true;
                         $appointment->cancel = true;
                         $appointment->cancel_and_block = true;
                         $appointment->reschedule_and_block = true;
                         break;
-                    case 'Agendado' || 'Agendar':
-                        $appointment->confirm = true;
+                    case 'Confirmado' || 'Confirmar':
+                        $appointment->reschedule = true;
+                        $appointment->cancel = true;
+                        $appointment->cancel_and_block = true;
+                        $appointment->reschedule_and_block = true;
                         break;
                 }
 
