@@ -993,26 +993,24 @@ class ScheduleController extends Controller
                 $appointment->adviser = $advisers[$rw_adviser]->name;
 
                 //Mostrar o no iconos en el front de acuerdo al estado
+
                 $appointment->reschedule = false;
                 $appointment->cancel = false;
                 $appointment->confirm = false;
                 $appointment->cancel_and_block = false;
                 $appointment->reschedule_and_block = false;
 
-                switch ($appointment->state) {
-                    case 'Agendado' || 'Agendar' || 'Reagendar' || 'Reagendado':
-                        $appointment->reschedule = true;
-                        $appointment->confirm = true;
-                        $appointment->cancel = true;
-                        $appointment->cancel_and_block = true;
-                        $appointment->reschedule_and_block = true;
-                        break;
-                    case 'Confirmado' || 'Confirmar':
-                        $appointment->reschedule = true;
-                        $appointment->cancel = true;
-                        $appointment->cancel_and_block = true;
-                        $appointment->reschedule_and_block = true;
-                        break;
+                if ($appointment->state == 'Agendado' || $appointment->state == 'Agendar' || $appointment->state == 'Reagendar' || $appointment->state == 'Reagendado') {
+                    $appointment->reschedule = true;
+                    $appointment->confirm = true;
+                    $appointment->cancel = true;
+                    $appointment->cancel_and_block = true;
+                    $appointment->reschedule_and_block = true;
+                } else {
+                    $appointment->reschedule = true;
+                    $appointment->cancel = true;
+                    $appointment->cancel_and_block = true;
+                    $appointment->reschedule_and_block = true;
                 }
 
                 $appointment = $appointment->toArray();
