@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use App\Services\CiuService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use App\Models\Parameter;
 
 class HistoryController extends Controller
 {
@@ -258,6 +259,94 @@ class HistoryController extends Controller
             \Log::error('FALLA EN LA FUNCIÓN paginateHistoryByclient  DEL CONTROLADOR  HistoryController:' . $th->getMessage());
             \Log::error($th);
             return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_HC0001',$th->getMessage(),400);
+        }
+    }
+
+    /**  Historico de una cita
+     * date 29/11/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?id_schedule=96195
+     * @link http://127.0.0.1:8007/api/history/dating_history?id_schedule=96195
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *"doctor_name": "VIVIANA ANDREA CAMACHO MUÑOZ",
+        *"procedure_name": "AMNIOCENTESIS",
+        *"state": "Cancelada",
+        *"state_id": 16,
+        *"tipification": "Motivos Costos",
+        *"tipification_action": 16,
+        *"adviser": "Lina Hueso",
+        *"created_at": "2022-11-29 08:58:47",
+        *"updated_at": "2022-11-29 08:58:47",
+        *"name_client": "Lina Fernanda Hueso Martínez"
+        *}
+     */
+    public function datingHistory(Request $request)
+    {
+        try {
+
+            //Se utliza DB::table dato que no trae información con la condición  ("JSON_EXTRACT(histories.data,'$.id') = ".$request->id_schedule)  propiamente el modelo History
+            $stories = \DB::table('histories')
+            ->leftJoin('procedures', 'histories.procedure_id', '=', 'procedures.id')
+            ->leftJoin('doctors', 'histories.doctor_id', '=', 'doctors.id')
+            ->leftJoin('parameters', 'histories.state_id', '=', 'parameters.id')
+            ->leftJoin('tipifications', 'histories.tipification_id', '=', 'tipifications.id')
+            ->leftJoin('clients', 'histories.client_id', '=', 'clients.id')
+            ->whereRaw("JSON_EXTRACT(histories.data,'$.id') = ".$request->id_schedule)
+            ->orderBy('histories.id','DESC')
+            ->get([
+                \DB::raw("json_extract(clients.data, '$.first_name') AS first_name_client"),
+                \DB::raw("json_extract(clients.data, '$.last_name') AS last_name_client"),
+                \DB::raw("CONCAT(doctors.first_name,' ',doctors.last_name) AS  doctor_name"),
+                'procedures.name AS procedure_name',
+                'parameters.name AS state',
+                'parameters.id AS state_id',
+                'tipifications.name AS tipification',
+                'tipifications.action AS tipification_action',
+                'histories.user_id AS adviser',
+                'histories.created_at',
+                'histories.updated_at'
+            ]);
+
+            $info_adviser = $stories->pluck('adviser')->unique()->toArray();
+            $advisers = $this->ciuService->getMergeRrhhData($info_adviser); //Se utliliza el merge de ciu en caso futuro de necesitar otra información del agente
+
+
+            //Mapenado información para entregarla lo más clara posible
+            $stories->map(function($history) use($advisers)  {
+
+                $rw_adviser = array_search($history->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
+                $history->adviser = $advisers[$rw_adviser]->name;
+
+                if (empty($history->state) || $history->state == '' ) { //pensado para los datos antiguos que no poseian un state en la tabla histories
+                    $state = Parameter::whereId($history->tipification_action)->first();
+                    $history->state =  $state->name ;
+                    $history->state_id = $state->id;
+                }
+
+                $morphemes = substr($history->state, -2); //Conjugado verbo -¿por que?-|Por que si XD|
+                if ($morphemes == 'ar') {
+                    $combine = 'ada';
+                    $history->state = str_replace($morphemes,$combine,$history->state);
+                }
+
+                $history->name_client = str_replace('"','',$history->first_name_client.' '.$history->last_name_client);
+
+                //Eliminado información innecesaria
+                unset($history->first_name_client);
+                unset($history->last_name_client);
+
+                return $history;
+
+                });
+
+            return $this->successResponse($stories);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN datingHistory  DEL CONTROLADOR  HistoryController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_HC0002',$th->getMessage(),400);
         }
     }
 }

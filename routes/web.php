@@ -287,6 +287,8 @@ Route::get('tipificationByAction/{action}', 'TipificationController@tipification
  * Servicios CRUD Doctor-user
  */
 Route::get('history/paginate/{per_page}/client/{client}/{campaign}/{sort_field}/{sort_order}', 'HistoryController@paginateHistoryByclient')->name('history.paginateHistoryByclient');
+Route::get('history/dating_history', 'HistoryController@datingHistory')->name('history.datingHistory');
+
 
 Route::get('entities', 'EntityController@index')->name('entity.index');
 Route::get('entities/{campaignId}', 'EntityController@entitiesByCampign')->name('entity.bycampaign');

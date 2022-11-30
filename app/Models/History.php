@@ -32,9 +32,9 @@ class History extends Model
     protected $with = array('doctor','client','procedure','tipification');
 
 
-    protected $casts = [
+    /* protected $casts = [
         'data' =>'array'
-    ];
+    ]; */
 
     public function doctor(){
         return $this->belongsTo(Doctor::class);

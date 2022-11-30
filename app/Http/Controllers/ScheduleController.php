@@ -933,8 +933,25 @@ class ScheduleController extends Controller
         return Excel::download(new ConfirmationsExport($rows, $titleHeaders), 'AgendasPorConfirmar.xlsx');
     }
 
-    /**
-     * Agendamientos y citas del cliente
+    /**  Agendamientos y citas del cliente
+     * date 29/11/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?client_id=75434&page=1&per_page=10
+     * @link http://127.0.0.1:8007/api/client_appointments?client_id=75434&page=1&per_page=10
+     * @return \Illuminate\Http\Response |
+     * @example {
+        * "id_schedule": 96195,
+        * "created_at": "2022-11-29T13:57:17.000000Z",
+        * "specialty_name": "MATERNO FETAL",
+        * "procedure_name": "AMNIOCENTESIS",
+        * "doctor_name": "VIVIANA ANDREA CAMACHO MUÑOZ",
+        * "appointment_date": "2022-11-30 07:45:00",
+        * "adviser": "Lina Hueso",
+        * "state": "Agendado",
+        * "state_id": 12
+        * }
      */
     public function clientAppointments(Request $request)
     {
