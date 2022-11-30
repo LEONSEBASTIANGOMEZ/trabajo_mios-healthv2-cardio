@@ -305,6 +305,7 @@ class HistoryController extends Controller
                 'parameters.id AS state_id',
                 'tipifications.name AS tipification',
                 'tipifications.action AS tipification_action',
+                'tipifications.id AS tipification_id',
                 'histories.user_id AS adviser',
                 'histories.created_at',
                 'histories.updated_at'
@@ -336,6 +337,7 @@ class HistoryController extends Controller
 
                 //Eliminado información innecesaria
                 unset($history->first_name_client);
+                unset($history->tipification_action);
                 unset($history->last_name_client);
 
                 return $history;
