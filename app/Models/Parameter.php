@@ -32,6 +32,6 @@ class Parameter extends Model
     }
 
     public function tipification(){
-        return $this->hasMany(Tipification::class);
+        return $this->hasMany(Tipification::class,'id','action');
     }
 }

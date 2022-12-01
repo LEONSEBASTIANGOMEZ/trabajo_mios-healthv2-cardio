@@ -753,11 +753,12 @@ class TemporalScheduleController extends Controller
                 }
 
                 $History = History::create([
-                    'client_id'          => $request->client_id,
-                    'procedure_id'       => $request->procedure_id,
-                    'doctor_id'          => $TemporalSchedule->doctor_id,
-                    'data'               => $Schedule,
+                    'client_id'         => $request->client_id,
+                    'procedure_id'      => $request->procedure_id,
+                    'doctor_id'         => $TemporalSchedule->doctor_id,
+                    'data'              => $Schedule,
                     'tipification_id'   => $request->motivo,
+                    'observation'       => $request->observation,
                     'user_id'           => $request->user_id,
                     'state_id'          => $state_history['id']
                     ]);

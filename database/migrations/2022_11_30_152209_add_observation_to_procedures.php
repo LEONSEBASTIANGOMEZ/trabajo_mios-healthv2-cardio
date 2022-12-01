@@ -14,8 +14,9 @@ class AddObservationToProcedures extends Migration
     public function up()
     {
         Schema::table('procedures', function (Blueprint $table) {
-            $table->string('observation',100)->nullable();
-            $table->string('path_preparation',100)->nullable();
+            $table->string('observation',100)->after('data')->nullable();
+            $table->string('path_preparation',100)->after('observation')->nullable();
+            $table->string('path_file_name',100)->after('path_preparation')->nullable();
         });
     }
 

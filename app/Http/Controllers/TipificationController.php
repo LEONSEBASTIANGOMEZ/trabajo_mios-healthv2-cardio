@@ -202,4 +202,53 @@ class TipificationController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
+    /**  Tipificar de acuerdo a la gestion de la cita
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?client_id=75434&page=1&per_page=10
+     * @link http://127.0.0.1:8007/api/client_appointments?client_id=75434&page=1&per_page=10
+     * @return \Illuminate\Http\Response |
+     * @example {
+        * "id_schedule": 96195,
+        * "created_at": "2022-11-29T13:57:17.000000Z",
+        * "specialty_name": "MATERNO FETAL",
+        * "procedure_name": "AMNIOCENTESIS",
+        * "doctor_name": "VIVIANA ANDREA CAMACHO MUÑOZ",
+        * "appointment_date": "2022-11-30 07:45:00",
+        * "adviser": "Lina Hueso",
+        * "state": "Agendado",
+        * "state_id": 12
+        * }
+     */
+    public function tipificationManagement(Request $request)
+    {
+        $resp = Tipification::with(['action_object' => function ($query) {
+            $query->where('parameter_type_id', 2);
+         }])->get();
+
+          //Mapenado información para entregarla de acuerdo a la necesidad del front
+        $resp->map(function($management) {
+
+            $info_accion = [];
+            $info_cita = [];
+
+            if ($management->action_object['parameter_type_id'] == 3) {
+
+                print_r($management->toArray());
+                exit;
+            }else {
+                # code...
+            }
+            return [
+                'management'=>$management->action_object,
+                'motivo'=>''
+
+            ];
+          });
+
+         print_r($resp->toArray());
+         exit;
+    }
 }
