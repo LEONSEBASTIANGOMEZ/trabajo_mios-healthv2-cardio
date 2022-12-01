@@ -255,6 +255,7 @@ Route::get('schedule/client/paginate/{per_page}/{criterion}/{id}/{client}', 'Sch
 Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleByclientAndCriterion')->name('schedule.scheduleByclientAndCriterion');
 Route::get('schedule/calendar/client/{client}/{campaign}', 'ScheduleController@scheduleCalendarByclient')->name('schedule.scheduleCalendarByclient');
 Route::get('client_appointments', 'ScheduleController@clientAppointments')->name('schedule.clientAppointments');
+Route::get('schedules/medical_states', 'ScheduleController@scheduledMedicalStates')->name('schedule.scheduledMedicalStates');
 
 
 //paginate/5/client/1/1
@@ -278,7 +279,6 @@ Route::post('temporal-schedule/release/', 'TemporalScheduleController@releaseTem
  * Servicios CRUD Tipification
  */
 Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
-Route::get('tipification_management', 'TipificationController@tipificationManagement')->name('tipification.tipificationManagement');
 
 
 

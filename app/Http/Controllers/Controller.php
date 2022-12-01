@@ -19,11 +19,13 @@ class Controller extends BaseController
      /**
      * The function generates a pagination using arrays.
      */
-    public function paginateTwo($items, $perPage = 5, $page = null, $options = [])
+    public function paginateTwo($items, $perPage = 5, $page = null, $options = [],$total_items = null)
     {
         $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);
         $items = $items instanceof Collection ? $items : Collection::make($items);
-        return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
+
+        $total_group = ($total_items) ? $total_items : $items->count() ;
+        return new LengthAwarePaginator($items->forPage($page, $perPage), $total_group, $perPage, $page, $options);
     }
     /**
      * Eliminar registros innecesarios masivamente

@@ -23,6 +23,7 @@ use Illuminate\Pagination\Paginator;
 use App\Http\Controllers\TemporalScheduleController;
 use App\Services\CiuService;
 use  App\Http\Controllers\Controller;
+use App\Models\Parameter;
 
 
 
@@ -1035,6 +1036,102 @@ class ScheduleController extends Controller
 
         }
 
+
+    }
+
+    /**  Nuevo tap front -> citas agendadas del cliente
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
+     * @link http://127.0.0.1:8007/api/schedules/medical_states?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *    "patient": "Lina Fernanda Hueso Martínez",
+        *    "id_number": "681121212",
+        *    "patient_phone": 6656555,
+        *    "appointment_date": "2022-12-01 10:15:00",
+        *    "test": "ECOCARDIOGRAMA CORTOCIRCUITOS",
+        *    "doctor_name": "CARDIOLOGO AM - PM",
+        *    "doctor_id": 14,
+        *    "living_room": "SALA CARDIOLOGIA",
+        *    "state": "Agendado"
+        *}
+     */
+    public function scheduledMedicalStates(Request $request)
+    {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            switch ($request->tap) {
+                case 'agendadas':
+                    $state = Parameter::whereIn('name',['Agendado','Agendar'])->pluck('id');
+                    break;
+                case 'confirmaciones':
+                    $state = Parameter::whereIn('name',['Confirmado','Confirmar'])->pluck('id');
+                    break;
+                case 'cancelaciones':
+                    $state = Parameter::whereIn('name',['Cancelar','Cancelada y Bloqueada','Cancelada'])->pluck('id');
+                    break;
+                default:
+                    $state = Parameter::all()->pluck('id');
+                    break;
+            }
+
+            //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
+            $response = Schedule::doctorid($request->doctor_id)
+            ->campaignid($request->medical_center_id)
+            ->procedureid($request->procedure_id)
+            ->specialityid($request->speciality_id)
+            ->consultingid($request->consulting_room_id)
+            ->with(['client' => function ($query) {
+                if (isset($request->number_id) && $request->number_id != '') {
+                    $query->where('identification', 'like', "%{$request->number_id}%");
+                }
+            }])
+            ->whereIn('state',$state )
+            ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
+
+            $total_items =  Schedule::doctorid($request->doctor_id)
+            ->campaignid($request->medical_center_id)
+            ->procedureid($request->procedure_id)
+            ->specialityid($request->speciality_id)
+            ->consultingid($request->consulting_room_id)
+            ->with(['client' => function ($query) {
+                if (isset($request->number_id) && $request->number_id != '') {
+                    $query->where('identification', 'like', "%{$request->number_id}%");
+                }
+            }])
+            ->whereIn('state',$state )->count(); //conteo total de registros
+
+            $resp = $response->map(function($info){
+
+                return [
+                    'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                    'id_number'=> $info->client['identification'] ?? '',
+                    'patient_phone'=> $info->client['data']['mobile1'] ?? '',
+                    'appointment_date'=> $info->start ?? '',
+                    'test'=> $info->procedure['name'] ?? '',
+                    'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
+                    'doctor_id'=> $info->doctor['id'] ?? '',
+                    'living_room'=> $info->consulting_room['name'] ?? '',
+                    'state'=> $info->state_object['name'] ?? '',
+                ];
+                });
+
+            $resp = $resp->toArray();
+            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
+            $data = $this->controller->paginateTwo($resp, $per_page, $page,[],$total_items);
+            return $this->successResponse($data);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN scheduledMedicalStates  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0002',$th->getMessage(),400);
+
+
+        }
 
     }
 }

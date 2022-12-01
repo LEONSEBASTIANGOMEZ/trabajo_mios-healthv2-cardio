@@ -70,4 +70,35 @@ class Schedule extends Model
         return $this->belongsTo(Parameter::class, 'state');
     }
 
+    //SCOPE's
+    public function scopeCampaignid($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('campaign_id',$id );
+		}
+		return $query;
+	}
+	public function scopeDoctorid($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('doctor_id',$id);
+		}
+		return $query;
+	}
+	public function scopeProcedureid($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('procedure_id',$id);
+		}
+		return $query;
+	}
+    public function scopeSpecialityid($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('speciality_id',$id);
+		}
+		return $query;
+	}
+    public function scopeConsultingid($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('consulting_room_id',$id);
+		}
+		return $query;
+	}
 }
