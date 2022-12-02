@@ -1079,50 +1079,20 @@ class ScheduleController extends Controller
                     $state = Parameter::all()->pluck('id');
                     break;
             }
+            $filters = $request->all();
+            if (empty($request->reason_id) && $request->reason_id != '') {
+                $response = Schedule::get_search_schedule($request,$state);
+            }else{
+                $response = Schedule::get_search_schedule_with_history($request,$state);
+            }
 
-            //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
-            $response = Schedule::doctorid($request->doctor_id)
-            ->campaignid($request->medical_center_id)
-            ->procedureid($request->procedure_id)
-            ->specialityid($request->speciality_id)
-            ->consultingid($request->consulting_room_id)
-            ->daterange($request->date_start,$request->date_end)
-            ->with(['client' => function ($query) {
-                if (isset($request->number_id) && $request->number_id != '') {
-                    $query->where('identification', 'like', "%{$request->number_id}%");
-                }
-            }])
-            ->whereIn('state',$state )
-            ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
+            if (isset($response['data'])) {
+                $resp = $response['data'];
+                $total_items = $response['total_items'];
+            }else {
+                return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0002',$response,400);
+            }
 
-            $total_items =  Schedule::doctorid($request->doctor_id)
-            ->campaignid($request->medical_center_id)
-            ->procedureid($request->procedure_id)
-            ->specialityid($request->speciality_id)
-            ->consultingid($request->consulting_room_id)
-            ->with(['client' => function ($query) {
-                if (isset($request->number_id) && $request->number_id != '') {
-                    $query->where('identification', 'like', "%{$request->number_id}%");
-                }
-            }])
-            ->whereIn('state',$state )->count(); //conteo total de registros
-
-            $resp = $response->map(function($info){
-
-                return [
-                    'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
-                    'id_number'=> $info->client['identification'] ?? '',
-                    'patient_phone'=> $info->client['data']['mobile1'] ?? '',
-                    'appointment_date'=> $info->start ?? '',
-                    'test'=> $info->procedure['name'] ?? '',
-                    'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
-                    'doctor_id'=> $info->doctor['id'] ?? '',
-                    'living_room'=> $info->consulting_room['name'] ?? '',
-                    'state'=> $info->state_object['name'] ?? '',
-                ];
-                });
-
-            $resp = $resp->toArray();
             //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
             $data = $this->controller->paginateTwo($resp, $per_page, $page,[],$total_items);
             return $this->successResponse($data);

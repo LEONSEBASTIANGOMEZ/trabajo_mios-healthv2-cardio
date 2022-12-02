@@ -107,4 +107,103 @@ class Schedule extends Model
 		}
 		return $query;
 	}
+
+    protected static function get_search_schedule($request,$state)
+    {
+        try {
+         //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
+         $response = Schedule::doctorid($request->doctor_id)
+         ->campaignid($request->medical_center_id)
+         ->procedureid($request->procedure_id)
+         ->specialityid($request->speciality_id)
+         ->consultingid($request->consulting_room_id)
+         ->daterange($request->date_start,$request->date_end)
+         ->with(['client' => function ($query) {
+             if (isset($request->number_id) && $request->number_id != '') {
+                 $query->where('identification', 'like', "%{$request->number_id}%");
+             }
+         }])
+         ->whereIn('state',$state)
+         ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
+
+         $total_items =  Schedule::doctorid($request->doctor_id)
+         ->campaignid($request->medical_center_id)
+         ->procedureid($request->procedure_id)
+         ->specialityid($request->speciality_id)
+         ->consultingid($request->consulting_room_id)
+         ->with(['client' => function ($query) {
+             if (isset($request->number_id) && $request->number_id != '') {
+                 $query->where('identification', 'like', "%{$request->number_id}%");
+             }
+         }])
+         ->whereIn('state',$state)->count(); //conteo total de registros de acuerdo a la busqueda
+
+         $resp = $response->map(function($info){
+
+            return [
+                'id' => $info->id,
+                'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                'id_number'=> $info->client['identification'] ?? '',
+                'patient_phone'=> $info->client['data']['mobile1'] ?? '',
+                'appointment_date'=> $info->start ?? '',
+                'test'=> $info->procedure['name'] ?? '',
+                'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
+                'doctor_id'=> $info->doctor['id'] ?? '',
+                'living_room'=> $info->consulting_room['name'] ?? '',
+                'state'=> $info->state_object['name'] ?? '',
+            ];
+            });
+
+            $resp = $resp->toArray();
+
+            if (isset($schedule_id)) {
+                print_r($schedule_id);
+                exit;
+            }
+
+         return [
+             'data' =>$resp,
+             'total_items' => $total_items
+         ];
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+    }
+
+    protected static function get_search_schedule_with_history($request,$state)
+    {
+        try {
+
+			$data = \DB::table('histories')->where("tipification_id",$request->reason_id)
+            ->orderBy('id','DESC')
+            ->get([
+                \DB::raw("json_extract(data, '$.id') AS schedule_id")
+            ])->unique();
+
+            $schedule_ids = $data->pluck('schedule_id')->toArray();
+
+            $response = Schedule::doctorid($request->doctor_id)
+            ->campaignid($request->medical_center_id)
+            ->procedureid($request->procedure_id)
+            ->specialityid($request->speciality_id)
+            ->consultingid($request->consulting_room_id)
+            ->daterange($request->date_start,$request->date_end)
+            ->with(['client' => function ($query) {
+                if (isset($request->number_id) && $request->number_id != '') {
+                    $query->where('identification', 'like', "%{$request->number_id}%");
+                }
+            }])
+            ->whereIn('id',$schedule_ids)
+            ->withTrashed()
+            ->orderBy('id','DESC')->get();
+
+            return [
+                'data' =>$response,
+                'total_items' => $response->count()
+            ];
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+
+    }
 }
