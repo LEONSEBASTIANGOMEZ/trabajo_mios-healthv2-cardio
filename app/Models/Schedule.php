@@ -101,4 +101,10 @@ class Schedule extends Model
 		}
 		return $query;
 	}
+    public function scopeDaterange($query,$date_start,$date_end){
+		if(!empty($id) && !is_null($id)){
+			return $query->where([['start','>=',$date_start],['end','<=',$date]]);
+		}
+		return $query;
+	}
 }

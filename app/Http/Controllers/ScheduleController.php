@@ -1086,6 +1086,7 @@ class ScheduleController extends Controller
             ->procedureid($request->procedure_id)
             ->specialityid($request->speciality_id)
             ->consultingid($request->consulting_room_id)
+            ->daterange($request->date_start,$request->date_end)
             ->with(['client' => function ($query) {
                 if (isset($request->number_id) && $request->number_id != '') {
                     $query->where('identification', 'like', "%{$request->number_id}%");
