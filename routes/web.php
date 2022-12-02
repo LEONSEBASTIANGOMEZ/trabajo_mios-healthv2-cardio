@@ -223,6 +223,8 @@ Route::get('doctor-procedure/groupby-speciality/user/{id}', 'DoctorProcedureCont
 Route::put('doctor-procedure', 'DoctorProcedureController@update')->name('doctor-procedure.update');
 Route::delete('doctor-procedure/{id}', 'DoctorProcedureController@destroy')->name('doctor-procedure.destroy');
 Route::delete('doctor-procedure/restore/{id}', 'DoctorProcedureController@restore')->name('doctor-procedure.restore');
+Route::get('admin/manageDoctors', 'DoctorProcedureController@manageDoctors')->name('doctor-procedure.manageDoctors');
+
 
 
 

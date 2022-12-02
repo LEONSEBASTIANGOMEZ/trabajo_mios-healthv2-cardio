@@ -8,9 +8,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use  App\Http\Controllers\Controller;
 
 class DoctorProcedureController extends Controller
 {
+    public function __construct(Controller $controller)
+    {
+        $this->controller = $controller; //funciones generales
+    }
     /**
      * Display a listing of the resource.
      * @author:  Yanelis Sardoth
@@ -63,10 +68,10 @@ class DoctorProcedureController extends Controller
                     ->where("speciality_id",$request->speciality_id)->where("procedure_id",$request->procedure_id)->count() == 0){
                         $data = DoctorProcedure::create($request->all());
                         $response = $data;
-                        return $this->successResponse($response, $request->all());    
+                        return $this->successResponse($response, $request->all());
                 }
                 else{
-                    return $this->errorResponse('El exámen seleccionado ya ha sido adicionado con anterioridad.', 500);                    
+                    return $this->errorResponse('El exámen seleccionado ya ha sido adicionado con anterioridad.', 500);
                 }
             }
         } catch (\Throwable $th) {
@@ -199,4 +204,114 @@ class DoctorProcedureController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
+
+
+
+     /**  Administrar medicos
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
+     * @link http://127.0.0.1:8007/api/schedules/medical_states?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *    "patient": "Lina Fernanda Hueso Martínez",
+        *    "id_number": "681121212",
+        *    "patient_phone": 6656555,
+        *    "appointment_date": "2022-12-01 10:15:00",
+        *    "test": "ECOCARDIOGRAMA CORTOCIRCUITOS",
+        *    "doctor_name": "CARDIOLOGO AM - PM",
+        *    "doctor_id": 14,
+        *    "living_room": "SALA CARDIOLOGIA",
+        *    "state": "Agendado"
+        *}
+     */
+
+    public function manageDoctors(Request $request)
+    {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            //información de acuerdo a los filtros
+            $data = DoctorProcedure::with(['doctor' => function ($query) {
+                if (isset($request->number_id) && $request->number_id != '') {
+                    $query->where('identification', 'like', "%{$request->number_id}%");
+                }
+            }])
+            ->with(['speciality_service' => function ($query) {
+                if (isset($request->speciality) && $request->speciality != '') {
+                    $query->where('name', 'like', "%{$request->speciality}%");
+                }
+            }])
+            ->with(['procedure' => function ($query) {
+                if (isset($request->procedure) && $request->procedure != '') {
+                    $query->where('name', 'like', "%{$request->procedure}%");
+                }
+            }])
+            ->orderBy('id','DESC')->get()->toArray();
+
+
+            $response =[];
+            //recorriendo la información para retornarla de acuerdo a las necesidades del front
+            for ($i=0; $i < count($data); $i++) {
+
+                $doctor_tests = [];
+                $doctor_speciality = [];
+
+                if (isset($data[$i+1]) && $data[$i+1]['doctor_id'] == $data[$i]['doctor_id']) {
+
+                    //reduciendo información a mostrar
+                    $procedure = [
+                        'id'=> $data[$i]['procedure']['id'],
+                        'name'=> $data[$i]['procedure']['name']
+                    ];
+                    $speciality = [
+                        'id'=> $data[$i]['speciality_service']['id'],
+                        'name'=> $data[$i]['speciality_service']['name']
+                    ];
+                    array_push($doctor_tests,$procedure );
+                    array_push($doctor_speciality,$speciality);
+                }else {
+                   //reduciendo información a mostrar
+                   $procedure = [
+                    'id'=> $data[$i]['procedure']['id'],
+                    'name'=> $data[$i]['procedure']['name']
+                    ];
+                    $speciality = [
+                        'id'=> $data[$i]['speciality_service']['id'],
+                        'name'=> $data[$i]['speciality_service']['name']
+                    ];
+                    array_push($doctor_tests,$procedure );
+                    array_push($doctor_speciality,$speciality);
+                }
+
+                $info = [
+                    'doctor_name'=> $data[$i]['doctor']['first_name'].' '.$data[$i]['doctor']['last_name'] ?? '',
+                    'doctor_id'=> $data[$i]['doctor']['id'] ?? '',
+                    'id_number'=> $data[$i]['doctor']['identification'] ?? '',
+                    'medical_center' => $data[$i]['speciality_service']['campaign']['name'] ?? '',
+                    'medical_center_id' => $data[$i]['speciality_service']['campaign']['id'] ?? '',
+                    'total_speciality' => count($doctor_speciality ),
+                    'doctor_speciality' => $doctor_speciality,
+                    'total_test' => count($doctor_tests ),
+                    'doctor_tests' => $doctor_tests,
+                ];
+
+                array_push($response,$info);
+            }
+
+            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
+            $data = $this->controller->paginateTwo($response, $per_page, $page,[]);
+            return $this->successResponse($data);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN scheduledMedicalStates  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0002',$th->getMessage(),400);
+
+
+        }
+    }
+
 }
