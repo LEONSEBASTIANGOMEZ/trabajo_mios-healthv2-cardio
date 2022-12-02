@@ -285,4 +285,54 @@ class SpecialityServiceController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
+
+
+
+      /**  Configurar especialidades medicos
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?campaign_id=1
+     * @link http://127.0.0.1:8007/api/specialties/config?campaign_id=1
+     * @return \Illuminate\Http\Response |
+     * @example   {
+       * "id": 1,
+       * "name": "ANESTESIOLOGIA",
+       * "campaign_id": 1,
+       * "template_id": 10,
+       * "campaign": {
+       *     "id": 1,
+       *     "name": "Clínica del Country"
+       * },
+       * "procedure": [
+       *     {
+       *         "id": 11,
+       *         "name": "TELEPREADMISION",
+       *         "speciality_id": 1,
+       *         "duration": 20,
+       *         "data": null,
+       *         "observation": null,
+       *         "path_preparation": null,
+       *         "path_file_name": null,
+       *         "examenOld_id": 2482,
+       *         "speciality_service": {
+       *             "id": 1,
+       *             "name": "ANESTESIOLOGIA",
+       *             "campaign_id": 1,
+       *             "template_id": 10,
+       *             "campaign": {
+       *                 "id": 1,
+       *                 "name": "Clínica del Country"
+       *             }
+       *         }
+       *     } ]
+       *  }
+     */
+    public function configureDoctorSpecialties(Request $request)
+    {
+        $data = SpecialityService::campaignid($request->campaign_id)->with('procedure')->get();
+
+        return $this->successResponse($data);
+    }
 }

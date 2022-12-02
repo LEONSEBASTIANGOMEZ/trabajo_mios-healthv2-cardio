@@ -261,4 +261,39 @@ class ProcedureController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
+
+      /**  Configurar especialidades medicos
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?speciality=ortopedia&number_id=1018511653&procedure=ra
+     * @link http://127.0.0.1:8007/api/admin/manageDoctors?speciality=ortopedia&number_id=1018511653&procedure=ra
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *    "doctor_name": "JULIO CESAR MURILLO PINTO",
+        *    "doctor_id": 320,
+        *    "id_number": "1053323524",
+        *    "medical_center": "Clínica la Colina",
+        *    "medical_center_id": 2,
+        *    "total_speciality": 1,
+        *    "doctor_speciality": [
+        *        {
+        *            "id": 45,
+        *            "name": "UROLOGIA"
+        *        }
+        *    ],
+        *    "total_test": 1,
+        *    "doctor_tests": [
+        *        {
+        *            "id": 266,
+        *            "name": "UROLOGIA"
+        *        }
+        *    ]
+        *}
+     */
+    public function configureDoctorSpecialties(Request $request)
+    {
+        # code...
+    }
 }

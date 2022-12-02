@@ -33,7 +33,7 @@ class SpecialityService extends Model
     }
 
     public function procedure(){
-        return $this->hasMany(Procedure::class);
+        return $this->hasMany(Procedure::class,'speciality_id','id');
     }
 
     public function doctor(){
@@ -65,4 +65,11 @@ class SpecialityService extends Model
         return $this->hasMany(UserSpeciality::class);
     }
 
+    //SCOPE's
+    public function scopeCampaignid($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('campaign_id',$id );
+		}
+		return $query;
+	}
 }

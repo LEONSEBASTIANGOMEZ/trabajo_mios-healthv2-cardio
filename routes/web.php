@@ -160,6 +160,8 @@ Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceControlle
 Route::post('speciality-service/campaign', 'SpecialityServiceController@specialityByCampaignEntity')->name('speciality-service.specialityByCampaignEntity');
 Route::get('speciality-service/doctor/{doctor}', 'SpecialityServiceController@specialityByDoctor')->name('speciality-service.specialityByDoctor');
 Route::get('speciality-service/paginate/{per_page}/filter/{filter?}', 'SpecialityServiceController@paginateFilter')->name('speciality-service.paginateFilter');
+Route::get('specialties/config', 'SpecialityServiceController@configureDoctorSpecialties')->name('speciality-service.configureDoctorSpecialties');
+
 
 
 /**

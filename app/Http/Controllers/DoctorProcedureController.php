@@ -212,19 +212,29 @@ class DoctorProcedureController extends Controller
      * @author Lina Hueso
      * @version 1
      * @param  \Illuminate\Http\Request
-     * @param  ?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
-     * @link http://127.0.0.1:8007/api/schedules/medical_states?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
+     * @param  ?speciality=ortopedia&number_id=1018511653&procedure=ra
+     * @link http://127.0.0.1:8007/api/admin/manageDoctors?speciality=ortopedia&number_id=1018511653&procedure=ra
      * @return \Illuminate\Http\Response |
      * @example {
-        *    "patient": "Lina Fernanda Hueso Martínez",
-        *    "id_number": "681121212",
-        *    "patient_phone": 6656555,
-        *    "appointment_date": "2022-12-01 10:15:00",
-        *    "test": "ECOCARDIOGRAMA CORTOCIRCUITOS",
-        *    "doctor_name": "CARDIOLOGO AM - PM",
-        *    "doctor_id": 14,
-        *    "living_room": "SALA CARDIOLOGIA",
-        *    "state": "Agendado"
+        *    "doctor_name": "JULIO CESAR MURILLO PINTO",
+        *    "doctor_id": 320,
+        *    "id_number": "1053323524",
+        *    "medical_center": "Clínica la Colina",
+        *    "medical_center_id": 2,
+        *    "total_speciality": 1,
+        *    "doctor_speciality": [
+        *        {
+        *            "id": 45,
+        *            "name": "UROLOGIA"
+        *        }
+        *    ],
+        *    "total_test": 1,
+        *    "doctor_tests": [
+        *        {
+        *            "id": 266,
+        *            "name": "UROLOGIA"
+        *        }
+        *    ]
         *}
      */
 

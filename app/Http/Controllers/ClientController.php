@@ -114,7 +114,6 @@ class ClientController extends Controller
     {
         $rules = [
             'id'             => 'required',
-            'identification' => 'required',
             'data'           => 'required'
         ];
 
