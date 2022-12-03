@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Tipification;
 
 class Schedule extends Model
 {
@@ -154,15 +155,8 @@ class Schedule extends Model
             ];
             });
 
-            $resp = $resp->toArray();
-
-            if (isset($schedule_id)) {
-                print_r($schedule_id);
-                exit;
-            }
-
          return [
-             'data' =>$resp,
+             'data' =>$resp->toArray(),
              'total_items' => $total_items
          ];
         } catch (Exception $e) {
@@ -181,6 +175,7 @@ class Schedule extends Model
             ])->unique();
 
             $schedule_ids = $data->pluck('schedule_id')->toArray();
+            $reason_name = Tipification::where('id',$request->reason_id)->first();
 
             $response = Schedule::doctorid($request->doctor_id)
             ->campaignid($request->medical_center_id)
@@ -197,9 +192,25 @@ class Schedule extends Model
             ->withTrashed()
             ->orderBy('id','DESC')->get();
 
+            $resp = $response->map(function($info) use($reason_name){
+
+                return [
+                    'id' => $info->id,
+                    'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                    'id_number'=> $info->client['identification'] ?? '',
+                    'patient_phone'=> $info->client['data']['mobile1'] ?? '',
+                    'appointment_date'=> $info->start ?? '',
+                    'test'=> $info->procedure['name'] ?? '',
+                    'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
+                    'doctor_id'=> $info->doctor['id'] ?? '',
+                    'living_room'=> $info->consulting_room['name'] ?? '',
+                    'state'=> $reason_name->action_object['name'],
+                ];
+                });
+
             return [
-                'data' =>$response,
-                'total_items' => $response->count()
+                'data' =>$resp->toArray(),
+                'total_items' => $resp->count()
             ];
         } catch (Exception $e) {
             return array("error"=>true,'msg'=>$e->getMessage());
