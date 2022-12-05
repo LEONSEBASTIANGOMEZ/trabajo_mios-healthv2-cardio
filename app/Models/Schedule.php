@@ -144,14 +144,17 @@ class Schedule extends Model
             return [
                 'id' => $info->id,
                 'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                'patient_id' => $info->client['id'] ?? '',
                 'id_number'=> $info->client['identification'] ?? '',
                 'patient_phone'=> $info->client['data']['mobile1'] ?? '',
                 'appointment_date'=> $info->start ?? '',
                 'test'=> $info->procedure['name'] ?? '',
+                'test_id'=> $info->procedure['id'] ?? '',
                 'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
                 'doctor_id'=> $info->doctor['id'] ?? '',
                 'living_room'=> $info->consulting_room['name'] ?? '',
                 'state'=> $info->state_object['name'] ?? '',
+                'campaign_id' => $info->campaign_id ?? ''
             ];
             });
 
@@ -228,15 +231,18 @@ class Schedule extends Model
                     return [
                         'id' => $info->id,
                         'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                        'patient_id' => $info->client['id'] ?? '',
                         'id_number'=> $info->client['identification'] ?? '',
                         'patient_phone'=> $info->client['data']['mobile1'] ?? '',
                         'appointment_date'=> $info->start ?? '',
                         'test'=> $info->procedure['name'] ?? '',
+                        'test_id'=> $info->procedure['id'] ?? '',
                         'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
                         'doctor_id'=> $info->doctor['id'] ?? '',
                         'living_room'=> $info->consulting_room['name'] ?? '',
                         'state'=> $state,
                         'reason_name'=> $reason_name,
+                        'campaign_id' => $info->campaign_id ?? ''
                     ];
                 }
                 });

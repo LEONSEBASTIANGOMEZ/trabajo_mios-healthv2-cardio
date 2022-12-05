@@ -262,8 +262,8 @@ class ProcedureController extends Controller
         }
     }
 
-      /**  Configurar especialidades medicos
-     * date 01/12/2022
+     /**  Lista de administración de examenes
+     * date 05/12/2022
      * @author Lina Hueso
      * @version 1
      * @param  \Illuminate\Http\Request
@@ -292,8 +292,34 @@ class ProcedureController extends Controller
         *    ]
         *}
      */
-    public function configureDoctorSpecialties(Request $request)
+
+    public function listAdminProcedure(Request $request)
     {
-        # code...
+        //try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            //información de acuerdo a los filtros
+            $data = Procedure::with(['doctor' => function ($query) {
+                if (isset($request->number_id) && $request->number_id != '') {
+                    $query->where('identification', 'like', "%{$request->number_id}%");
+                }
+            }])
+            ->with(['speciality_service' => function ($query) {
+                if (isset($request->speciality) && $request->speciality != '') {
+                    $query->where('name', 'like', "%{$request->speciality}%");
+                }
+            }])
+            ->with(['procedure' => function ($query) {
+                if (isset($request->procedure) && $request->procedure != '') {
+                    $query->where('name', 'like', "%{$request->procedure}%");
+                }
+            }])
+            ->orderBy('id','DESC')->get()->toArray();
+
+        /* } catch (\Throwable $th) {
+            //throw $th;
+        } */
+
     }
 }
