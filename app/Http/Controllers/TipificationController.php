@@ -202,4 +202,41 @@ class TipificationController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
         }
     }
+
+    /**  Lista de motivos de cancelaciones
+     * date 05/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @link http://127.0.0.1:8007/api/tipification/cancel
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *"id": 12,
+        *"name": "Motivos Personales",
+        *"action": 18,
+        *"action_object": {
+        *    "id": 18,
+        *    "name": "Reagendar",
+        *    "parameter_type_id": 3,
+        *    "parameter_type": {
+        *        "id": 3,
+        *        "name": "Acción"
+        *    }
+        *}}
+     */
+    public function cancelAction(Request $request)
+    {
+        try {
+            $reasons = Tipification::where('action', 18)->get();
+
+            return $this->successResponse($reasons);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN cancelAction  DEL CONTROLADOR  TipificationController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_TC0001',$th->getMessage(),400);
+
+
+        }
+
+    }
 }

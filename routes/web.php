@@ -283,6 +283,8 @@ Route::post('temporal-schedule/release/', 'TemporalScheduleController@releaseTem
  * Servicios CRUD Tipification
  */
 Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
+Route::get('tipification/cancel', 'TipificationController@cancelAction')->name('tipification.cancelAction');
+
 
 
 

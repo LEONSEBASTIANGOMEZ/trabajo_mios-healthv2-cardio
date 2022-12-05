@@ -1044,19 +1044,21 @@ class ScheduleController extends Controller
      * @author Lina Hueso
      * @version 1
      * @param  \Illuminate\Http\Request
-     * @param  ?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
-     * @link http://127.0.0.1:8007/api/schedules/medical_states?doctor_id=14&procedure_id=158&number_id=1018511653&tap=agendadas&medical_center_id=1&speciality_id=1&consulting_room_id=1
+     * @param  ?doctor_id=14&procedure_id=158&number_id=1018511653&tap=cancelaciones&medical_center_id=1&speciality_id=1&consulting_room_id=1&date_start=2022-12-02 10:00:00&date_end=2022-12-02 11:00:00&reason_id=18
+     * @link http://127.0.0.1:8007/api/schedules/medical_states?tap=cancelaciones
      * @return \Illuminate\Http\Response |
      * @example {
+        *    "id": 96196,
         *    "patient": "Lina Fernanda Hueso Martínez",
-        *    "id_number": "681121212",
-        *    "patient_phone": 6656555,
-        *    "appointment_date": "2022-12-01 10:15:00",
+        *    "id_number": "1018511653",
+        *    "patient_phone": 3126017148,
+        *    "appointment_date": "2022-11-30 10:50:00",
         *    "test": "ECOCARDIOGRAMA CORTOCIRCUITOS",
         *    "doctor_name": "CARDIOLOGO AM - PM",
         *    "doctor_id": 14,
         *    "living_room": "SALA CARDIOLOGIA",
-        *    "state": "Agendado"
+        *    "state": "Reagendada",
+        *    "reason_name": "Motivos Personales"
         *}
      */
     public function scheduledMedicalStates(Request $request)
@@ -1080,7 +1082,7 @@ class ScheduleController extends Controller
                     break;
             }
             $filters = $request->all();
-            if (empty($request->reason_id) && $request->reason_id != '') {
+            if ($request->tap != 'cancelaciones') {
                 $response = Schedule::get_search_schedule($request,$state);
             }else{
                 $response = Schedule::get_search_schedule_with_history($request,$state);

@@ -168,14 +168,28 @@ class Schedule extends Model
     {
         try {
 
-			$data = \DB::table('histories')->where("tipification_id",$request->reason_id)
-            ->orderBy('id','DESC')
+            $reasons = Tipification::where('action', 18)->get();
+            $reason_ids = $reasons->pluck('id')->toArray();
+
+
+			$data = \DB::table('histories')
+            ->leftJoin('tipifications', 'histories.tipification_id', '=', 'tipifications.id')
+            ->leftJoin('parameters', 'tipifications.action', '=', 'parameters.id')
+            ->where(function($query) use($request,$reason_ids){
+                if(!empty($request->reason_id) && !is_null($request->reason_id)){
+                    $query->where('tipification_id', $request->reason_id);
+                }
+                $query->whereIn('tipification_id', $reason_ids);
+            })
+            ->orderBy('histories.id','DESC')->limit(100)
             ->get([
-                \DB::raw("json_extract(data, '$.id') AS schedule_id")
+                \DB::raw("json_extract(data, '$.id') AS schedule_id"),
+                "tipification_id",
+                'tipifications.name',
+                'parameters.name as state'
             ])->unique();
 
             $schedule_ids = $data->pluck('schedule_id')->toArray();
-            $reason_name = Tipification::where('id',$request->reason_id)->first();
 
             $response = Schedule::doctorid($request->doctor_id)
             ->campaignid($request->medical_center_id)
@@ -192,20 +206,39 @@ class Schedule extends Model
             ->withTrashed()
             ->orderBy('id','DESC')->get();
 
-            $resp = $response->map(function($info) use($reason_name){
+            $resp = $response->map(function($info) use($data){
 
-                return [
-                    'id' => $info->id,
-                    'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
-                    'id_number'=> $info->client['identification'] ?? '',
-                    'patient_phone'=> $info->client['data']['mobile1'] ?? '',
-                    'appointment_date'=> $info->start ?? '',
-                    'test'=> $info->procedure['name'] ?? '',
-                    'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
-                    'doctor_id'=> $info->doctor['id'] ?? '',
-                    'living_room'=> $info->consulting_room['name'] ?? '',
-                    'state'=> $reason_name->action_object['name'],
-                ];
+
+                foreach ($data as $key => $value) {
+
+                    if ($info->id == $value->schedule_id) {
+                        $state =$value->state;
+                        $reason_name =$value->name;
+                        //print_r($state);
+                    }else {
+                        $state ='';
+                        $reason_name ='';
+                    }
+                    $morphemes = substr($state , -2); //Conjugado verbo -¿por que?-|Por que si XD|
+                    if ($morphemes == 'ar') {
+                        $combine = 'ada';
+                        $state = str_replace($morphemes,$combine,$state);
+                    }
+
+                    return [
+                        'id' => $info->id,
+                        'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                        'id_number'=> $info->client['identification'] ?? '',
+                        'patient_phone'=> $info->client['data']['mobile1'] ?? '',
+                        'appointment_date'=> $info->start ?? '',
+                        'test'=> $info->procedure['name'] ?? '',
+                        'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
+                        'doctor_id'=> $info->doctor['id'] ?? '',
+                        'living_room'=> $info->consulting_room['name'] ?? '',
+                        'state'=> $state,
+                        'reason_name'=> $reason_name,
+                    ];
+                }
                 });
 
             return [
