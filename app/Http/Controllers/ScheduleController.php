@@ -968,6 +968,7 @@ class ScheduleController extends Controller
             ->join('speciality_services', 'schedules.speciality_id', '=', 'speciality_services.id')
             ->join('consulting_rooms', 'schedules.consulting_room_id', '=', 'consulting_rooms.id')
             ->join('histories', \DB::raw("json_extract(histories.data, '$.id')"),"=","schedules.id")
+            ->join('tipifications', 'histories.tipification_id', '=', 'tipifications.id')
             ->where('schedules.client_id',$request->client_id)
             ->withTrashed()
             ->orderBy('histories.id','DESC')
@@ -983,6 +984,7 @@ class ScheduleController extends Controller
                 'parameters.name as state',
                 'parameters.id as state_id',
                 'clients.id as client_id',
+                'tipifications.name AS reason_name',
             ]);
 
             $info_adviser = $appointments->pluck('adviser')->unique()->toArray();

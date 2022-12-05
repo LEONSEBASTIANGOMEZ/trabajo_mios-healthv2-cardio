@@ -50,4 +50,54 @@ class Procedure extends Model
         return $this->hasMany(DoctorProcedure::class);
     }
 
+    public function scopeDuration($query,$duration){
+		if(!empty($duration) && !is_null($duration)){
+			return $query->where('duration',$duration);
+		}
+		return $query;
+	}
+    public function scopeProcedure($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('id',$id);
+		}
+		return $query;
+	}
+
+    protected static function get_list_procedures($request)
+    {
+        try {
+
+            $procedures = Procedure::duration($request->duration)
+            ->procedure($request->procedure_id)
+            ->with(['speciality_service' => function ($query) {
+                if (isset($request->speciality_name) && $request->speciality_name != '') {
+                    $query->where('name', 'like', "%{$request->speciality_name}%");
+                }
+                if (isset($request->medical_center_id) && $request->medical_center_id != '') {
+                    $query->where('campaign_id', $request->medical_center_id);
+                }
+            }])
+            ->orderBy('id','DESC')->get();
+
+            $resp = $procedures->map(function($info){
+
+
+                return [
+                    'id' => $info->id,
+                    'name'=> $info->name,
+                    'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
+                    'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
+                    'speciality_service_name'=> $info->speciality_service['name']?? '',
+                    'speciality_service_id'=> $info->speciality_service['id']?? '',
+                    'duration'=> $info->duration ?? ''
+                ];
+
+                });
+            return  $resp;
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+
+    }
+
 }

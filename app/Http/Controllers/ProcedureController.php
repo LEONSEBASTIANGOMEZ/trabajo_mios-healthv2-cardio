@@ -7,11 +7,14 @@ use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use  App\Http\Controllers\Controller;
 
 class ProcedureController extends Controller
 {
+    public function __construct(Controller $controller)
+    {
+        $this->controller = $controller; //funciones generales
+    }
     /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
@@ -267,59 +270,36 @@ class ProcedureController extends Controller
      * @author Lina Hueso
      * @version 1
      * @param  \Illuminate\Http\Request
-     * @param  ?speciality=ortopedia&number_id=1018511653&procedure=ra
-     * @link http://127.0.0.1:8007/api/admin/manageDoctors?speciality=ortopedia&number_id=1018511653&procedure=ra
+     * @param  ?duration=30&procedure_id=1&speciality_name=VUL&medical_center_id=1
+     * @link http://127.0.0.1:8007/api/admin/manageProcedures
      * @return \Illuminate\Http\Response |
      * @example {
-        *    "doctor_name": "JULIO CESAR MURILLO PINTO",
-        *    "doctor_id": 320,
-        *    "id_number": "1053323524",
-        *    "medical_center": "Clínica la Colina",
+        *    "id": 467,
+        *    "name": "DOPPLER ESCROTAL",
+        *    "medical_center_name": "Clínica la Colina",
         *    "medical_center_id": 2,
-        *    "total_speciality": 1,
-        *    "doctor_speciality": [
-        *        {
-        *            "id": 45,
-        *            "name": "UROLOGIA"
-        *        }
-        *    ],
-        *    "total_test": 1,
-        *    "doctor_tests": [
-        *        {
-        *            "id": 266,
-        *            "name": "UROLOGIA"
-        *        }
-        *    ]
+        *    "speciality_service_name": "RADIOLOGIA",
+        *    "speciality_service_id": 42,
+        *    "duration": 30
         *}
      */
 
     public function listAdminProcedure(Request $request)
     {
-        //try {
+        try {
             $page = $request->page == null ? 1 : $request->page;
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
             //información de acuerdo a los filtros
-            $data = Procedure::with(['doctor' => function ($query) {
-                if (isset($request->number_id) && $request->number_id != '') {
-                    $query->where('identification', 'like', "%{$request->number_id}%");
-                }
-            }])
-            ->with(['speciality_service' => function ($query) {
-                if (isset($request->speciality) && $request->speciality != '') {
-                    $query->where('name', 'like', "%{$request->speciality}%");
-                }
-            }])
-            ->with(['procedure' => function ($query) {
-                if (isset($request->procedure) && $request->procedure != '') {
-                    $query->where('name', 'like', "%{$request->procedure}%");
-                }
-            }])
-            ->orderBy('id','DESC')->get()->toArray();
+            $data = Procedure::get_list_procedures($request);
+            $response = $this->controller->paginateTwo($data, $per_page, $page);
+            return $this->successResponse($response);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN listAdminProcedure  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0001',$th->getMessage(),400);
 
-        /* } catch (\Throwable $th) {
-            //throw $th;
-        } */
+        }
 
     }
 }
