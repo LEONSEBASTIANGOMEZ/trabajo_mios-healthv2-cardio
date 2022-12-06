@@ -248,9 +248,9 @@ Route::get('schedule/paginate/{per_page}', 'ScheduleController@paginate')->name(
 Route::post('schedule/agendamiento', 'ScheduleController@agendamiento')->name('schedule.agendamiento');
 Route::get('schedule/client/{client}', 'ScheduleController@scheduleByclient')->name('schedule.scheduleByclient');
 Route::get('schedule/paginate/{per_page}/client/{client}/{campaign}/{sort_field}/{sort_order}', 'ScheduleController@paginateScheduleByclient')->name('schedule.paginateScheduleByclient');
-Route::get('schedule/confirmation/{id}/{user_id}', 'ScheduleController@confirmation')->name('schedule.confirmation');
-Route::get('schedule/cancel/{id}/{tipify}/{user_id}', 'ScheduleController@cancel')->name('schedule.cancel');
-Route::get('schedule/cancel-block/{id}/{tipify}/{user_id}', 'ScheduleController@cancelAndBlock')->name('schedule.cancelAndBlock');
+Route::post('schedule/confirmation', 'ScheduleController@confirmation')->name('schedule.confirmation');
+Route::post('schedule/cancel', 'ScheduleController@cancel')->name('schedule.cancel');
+Route::post('schedule/cancel-block', 'ScheduleController@cancelAndBlock')->name('schedule.cancelAndBlock');
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
 Route::post('schedule/printScheduleByprocedureGroupByDay', 'ScheduleController@printScheduleByprocedureGroupByDay')->name('schedule.printScheduleByprocedureGroupByDay');
 Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');

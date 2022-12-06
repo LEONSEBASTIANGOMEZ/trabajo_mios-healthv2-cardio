@@ -263,33 +263,32 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function confirmation($id, $user_id)
+    public function confirmation(Request $request)
     {
         try {
-            $ScheduleHistory = Schedule::find($id);
-            $Schedule = Schedule::where('id', $id)->update(['state' => 13]);
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['state' => 13]);
 
             $state = $this->states->statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
+
+            $ScheduleHistory = Schedule::find($request->schedule_id);
+            $ScheduleHistory->update(['state' => $state['id']]);
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)->update(['state' => $state['id']]);
+
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => 25,
-                'user_id'            => $user_id,
+                'tipification_id'    => $request->tipification_id,
+                'user_id'            => $request->agent,
                 'state_id'            => $state['id'],
                 'observation'       => $request->observation,
 
             ]);
-
-            return array(
-                'message' => "Confirmacion exitosa",
-                'status => 200'
-            );
+            return $this->successResponse('Confirmacion exitosa');
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN confirmation  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0004',$th->getMessage(),400);
         }
     }
 
@@ -299,14 +298,15 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function cancel($id, $tipify, $user_id)
+    public function cancel(Request $request)
     {
         try {
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)
+
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->where('state','<>',14)
             ->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
 
-            $ScheduleHistory  = Schedule::find($id);
+            $ScheduleHistory  = Schedule::find($request->schedule_id);
 
 
             $state_cancel = $this->states->statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
@@ -315,22 +315,19 @@ class ScheduleController extends Controller
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $tipify,
-                'user_id'            => $user_id,
-                'state_id'            => $state_cancel['id'],
+                'tipification_id'    => $request->tipification_id,
+                'user_id'            => $request->agent,
+                'state_id'            => $state['id'],
                 'observation'       => $request->observation,
 
             ]);
 
-            $Schedule         = Schedule::where('id', $id)->update(['state' => $state_cancel['id']]);
-
-            return array(
-                'message' => "Cancelacion exitosa",
-                'status => 200'
-            );
+            $Schedule         = Schedule::where('id', $request->schedule_id)->update(['state' => $state_cancel['id']]);
+            return $this->successResponse('Cancelacion exitosa');
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN cancel  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0005',$th->getMessage(),400);
         }
     }
 
@@ -341,15 +338,15 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function cancelAndBlock($id, $tipify, $user_id)
+    public function cancelAndBlock(Request $request)
     {
         try {
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->update(['state' => 14]);
             // ->update(['user_delete' => $user_id]);
             // TemporalSchedule::where('schedule_id', $id)->delete();
 
-            $ScheduleHistory  = Schedule::find($id);
+            $ScheduleHistory  = Schedule::find($request->schedule_id);
 
             $state = $this->states->statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
@@ -357,13 +354,13 @@ class ScheduleController extends Controller
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $tipify,
-                'user_id'            => $user_id,
+                'tipification_id'    => $request->tipification_id,
+                'user_id'            => $request->agent,
                 'state_id'            => $state['id'],
                 'observation'       => $request->observation,
             ]);
 
-            $Schedule         = Schedule::where('id', $id)->update(['state' => $state['id']]);
+            $Schedule         = Schedule::where('id', $request->schedule_id)->update(['state' => $state['id']]);
 
             return $this->successResponse("Cancelacion exitosa");
         } catch (\Throwable $th) {
