@@ -306,7 +306,8 @@ class ScheduleController extends Controller
             ->where('state','<>',14)
             ->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
 
-            $ScheduleHistory  = Schedule::find($request->schedule_id)->withTrashed();
+            $ScheduleHistory  = Schedule::whereId($request->schedule_id)->withTrashed()->first();
+
 
 
             $state_cancel = $this->states->statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
