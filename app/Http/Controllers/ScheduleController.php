@@ -24,7 +24,7 @@ use App\Http\Controllers\TemporalScheduleController;
 use App\Services\CiuService;
 use  App\Http\Controllers\Controller;
 use App\Models\Parameter;
-
+use App\Models\Tipification;
 
 
 class ScheduleController extends Controller
@@ -341,14 +341,19 @@ class ScheduleController extends Controller
     public function cancelAndBlock(Request $request)
     {
         try {
+
+            $tipification = Tipification::whereId($request->tipification_id)->first();
+            $action = $tipification->action_object['name'];
+            if ($action == 'Reagendar') {
+                $state = $this->states->statusRequired('Reagendado y bloqueado'); //Reutilizando función de  TemporalScheduleController
+            }else {
+                $state = $this->states->statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
+            }
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
-            ->update(['state' => 14]);
-            // ->update(['user_delete' => $user_id]);
-            // TemporalSchedule::where('schedule_id', $id)->delete();
+            ->update(['state' => $state['id']]);
 
             $ScheduleHistory  = Schedule::find($request->schedule_id);
 
-            $state = $this->states->statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
