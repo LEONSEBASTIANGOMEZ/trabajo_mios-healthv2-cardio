@@ -278,7 +278,8 @@ class ScheduleController extends Controller
                 'data'               => $ScheduleHistory,
                 'tipification_id'    => 25,
                 'user_id'            => $user_id,
-                'state_id'            => $state['id']
+                'state_id'            => $state['id'],
+                'observation'       => $request->observation,
 
             ]);
 
@@ -316,7 +317,8 @@ class ScheduleController extends Controller
                 'data'               => $ScheduleHistory,
                 'tipification_id'    => $tipify,
                 'user_id'            => $user_id,
-                'state_id'            => $state_cancel['id']
+                'state_id'            => $state_cancel['id'],
+                'observation'       => $request->observation,
 
             ]);
 
@@ -342,7 +344,6 @@ class ScheduleController extends Controller
     public function cancelAndBlock($id, $tipify, $user_id)
     {
         try {
-
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)
             ->update(['state' => 14]);
             // ->update(['user_delete' => $user_id]);
@@ -358,18 +359,17 @@ class ScheduleController extends Controller
                 'data'               => $ScheduleHistory,
                 'tipification_id'    => $tipify,
                 'user_id'            => $user_id,
-                'state_id'            => $state['id']
+                'state_id'            => $state['id'],
+                'observation'       => $request->observation,
             ]);
 
             $Schedule         = Schedule::where('id', $id)->update(['state' => $state['id']]);
 
-            return array(
-                'message' => "Cancelacion exitosa",
-                'status => 200'
-            );
+            return $this->successResponse("Cancelacion exitosa");
         } catch (\Throwable $th) {
-            Log::erro('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN cancelAndBlock  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
         }
     }
 
@@ -1025,7 +1025,7 @@ class ScheduleController extends Controller
                 });
 
             $resp = $resp->toArray();
-            $unique = array_unique($resp, SORT_REGULAR);
+            $unique =  $this->controller->unique_multidim_array($resp,'id_schedule');
 
             //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent
             $response = $this->controller->paginateTwo($unique, $per_page, $page);
