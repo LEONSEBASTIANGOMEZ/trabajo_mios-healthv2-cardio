@@ -352,7 +352,7 @@ class ScheduleController extends Controller
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->update(['state' => $state['id']]);
 
-            $ScheduleHistory  = Schedule::find($request->schedule_id);
+            $ScheduleHistory  = Schedule::whereId($request->schedule_id)->first();
 
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
