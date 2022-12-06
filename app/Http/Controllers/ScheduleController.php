@@ -317,7 +317,7 @@ class ScheduleController extends Controller
                 'data'               => $ScheduleHistory,
                 'tipification_id'    => $request->tipification_id,
                 'user_id'            => $request->agent,
-                'state_id'            => $state['id'],
+                'state_id'            => $state_cancel['id'],
                 'observation'       => $request->observation,
 
             ]);
