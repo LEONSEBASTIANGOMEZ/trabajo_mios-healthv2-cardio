@@ -269,7 +269,7 @@ class ScheduleController extends Controller
 
             $state = $this->states->statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
 
-            $ScheduleHistory = Schedule::find($request->schedule_id);
+            $ScheduleHistory = Schedule::find($request->schedule_id)->withTrashed();
             $ScheduleHistory->update(['state' => $state['id']]);
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)->update(['state' => $state['id']]);
 
@@ -306,7 +306,7 @@ class ScheduleController extends Controller
             ->where('state','<>',14)
             ->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
 
-            $ScheduleHistory  = Schedule::find($request->schedule_id);
+            $ScheduleHistory  = Schedule::find($request->schedule_id)->withTrashed();
 
 
             $state_cancel = $this->states->statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
@@ -352,7 +352,8 @@ class ScheduleController extends Controller
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->update(['state' => $state['id']]);
 
-            $ScheduleHistory  = Schedule::whereId($request->schedule_id)->first();
+
+            $ScheduleHistory  = Schedule::whereId($request->schedule_id)->withTrashed()->first();
 
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
