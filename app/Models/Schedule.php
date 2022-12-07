@@ -240,8 +240,8 @@ class Schedule extends Model
                         'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
                         'doctor_id'=> $info->doctor['id'] ?? '',
                         'living_room'=> $info->consulting_room['name'] ?? '',
-                        'state'=> $state,
-                        'reason_name'=> $reason_name,
+                        'state'=> isset($state) ?  $state : 'Cancelada' ,
+                        'reason_name'=> isset($reason_name) ?  $reason_name : 'Motivo no encontrado' ,
                         'campaign_id' => $info->campaign_id ?? ''
                     ];
                 }

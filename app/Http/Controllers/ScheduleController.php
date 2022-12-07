@@ -997,7 +997,11 @@ class ScheduleController extends Controller
             $resp = $appointments->map(function($appointment) use($advisers)  {
 
                 $rw_adviser = array_search($appointment->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
-                $appointment->adviser = $advisers[$rw_adviser]->name ?? '';
+                \Log::info('REVISION clientAppointments  DEL CONTROLADOR  ScheduleController:');
+                \Log::error( $rw_adviser);
+
+
+                $appointment->adviser = $advisers[$rw_adviser]->name ? $advisers[$rw_adviser]->name: 'No encontrado';
 
                 //Mostrar o no iconos en el front de acuerdo al estado
 
