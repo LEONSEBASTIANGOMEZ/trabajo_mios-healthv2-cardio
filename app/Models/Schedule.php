@@ -219,8 +219,8 @@ class Schedule extends Model
                         $reason_name =$value->name;
                         //print_r($state);
                     }else {
-                        $state ='';
-                        $reason_name ='';
+                        $state ='Cancelada';
+                        $reason_name ='Motivo no encontrado';
                     }
                     $morphemes = substr($state , -2); //Conjugado verbo -¿por que?-|Por que si XD|
                     if ($morphemes == 'ar') {
@@ -240,8 +240,8 @@ class Schedule extends Model
                         'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
                         'doctor_id'=> $info->doctor['id'] ?? '',
                         'living_room'=> $info->consulting_room['name'] ?? '',
-                        'state'=> isset($state) ?  $state : 'Cancelada' ,
-                        'reason_name'=> isset($reason_name) ?  $reason_name : 'Motivo no encontrado' ,
+                        'state'=> $state ,
+                        'reason_name'=> $reason_name,
                         'campaign_id' => $info->campaign_id ?? ''
                     ];
                 }
