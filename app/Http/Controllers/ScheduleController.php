@@ -992,12 +992,14 @@ class ScheduleController extends Controller
             ]);
 
             $info_adviser = $appointments->pluck('adviser')->unique()->toArray();
+            \Log::info('REVISION clientAppointments  DEL CONTROLADOR  ScheduleController: $info_adviser');
+            \Log::info( $info_adviser);
             $advisers = $this->ciuService->getMergeRrhhData($info_adviser); //Se utliliza el merge de ciu en caso futuro de necesitar otra información del agente
 
             $resp = $appointments->map(function($appointment) use($advisers)  {
 
                 $rw_adviser = array_search($appointment->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
-                \Log::info('REVISION clientAppointments  DEL CONTROLADOR  ScheduleController:');
+                \Log::info('REVISION clientAppointments  DEL CONTROLADOR  ScheduleController: $rw_adviser');
                 \Log::error( $rw_adviser);
 
 
