@@ -212,39 +212,32 @@ class Schedule extends Model
             $resp = $response->map(function($info) use($data){
 
 
-                foreach ($data as $key => $value) {
+                $search_state = current($data->where('schedule_id',$info->id)->toArray());
+                $state= isset($search_state->state ) ? $search_state->state  : 'Cancelada' ;
+                $reason_name = isset($search_state->name ) ? $search_state->name  : 'Motivo no encontrado' ;
 
-                    if ($info->id == $value->schedule_id) {
-                        $state =$value->state;
-                        $reason_name =$value->name;
-                        //print_r($state);
-                    }else {
-                        $state ='Cancelada';
-                        $reason_name ='Motivo no encontrado';
-                    }
-                    $morphemes = substr($state , -2); //Conjugado verbo -¿por que?-|Por que si XD|
-                    if ($morphemes == 'ar') {
-                        $combine = 'ada';
-                        $state = str_replace($morphemes,$combine,$state);
-                    }
-
-                    return [
-                        'id' => $info->id,
-                        'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
-                        'patient_id' => $info->client['id'] ?? '',
-                        'id_number'=> $info->client['identification'] ?? '',
-                        'patient_phone'=> $info->client['data']['mobile1'] ?? '',
-                        'appointment_date'=> $info->start ?? '',
-                        'test'=> $info->procedure['name'] ?? '',
-                        'test_id'=> $info->procedure['id'] ?? '',
-                        'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
-                        'doctor_id'=> $info->doctor['id'] ?? '',
-                        'living_room'=> $info->consulting_room['name'] ?? '',
-                        'state'=> $state ,
-                        'reason_name'=> $reason_name,
-                        'campaign_id' => $info->campaign_id ?? ''
-                    ];
+                $morphemes = substr($state , -2); //Conjugado verbo -¿por que?-|Por que si XD|
+                if ($morphemes == 'ar') {
+                    $combine = 'ada';
+                    $state = str_replace($morphemes,$combine,$state);
                 }
+
+                return [
+                    'id' => $info->id,
+                    'patient' => $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                    'patient_id' => $info->client['id'] ?? '',
+                    'id_number'=> $info->client['identification'] ?? '',
+                    'patient_phone'=> $info->client['data']['mobile1'] ?? '',
+                    'appointment_date'=> $info->start ?? '',
+                    'test'=> $info->procedure['name'] ?? '',
+                    'test_id'=> $info->procedure['id'] ?? '',
+                    'doctor_name'=> $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
+                    'doctor_id'=> $info->doctor['id'] ?? '',
+                    'living_room'=> $info->consulting_room['name'] ?? '',
+                    'state'=> $state ,
+                    'reason_name'=> $reason_name,
+                    'campaign_id' => $info->campaign_id ?? ''
+                ];
                 });
 
             return [
