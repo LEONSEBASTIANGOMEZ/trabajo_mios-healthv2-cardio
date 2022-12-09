@@ -62,16 +62,18 @@ class DoctorController extends Controller
 
         try {
             if ($validator->fails()) {
-                return $this->errorResponse($validator->errors()->first(), 400);
+                return $this->errorResponse($validator->errors()->first(), 403);
             } else {
-                $request->password = Hash::make($request->identification);
-                $data = Doctor::create($request->all());
-                $response = $data;
-                return $this->successResponse($response, $request->all());
+                $data = $request->all();
+                $data['password'] = Hash::make($request->identification);
+                $create = Doctor::create($data);
+
+                return $this->successResponse('Nuevo usuario creado '.$create->id);
             }
         } catch (\Throwable $th) {
-            Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  DoctorController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DC0001',$th->getMessage(),400);
         }
 
     }
@@ -121,27 +123,19 @@ class DoctorController extends Controller
      */
     public function update(Request $request)
     {
-        //
-        $rules = [
-            'first_name' => 'required',
-            'last_name' => 'required',
-            'email' => 'required',
-            'identification' => 'required',
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-
         try {
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors()->first(), 400);
-            } else {
-                Doctor::where('id', $request->id)->update($request->all());
-                $response = Doctor::where('id', $request->id);
-                return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
+            $doctor = Doctor::whereId($request->doctor_id)->first();
+            if (isset($doctor) && $doctor->count() >0) {
+                $doctor->update($request->update_data);
+            }else {
+                return $this->errorResponse('Por favor verifica, no logramos encontrar al medico', 403);
             }
+            return $this->successResponse("Recurso editado satisfactoriamente");
+
         } catch (\Throwable $th) {
-            Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  DoctorController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DC0002',$th->getMessage(),400);
         }
     }
 

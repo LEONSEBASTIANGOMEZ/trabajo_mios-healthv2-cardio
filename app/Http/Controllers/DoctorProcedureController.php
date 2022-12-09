@@ -213,7 +213,7 @@ class DoctorProcedureController extends Controller
      * @version 1
      * @param  \Illuminate\Http\Request
      * @param  ?speciality=ortopedia&number_id=1018511653&procedure=ra
-     * @link http://127.0.0.1:8007/api/admin/manageDoctors?speciality=ortopedia&number_id=1018511653&procedure=ra
+     * @link http://127.0.0.1:8007/api/admin/manageDoctors?speciality_id=3&number_id=1018511653&procedure_id=1
      * @return \Illuminate\Http\Response |
      * @example {
         *    "doctor_name": "JULIO CESAR MURILLO PINTO",
@@ -252,12 +252,12 @@ class DoctorProcedureController extends Controller
             }])
             ->with(['speciality_service' => function ($query) {
                 if (isset($request->speciality) && $request->speciality != '') {
-                    $query->where('name', 'like', "%{$request->speciality}%");
+                    $query->whereId($request->speciality_id);
                 }
             }])
             ->with(['procedure' => function ($query) {
                 if (isset($request->procedure) && $request->procedure != '') {
-                    $query->where('name', 'like', "%{$request->procedure}%");
+                    $query->whereId($request->procedure_id);
                 }
             }])
             ->orderBy('id','DESC')->get()->toArray();
