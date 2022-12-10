@@ -10,8 +10,7 @@ use App\Models\SpecialityService;
 use Illuminate\Support\Facades\Log;
 use App\Models\EntitySpecialityservice;
 use Illuminate\Support\Facades\Validator;
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\DoctorProcedure;
 
 class SpecialityServiceController extends Controller
 {
@@ -326,13 +325,65 @@ class SpecialityServiceController extends Controller
        *                 "name": "Clínica del Country"
        *             }
        *         }
-       *     } ]
+       *     } ],
+       *  "select_speciality": false
        *  }
      */
     public function configureDoctorSpecialties(Request $request)
     {
-        $data = SpecialityService::campaignid($request->campaign_id)->with('procedure')->get();
+        try {
+            if (isset($request->doctor_id) && $request->doctor_id != '') {
 
-        return $this->successResponse($data);
+                $all_data = SpecialityService::campaignid($request->campaign_id)->with('procedure')->get();
+
+                $confirm_doctor = \DB::table('speciality_services')
+                ->join('doctor_procedures', 'speciality_services.id', '=', 'doctor_procedures.speciality_id')
+                ->leftJoin('procedures', 'procedures.id', '=', 'doctor_procedures.procedure_id')
+                ->where([['speciality_services.campaign_id',$request->campaign_id],['doctor_procedures.doctor_id',$request->doctor_id]])
+                ->select(
+                    'procedures.id as procedure_id',
+                )
+                ->get()->toArray();
+
+
+                $response = $all_data->map(function($info) use ($confirm_doctor){
+
+                    $procedure = $info->procedure;
+                    $procedure = $procedure->toArray();
+                    $info = $info->toArray();
+
+                    $confirm_doctor = array_column($confirm_doctor,'procedure_id');
+
+                    foreach ($confirm_doctor as $key) {
+                        $search_procedure = array_search($key, array_column($procedure,'id'));
+                        if (isset($search_procedure) && $search_procedure >-1) {
+                            /* se crea llave con el fin que se detecte en todo el listado los procedimientos que posee el doctor
+                            se debe retornar de nuevo toda la informacion de acuerdo al requeriemiento del front */
+                            $info['procedure'][$search_procedure]['select_procedure'] = TRUE;
+                            $info['select_speciality'] = TRUE;
+                        }else{
+                            $info['procedure'][$search_procedure]['select_procedure'] = FALSE;
+                            $info['select_speciality'] = FALSE;
+                        }
+                    }
+                    return $info;
+
+                    });
+            }else {
+                $all_data = SpecialityService::campaignid($request->campaign_id)->with('procedure')->get();
+                $response =  $all_data->map(function($info){
+                    $info = $info->toArray();
+                    $info['select_speciality'] = FALSE;
+                    return $info;
+                    });
+            }
+            return $this->successResponse($response);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN configureDoctorSpecialties  DEL CONTROLADOR  SpecialityServiceController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SSC0001',$th->getMessage(),400);
+
+        }
+
     }
 }

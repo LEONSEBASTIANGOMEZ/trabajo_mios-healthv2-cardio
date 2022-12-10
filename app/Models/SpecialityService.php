@@ -58,7 +58,7 @@ class SpecialityService extends Model
     }
 
     public function doctorProcedure(){
-        return $this->hasMany(DoctorProcedure::class);
+        return $this->hasMany(DoctorProcedure::class,'doctor_id','id');
     }
 
     public function user_speciality(){

@@ -70,8 +70,8 @@ class Procedure extends Model
             $procedures = Procedure::duration($request->duration)
             ->procedure($request->procedure_id)
             ->with(['speciality_service' => function ($query) {
-                if (isset($request->speciality_name) && $request->speciality_name != '') {
-                    $query->where('name', 'like', "%{$request->speciality_name}%");
+                if (isset($request->speciality_id) && $request->speciality_id != '') {
+                    $query->whereId($request->speciality_id);
                 }
                 if (isset($request->medical_center_id) && $request->medical_center_id != '') {
                     $query->where('campaign_id', $request->medical_center_id);
