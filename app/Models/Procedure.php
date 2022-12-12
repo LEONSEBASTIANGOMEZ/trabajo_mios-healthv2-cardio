@@ -95,6 +95,7 @@ class Procedure extends Model
                     'speciality_service_name'=> $info->speciality_service['name']?? '',
                     'speciality_service_id'=> $info->speciality_service['id']?? '',
                     'duration'=> $info->duration?? '',
+                    'observation'=> $info->observation?? '',
                     'path_file_name'=> $info->path_file_name ?? '',
                     'fullPath'=> $link.storage_path('app/public/'.$info->path_preparation)
 
