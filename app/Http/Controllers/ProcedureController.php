@@ -49,17 +49,45 @@ class ProcedureController extends Controller
      */
     public function store(Request $request)
     {
-        //
         $rules = [
             'name'          => 'required',
             'speciality_id' => 'required',
             'duration'      => 'required',
-            'data'          => 'required'
+            'medical_center_id' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
         try {
+
+            if ($validator->fails()) {
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }else {
+                //Verificación en caso de uso externo
+                $confirm_speciality = SpecialityService::whereId($request->speciality_id)->first();
+                if (empty($confirm_speciality)) {
+                    return $this->errorResponse('Por favor verifica la especialidad, no logramos encontrarla', 403);
+                }elseif (isset($confirm_speciality->campaign_id) &&  $confirm_speciality->campaign_id !=  $request->medical_center_id) {
+                    return $this->errorResponse('La especialidad indicada no se encuentra en el centro medico seleccionado.', 403);
+                }
+                //Guardando archivo.
+                $files = $_FILES;
+                $data = [
+                    'name'          => $request->name,
+                    'speciality_id' => $request->speciality_id,
+                    'duration'      => $request->duration
+                ];
+
+                $new  = Procedure::create($data);
+
+                $fileResult = $this->controller->saveFileInStorageNative(
+                    "procedures/preparations/procedure_$new->id/",
+                    $_FILES['file']
+                );
+
+            }
+
+
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {

@@ -55,4 +55,78 @@ class Controller extends BaseController
         }
         return $temp_array;
     }
+        /**
+     * Almacena un archivo en el storage
+     * @param string $path
+     * @param $file
+     * @param null $newName
+     * @return \stdClass
+     */
+    public static function saveFileInStorageNative(string $path, $file, $newName = null): \stdClass
+    {
+        $result = new \stdClass();
+        // archivos - create subfolder in public folder
+        $storagePath = storage_path("app/public/{$path}");
+        if (!file_exists($storagePath)) mkdir($storagePath, 0775, true);
+
+
+
+       $fullName = $file['name'];
+        $size = $file['size'];
+        $tipo = $file['type'];
+        $tmp_name = $file['tmp_name'];
+
+
+
+       $trozos = explode(".", $fullName);
+        $extension = end($trozos);
+
+
+
+       if(!$extension or !isset($trozos[1])){
+            $trozos = explode("/", $tipo);
+            $extension = end($trozos);
+        }
+
+
+
+
+        $unCleanName = explode('.' . $extension, $fullName)[0];
+        $cleanName = $this->cleanString($unCleanName);
+        $fileName = !isset($newName) ? "{$cleanName}.{$extension}" : $newName;
+        $nameFile = time() . '-' . $fileName;
+
+
+
+       if ($fullName && move_uploaded_file($tmp_name,$storagePath.$nameFile)){
+             $result->name = $nameFile;
+             $result->cleanName = $fileName;
+             $result->storagePath = $storagePath;
+             $result->path = $path;
+             $result->fullPath = $path . '/' . $nameFile;
+             $result->storageFullPath = storage_path('app/public/'.$result->fullPath);
+             return $result;
+        }else{
+             $result->name = "";
+             $result->cleanName = "";
+             $result->storagePath = $storagePath;
+             $result->path = "";
+             $result->fullPath = "";
+             $result->storageFullPath = "";
+             return $result;
+        }
+
+
+    }
+    /**
+     * Limpia un cadena de caracteres especiales u otros
+     * @param $string
+     * @return array|string|string[]|null
+     */
+    public static function cleanString($string)
+    {
+        $string = str_replace(' ', '-', $string); // Replaces all spaces with hyphens.
+        $string = preg_replace('/[^A-Za-z0-9\-]/', '', $string); // Removes special chars.
+        return preg_replace('/-+/', '-', $string); // Replaces multiple hyphens with single one.
+    }
 }
