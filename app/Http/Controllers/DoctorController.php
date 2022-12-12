@@ -10,8 +10,7 @@ use App\Models\DoctorProcedure;
 use App\Models\SpecialityService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 
 class DoctorController extends Controller
 {
@@ -280,9 +279,7 @@ class DoctorController extends Controller
         try {
             $procedure = DoctorProcedure::where('procedure_id', $procedure)->get();
             $resp = $procedure->map(function($info){
-
-                $link = env('APP_ENV') != 'local' ? env('APP_URL') : '';
-                $info->fullPath = $link.storage_path('app/public/'.$info->procedure['path_preparation']);
+                $info->fullPath =  env('APP_URL').Storage::url($info->path_preparation);
                 return $info;
                 });
             return $this->successResponse($resp);

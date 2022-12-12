@@ -97,9 +97,7 @@ class Procedure extends Model
                     'duration'=> $info->duration?? '',
                     'observation'=> $info->observation?? '',
                     'path_file_name'=> $info->path_file_name ?? '',
-                    'fullPath'=> env('APP_URL').'/public'.Storage::url($info->path_preparation),
-                    //$link.storage_path($info->path_preparation)
-
+                    'fullPath'=> env('APP_URL').Storage::url($info->path_preparation)
                 ];
 
                 });
