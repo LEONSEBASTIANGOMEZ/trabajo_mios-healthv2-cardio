@@ -152,6 +152,7 @@ class ProcedureController extends Controller
         try {
             $confirm_procedure = Procedure::whereId($request->id)->first();
             if ($confirm_procedure) {
+                $name = $confirm_procedure->name  ;
                 //Guardando archivo.
                 $files = $_FILES;
 
@@ -169,9 +170,9 @@ class ProcedureController extends Controller
                 $confirm_procedure->duration      = $request->duration ? $request->duration  : $confirm_procedure->duration ;
                 $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
                 $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
-
                 $confirm_procedure->save();
-                return $this->successResponse("Examen {$confirm_procedure->name} editado correctamente");
+
+                return $this->successResponse("Examen {$name} editado correctamente");
 
             }else {
                 return $this->errorResponse('No se encuentra el examen, por favor verifica', 403);
