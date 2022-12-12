@@ -72,19 +72,19 @@ class Procedure extends Model
     protected static function get_list_procedures($request)
     {
         try {
+
+            if (isset($request->medical_center_id) && $request->medical_center_id != '') {
+                $speciality_id = \DB::table('speciality_services')
+                ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
+            }
+            $speciality_id = ($speciality_id) ? $speciality_id : $request->speciality_id ;
+
             $procedures = Procedure::duration($request->duration)
             ->procedure($request->procedure_id)
-            ->specialityId($request->speciality_id)
-            ->with(['speciality_service' => function ($query) {
-                if (isset($request->medical_center_id) && $request->medical_center_id != '') {
-                    $query->where('campaign_id', $request->medical_center_id);
-                }
-            }])
+            ->specialityId($speciality_id)
             ->orderBy('id','DESC')->get();
 
             $resp = $procedures->map(function($info){
-
-
                 return [
                     'id' => $info->id,
                     'name'=> $info->name,

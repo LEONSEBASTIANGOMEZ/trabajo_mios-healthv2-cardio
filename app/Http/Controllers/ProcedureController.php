@@ -82,15 +82,18 @@ class ProcedureController extends Controller
 
                 $new  = Procedure::create($data);
 
-                $fileResult = $this->controller->saveFileInStorageNative(
-                    "procedures/preparations/procedure_$new->id/",
-                    $files['file']
-                );
+                if (count($files)>0) {
 
-                Procedure::whereId($new->id)->update([
-                    'path_preparation'=> str_replace("//","/",$fileResult->fullPath),
-                    'path_file_name'=> $files['file']['name']
-                ]);
+                    $fileResult = $this->controller->saveFileInStorageNative(
+                        "procedures/preparations/procedure_$new->id/",
+                        $files['file']
+                    );
+                    Procedure::whereId($new->id)->update([
+                        'path_preparation'=> str_replace("//","/",$fileResult->fullPath),
+                        'path_file_name'=> $files['file']['name']
+                    ]);
+
+                }
 
                 return $this->successResponse('El examen '.$new->name.' se ha creado correctamente');
 

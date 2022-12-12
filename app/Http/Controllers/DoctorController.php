@@ -278,9 +278,14 @@ class DoctorController extends Controller
     public function doctorByProcedure($procedure)
     {
         try {
-            //$Procedure = Procedure::find($procedure);
-            //return $this->successResponse(Doctor::where('speciality_id', $Procedure->speciality_id)->get());
-            return $this->successResponse(DoctorProcedure::where('procedure_id', $procedure)->get());
+            $procedure = DoctorProcedure::where('procedure_id', $procedure)->get();
+            $resp = $procedure->map(function($info){
+
+                $link = env('APP_ENV') != 'local' ? env('APP_URL') : '';
+                $info->fullPath = $link.storage_path('app/public/'.$info->procedure['path_preparation']);
+                return $info;
+                });
+            return $this->successResponse($resp);
 
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
