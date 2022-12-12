@@ -149,31 +149,39 @@ class ProcedureController extends Controller
      */
     public function update(Request $request)
     {
-        //
-        $rules = [
-            'id'            => 'required',
-            'name'          => 'required',
-            'speciality_id' => 'required',
-            'duration'      => 'required'
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-
         try {
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors()->first(), 400);
-            } else {
-                Procedure::where('id', $request->id)->update([
-                    'name'=>$request->name,
-                    'speciality_id'=>$request->speciality_id,
-                    'duration'=>$request->duration
-                ]);
-                $response = Procedure::where('id', $request->id);
-                return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
+            $confirm_procedure = Procedure::whereId($request->id)->first();
+            if ($confirm_procedure) {
+                //Guardando archivo.
+                $files = $_FILES;
+
+                if (count($files)>0) {
+
+                    $fileResult = $this->controller->saveFileInStorageNative(
+                        "procedures/preparations/procedure_$confirm_procedure->id/",
+                        $files['file']
+                    );
+                    $confirm_procedure->path_preparation = $fileResult->fullPath ?  str_replace("//","/",$fileResult->fullPath) : $confirm_procedure->path_preparation ;
+                    $confirm_procedure->path_file_name =$files['file']['name'] ? $files['file']['name'] : $confirm_procedure->path_file_name ;
+
+                }
+                $confirm_procedure->speciality_id = $request->speciality_id ? $request->speciality_id  : $confirm_procedure->speciality_id ;
+                $confirm_procedure->duration      = $request->duration ? $request->duration  : $confirm_procedure->duration ;
+                $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
+                $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
+
+                $confirm_procedure->save();
+                return $this->successResponse("Examen {$confirm_procedure->name} editado correctamente");
+
+            }else {
+                return $this->errorResponse('No se encuentra el examen, por favor verifica', 403);
             }
+
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0003',$th->getMessage(),400);
+
         }
     }
 
