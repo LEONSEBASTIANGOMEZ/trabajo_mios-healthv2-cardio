@@ -62,17 +62,20 @@ class Procedure extends Model
 		}
 		return $query;
 	}
+    public function scopeSpecialityId($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('speciality_id',$id);
+		}
+		return $query;
+	}
 
     protected static function get_list_procedures($request)
     {
         try {
-
             $procedures = Procedure::duration($request->duration)
             ->procedure($request->procedure_id)
+            ->specialityId($request->speciality_id)
             ->with(['speciality_service' => function ($query) {
-                if (isset($request->speciality_id) && $request->speciality_id != '') {
-                    $query->whereId($request->speciality_id);
-                }
                 if (isset($request->medical_center_id) && $request->medical_center_id != '') {
                     $query->where('campaign_id', $request->medical_center_id);
                 }
