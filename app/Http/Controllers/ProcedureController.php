@@ -75,29 +75,31 @@ class ProcedureController extends Controller
                 $data = [
                     'name'          => $request->name,
                     'speciality_id' => $request->speciality_id,
-                    'duration'      => $request->duration
+                    'duration'      => $request->duration,
+                    'observation'      => $request->observation ?? null
                 ];
+
 
                 $new  = Procedure::create($data);
 
                 $fileResult = $this->controller->saveFileInStorageNative(
                     "procedures/preparations/procedure_$new->id/",
-                    $_FILES['file']
+                    $files['file']
                 );
 
-            }
+                Procedure::whereId($new->id)->update([
+                    'path_preparation'=> str_replace("//","/",$fileResult->fullPath),
+                    'path_file_name'=> $files['file']['name']
+                ]);
 
+                return $this->successResponse('El examen '.$new->name.' se ha creado correctamente');
 
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors()->first(), 400);
-            } else {
-                $data = Procedure::create($request->all());
-                $response = $data;
-                return $this->successResponse($response, $request->all());
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0002',$th->getMessage(),400);
+
         }
     }
 

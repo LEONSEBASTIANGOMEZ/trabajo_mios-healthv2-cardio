@@ -55,7 +55,7 @@ class Controller extends BaseController
         }
         return $temp_array;
     }
-        /**
+    /**
      * Almacena un archivo en el storage
      * @param string $path
      * @param $file
@@ -92,7 +92,7 @@ class Controller extends BaseController
 
 
         $unCleanName = explode('.' . $extension, $fullName)[0];
-        $cleanName = $this->cleanString($unCleanName);
+        $cleanName = Controller::cleanString($unCleanName);
         $fileName = !isset($newName) ? "{$cleanName}.{$extension}" : $newName;
         $nameFile = time() . '-' . $fileName;
 
