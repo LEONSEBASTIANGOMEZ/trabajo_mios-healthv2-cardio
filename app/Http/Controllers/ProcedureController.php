@@ -172,7 +172,7 @@ class ProcedureController extends Controller
                 $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
                 $confirm_procedure->save();
 
-                return $this->successResponse("Examen {$name} editado correctamente");
+                return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");
 
             }else {
                 return $this->errorResponse('No se encuentra el examen, por favor verifica', 403);

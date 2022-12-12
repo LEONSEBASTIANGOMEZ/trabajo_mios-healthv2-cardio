@@ -73,11 +73,12 @@ class Procedure extends Model
     {
         try {
 
+            $speciality_id = $request->speciality_id ? $request->speciality_id : null;
             if (isset($request->medical_center_id) && $request->medical_center_id != '') {
                 $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
             }
-            $speciality_id = ($speciality_id) ? $speciality_id : $request->speciality_id ;
+            $speciality_id = ($speciality_id) ? $speciality_id : '';
 
             $procedures = Procedure::duration($request->duration)
             ->procedure($request->procedure_id)
