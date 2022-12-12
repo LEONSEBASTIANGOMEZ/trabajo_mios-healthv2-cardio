@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Procedure extends Model
 {
@@ -86,7 +87,6 @@ class Procedure extends Model
             ->orderBy('id','DESC')->get();
 
             $resp = $procedures->map(function($info){
-                $link = env('APP_ENV') != 'local' ? env('APP_URL') : '';
                 return [
                     'id' => $info->id,
                     'name'=> $info->name,
@@ -97,7 +97,8 @@ class Procedure extends Model
                     'duration'=> $info->duration?? '',
                     'observation'=> $info->observation?? '',
                     'path_file_name'=> $info->path_file_name ?? '',
-                    'fullPath'=> $link.storage_path('app/public/'.$info->path_preparation)
+                    'fullPath'=> env('APP_URL').'/public'.Storage::url($info->path_preparation),
+                    //$link.storage_path($info->path_preparation)
 
                 ];
 
