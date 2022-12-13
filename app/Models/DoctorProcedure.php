@@ -39,7 +39,7 @@ class DoctorProcedure extends Model
 
     public function scopeSpecialityId($query,$id){
 		if(!empty($id) && !is_null($id)){
-			return $query->whereIn('speciality_id',$id);
+			return $query->where('speciality_id',$id);
 		}
 		return $query;
 	}
@@ -61,6 +61,8 @@ class DoctorProcedure extends Model
         try {
 
             $speciality_id = $request->speciality_id ? $request->speciality_id : null;
+            $ids = $request->doctor_id ? (array) $request->doctor_id : null;
+
 
             if (isset($request->number_id) && $request->number_id != '') {
                 $ids = \DB::table('doctors')
@@ -75,10 +77,9 @@ class DoctorProcedure extends Model
             $doctor_ids = isset($ids) ? $ids : '';
 
             $resp = DoctorProcedure::procedureId($request->procedure)
-            ->specialityId((array)$speciality_id)
+            ->specialityId($speciality_id)
             ->doctorId($doctor_ids)
             ->orderBy('id','DESC')->get()->toArray();
-
             return  $resp;
         } catch (Exception $e) {
             return array("error"=>true,'msg'=>$e->getMessage());

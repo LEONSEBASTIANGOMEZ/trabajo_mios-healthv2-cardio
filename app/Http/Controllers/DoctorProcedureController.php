@@ -248,7 +248,6 @@ class DoctorProcedureController extends Controller
 
             //información de acuerdo a los filtros
             $data = DoctorProcedure::get_info_filter($request);
-
             $response =[];
             //recorriendo la información para retornarla de acuerdo a las necesidades del front
             for ($i=0; $i < count($data); $i++) {
