@@ -10,7 +10,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-
+use Illuminate\Pagination\Factory;
 
 class Controller extends BaseController
 {
@@ -25,7 +25,13 @@ class Controller extends BaseController
         $items = $items instanceof Collection ? $items : Collection::make($items);
 
         $total_group = ($total_items) ? $total_items : $items->count() ;
-        return new LengthAwarePaginator($items->forPage($page, $perPage), $total_group, $perPage, $page, $options);
+        $valid  = $items->forPage($page, $perPage);
+
+        if ($valid->count() !=  $total_group) {
+            return new Paginator($items, $perPage); //se genero un error al tener un array de 2 posiciones, se soluciona con Paginator
+        }else {
+            return new LengthAwarePaginator($valid, $total_group, $perPage, $page, $options);
+        }
     }
     /**
      * Eliminar registros innecesarios masivamente

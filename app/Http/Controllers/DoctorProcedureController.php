@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
+use App\Models\Doctor;
+
 
 class DoctorProcedureController extends Controller
 {
@@ -53,8 +55,8 @@ class DoctorProcedureController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'doctor_id'            => 'required',
-            'speciality_id'            => 'required',
+            'doctor_id'         => 'required',
+            'speciality_id'     => 'required',
             'procedure_id'      => 'required'
         ];
 
@@ -245,23 +247,7 @@ class DoctorProcedureController extends Controller
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
             //información de acuerdo a los filtros
-            $data = DoctorProcedure::with(['doctor' => function ($query) {
-                if (isset($request->number_id) && $request->number_id != '') {
-                    $query->where('identification', 'like', "%{$request->number_id}%");
-                }
-            }])
-            ->with(['speciality_service' => function ($query) {
-                if (isset($request->speciality) && $request->speciality != '') {
-                    $query->whereId($request->speciality_id);
-                }
-            }])
-            ->with(['procedure' => function ($query) {
-                if (isset($request->procedure) && $request->procedure != '') {
-                    $query->whereId($request->procedure_id);
-                }
-            }])
-            ->orderBy('id','DESC')->get()->toArray();
-
+            $data = DoctorProcedure::get_info_filter($request);
 
             $response =[];
             //recorriendo la información para retornarla de acuerdo a las necesidades del front
@@ -313,12 +299,93 @@ class DoctorProcedureController extends Controller
             }
 
             //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
-            $data = $this->controller->paginateTwo($response, $per_page, $page,[]);
+            $data = $this->controller->paginateTwo($response, $per_page, $page);
             return $this->successResponse($data);
         } catch (\Throwable $th) {
             \Log::error('FALLA EN LA FUNCIÓN scheduledMedicalStates  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
             \Log::error($th);
             return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0002',$th->getMessage(),400);
+
+
+        }
+    }
+
+    /**  Asignar especialidadesde y examenes al medico
+     * date 13/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  {
+        *    "doctor_id":1,
+        *    "data":[
+        *        {
+        *            "speciality_id": 2,
+        *            "procedure_ids":[30,25,30]
+        *        },
+        *        {
+        *            "speciality_id": 3,
+        *            "procedure_ids":[52]
+        *        }
+        *    ]
+        *}
+     * @link http://127.0.0.1:8007/api/admin/saveSpecialtyExam
+     * @return \Illuminate\Http\Response |
+     */
+
+    public function saveSpecialtyExamRelationship(Request $request)
+    {
+        try {
+            if ($request->doctor_id && $request->data) {
+
+                //confimar que el doctor exista.
+                $doctor = Doctor::whereId($request->doctor_id)->first();
+                if (empty($doctor->id)) {
+                    return $this->errorResponse('El medico indicado no se encuentra en nuestras bases, por favor verifica la información', 403);
+                }else {
+                    $data = $request->data;
+                    $procedure_ids= []; //tomando todos los ids de los procedimientos
+                    $save = [];
+
+                    foreach ($data as $raw => $array) {
+                        foreach ($array['procedure_ids'] as $key => $value) {
+                            $save_info = ['doctor_id'=>$doctor->id, 'speciality_id'=>$array['speciality_id'], 'procedure_id'=> $value];
+                            array_push($procedure_ids,$value);
+                            array_push($save,$save_info);
+
+                        }
+                    }
+                    //Verificando que los examanes indicados no se encuentren relacionados
+                    $valid = DoctorProcedure::where('doctor_id',$request->doctor_id)
+                    ->whereIn('procedure_id',$procedure_ids)
+                    ->get();
+
+                    if ($valid->count() == 0) {//guardando todas las especialidades
+                        DoctorProcedure::insert($save);
+                        return $this->successResponse('Las especialidades y examenes han sido asignadas correctamente a: '. $doctor->first_name.' '.$doctor->last_name);
+                    }else {
+                        $valid_procedure =  $valid->pluck('procedure_id')->toArray();
+                        $diferent = array_diff($procedure_ids, $valid_procedure);
+
+                        if (count($diferent) == 0) {
+                            return $this->errorResponse('Las especialidades y examenes ya se encuentran asigadas a: '. $doctor->first_name.' '.$doctor->last_name, 403);
+                        }else {
+                            $new_save = []; //guardando las especialidades faltantes
+                            foreach ($diferent as $raw => $value) {
+                                $search = array_search($value,array_column($save, 'procedure_id'));
+                                array_push($new_save,$save[$search]);
+                            }
+                            DoctorProcedure::insert($new_save);
+                            return $this->successResponse('Las especialidades y examenes han sido asignadas correctamente a: '. $doctor->first_name.' '.$doctor->last_name);
+                        }
+                    }
+                }
+            }else {
+                return $this->errorResponse('Por favor verifica la información enviada', 403);
+            }
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN saveSpecialtyExamRelationship  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
 
 
         }
