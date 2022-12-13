@@ -528,4 +528,56 @@ class DoctorScheduleController extends Controller
         ];
         return $this->successResponse($data,200);
     }
+
+    /**  Administrar medicos
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?speciality=ortopedia&number_id=1018511653&procedure=ra
+     * @link http://127.0.0.1:8007/api/admin/manageDoctors?speciality_id=3&number_id=1018511653&procedure_id=1
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *    "doctor_name": "JULIO CESAR MURILLO PINTO",
+        *    "doctor_id": 320,
+        *    "id_number": "1053323524",
+        *    "medical_center": "Clínica la Colina",
+        *    "medical_center_id": 2,
+        *    "total_speciality": 1,
+        *    "doctor_speciality": [
+        *        {
+        *            "id": 45,
+        *            "name": "UROLOGIA"
+        *        }
+        *    ],
+        *    "total_test": 1,
+        *    "doctor_tests": [
+        *        {
+        *            "id": 266,
+        *            "name": "UROLOGIA"
+        *        }
+        *    ]
+        *}
+     */
+
+    public function scheduleByDoctor(Request $request)
+    {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            //información de acuerdo a los filtros
+            $data = DoctorSchedule::where('doctor_id',$request->doctor_id);
+
+
+            return $this->successResponse($data);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN scheduleByDoctor  DEL CONTROLADOR  DoctorScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DSC0002',$th->getMessage(),400);
+
+
+        }
+    }
+
 }

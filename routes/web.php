@@ -213,6 +213,8 @@ Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@docto
 Route::get('doctor-schedule/speciality/doctor/{speciality_id}/{doctor_id}', 'DoctorScheduleController@doctorScheduleBySpecialityDoctor')->name('doctor-schedule.doctorScheduleBySpecialityDoctor');
 Route::post('doctor-schedule/block', 'DoctorScheduleController@blockSchedules')->name('doctor-schedule.block');
 Route::post('doctor-schedule/unlock', 'DoctorScheduleController@unlockSchedules')->name('doctor-schedule.unlock');
+Route::get('doctor-schedule/scheduleByDoctor', 'DoctorScheduleController@scheduleByDoctor')->name('doctor-schedule.scheduleByDoctor');
+
 
 /**
  * @author:  Yanelis Sardoth

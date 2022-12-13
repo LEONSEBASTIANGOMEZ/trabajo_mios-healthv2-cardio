@@ -39,7 +39,7 @@ class DoctorProcedure extends Model
 
     public function scopeSpecialityId($query,$id){
 		if(!empty($id) && !is_null($id)){
-			return $query->where('speciality_id',$id);
+			return $query->whereIn('speciality_id',$id);
 		}
 		return $query;
 	}
@@ -60,15 +60,22 @@ class DoctorProcedure extends Model
     {
         try {
 
+            $speciality_id = $request->speciality_id ? $request->speciality_id : null;
+
             if (isset($request->number_id) && $request->number_id != '') {
                 $ids = \DB::table('doctors')
                 ->where('identification', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
             }
+            if (isset($request->medical_center_id) && $request->medical_center_id != '') {
+                $speciality_id = \DB::table('speciality_services')
+                ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
+            }
+            $speciality_id = isset($speciality_id) ? $speciality_id : '';
 
             $doctor_ids = isset($ids) ? $ids : '';
 
             $resp = DoctorProcedure::procedureId($request->procedure)
-            ->specialityId($request->speciality)
+            ->specialityId((array)$speciality_id)
             ->doctorId($doctor_ids)
             ->orderBy('id','DESC')->get()->toArray();
 
