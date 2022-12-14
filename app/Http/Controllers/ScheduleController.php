@@ -1119,4 +1119,44 @@ class ScheduleController extends Controller
         }
 
     }
+    /**  Administrar medicos
+     * date 13/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?doctor_id=14&medical_center_id&procedure_id&date_start&date_end
+     * @link http://127.0.0.1:8007/api/seeSchedulesDoctor?doctor_id=14&medical_center_id&procedure_id&date_start&date_end
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *    "id": 96206,
+        *    "date_start": "2022-12-10",
+        *    "hour_start": "09:10:00",
+        *    "hour_end": "10:10:00",
+        *    "medical_center": "Clínica del Country",
+        *    "living_room": "SALA CARDIOLOGIA",
+        *    "speciality": "CARDIOLOGIA",
+        *    "procedure": "ECOCARDIOGRAMA CORTOCIRCUITOS"
+        *},
+     */
+
+    public function seeSchedulesByDoctor(Request $request)
+    {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            //información de acuerdo a los filtros
+            $data =  Schedule::get_search_schedule_by_doctor($request);
+            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
+            $response = $this->controller->paginateTwo($data['data'], $per_page, $page,[], $data['total_items']);
+
+            return $this->successResponse($response);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN seeSchedulesByDoctor  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DSC0002',$th->getMessage(),400);
+
+
+        }
+    }
 }

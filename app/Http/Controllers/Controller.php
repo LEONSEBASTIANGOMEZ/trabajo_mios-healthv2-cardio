@@ -27,7 +27,7 @@ class Controller extends BaseController
         $total_group = ($total_items) ? $total_items : $items->count() ;
         $valid  = $items->forPage($page, $perPage);
 
-        if ($valid->count() !=  $total_group) {
+        if ($valid->count() == 0 ) {
             return new Paginator($items, $perPage); //se genero un error al tener un array de 2 posiciones, se soluciona con Paginator
         }else {
             return new LengthAwarePaginator($valid, $total_group, $perPage, $page, $options);

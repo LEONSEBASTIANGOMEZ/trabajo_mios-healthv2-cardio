@@ -63,7 +63,6 @@ class DoctorProcedure extends Model
             $speciality_id = $request->speciality_id ? $request->speciality_id : null;
             $ids = $request->doctor_id ? (array) $request->doctor_id : null;
 
-
             if (isset($request->number_id) && $request->number_id != '') {
                 $ids = \DB::table('doctors')
                 ->where('identification', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
@@ -75,12 +74,28 @@ class DoctorProcedure extends Model
             $speciality_id = isset($speciality_id) ? $speciality_id : '';
 
             $doctor_ids = isset($ids) ? $ids : '';
-
+            /**
+             * Realizo la busqueda de acuerdo al filtro con un limite para agilizar la respuesta
+             */
             $resp = DoctorProcedure::procedureId($request->procedure)
             ->specialityId($speciality_id)
             ->doctorId($doctor_ids)
-            ->orderBy('id','DESC')->get()->toArray();
-            return  $resp;
+            ->limit(100)
+            ->orderBy('doctor_id','DESC')->get()->toArray();
+
+            /**
+             * Realizo el conteo de acuerdo a la consulta, definiciendo como unico el id del doctor
+             * de esta manera concozco los registros correctos de acuerdo al filtro
+             */
+            $count = DoctorProcedure::procedureId($request->procedure)
+            ->specialityId($speciality_id)
+            ->doctorId($doctor_ids)
+            ->orderBy('doctor_id','DESC')->get()->unique('doctor_id')->count();
+
+            return [
+                'data' =>$resp,
+                'total_items' => $count
+            ];
         } catch (Exception $e) {
             return array("error"=>true,'msg'=>$e->getMessage());
         }
