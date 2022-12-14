@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
 use App\Models\Doctor;
+use App\Models\Procedure;
+
 
 
 class DoctorProcedureController extends Controller
@@ -348,16 +350,8 @@ class DoctorProcedureController extends Controller
      * @param  \Illuminate\Http\Request
      * @param  {
         *    "doctor_id":1,
-        *    "data":[
-        *        {
-        *            "speciality_id": 2,
-        *            "procedure_ids":[30,25,30]
-        *        },
-        *        {
-        *            "speciality_id": 3,
-        *            "procedure_ids":[52]
-        *        }
-        *    ]
+        *    "procedure_ids":[30,25,30]
+        *
         *}
      * @link http://127.0.0.1:8007/api/admin/saveSpecialtyExam
      * @return \Illuminate\Http\Response |
@@ -366,24 +360,22 @@ class DoctorProcedureController extends Controller
     public function saveSpecialtyExamRelationship(Request $request)
     {
         try {
-            if ($request->doctor_id && $request->data) {
+            if ($request->doctor_id && $request->procedure_ids) {
 
                 //confimar que el doctor exista.
                 $doctor = Doctor::whereId($request->doctor_id)->first();
                 if (empty($doctor->id)) {
                     return $this->errorResponse('El medico indicado no se encuentra en nuestras bases, por favor verifica la información', 403);
                 }else {
-                    $data = $request->data;
-                    $procedure_ids= []; //tomando todos los ids de los procedimientos
+                    $data = $request->procedure_ids;
+                    $procedure_ids= $request->procedure_ids;
                     $save = [];
 
-                    foreach ($data as $raw => $array) {
-                        foreach ($array['procedure_ids'] as $key => $value) {
-                            $save_info = ['doctor_id'=>$doctor->id, 'speciality_id'=>$array['speciality_id'], 'procedure_id'=> $value];
-                            array_push($procedure_ids,$value);
-                            array_push($save,$save_info);
+                    foreach ($procedure_ids as $raw => $value) {
+                        $procedure = Procedure::whereId($value)->first();
 
-                        }
+                        $save_info = ['doctor_id'=>$doctor->id, 'speciality_id'=>$procedure->speciality_id, 'procedure_id'=> $value];
+                        array_push($save,$save_info);
                     }
                     //Verificando que los examanes indicados no se encuentren relacionados
                     $valid = DoctorProcedure::where('doctor_id',$request->doctor_id)
