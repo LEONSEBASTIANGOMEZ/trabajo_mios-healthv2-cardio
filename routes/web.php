@@ -266,7 +266,7 @@ Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleBycli
 Route::get('schedule/calendar/client/{client}/{campaign}', 'ScheduleController@scheduleCalendarByclient')->name('schedule.scheduleCalendarByclient');
 Route::get('client_appointments', 'ScheduleController@clientAppointments')->name('schedule.clientAppointments');
 Route::get('schedules/medical_states', 'ScheduleController@scheduledMedicalStates')->name('schedule.scheduledMedicalStates');
-Route::get('seeSchedulesDoctor', 'ScheduleController@seeSchedulesByDoctor')->name('schedule.seeSchedulesByDoctor');
+Route::get('seeSchedulesDoctor', 'DoctorScheduleController@seeSchedulesByDoctor')->name('doctor-schedule.index'); //->name('schedule.seeSchedulesByDoctor');
 
 
 //paginate/5/client/1/1

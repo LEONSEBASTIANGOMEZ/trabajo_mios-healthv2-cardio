@@ -249,47 +249,4 @@ class Schedule extends Model
         }
 
     }
-    protected static function get_search_schedule_by_doctor($request)
-    {
-        try {
-         //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
-         $response = Schedule::doctorid($request->doctor_id)
-         ->campaignid($request->medical_center_id)
-         ->procedureid($request->procedure_id)
-         ->specialityid($request->speciality_id)
-         ->daterange($request->date_start,$request->date_end)
-         ->whereIn('state',[12,13,17,15])
-         ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
-
-
-         $total_items =  Schedule::doctorid($request->doctor_id)
-         ->campaignid($request->medical_center_id)
-         ->procedureid($request->procedure_id)
-         ->specialityid($request->speciality_id)
-         ->daterange($request->date_start,$request->date_end)
-         ->whereIn('state',[12,13,17,15])
-         ->orderBy('id','DESC')->count(); //conteo total de registros de acuerdo a la busqueda
-
-         $resp = $response->map(function($info){
-
-            return [
-                'id' => $info->id,
-                'date_start' => date("Y-m-d", strtotime($info->start)),
-                'hour_start' => date("h:j:s", strtotime($info->start)),
-                'hour_end' => date("h:j:s", strtotime($info->end)),
-                'medical_center' => $info->campaign['name'] ?? '',
-                'living_room'=> $info->consulting_room['name'] ?? '',
-                'speciality' => $info->speciality_service['name'] ?? '',
-                'procedure' => $info->procedure['name'] ?? ''
-            ];
-            });
-
-         return [
-             'data' =>$resp->toArray(),
-             'total_items' => $total_items
-         ];
-        } catch (Exception $e) {
-            return array("error"=>true,'msg'=>$e->getMessage());
-        }
-    }
 }
