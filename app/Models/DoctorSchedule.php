@@ -68,8 +68,8 @@ class DoctorSchedule extends Model
         return $query;
     }
     public function scopeDaterange($query,$date_start,$date_end){
-        if(!empty($id) && !is_null($id)){
-            return $query->where([['date','>=',$date_start],['date','<=',$date]]);
+        if(!empty($date_start) && !is_null($date_start) && !empty($date_end) && !is_null($date_end)){
+            return $query->where([['date','>=',$date_start],['date','<=',$date_end]]);
         }
         return $query;
     }
@@ -83,7 +83,7 @@ class DoctorSchedule extends Model
                 $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
             }
-            $speciality_id = isset($speciality_id) ?? '';
+            $speciality_id = $speciality_id ?? '';
 
             //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
             $response = DoctorSchedule::doctorid($request->doctor_id)
@@ -101,13 +101,13 @@ class DoctorSchedule extends Model
 
                 return [
                     'id' => $info->id,
-                    'date_start' => date("Y-m-d", strtotime($info->start)),
-                    'hour_start' => date("h:j:s", strtotime($info->start)),
-                    'hour_end' => date("h:j:s", strtotime($info->end)),
+                    'doctor_id' => $info->doctor_id,
+                    'date_start' => $info->date,
+                    'hour_start' => $info->data['start'],
+                    'hour_end' => $info->data['end'],
                     'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
-                    'speciality' => $info->speciality_service['name'] ?? '',
-                    'procedure' => $info->procedure['name'] ?? ''
+                    'speciality' => $info->speciality_service['name'] ?? ''
                 ];
                 });
 
