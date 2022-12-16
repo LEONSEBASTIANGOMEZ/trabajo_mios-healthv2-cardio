@@ -60,7 +60,7 @@ class DoctorProcedure extends Model
     {
         try {
 
-            $speciality_id = $request->speciality_id ? $request->speciality_id : null;
+            $speciality_id = $request->speciality ? $request->speciality : null;
             $ids = $request->doctor_id ? (array) $request->doctor_id : null;
 
             if (isset($request->number_id) && $request->number_id != '') {
@@ -68,8 +68,13 @@ class DoctorProcedure extends Model
                 ->where('identification', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
             }
             if (isset($request->medical_center_id) && $request->medical_center_id != '') {
-                $speciality_id = \DB::table('speciality_services')
-                ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
+                $speciality_ids = \DB::table('speciality_services')
+                ->where('campaign_id', $request->medical_center_id)->get();
+
+                if ($speciality_id != null) {
+                    $speciality_ids = $speciality_ids->where('id',$speciality_id );
+                }
+                $speciality_id =  $speciality_ids->pluck('id')->toArray();
             }
             $speciality_id = isset($speciality_id) ? $speciality_id : '';
 
