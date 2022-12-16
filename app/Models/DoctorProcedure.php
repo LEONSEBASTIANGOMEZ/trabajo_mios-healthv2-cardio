@@ -124,7 +124,7 @@ class DoctorProcedure extends Model
                 $speciality_id = $request->speciality_id != '' ? (array) $request->speciality_id : '';
                 $doctor_id = $request->doctor_id != '' ? (array) $request->doctor_id : '';
 
-                $resp = DoctorProcedure::specialityId($speciality_idd)
+                $resp = DoctorProcedure::specialityId($speciality_id)
                 ->doctorId($doctor_id)
                 ->orderBy('doctor_id','DESC')->get()->toArray();
             }
