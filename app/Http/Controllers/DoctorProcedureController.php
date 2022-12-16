@@ -278,7 +278,27 @@ class DoctorProcedureController extends Controller
                     array_push($response,current($resp));
                 }
             }
+
             $response = $this->controller->unique_multidim_array($response,'doctor_id'); //Confirmo que no lleguen valores duplicados por el id del doctor
+
+            //Agregando a los medicos nuevos que no tengan procedimientos asignados
+            $add_new_doctors = DoctorProcedure::get_new_doctors($request);
+
+            //doctor_id=&medical_center_id=&speciality=&number_id=&procedure=&page=1&per_page=5
+            if (isset($request->number_id) && $request->number_id != 'todos' || $request->number_id == 'todos') {
+
+                foreach ($add_new_doctors as $key => $doctor) {
+                    if (isset($request->number_id) && $request->number_id != 'todos') {
+                        if ($doctor['id_number'] == $request->number_id) {
+                            array_unshift($response,$doctor);
+                        }
+                    }elseif ($request->number_id == 'todos' && empty($request->medical_center_id) && empty($request->speciality) && empty($request->procedure)) {
+                        array_unshift($response,$doctor);
+                    }
+                }
+            }
+
+
             //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
             $data = $this->controller->paginateTwo($response, $per_page, $page,[],$valid_info['total_items']);
             return $this->successResponse($data);

@@ -73,15 +73,17 @@ class DoctorProcedure extends Model
             }
             $speciality_id = isset($speciality_id) ? $speciality_id : '';
 
-            $doctor_ids = isset($ids) ? $ids : '';
+            $doctor_ids = isset($ids) ? (array)$ids : '';
+
             /**
              * Realizo la busqueda de acuerdo al filtro con un limite para agilizar la respuesta
              */
             $resp = DoctorProcedure::procedureId($request->procedure)
-            ->specialityId((array)$speciality_id)
+            ->specialityId($speciality_id)
             ->doctorId($doctor_ids)
             ->limit(100)
             ->orderBy('doctor_id','DESC')->get()->toArray();
+
 
             /**
              * Realizo el conteo de acuerdo a la consulta, definiciendo como unico el id del doctor
@@ -109,14 +111,17 @@ class DoctorProcedure extends Model
                 $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
 
-                $speciality_id = isset($speciality_id) ? $speciality_id : '';;
+                $speciality_id = isset($speciality_id) ? $speciality_id : '';
                 $resp = DoctorProcedure::specialityId($speciality_id)
                 ->doctorId((array)$request->doctor_id)
                 ->orderBy('doctor_id','DESC')->get()->toArray();
 
             }else {
-                $resp = DoctorProcedure::specialityId((array)$request->speciality_id)
-                ->doctorId((array)$request->doctor_id)
+                $speciality_id = $request->speciality_id != '' ? (array) $request->speciality_id : '';
+                $doctor_id = $request->doctor_id != '' ? (array) $request->doctor_id : '';
+
+                $resp = DoctorProcedure::specialityId($speciality_idd)
+                ->doctorId($doctor_id)
                 ->orderBy('doctor_id','DESC')->get()->toArray();
             }
 
@@ -127,5 +132,42 @@ class DoctorProcedure extends Model
         }
 
     }
+
+    protected static function get_new_doctors($request)
+    {
+        try {
+
+            /* select * from miosv2_health_08112022.doctor_procedures dp
+            RIGHT JOIN miosv2_health_08112022.doctors d ON dp.doctor_id = d.id
+            WHERE dp.doctor_id IS NUll; */
+
+            $doctors = \DB::table('doctor_procedures')
+            ->rightJoin('doctors', 'doctor_procedures.doctor_id', '=', 'doctors.id')
+            ->whereNull('doctor_procedures.doctor_id')
+            ->orderBy('doctors.id','DESC')
+            ->get();
+
+            $resp = $doctors->map(function($data){
+                return  [
+                    'doctor_name'=> $data->first_name.' '.$data->last_name ?? '',
+                    'doctor_id'=> $data->id ?? '',
+                    'id_number'=> $data->identification ?? '',
+                    'medical_center' => '',
+                    'medical_center_id' => '',
+                    'total_speciality' => 0,
+                    'doctor_speciality' => '',
+                    'total_test' =>0,
+                    'doctor_tests' => '',
+                ];
+                });
+
+            return $resp->toArray();
+
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+
+    }
+
 
 }
