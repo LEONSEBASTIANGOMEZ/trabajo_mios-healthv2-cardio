@@ -76,7 +76,7 @@ class DoctorProcedure extends Model
                 }
                 $speciality_id =  $speciality_ids->pluck('id')->toArray();
             }
-            $speciality_id = isset($speciality_id) ? $speciality_id : '';
+            $speciality_id = isset($speciality_id) ? (array)$speciality_id : '';
 
             $doctor_ids = isset($ids) ? (array)$ids : '';
 
@@ -88,7 +88,6 @@ class DoctorProcedure extends Model
             ->doctorId($doctor_ids)
             ->limit(100)
             ->orderBy('doctor_id','DESC')->get()->toArray();
-
 
             /**
              * Realizo el conteo de acuerdo a la consulta, definiciendo como unico el id del doctor
