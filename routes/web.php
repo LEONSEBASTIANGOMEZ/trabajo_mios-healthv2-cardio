@@ -231,6 +231,9 @@ Route::delete('doctor-procedure/{id}', 'DoctorProcedureController@destroy')->nam
 Route::delete('doctor-procedure/restore/{id}', 'DoctorProcedureController@restore')->name('doctor-procedure.restore');
 Route::get('admin/manageDoctors', 'DoctorProcedureController@manageDoctors')->name('doctor-procedure.manageDoctors');
 Route::post('admin/saveSpecialtyExam', 'DoctorProcedureController@saveSpecialtyExamRelationship')->name('doctor-procedure.saveSpecialtyExamRelationship');
+Route::get('admin/assignedSpecialties', 'DoctorProcedureController@assignedSpecialties')->name('doctor-procedure.assignedSpecialties');
+Route::get('admin/assignedSpecialtiesByCampaing', 'DoctorProcedureController@assignedSpecialtiesByCampaing')->name('doctor-procedure.assignedSpecialtiesByCampaing');
+
 
 
 

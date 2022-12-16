@@ -39,7 +39,7 @@ class DoctorProcedure extends Model
 
     public function scopeSpecialityId($query,$id){
 		if(!empty($id) && !is_null($id)){
-			return $query->where('speciality_id',$id);
+			return $query->whereIn('speciality_id',$id);
 		}
 		return $query;
 	}
@@ -78,7 +78,7 @@ class DoctorProcedure extends Model
              * Realizo la busqueda de acuerdo al filtro con un limite para agilizar la respuesta
              */
             $resp = DoctorProcedure::procedureId($request->procedure)
-            ->specialityId($speciality_id)
+            ->specialityId((array)$speciality_id)
             ->doctorId($doctor_ids)
             ->limit(100)
             ->orderBy('doctor_id','DESC')->get()->toArray();
@@ -96,6 +96,32 @@ class DoctorProcedure extends Model
                 'data' =>$resp,
                 'total_items' => $count
             ];
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+
+    }
+    protected static function get_specialties_by_campaing($request)
+    {
+        try {
+
+            if (isset($request->medical_center_id) && $request->medical_center_id != '' && $request->flag == 'speciality') {
+                $speciality_id = \DB::table('speciality_services')
+                ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
+
+                $speciality_id = isset($speciality_id) ? $speciality_id : '';;
+                $resp = DoctorProcedure::specialityId($speciality_id)
+                ->doctorId((array)$request->doctor_id)
+                ->orderBy('doctor_id','DESC')->get()->toArray();
+
+            }else {
+                $resp = DoctorProcedure::specialityId((array)$request->speciality_id)
+                ->doctorId((array)$request->doctor_id)
+                ->orderBy('doctor_id','DESC')->get()->toArray();
+            }
+
+            return $resp;
+
         } catch (Exception $e) {
             return array("error"=>true,'msg'=>$e->getMessage());
         }

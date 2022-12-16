@@ -53,7 +53,8 @@ class Controller extends BaseController
         $key_array = array();
 
         foreach($array as $val) {
-            if (!in_array($val[$key], $key_array)) {
+            //print_r($val);
+            if (isset($val[$key]) && !in_array($val[$key], $key_array)) {
                 $key_array[$i] = $val[$key];
                 $temp_array[$i] = $val;
             }

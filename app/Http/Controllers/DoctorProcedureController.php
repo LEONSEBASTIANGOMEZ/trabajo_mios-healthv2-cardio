@@ -326,18 +326,20 @@ class DoctorProcedureController extends Controller
              * arreglo de acuerdo a las llaves que requiere el front
              */
             $total_speciality = (array) current($doctor_speciality);
-            $info = [
-                'doctor_name'=> $data[$i]['doctor']['first_name'].' '.$data[$i]['doctor']['last_name'] ?? '',
-                'doctor_id'=> $data[$i]['doctor']['id'] ?? '',
-                'id_number'=> $data[$i]['doctor']['identification'] ?? '',
-                'medical_center' => $data[$i]['speciality_service']['campaign']['name'] ?? '',
-                'medical_center_id' => $data[$i]['speciality_service']['campaign']['id'] ?? '',
-                'total_speciality' => count($total_speciality) ,
-                'doctor_speciality' => current($doctor_speciality),
-                'total_test' => count($doctor_tests ),
-                'doctor_tests' => $doctor_tests,
-            ];
-            array_push($response,$info);
+            if ($data[$i]['doctor']!= '') {
+                $info = [
+                    'doctor_name'=> $data[$i]['doctor']['first_name'].' '.$data[$i]['doctor']['last_name'] ?? '',
+                    'doctor_id'=> $data[$i]['doctor']['id'] ?? '',
+                    'id_number'=> $data[$i]['doctor']['identification'] ?? '',
+                    'medical_center' => $data[$i]['speciality_service']['campaign']['name'] ?? '',
+                    'medical_center_id' => $data[$i]['speciality_service']['campaign']['id'] ?? '',
+                    'total_speciality' => count($total_speciality) ,
+                    'doctor_speciality' => current($doctor_speciality),
+                    'total_test' => count($doctor_tests ),
+                    'doctor_tests' => $doctor_tests,
+                ];
+                array_push($response,$info);
+            }
         }
 
         return $response;
@@ -411,6 +413,140 @@ class DoctorProcedureController extends Controller
             return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
 
 
+        }
+    }
+
+    /**  Asignar especialidadesde y examenes al medico
+     * date 15/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?doctor_id=3
+     * @link http://127.0.0.1:8007/api/admin/assignedSpecialties?doctor_id=3
+     * @return \Illuminate\Http\Response |
+     * @example { "specialites": [
+        *    {
+        *        "id": 8,
+        *        "name": "ONCOLOGIA",
+        *        "campaign_id": 1,
+        *        "template_id": 2,
+        *        "campaign": {
+        *            "id": 1,
+        *            "name": "Clínica del Country"
+        *        }
+        *    }
+        *],
+        *"procedures": [
+        *    {
+        *        "id": 94,
+        *        "name": "MAMOGRAFIA UNILATERAL",
+        *        "speciality_id": 8,
+        *        "duration": 20,
+        *        "data": null,
+        *        "observation": null,
+        *        "path_preparation": null,
+        *        "path_file_name": null,
+        *        "examenOld_id": 1340
+        *    },]
+        *"medical_center": [
+        *    {
+        *        "id": 1,
+        *        "name": "Clínica del Country"
+        *    }
+        *]
+        *}
+     */
+    public function assignedSpecialties(Request $request)
+    {
+        try {
+            if ($request->doctor_id != '') {
+                $info = DoctorProcedure::where('doctor_id',$request->doctor_id)->get()->toArray();
+
+                $specialites = [];
+                $procedures = [];
+                $medical_center = [];
+
+                foreach ($info as $key => $value) {
+                    if (isset($value['speciality_service'])) {
+                        array_push($specialites,$value['speciality_service']);
+                        if (isset($value['speciality_service']['campaign'])) {
+                            array_push($medical_center,$value['speciality_service']['campaign']);
+                        }
+                    }
+                    if (isset($value['procedure'])) {
+                        unset($value['procedure']['speciality_service']);
+                        array_push($procedures,$value['procedure']);
+                    }
+                }
+
+                $response = [
+                    'specialites' =>$this->controller->unique_multidim_array($specialites,'id'),
+                    'procedures' =>$this->controller->unique_multidim_array($procedures,'id'),
+                    'medical_center' => $this->controller->unique_multidim_array($medical_center,'id')
+                ];
+                return $this->successResponse($response);
+            }else {
+                return $this->errorResponse('Por favor verifica la información enviada', 403);
+            }
+
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN assignedSpecialties  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0004',$th->getMessage(),400);
+
+        }
+    }
+
+        /**  Asignar especialidadesde y examenes al medico
+     * date 15/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?doctor_id=4&medical_center_id=3&flag=speciality
+     * @link http://127.0.0.1:8007/api/admin/assignedSpecialtiesByCampaing?doctor_id=4&medical_center_id=3&flag=speciality
+     * @return \Illuminate\Http\Response |
+     * @example {
+       * "id": 26,
+       * "name": "GINECOLOGIA",
+       * "campaign_id": 2,
+       * "template_id": 6,
+       * "campaign": {
+       *     "id": 2,
+       *     "name": "Clínica la Colina"
+       * }
+       * }
+     */
+    public function assignedSpecialtiesByCampaing(Request $request)
+    {
+        try {
+            if ($request->doctor_id != '' && $request->medical_center_id != '') {
+
+                $info = DoctorProcedure::get_specialties_by_campaing($request);
+                $response = [];
+
+                if ($request->flag == 'speciality') {
+                    foreach ($info as $key => $value) {
+                        if (isset($value['speciality_service'])) {
+                            array_push($response,$value['speciality_service']);
+                        }
+                    }
+                }else {
+                    foreach ($info as $key => $value) {
+                        if (isset($value['procedure'])) {
+                            unset($value['procedure']['speciality_service']);
+                            array_push($response,$value['procedure']);
+                        }
+                    }
+                }
+                $response = $this->controller->unique_multidim_array($response,'id');
+                return $this->successResponse($response);
+            }else {
+                return $this->errorResponse('Por favor verifica la información enviada', 403);
+            }
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN assignedSpecialties  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0005',$th->getMessage(),400);
         }
     }
 
