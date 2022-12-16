@@ -65,6 +65,14 @@ class DoctorController extends Controller
             } else {
                 $data = $request->all();
                 $data['password'] = Hash::make($request->identification);
+                //confirmando si el correo ya esta en uso
+                $valid = Doctor::where('email',$data['email'])->get();
+
+                if ($valid->count() > 0) {
+                    return $this->errorResponse('El correo registrado ya se encuentra en uso, por favor valida la información', 403);
+
+                }
+
                 $create = Doctor::create($data);
 
                 return $this->successResponse('Nuevo usuario creado '.$create->id);
