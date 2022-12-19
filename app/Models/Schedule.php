@@ -104,7 +104,7 @@ class Schedule extends Model
 	}
     public function scopeDaterange($query,$date_start,$date_end){
 		if(!empty($id) && !is_null($id)){
-			return $query->where([['start','>=',$date_start],['end','<=',$date]]);
+			return $query->where([['start','>=',$date_start],['end','<=',$date_end]]);
 		}
 		return $query;
 	}
@@ -171,9 +171,8 @@ class Schedule extends Model
     {
         try {
 
-            $reasons = Tipification::where('action', 18)->get();
+            $reasons = Tipification::whereIn('action', [18,16])->get();
             $reason_ids = $reasons->pluck('id')->toArray();
-
 
 			$data = \DB::table('histories')
             ->leftJoin('tipifications', 'histories.tipification_id', '=', 'tipifications.id')
@@ -183,6 +182,11 @@ class Schedule extends Model
                     $query->where('tipification_id', $request->reason_id);
                 }
                 $query->whereIn('tipification_id', $reason_ids);
+            })
+            ->where(function($query) use($request){
+                if(isset($request->date_start) && isset($request->date_end)){
+                    $query->where([[\DB::raw("json_extract(data, '$.start')"),'>=',$request->date_start],[\DB::raw("json_extract(data, '$.end')"),'<=',$request->date_end]]);
+                }
             })
             ->orderBy('histories.id','DESC')->limit(100)
             ->get([
@@ -199,7 +203,6 @@ class Schedule extends Model
             ->procedureid($request->procedure_id)
             ->specialityid($request->speciality_id)
             ->consultingid($request->consulting_room_id)
-            ->daterange($request->date_start,$request->date_end)
             ->with(['client' => function ($query) {
                 if (isset($request->number_id) && $request->number_id != '') {
                     $query->where('identification', 'like', "%{$request->number_id}%");

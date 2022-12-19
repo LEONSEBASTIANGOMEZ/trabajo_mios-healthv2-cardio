@@ -786,10 +786,11 @@ class TemporalScheduleController extends Controller
                 $params1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
                 $params2 = '<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
 
-                try {
-                    $document[] = ['file' => Storage::get($procedureId . '.pdf'), 'name' => 'ConsideracionesProcedimiento.pdf'];
+
+                if ($Procedure->path_preparation!=  null) {
+                    $document[] = ['file' => Storage::get($Procedure->path_preparation), 'name' => $Procedure->path_file_name];
                     $params = $params.$params1.$params2;
-                } catch (Exception $e) {
+                }else {
                     $document[] = [];
                     $params = $params.$params2;
                 }

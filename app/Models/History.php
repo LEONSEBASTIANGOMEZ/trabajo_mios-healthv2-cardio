@@ -15,7 +15,7 @@ class History extends Model
         'procedure_id',
         'doctor_id',
         'action',
-        'observations',
+        'observation',
         'data',
         'tipification_id',
         'schedule_id',

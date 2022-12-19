@@ -82,7 +82,7 @@ class DoctorScheduleController extends Controller
                             $register_start = strtotime($value->data['start']);
                             $register_end   = strtotime($value->data['end']);
                             if (($value->doctor_id != $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                                return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $request->date." ya se encuentra ocupado por el doctor ".$value->doctor->first_name." ".$value->doctor->last_name, 413);
+                                return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $request->date." ya se encuentra ocupado ", 413);
                             }
                             if (($value->doctor_id = $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
                                 return $this->errorResponse("El horario ya se encontraba generado", 413);
