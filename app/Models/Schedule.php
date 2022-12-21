@@ -108,10 +108,22 @@ class Schedule extends Model
 		}
 		return $query;
 	}
+    public function scopeClientId($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->whereIn('client_id',$id);
+		}
+		return $query;
+	}
 
     protected static function get_search_schedule($request,$state)
     {
         try {
+
+            if (isset($request->number_id) && $request->number_id != '') {
+                $ids = \DB::table('clients')
+                ->where('identification',$request->number_id)->pluck('id')->toArray();
+            }
+            $clients_ids = isset($ids) ? (array)$ids : '';
          //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
          $response = Schedule::doctorid($request->doctor_id)
          ->campaignid($request->medical_center_id)
@@ -119,11 +131,7 @@ class Schedule extends Model
          ->specialityid($request->speciality_id)
          ->consultingid($request->consulting_room_id)
          ->daterange($request->date_start,$request->date_end)
-         ->with(['client' => function ($query) {
-             if (isset($request->number_id) && $request->number_id != '') {
-                 $query->where('identification', 'like', "%{$request->number_id}%");
-             }
-         }])
+         ->clientId($clients_ids)
          ->whereIn('state',$state)
          ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
 
@@ -132,11 +140,7 @@ class Schedule extends Model
          ->procedureid($request->procedure_id)
          ->specialityid($request->speciality_id)
          ->consultingid($request->consulting_room_id)
-         ->with(['client' => function ($query) {
-             if (isset($request->number_id) && $request->number_id != '') {
-                 $query->where('identification', 'like', "%{$request->number_id}%");
-             }
-         }])
+         ->clientId($clients_ids)
          ->whereIn('state',$state)->count(); //conteo total de registros de acuerdo a la busqueda
 
          $resp = $response->map(function($info){
@@ -198,16 +202,19 @@ class Schedule extends Model
 
             $schedule_ids = $data->pluck('schedule_id')->toArray();
 
+            if (isset($request->number_id) && $request->number_id != '') {
+                $ids = \DB::table('clients')
+                ->where('identification',$request->number_id)->pluck('id')->toArray();
+            }
+            $clients_ids = isset($ids) ? (array)$ids : '';
+
+
             $response = Schedule::doctorid($request->doctor_id)
             ->campaignid($request->medical_center_id)
             ->procedureid($request->procedure_id)
             ->specialityid($request->speciality_id)
             ->consultingid($request->consulting_room_id)
-            ->with(['client' => function ($query) {
-                if (isset($request->number_id) && $request->number_id != '') {
-                    $query->where('identification', 'like', "%{$request->number_id}%");
-                }
-            }])
+            ->clientId($clients_ids)
             ->whereIn('id',$schedule_ids)
             ->withTrashed()
             ->orderBy('id','DESC')->get();
