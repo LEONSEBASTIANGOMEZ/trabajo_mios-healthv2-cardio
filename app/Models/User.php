@@ -1,13 +1,16 @@
 <?php
 
-namespace App;
+namespace App\Models;
 
-use App\Models\UserSpeciality;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Model
+class User extends Authenticatable implements JWTSubject
 {
+
     use SoftDeletes;
 
     protected $fillable = [
@@ -15,22 +18,29 @@ class User extends Model
         'first_name',
         'last_name',
         'identification',
-        'password'
+        'campaign_id'
     ];
 
     protected $hidden = [
-        'created_at',
-        'updated_at',
-        'deleted_at'
+        'password'
     ];
 
-
-    protected $with = array('speciality_service');
-
-
-    public function user_speciality(){
-        return $this->hashMany(UserSpeciality::class);
+    /**
+     * Get the identifier that will be stored in the subject claim of the JWT.
+     *
+     * @return mixed
+     */
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
     }
 
+    public function getJWTCustomClaims()
+    {
+        return [
+            "user_id" => $this->id,
+            'campaign_id' => $this->rrhh_id
+        ];
+    }
 
 }

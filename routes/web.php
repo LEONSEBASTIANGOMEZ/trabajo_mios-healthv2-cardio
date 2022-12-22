@@ -20,6 +20,7 @@ Route::get('/', 'AppMasterController@inicio')->name('start');
 Route::get('/home', 'HomeController@index')->name('home');
 
 
+Route::group(['middleware' => ['auth']], function() {
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/23
@@ -301,3 +302,15 @@ Route::put('consultingroom-procedure', 'ConsultingroomProcedureController@update
 
 Route::post('schedule/paginate', 'ScheduleController@paginateSchedule')->name('schedule.paginateSchedule');
 Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('schedule.scheduleDownload');
+
+
+/**
+ * API's of RequestController
+ */
+    Route::post('public_portal/request/create', 'RequestController@create_request')->name('request.create_request');
+    Route::put('public_portal/request/edit', 'RequestController@edit_request')->name('request.edit_request');
+    Route::delete('public_portal/request/delete', 'RequestController@delete_request')->name('request.delete_request');
+    Route::get('public_portal/request/list', 'RequestController@request_list')->name('request.requestList');
+});
+
+Route::post('auth/login', 'AuthController@login');
