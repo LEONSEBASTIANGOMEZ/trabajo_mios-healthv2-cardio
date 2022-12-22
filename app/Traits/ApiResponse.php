@@ -18,17 +18,9 @@ trait ApiResponse
         return response()->json(['error' => $errorMessage, 'error_code' => $statusCode], $statusCode);
     }
 
-    // public function logResponse($request = null){
-    //     $request_method = $_SERVER['REQUEST_METHOD'];
-    //     $token = str_replace("Bearer ","",getallheaders()["Authorization"]);
-    //     $tokenParts = explode(".", $token);
-    //     $tokenPayload = base64_decode($tokenParts[1]);
-    //     $jwtPayload = json_decode($tokenPayload);
-    //     LogResponse::create([
-    //         'user_id' =>$jwtPayload->rrhh_id,
-    //         'endpoint' => url()->current(),
-    //         'method' => $request_method,
-    //         'request_parameters' => is_array($request) ? json_encode($request) : $request
-    //     ]);
-    // }
+    public function errorResponseInfo($errorMessage, $infoErrorMessage,$statusCode)
+    {
+        return response()->json(['error' => $errorMessage, 'error_info'=>$infoErrorMessage,'error_code' => $statusCode], $statusCode);
+    }
+
 }

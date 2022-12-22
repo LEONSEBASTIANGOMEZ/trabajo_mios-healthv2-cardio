@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Request as modelRequest;
 use App\Models\User;
 use App\Models\Doctor;
+use App\Models\Campaign;
 
 
 class RequestController extends Controller
@@ -24,15 +25,15 @@ class RequestController extends Controller
      * @version 1
      * @param  \Illuminate\Http\Request |post
      * @example {
-       * "user_id": 26,
-       * "doctor_id": 3,
-       * "type_request_id": 2,
-       * "parameter_id": 6,
-       * "novelty_date": "20/12/2022",
-       * "new_date": "21/12/2022",
-       * "schedule": "8:00:00",
-       * }
-     * @link http://127.0.0.1:8007/api/admin/assignedSpecialtiesByCampaing?doctor_id=4&medical_center_id=3&flag=speciality
+     *   "user_id": 1,
+     *   "doctor_id": 3,
+     *   "type_request_id": 1,
+     *   "parameter_id": 6,
+     *   "novelty_date": "2022-12-21 8:00:00",
+     *   "new_date": "2022-12-21  8:00:00",
+     *   "schedule": "8:00:00"
+     *   }
+     * @link http://127.0.0.1:8007/api/public_portal/request/create
      * @return \Illuminate\Http\Response | Solicitud creada:
      */
     public function create_request(Request $request)
@@ -57,7 +58,7 @@ class RequestController extends Controller
                 if (isset($user_id->id) &&  isset($doctor_id->id)) {
                     $response = modelRequest::create($request->all());
                 }else{
-                    return $this->errorResponse('¡Caramba!, no fue posible crear la nueva, por favor verifica la información e intentalo de nuevo',400);
+                    return $this->errorResponse('¡Caramba!, no fue posible crear la nueva solicitud, por favor verifica la información e intentalo de nuevo',400);
                 }
                 return $this->successResponse('Solicitud creada: '.$response->id);
             }
@@ -70,24 +71,23 @@ class RequestController extends Controller
 
     }
 
-    /**  Asignar especialidadesde y examenes al medico
+    /**  Editar una solicitd
      * date 21/12/2022
      * @author Lina Hueso
      * @version 1
-     * @param  \Illuminate\Http\Request
-     * @param  ?doctor_id=4&medical_center_id=3&flag=speciality
-     * @link http://127.0.0.1:8007/api/admin/assignedSpecialtiesByCampaing?doctor_id=4&medical_center_id=3&flag=speciality
-     * @return \Illuminate\Http\Response |
+     * @param  \Illuminate\Http\Request| PUT
      * @example {
-       * "id": 26,
-       * "name": "GINECOLOGIA",
-       * "campaign_id": 2,
-       * "template_id": 6,
-       * "campaign": {
-       *     "id": 2,
-       *     "name": "Clínica la Colina"
-       * }
-       * }
+     *   "request_id": 1,
+     *   "doctor_id": 3,
+     *   "type_request_id": 1,
+     *   "parameter_id": 6,
+     *   "novelty_date": "2022-12-21 8:00:00",
+     *   "new_date": "2022-12-21  8:00:00",
+     *   "schedule": "8:00:00"
+     *   }
+     * @link http://127.0.0.1:8007/api/public_portal/request/edit
+     * @return \Illuminate\Http\Response
+
      */
 
     public function edit_request(Request $request)
@@ -98,7 +98,7 @@ class RequestController extends Controller
             unset($data['request_id']);
 
             //Verificando registro
-            $exist = modelRequest::hereId($id)->first();
+            $exist = modelRequest::whereId($id)->first();
             if (isset($exist->id)) {
                 $exist->update($data);
             }else {
@@ -114,24 +114,14 @@ class RequestController extends Controller
         }
     }
 
-    /**  Asignar especialidadesde y examenes al medico
+    /**  Eliminar solicitud
      * date 21/12/2022
      * @author Lina Hueso
      * @version 1
-     * @param  \Illuminate\Http\Request
-     * @param  ?doctor_id=4&medical_center_id=3&flag=speciality
-     * @link http://127.0.0.1:8007/api/admin/assignedSpecialtiesByCampaing?doctor_id=4&medical_center_id=3&flag=speciality
-     * @return \Illuminate\Http\Response |
-     * @example {
-       * "id": 26,
-       * "name": "GINECOLOGIA",
-       * "campaign_id": 2,
-       * "template_id": 6,
-       * "campaign": {
-       *     "id": 2,
-       *     "name": "Clínica la Colina"
-       * }
-       * }
+     * @param  \Illuminate\Http\Request |DELETE
+     * @param  ?request_id=3
+     * @link http://127.0.0.1:8007/api/public_portal/request/delete?request_id=3
+     * @return \Illuminate\Http\Response | "Solicitud numero (id). Se ha eliminado"
      */
 
     public function delete_request(Request $request)
@@ -139,7 +129,7 @@ class RequestController extends Controller
         try {
             $id = $request->request_id;
             //Verificando registro
-            $exist = modelRequest::hereId($id)->first();
+            $exist = modelRequest::whereId($id)->first();
             if (isset($exist->id)) {
                 $exist->delete();
             }else {
@@ -155,30 +145,64 @@ class RequestController extends Controller
         }
     }
 
-    /**  Asignar especialidadesde y examenes al medico
+    /**  lista de solicitudes
      * date 21/12/2022
      * @author Lina Hueso
      * @version 1
-     * @param  \Illuminate\Http\Request
-     * @param  ?doctor_id=4&medical_center_id=3&flag=speciality
-     * @link http://127.0.0.1:8007/api/admin/assignedSpecialtiesByCampaing?doctor_id=4&medical_center_id=3&flag=speciality
+     * @param  \Illuminate\Http\Request |GET
+     * @param  ?user_id=1
+     * @link http://127.0.0.1:8007/api/public_portal/request/list?user_id=1
      * @return \Illuminate\Http\Response |
      * @example {
-       * "id": 26,
-       * "name": "GINECOLOGIA",
-       * "campaign_id": 2,
-       * "template_id": 6,
-       * "campaign": {
-       *     "id": 2,
-       *     "name": "Clínica la Colina"
-       * }
-       * }
+     *   "id": 2,
+     *   "doctor_id": 6,
+     *   "request_date": "2022-12-22T15:38:58.000000Z",
+     *   "medical_center": '',
+     *   "doctor_name": "NICOLAS ROBERTO JIMENEZ OSORNO (MARCACIONES)",
+     *   "type_request": "Cierre de agenda",
+     *   "novelty_date": "2022-12-22 08:00:00",
+     *   "state": "Adulto sin Identificar"
+     *   }
      */
 
     public function request_list(Request $request)
     {
         try {
-            return 'Hola';
+
+            $info = modelRequest::get_request_by_user($request->user_id);
+
+            $response = $info->map(function($raw){
+
+                $medical_center = '';
+                $doctor_name = '';
+
+                if ($raw->user['campaign_id']) {
+                    $medical_center = Campaign::whereId($raw->user['campaign_id'])->withTrashed()->get();
+                    $medical_center = $medical_center->name;
+                }
+
+                if ($raw->doctor) {
+                    $doctor_name = $raw->doctor['first_name'].' '.$raw->doctor['last_name'];
+                }else {
+                    //buscando el doctor en los registros eliminados
+                    $doctor =  Doctor::whereId($raw->doctor_id)->withTrashed()->get();
+                    $doctor_name = $doctor->first_name.' '.$doctor->last_name;
+                }
+                return [
+                    'id' => $raw->id,
+                    'doctor_id' => $raw->doctor_id,
+                    'request_date' => $raw->created_at,
+                    'medical_center' => $medical_center,
+                    'doctor_name' => $doctor_name,
+                    'type_request' =>$raw->type_request['name'],
+                    'novelty_date' =>$raw->novelty_date,
+                    'state' =>$raw->parameter['name'],
+                ];
+                });
+
+
+            return $this->successResponse($response);
+
         } catch (\Throwable $th) {
             \Log::error('FALLA EN LA FUNCIÓN request_list  DEL CONTROLADOR  RequestController:' . $th->getMessage());
             \Log::error($th);

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Request extends Model
 {
@@ -32,5 +33,26 @@ class Request extends Model
     public function user(){
         return $this->belongsTo(User::class, 'user_id','id');
     }
+
+    public function scopeUserId($query,$id){
+        if(!empty($id) && !is_null($id)){
+            return $query->where('user_id',$id);
+        }
+        return $query;
+    }
+
+
+    protected static function get_request_by_user($user_id)
+    {
+        try {
+            $response =  Request::userId($user_id)
+            ->with('doctor','type_request','parameter','user')
+            ->orderBy('id','DESC')->get();
+            return  $response;
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+    }
+
 
 }
