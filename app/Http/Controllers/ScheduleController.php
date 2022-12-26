@@ -17,6 +17,7 @@ use App\Exports\ConfirmationsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
+use Carbon\Carbon;
 
 // use Illuminate\Support\Collection;
 // use Illuminate\Pagination\LengthAwarePaginator;
@@ -916,5 +917,59 @@ class ScheduleController extends Controller
         $titleHeaders = ['Identificacion', 'Usuario', 'Telefono', 'Fecha y hora de la cita', 'Centro médico / Especialidad', 'Examen', 'Doctor', 'Consultorio', 'Estado'];
 
         return Excel::download(new ConfirmationsExport($rows, $titleHeaders), 'AgendasPorConfirmar.xlsx');
+    }
+
+    /**  Portal publico, reporte de horarios de acuerdo a la campaña
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?medical_center_id=1&date_start=2022-06-14&date_end=2022-06-22&number_id=40008438
+     * @link http://127.0.0.1:8007/api/public_portal/reports/info_schedule?medical_center_id=1&date_start=2022-06-14&date_end=2022-06-22
+     * @return \Illuminate\Http\Response |
+     * @example [
+        *   {
+        * "Doctor": "HAIDI MARCELA BUITRAGO LEAL",
+        * "Especialidad": "MATERNO FETAL VEGA DE LEAL",
+        * "Procedimiento": "ECOGRAFIA TRANSVAGINAL",
+        * "Duracion": 15,
+        * "Consultorio": "SALA 1  - MATERNO CDC",
+        * "Paciente": "MARIA ESTER VEGA DE LEAL",
+        * "Documento_del_paciente": "40008438",
+        * "Edad": 68,
+        * "Telefono_de_contacto": "3102828714",
+        * "Entidad_afiliado": "COLSANITAS",
+        * "Fecha_cita": "2022-06-22 17:35:00",
+        * "Fecha_fin_de_cita": "2022-06-22 17:50:00",
+        * "Estado": "Agendado"
+        * },
+        *]
+     */
+
+    public function publicInfoSchedule(Request $request)
+    {
+        try {
+            $date_diff = 0;
+            //validando filtro de fechas
+            if(isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end)){
+                $date_start = Carbon::createFromFormat('Y-m-d', $request->date_start);
+                $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
+
+                $date_diff = $date_start->diffInDays($date_end);
+            }
+
+            if ($date_diff < 31) { //se limita la consulta con el fin de mejorar tiempos
+                $schedules = Schedule::get_report_schedule($request);
+                return $this->successResponse($schedules);
+            }else {
+                return $this->errorResponse('El rango seleccionada supera los 31 días, por favor cambia el rango de fechas de tal manera que no supere el limite indicado',403);
+            }
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN publicInfoSchedule  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
+
+        }
+
     }
 }

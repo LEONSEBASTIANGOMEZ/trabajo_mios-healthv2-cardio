@@ -311,6 +311,8 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::put('public_portal/request/edit', 'RequestController@edit_request')->name('request.edit_request');
     Route::delete('public_portal/request/delete', 'RequestController@delete_request')->name('request.delete_request');
     Route::get('public_portal/request/list', 'RequestController@request_list')->name('request.requestList');
+    Route::get('public_portal/reports/info_schedule', 'ScheduleController@publicInfoSchedule')->name('request.requestList');
+
 });
 
 Route::post('auth/login', 'AuthController@login');
