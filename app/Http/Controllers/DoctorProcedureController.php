@@ -278,7 +278,6 @@ class DoctorProcedureController extends Controller
                     array_push($response,current($resp));
                 }
             }
-
             $response = $this->controller->unique_multidim_array($response,'doctor_id'); //Confirmo que no lleguen valores duplicados por el id del doctor
 
             //Agregando a los medicos nuevos que no tengan procedimientos asignados
@@ -297,7 +296,6 @@ class DoctorProcedureController extends Controller
                     }
                 }
             }
-
 
             //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
             $data = $this->controller->paginateTwo($response, $per_page, $page,[],$valid_info['total_items']);
@@ -328,12 +326,12 @@ class DoctorProcedureController extends Controller
              */
             foreach ($more as $key => $value) {
                 $procedure = [
-                    'id'=> $data[$key]['procedure']['id'],
-                    'name'=> $data[$key]['procedure']['name']
+                    'id'=> isset($data[$key]['procedure'])? $data[$key]['procedure']['id']:'',
+                    'name'=> isset($data[$key]['procedure'])? $data[$key]['procedure']['name']:''
                 ];
                 $specialites = [
-                    'id'=> $data[$key]['speciality_service']['id'],
-                    'name'=> $data[$key]['speciality_service']['name']
+                    'id'=> isset($data[$key]['speciality_service'])? $data[$key]['speciality_service']['id']:'',
+                    'name'=> isset($data[$key]['speciality_service'])?  $data[$key]['speciality_service']['name']:''
                 ];
                 array_push($doctor_tests,$procedure );
                 array_push($speciality,$specialites);
@@ -351,8 +349,8 @@ class DoctorProcedureController extends Controller
                     'doctor_name'=> $data[$i]['doctor']['first_name'].' '.$data[$i]['doctor']['last_name'] ?? '',
                     'doctor_id'=> $data[$i]['doctor']['id'] ?? '',
                     'id_number'=> $data[$i]['doctor']['identification'] ?? '',
-                    'medical_center' => $data[$i]['speciality_service']['campaign']['name'] ?? '',
-                    'medical_center_id' => $data[$i]['speciality_service']['campaign']['id'] ?? '',
+                    'medical_center' => $data[$i]['speciality_service']['campaign']['name'] ?? 'Sin asignar',
+                    'medical_center_id' => $data[$i]['speciality_service']['campaign']['id'] ?? 'Sin asignar',
                     'total_speciality' => count($total_speciality) ,
                     'doctor_speciality' => current($doctor_speciality),
                     'total_test' => count($doctor_tests ),
