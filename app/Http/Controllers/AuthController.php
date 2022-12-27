@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Validator;
 use Tymon\JWTAuth\Facades\JWTAuth;
-
+use App\Models\User;
 class AuthController extends Controller
 {
     public function __construct()
@@ -38,7 +38,9 @@ class AuthController extends Controller
         ) {
             return $this->errorResponse('Unauthorized',401);
         }
+        $user = auth()->user()->first_name.' '.auth()->user()->last_name;
         $response = [
+            'user' => $user ?? '',
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => JWTAuth::factory()->getTTL() * 60
