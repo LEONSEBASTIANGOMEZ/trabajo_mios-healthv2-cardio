@@ -18,7 +18,10 @@ class Request extends Model
         'new_date',
         'schedule',
         'site',
-        'observation'
+        'observation',
+        'schelude_reposition',
+        'request_response',
+        'assigned_doctor'
     ];
 
     public function doctor(){
@@ -33,6 +36,9 @@ class Request extends Model
     public function user(){
         return $this->belongsTo(User::class, 'user_id','id');
     }
+    public function assignedDoctor(){
+        return $this->belongsTo(Doctor::class,'assigned_doctor','id');
+    }
 
     public function scopeUserId($query,$id){
         if(!empty($id) && !is_null($id)){
@@ -46,7 +52,7 @@ class Request extends Model
     {
         try {
             $response =  Request::userId($user_id)
-            ->with('doctor','type_request','parameter','user')
+            ->with('doctor','type_request','parameter','user','assignedDoctor')
             ->orderBy('id','DESC')->get();
             return  $response;
         } catch (Exception $e) {

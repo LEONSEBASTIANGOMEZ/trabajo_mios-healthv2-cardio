@@ -10,13 +10,15 @@ use App\Models\Request as modelRequest;
 use App\Models\User;
 use App\Models\Doctor;
 use App\Models\Campaign;
+use App\Models\Type_request;
 
 
 class RequestController extends Controller
 {
-    public function __construct()
+    public function __construct(Controller $controller)
     {
         $this->middleware('auth');
+        $this->controller = $controller; //funciones generales
     }
 
     /** Crear una nueva solicitud
@@ -168,6 +170,8 @@ class RequestController extends Controller
     public function request_list(Request $request)
     {
         try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
 
             $info = modelRequest::get_request_by_user($request->user_id);
 
@@ -177,7 +181,7 @@ class RequestController extends Controller
                 $doctor_name = '';
 
                 if ($raw->user['campaign_id']) {
-                    $medical_center = Campaign::whereId($raw->user['campaign_id'])->withTrashed()->get();
+                    $medical_center = Campaign::whereId($raw->user['campaign_id'])->withTrashed()->first();
                     $medical_center = $medical_center->name;
                 }
 
@@ -188,20 +192,32 @@ class RequestController extends Controller
                     $doctor =  Doctor::whereId($raw->doctor_id)->withTrashed()->get();
                     $doctor_name = $doctor->first_name.' '.$doctor->last_name;
                 }
+
+                if ($raw->assignedDoctor != null) {
+                    $assigned_doctor_name = $raw->assignedDoctor['first_name'].' '.$raw->assignedDoctor['last_name'];
+                }
                 return [
                     'id' => $raw->id,
                     'doctor_id' => $raw->doctor_id,
-                    'request_date' => $raw->created_at,
+                    'request_date' => date_format($raw->created_at,"Y-m-d H:i:s") ,
                     'medical_center' => $medical_center,
                     'doctor_name' => $doctor_name,
                     'type_request' =>$raw->type_request['name'],
-                    'novelty_date' =>$raw->novelty_date,
+                    'novelty_date' => date_format(date_create($raw->novelty_date),"Y/m/d"),
                     'state' =>$raw->parameter['name'],
+                    'observation' =>$raw->observation,
+                    'site' =>$raw->site,
+                    'new_date' => date_format(date_create($raw->new_date),"Y/m/d"),
+                    'schelude' => $raw->schedule,
+                    'schelude_reposition' => $raw->schelude_reposition,
+                    'request_response' => json_decode($raw->request_response),
+                    'assigned_doctor_name'  =>$assigned_doctor_name ?? null,
                 ];
                 });
 
+            $data = $this->controller->paginateTwo($response, $per_page, $page);
 
-            return $this->successResponse($response);
+            return $this->successResponse($data);
 
         } catch (\Throwable $th) {
             \Log::error('FALLA EN LA FUNCIÓN request_list  DEL CONTROLADOR  RequestController:' . $th->getMessage());
@@ -210,5 +226,38 @@ class RequestController extends Controller
 
 
         }
+    }
+
+    /**  Lista de tipos de solicitud
+     * date 29/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request |GET
+     * @param  ?user_id=1
+     * @link http://127.0.0.1:8007/api/public_portal/type_request
+     * @return \Illuminate\Http\Response |
+     * @example {
+     *   "id": 2,
+     *   "doctor_id": 6,
+     *   "request_date": "2022-12-22T15:38:58.000000Z",
+     *   "medical_center": '',
+     *   "doctor_name": "NICOLAS ROBERTO JIMENEZ OSORNO (MARCACIONES)",
+     *   "type_request": "Cierre de agenda",
+     *   "novelty_date": "2022-12-22 08:00:00",
+     *   "state": "Adulto sin Identificar"
+     *   }
+     */
+    public function list_type_request()
+    {
+        try {
+            $data = Type_request::all();
+
+            return $this->successResponse($data);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN getListTypeRequest  DEL CONTROLADOR  RequestController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_RC0005',$th->getMessage(),400);
+        }
+
     }
 }

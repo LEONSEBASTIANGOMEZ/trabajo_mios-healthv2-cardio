@@ -199,4 +199,24 @@ class ParameterTypeController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
+
+    /**
+     * Buscando los tipos de parametros por nombre
+     * @author: Lina hueso
+     * Fecha creación:  2021/11/26
+     * @param  \App\Models\ParameterType  $ParameterType
+     * @return \Illuminate\Http\Response
+     */
+    public function parameterTypeByName($name)
+    {
+        try {
+
+            $response = ParameterType::where('name',$name)->first();
+            return $this->successResponse($response);
+
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
+        }
+    }
 }

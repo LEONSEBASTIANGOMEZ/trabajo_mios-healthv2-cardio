@@ -115,6 +115,7 @@ Route::put('parameter-type', 'ParameterTypeController@update')->name('parameter-
 Route::delete('parameter-type/{id}', 'ParameterTypeController@destroy')->name('parameter-type.destroy');
 Route::delete('parameter-type/restore/{id}', 'ParameterTypeController@restore')->name('parameter-type.restore');
 Route::get('parameter-type/paginate/{per_page}', 'ParameterTypeController@paginate')->name('parameter-type.paginate');
+Route::get('parameter_type_name/{name}', 'ParameterTypeController@parameterTypeByName')->name('parameter-type.parameterTypeByName');
 
 /**
  * @author:  Cesar Cuellar
@@ -129,6 +130,8 @@ Route::delete('parameter/{id}', 'ParameterController@destroy')->name('parameter.
 Route::delete('parameter/restore/{id}', 'ParameterController@restore')->name('parameter.restore');
 Route::get('parameter/paginate/{per_page}', 'ParameterController@paginate')->name('parameter.paginate');
 Route::get('parameter/byType/{type_id}', 'ParameterController@byType')->name('parameter.byType');
+Route::get('parameter/byType/state/{id}', 'ParameterController@parameterName')->name('parameter-type.parameterName');
+
 
 
 /**
@@ -312,6 +315,10 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::delete('public_portal/request/delete', 'RequestController@delete_request')->name('request.delete_request');
     Route::get('public_portal/request/list', 'RequestController@request_list')->name('request.requestList');
     Route::get('public_portal/reports/info_schedule', 'ScheduleController@publicInfoSchedule')->name('request.requestList');
+    Route::get('auth/logout', 'AuthController@logout');
+    Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
+
+
 
 });
 
