@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Procedure extends Model
 {
@@ -13,7 +14,9 @@ class Procedure extends Model
         'name',
         'speciality_id',
         'duration',
-        'data'
+        'data',
+        'observation',
+        'path_preparation'
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
@@ -46,6 +49,63 @@ class Procedure extends Model
 
     public function DoctorProcedure(){
         return $this->hasMany(DoctorProcedure::class);
+    }
+
+    public function scopeDuration($query,$duration){
+		if(!empty($duration) && !is_null($duration)){
+			return $query->where('duration',$duration);
+		}
+		return $query;
+	}
+    public function scopeProcedure($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('id',$id);
+		}
+		return $query;
+	}
+    public function scopeSpecialityId($query,$id){
+		if(!empty($id) && !is_null($id)){
+			return $query->where('speciality_id',$id);
+		}
+		return $query;
+	}
+
+    protected static function get_list_procedures($request)
+    {
+        try {
+
+            $speciality_id = $request->speciality_id ? $request->speciality_id : null;
+            if (isset($request->medical_center_id) && $request->medical_center_id != '') {
+                $speciality_id = \DB::table('speciality_services')
+                ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
+            }
+            $speciality_id = ($speciality_id) ? $speciality_id : '';
+
+            $procedures = Procedure::duration($request->duration)
+            ->procedure($request->procedure_id)
+            ->specialityId($speciality_id)
+            ->orderBy('id','DESC')->get();
+
+            $resp = $procedures->map(function($info){
+                return [
+                    'id' => $info->id,
+                    'name'=> $info->name,
+                    'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
+                    'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
+                    'speciality_service_name'=> $info->speciality_service['name']?? '',
+                    'speciality_service_id'=> $info->speciality_service['id']?? '',
+                    'duration'=> $info->duration?? '',
+                    'observation'=> $info->observation?? '',
+                    'path_file_name'=> $info->path_file_name ?? null,
+                    'fullPath'=> $info->path_preparation != null ? env('APP_URL').Storage::url($info->path_preparation) : null
+                ];
+
+                });
+            return  $resp;
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+
     }
 
 }

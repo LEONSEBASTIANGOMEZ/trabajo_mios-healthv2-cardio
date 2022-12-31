@@ -16,10 +16,13 @@ class Doctor extends Model
         'first_name',
         'last_name',
         'identification',
-        'password'
+        'password',
+        'preference',
+        'remitter',
     ];
 
     protected $hidden = [
+        'password',
         'created_at',
         'updated_at',
         'deleted_at'
