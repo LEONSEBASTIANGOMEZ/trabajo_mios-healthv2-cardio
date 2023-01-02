@@ -60,12 +60,18 @@ class DoctorProcedure extends Model
     {
         try {
 
+
             $speciality_id = $request->speciality ? $request->speciality : null;
             $ids = $request->doctor_id ? (array) $request->doctor_id : null;
 
             if (isset($request->number_id) && $request->number_id != '') {
                 $ids = \DB::table('doctors')
                 ->where('identification', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
+            }
+            if (isset($request->name) && $request->name != '') {
+                //print_r('aca');
+                $ids = \DB::table('doctors')
+                ->where(\DB::raw('CONCAT(first_name," ",last_name)'),'like', "%{$request->name}%")->pluck('id')->toArray();
             }
             if (isset($request->medical_center_id) && $request->medical_center_id != '') {
                 $speciality_ids = \DB::table('speciality_services')

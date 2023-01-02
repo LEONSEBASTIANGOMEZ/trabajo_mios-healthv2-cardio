@@ -984,6 +984,7 @@ class ScheduleController extends Controller
             ->join('histories', \DB::raw("json_extract(histories.data, '$.id')"),"=","schedules.id")
             ->join('tipifications', 'histories.tipification_id', '=', 'tipifications.id')
             ->where('schedules.client_id',$request->client_id)
+            ->where('schedules.campaign_id',$request->campaign_id)
             ->withTrashed()
             ->orderBy('histories.id','DESC')
             ->get([

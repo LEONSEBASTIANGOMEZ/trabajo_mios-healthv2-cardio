@@ -280,11 +280,10 @@ class DoctorProcedureController extends Controller
             }
             $response = $this->controller->unique_multidim_array($response,'doctor_id'); //Confirmo que no lleguen valores duplicados por el id del doctor
 
-            //Agregando a los medicos nuevos que no tengan procedimientos asignados
-            $add_new_doctors = DoctorProcedure::get_new_doctors($request);
-
             //doctor_id=&medical_center_id=&speciality=&number_id=&procedure=&page=1&per_page=5
-            if (isset($request->number_id) && $request->number_id != 'todos' || $request->number_id == 'todos') {
+            if (isset($request->number_id) && $request->number_id != 'todos' || $request->number_id == 'todos' && $request->name == '') {
+                //Agregando a los medicos nuevos que no tengan procedimientos asignados
+                $add_new_doctors = DoctorProcedure::get_new_doctors($request);
 
                 foreach ($add_new_doctors as $key => $doctor) {
                     if (isset($request->number_id) && $request->number_id != 'todos') {
