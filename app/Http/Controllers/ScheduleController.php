@@ -882,14 +882,14 @@ class ScheduleController extends Controller
     }
 
     public function scheduleDownload(Request $request){
-        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
-        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+        $dateStart= date_format(date_create($request->date_start), 'Y-m-d');
+        $dateEnd= date_format(date_create($request->date_end), 'Y-m-d');
         $dateEnd = date('Y-m-d', strtotime($dateEnd . '+1 day'));
 
-        if($request->document_number != null){
-            $client = Client::where('identification',$request->document_number)->first();
-            if($request->doctor_id != null){
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        if($request->number_id != ''){
+            $client = Client::where('identification',$request->number_id)->first();
+            if($request->doctor_id != ''){
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                                     ->where('doctor_id',$request->doctor_id)
                                     ->where('client_id',$client->id)
                                     ->whereIn('state',[12,13,14])
@@ -897,7 +897,7 @@ class ScheduleController extends Controller
                                     ->orderBy('start')
                                     ->get();
             }else{
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                             ->whereIn('state',[12,13,14])
                             ->where('client_id',$client->id)
                             ->whereBetween('start', [$dateStart, $dateEnd])
@@ -905,15 +905,15 @@ class ScheduleController extends Controller
                             ->get();;
             }
         }else{
-            if($request->doctor_id != null){
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+            if($request->doctor_id != ''){
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                                     ->where('doctor_id',$request->doctor_id)
                                     ->whereIn('state',[12,13,14])
                                     ->whereBetween('start', [$dateStart, $dateEnd])
                                     ->orderBy('start')
                                     ->get();;
             }else{
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                             ->whereIn('state',[12,13,14])
                             ->whereBetween('start', [$dateStart, $dateEnd])
                             ->orderBy('start')
