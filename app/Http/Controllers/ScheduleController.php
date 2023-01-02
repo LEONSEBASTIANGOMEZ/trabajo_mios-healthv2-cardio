@@ -269,10 +269,11 @@ class ScheduleController extends Controller
 
             $state = $this->states->statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
 
-            $ScheduleHistory = Schedule::find($request->schedule_id)->withTrashed();
-            $ScheduleHistory->update(['state' => $state['id']]);
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)->update(['state' => $state['id'],'schedule_id'=>$request->schedule_id]);
+            $update = Schedule::whereId($request->schedule_id)->withTrashed()->update(['state' => $state['id']]);
 
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)->update(['state' => $state['id']]);
+
+            $ScheduleHistory = Schedule::whereId($request->schedule_id)->first(); //se realiza de nuevo la consulta por falla en  Method Illuminate\\Database\\Eloquent\\Collection::update does not exist
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
