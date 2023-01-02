@@ -882,39 +882,44 @@ class ScheduleController extends Controller
     }
 
     public function scheduleDownload(Request $request){
-        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
-        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+        $dateStart= date_format(date_create($request->date_start), 'Y-m-d');
+        $dateEnd= date_format(date_create($request->date_end), 'Y-m-d');
         $dateEnd = date('Y-m-d', strtotime($dateEnd . '+1 day'));
 
-        if($request->document_number != null){
-            $client = Client::where('identification',$request->document_number)->first();
-            if($request->doctor_id != null){
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        $states = [12,13,14,58];
+        if ($request->tap == 'agendadas') {
+            $states = [12,58];
+        }
+
+        if($request->number_id != ''){
+            $client = Client::where('identification',$request->number_id)->first();
+            if($request->doctor_id != ''){
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                                     ->where('doctor_id',$request->doctor_id)
                                     ->where('client_id',$client->id)
-                                    ->whereIn('state',[12,13,14])
+                                    ->whereIn('state',$states)
                                     ->whereBetween('start', [$dateStart, $dateEnd])
                                     ->orderBy('start')
                                     ->get();
             }else{
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                            ->whereIn('state',[12,13,14])
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
+                            ->whereIn('state',$states)
                             ->where('client_id',$client->id)
                             ->whereBetween('start', [$dateStart, $dateEnd])
                             ->orderBy('start')
                             ->get();;
             }
         }else{
-            if($request->doctor_id != null){
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+            if($request->doctor_id != ''){
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                                     ->where('doctor_id',$request->doctor_id)
-                                    ->whereIn('state',[12,13,14])
+                                    ->whereIn('state',$states)
                                     ->whereBetween('start', [$dateStart, $dateEnd])
                                     ->orderBy('start')
                                     ->get();;
             }else{
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                            ->whereIn('state',[12,13,14])
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
+                            ->whereIn('state',$states)
                             ->whereBetween('start', [$dateStart, $dateEnd])
                             ->orderBy('start')
                             ->get();
@@ -922,8 +927,12 @@ class ScheduleController extends Controller
         }
         $rows = [];
         foreach ($schedules as $schedule) {
+            $first_name  = isset($schedule->client->data['first_name']) ?  $schedule->client->data['first_name'] : '';
+            $last_name  = isset($schedule->client->data['last_name']) ?  $schedule->client->data['last_name'] : '';
+
+
             $row['Identificacion'] = $schedule->client->identification;
-            $row['Usuario'] = $schedule->client->data['first_name']. ' ' .$schedule->client->data['last_name'];
+            $row['Usuario'] =  $first_name. ' ' .$last_name;
             $row['Telefono'] = $schedule->client->data['mobile1'];
             $row['date'] = $schedule->start;
             $row['campaign'] = $schedule->campaign->name. ' / ' .$schedule->procedure->speciality_service->name;
@@ -1094,13 +1103,12 @@ class ScheduleController extends Controller
                     $state = Parameter::all()->pluck('id');
                     break;
             }
-            $filters = $request->all();
+
             if ($request->tap != 'cancelaciones') {
                 $response = Schedule::get_search_schedule($request,$state);
             }else{
                 $response = Schedule::get_search_schedule_with_history($request,$state);
             }
-
             if (isset($response['data'])) {
                 $resp = $response['data'];
                 $total_items = $response['total_items'];

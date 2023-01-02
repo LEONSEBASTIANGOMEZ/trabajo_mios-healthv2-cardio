@@ -118,6 +118,10 @@ class Schedule extends Model
     protected static function get_search_schedule($request,$state)
     {
         try {
+            $dateStart= date_format(date_create($request->date_start), 'Y-m-d');
+            $dateEnd= date_format(date_create($request->date_end), 'Y-m-d');
+            $dateEnd = date('Y-m-d', strtotime($dateEnd . '+1 day'));
+
 
             if (isset($request->number_id) && $request->number_id != '') {
                 $ids = \DB::table('clients')
@@ -130,7 +134,7 @@ class Schedule extends Model
          ->procedureid($request->procedure_id)
          ->specialityid($request->speciality_id)
          ->consultingid($request->consulting_room_id)
-         ->daterange($request->date_start,$request->date_end)
+         ->whereBetween('start', [$dateStart, $dateEnd])
          ->clientId($clients_ids)
          ->whereIn('state',$state)
          ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
@@ -141,6 +145,7 @@ class Schedule extends Model
          ->specialityid($request->speciality_id)
          ->consultingid($request->consulting_room_id)
          ->clientId($clients_ids)
+         ->whereBetween('start', [$dateStart, $dateEnd])
          ->whereIn('state',$state)->count(); //conteo total de registros de acuerdo a la busqueda
 
          $resp = $response->map(function($info){
