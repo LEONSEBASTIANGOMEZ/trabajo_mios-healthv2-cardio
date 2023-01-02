@@ -353,8 +353,11 @@ class DoctorController extends Controller
     public function doctorByCampaign($campaignId) {
 
         $specilityIds = SpecialityService::where('campaign_id',$campaignId)->get()->pluck('id');
-        $doctors = DoctorProcedure::select('doctor_id', 'speciality_id')->whereIn('speciality_id',$specilityIds)->distinct()->get();
-        return $this->successResponse($doctors);
+        $doctors = DoctorProcedure::select('doctor_id', 'speciality_id')->whereIn('speciality_id',$specilityIds)->distinct()->pluck('doctor_id');
+
+        $response = Doctor::whereIn('id', $doctors)->orderBy('first_name','ASC')->get();
+
+        return $this->successResponse($response);
 
     }
 
