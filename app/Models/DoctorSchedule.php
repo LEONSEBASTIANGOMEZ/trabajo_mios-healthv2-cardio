@@ -89,13 +89,12 @@ class DoctorSchedule extends Model
             $response = DoctorSchedule::doctorid($request->doctor_id)
             ->specialityid($speciality_id)
             ->daterange($request->date_start,$request->date_end)
-            ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
+            ->orderBy('date','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
 
 
             $total_items =  DoctorSchedule::doctorid($request->doctor_id)
             ->specialityid($speciality_id)
-            ->daterange($request->date_start,$request->date_end)
-            ->orderBy('id','DESC')->count(); //conteo total de registros de acuerdo a la busqueda
+            ->daterange($request->date_start,$request->date_end)->count(); //conteo total de registros de acuerdo a la busqueda
 
             $resp = $response->map(function($info){
 
