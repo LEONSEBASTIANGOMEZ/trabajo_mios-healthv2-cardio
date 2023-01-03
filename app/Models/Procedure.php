@@ -65,7 +65,7 @@ class Procedure extends Model
 	}
     public function scopeSpecialityId($query,$id){
 		if(!empty($id) && !is_null($id)){
-			return $query->where('speciality_id',$id);
+			return $query->whereIn('speciality_id',$id);
 		}
 		return $query;
 	}
@@ -74,17 +74,20 @@ class Procedure extends Model
     {
         try {
 
-            $speciality_id = $request->speciality_id ? $request->speciality_id : null;
-            if (isset($request->medical_center_id) && $request->medical_center_id != '') {
+            $speciality_id =  $request->speciality_id ? (array) $request->speciality_id : null;
+
+            if (isset($request->medical_center_id) && $request->medical_center_id != '' && is_null($speciality_id) ) {
                 $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
             }
             $speciality_id = ($speciality_id) ? $speciality_id : '';
 
+
+
             $procedures = Procedure::duration($request->duration)
             ->procedure($request->procedure_id)
             ->specialityId($speciality_id)
-            ->orderBy('id','DESC')->get();
+            ->orderBy('name','ASC')->get();
 
             $resp = $procedures->map(function($info){
                 return [
