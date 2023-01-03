@@ -137,7 +137,7 @@ class Schedule extends Model
          ->whereBetween('start', [$dateStart, $dateEnd])
          ->clientId($clients_ids)
          ->whereIn('state',$state)
-         ->orderBy('id','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
+         ->orderBy('start','ASC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
 
          $total_items =  Schedule::doctorid($request->doctor_id)
          ->campaignid($request->medical_center_id)
