@@ -91,13 +91,17 @@ class DoctorProcedure extends Model
                 'd.identification',
                 \DB::raw('CONCAT(d.first_name," ",d.last_name) as doctor_name'),
                 \DB::raw('(SELECT DISTINCT GROUP_CONCAT(p.name)
-                from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
-                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.name)
                 from doctor_procedures  where doctor_id = doc ) as doctor_tests'),
+
+                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.name)
+                from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
+
                 \DB::raw('(select DISTINCT COUNT(procedure_id)
-                from doctor_procedures  where doctor_id = doc ) as total_speciality'),
+                from doctor_procedures  where doctor_id = doc ) as total_test'),
+
                 \DB::raw('(select DISTINCT COUNT( DISTINCT  dc.speciality_id)
-                from doctor_procedures  where doctor_id = doc ) as total_test '),
+                from doctor_procedures  where doctor_id = doc ) as total_speciality '),
+
                 \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.campaign_id)
                 from doctor_procedures  where doctor_id = doc ) as campaign_id'),
                 \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ca.name)
