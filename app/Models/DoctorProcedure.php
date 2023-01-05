@@ -69,7 +69,6 @@ class DoctorProcedure extends Model
                 ->where('identification', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
             }
             if (isset($request->name) && $request->name != '') {
-                //print_r('aca');
                 $ids = \DB::table('doctors')
                 ->where(\DB::raw('CONCAT(first_name," ",last_name)'),'like', "%{$request->name}%")->pluck('id')->toArray();
             }
@@ -82,32 +81,58 @@ class DoctorProcedure extends Model
                 }
                 $speciality_id =  $speciality_ids->pluck('id')->toArray();
             }
-            $speciality_id = isset($speciality_id) ? (array)$speciality_id : '';
+            $speciality_id = isset($speciality_id) ? (array)$speciality_id : [];
 
-            $doctor_ids = isset($ids) ? (array)$ids : '';
+            $doctor_ids = isset($ids) ? (array)$ids : [];
 
-            /**
-             * Realizo la busqueda de acuerdo al filtro con un limite para agilizar la respuesta
-             */
-            $resp = DoctorProcedure::procedureId($request->procedure)
-            ->specialityId($speciality_id)
-            ->doctorId($doctor_ids)
-            ->limit(100)
-            ->orderBy('doctor_id','DESC')->get()->toArray();
+            $rep =  \DB::table('doctor_procedures AS dc')
+            ->select(
+                'doctor_id AS doc',
+                'd.identification',
+                \DB::raw('CONCAT(d.first_name," ",d.last_name) as doctor_name'),
+                \DB::raw('(SELECT DISTINCT GROUP_CONCAT(p.name)
+                from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
+                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.name)
+                from doctor_procedures  where doctor_id = doc ) as doctor_tests'),
+                \DB::raw('(select DISTINCT COUNT(procedure_id)
+                from doctor_procedures  where doctor_id = doc ) as total_speciality'),
+                \DB::raw('(select DISTINCT COUNT( DISTINCT  dc.speciality_id)
+                from doctor_procedures  where doctor_id = doc ) as total_test '),
+                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.campaign_id)
+                from doctor_procedures  where doctor_id = doc ) as campaign_id'),
+                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ca.name)
+                from doctor_procedures  where doctor_id = doc ) as campaign_name')
+                )
+            ->join('doctors AS d', 'dc.doctor_id', '=', 'd.id')
+            ->join('procedures AS p', 'dc.procedure_id', '=', 'p.id')
+            ->join('speciality_services AS ss', 'dc.speciality_id', '=', 'ss.id')
+            ->join('campaigns AS ca', 'ss.campaign_id', '=', 'ca.id')
+            ->where(function ($query) use($doctor_ids,$speciality_id) {
+                if(!empty($doctor_ids) && !is_null($doctor_ids)){
+                    $query->whereIn('dc.doctor_id',$doctor_ids);
+                }elseif (!empty($speciality_id) && !is_null($speciality_id)) {
+                    $query->whereIn('dc.speciality_id',$speciality_id);
+                }
+                return $query;
+            })
+            ->groupBy('doc')
+            ->get();
 
-            /**
-             * Realizo el conteo de acuerdo a la consulta, definiciendo como unico el id del doctor
-             * de esta manera concozco los registros correctos de acuerdo al filtro
-             */
-            $count = DoctorProcedure::procedureId($request->procedure)
-            ->specialityId($speciality_id)
-            ->doctorId($doctor_ids)
-            ->orderBy('doctor_id','DESC')->get()->unique('doctor_id')->count();
+            $resp = $rep->map(function($data){
+                return [
+                    'doctor_name'=> $data->doctor_name,
+                    'doctor_id'=> $data->doc,
+                    'id_number'=>$data->identification,
+                    'medical_center' => $data->campaign_name ?? 'Sin asignar',
+                    'medical_center_id' =>$data->campaign_id ?? 'Sin asignar',
+                    'total_speciality' => $data->total_speciality,
+                    'doctor_speciality' => explode(",",$data->doctor_speciality),
+                    'total_test' => $data->total_test,
+                    'doctor_tests' =>  explode(",",$data->doctor_tests),
+                ];
+                });
 
-            return [
-                'data' =>$resp,
-                'total_items' => $count
-            ];
+            return $resp;
         } catch (Exception $e) {
             return array("error"=>true,'msg'=>$e->getMessage());
         }
