@@ -250,35 +250,7 @@ class DoctorProcedureController extends Controller
 
             //información de acuerdo a los filtros
             $valid_info = DoctorProcedure::get_info_filter($request);
-            $data = $valid_info['data'];
-            $response =[];
-
-            //recorriendo la información para retornarla de acuerdo a las necesidades del front
-            for ($i=0; $i < count($data); $i++) {
-                $valid = collect($data);
-
-                if (isset($data[$i+1])) {
-                    /**
-                     * Comparo las posición respecto al doctor_id
-                     * esta comparación esta daba por la cantidad de examenes y especialidades que puede tener un doctor
-                     */
-                    if ($data[$i+1]['doctor_id'] == $data[$i]['doctor_id'] && $data[$i+1]['procedure_id'] != $data[$i]['procedure_id']) {
-
-                        $resp =  $this->orderDataManageDoctors($data,$valid,$i); //Se crea nueva función la cual organiza la información
-                        array_push($response,current($resp));
-
-                    }elseif ($data[$i+1]['doctor_id'] != $data[$i]['doctor_id']){
-
-                        $resp =  $this->orderDataManageDoctors($data,$valid,$i+1);//Se crea nueva función la cual organiza la información
-                        array_push($response,current($resp));
-                    }
-
-                }else {
-                    $resp =  $this->orderDataManageDoctors($data,$valid,$i);//Se crea nueva función la cual organiza la información
-                    array_push($response,current($resp));
-                }
-            }
-            $response = $this->controller->unique_multidim_array($response,'doctor_id'); //Confirmo que no lleguen valores duplicados por el id del doctor
+            $response =$valid_info->toArray()  ;
 
             //doctor_id=&medical_center_id=&speciality=&number_id=&procedure=&page=1&per_page=5
             if (isset($request->number_id) && $request->number_id != 'todos' || $request->number_id == 'todos' && $request->name == '') {
@@ -295,9 +267,9 @@ class DoctorProcedureController extends Controller
                     }
                 }
             }
-
+            //return $data;
             //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
-            $data = $this->controller->paginateTwo($response, $per_page, $page,[],$valid_info['total_items']);
+            $data = $this->controller->paginateTwo($response, $per_page, $page);
             return $this->successResponse($data);
         } catch (\Throwable $th) {
             \Log::error('FALLA EN LA FUNCIÓN manageDoctors  DEL CONTROLADOR  DoctorProcedureController:' . $th->getMessage());
@@ -306,60 +278,6 @@ class DoctorProcedureController extends Controller
 
 
         }
-    }
-    /**
-     * Ordenando y filtrando información con el fin de entregarla de acuerdo a las necesidades del front
-     */
-    private function orderDataManageDoctors($data,$valid,$i)
-    {
-        $response =[];
-        $doctor_tests = [];
-        $doctor_speciality = [];
-
-        $more = $valid->where('doctor_id',$data[$i]['doctor_id']);
-        $exist = array_search($data[$i]['doctor_id'],array_column($response,'doctor_id'));
-        if ($more->count() > 0) {
-            $speciality = [];
-            /**
-             * Itero el total de la información extra que existe, para tomar el nombre de todos los procedimientos
-             */
-            foreach ($more as $key => $value) {
-                $procedure = [
-                    'id'=> isset($data[$key]['procedure'])? $data[$key]['procedure']['id']:'',
-                    'name'=> isset($data[$key]['procedure'])? $data[$key]['procedure']['name']:''
-                ];
-                $specialites = [
-                    'id'=> isset($data[$key]['speciality_service'])? $data[$key]['speciality_service']['id']:'',
-                    'name'=> isset($data[$key]['speciality_service'])?  $data[$key]['speciality_service']['name']:''
-                ];
-                array_push($doctor_tests,$procedure );
-                array_push($speciality,$specialites);
-            }
-            $speciality = $this->controller->unique_multidim_array($speciality,'id');
-            array_push($doctor_speciality,$speciality);
-        }
-        if(empty($exist)){
-            /**
-             * arreglo de acuerdo a las llaves que requiere el front
-             */
-            $total_speciality = (array) current($doctor_speciality);
-            if ($data[$i]['doctor']!= '') {
-                $info = [
-                    'doctor_name'=> $data[$i]['doctor']['first_name'].' '.$data[$i]['doctor']['last_name'] ?? '',
-                    'doctor_id'=> $data[$i]['doctor']['id'] ?? '',
-                    'id_number'=> $data[$i]['doctor']['identification'] ?? '',
-                    'medical_center' => $data[$i]['speciality_service']['campaign']['name'] ?? 'Sin asignar',
-                    'medical_center_id' => $data[$i]['speciality_service']['campaign']['id'] ?? 'Sin asignar',
-                    'total_speciality' => count($total_speciality) ,
-                    'doctor_speciality' => current($doctor_speciality),
-                    'total_test' => count($doctor_tests ),
-                    'doctor_tests' => $doctor_tests,
-                ];
-                array_push($response,$info);
-            }
-        }
-
-        return $response;
     }
 
     /**  Asignar especialidadesde y examenes al medico
