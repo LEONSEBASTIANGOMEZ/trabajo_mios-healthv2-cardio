@@ -1024,19 +1024,18 @@ class ScheduleController extends Controller
                 $appointment->cancel_and_block = false;
                 $appointment->reschedule_and_block = false;
 
-                if ($appointment->state == 'Agendado' || $appointment->state == 'Agendar' || $appointment->state == 'Reagendar' || $appointment->state == 'Reagendado') {
+                if ($appointment->state == 'Agendado' || $appointment->state == 'Agendar' || $appointment->state == 'Reagendar' || $appointment->state == 'Reagendado' ) {
                     $appointment->reschedule = true;
                     $appointment->confirm = true;
                     $appointment->cancel = true;
                     $appointment->cancel_and_block = true;
                     $appointment->reschedule_and_block = true;
-                } else {
+                }elseif ($appointment->state == 'Confirmado') {
                     $appointment->reschedule = true;
                     $appointment->cancel = true;
                     $appointment->cancel_and_block = true;
                     $appointment->reschedule_and_block = true;
                 }
-
                 $appointment = $appointment->toArray();
                 $key_delete = array('campaign','doctor_sender','doctor','client','procedure','speciality_service','consulting_room','state_object');
                 $info = $this->controller->deleteProtectedWith($appointment,  $key_delete );
