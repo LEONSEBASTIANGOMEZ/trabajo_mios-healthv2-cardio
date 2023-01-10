@@ -74,13 +74,15 @@ Route::get('client/identification/{identification}', 'ClientController@clientByI
 Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
 Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
 Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show');
-Route::put('procedure', 'ProcedureController@update')->name('procedure.update');
+Route::post('admin/updateProcedure', 'ProcedureController@update')->name('procedure.update');
 Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('procedure/campaign/{speciality}', 'ProcedureController@procedureByCampaign')->name('procedure.procedureByCampaign');
 Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureController@paginateFilter')->name('procedure.paginateFilter');
+Route::get('admin/manageProcedures', 'ProcedureController@listAdminProcedure')->name('procedure.listAdminProcedure');
+
 
 /**
  * @author:  Cesar Cuellar
@@ -164,6 +166,8 @@ Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceControlle
 Route::post('speciality-service/campaign', 'SpecialityServiceController@specialityByCampaignEntity')->name('speciality-service.specialityByCampaignEntity');
 Route::get('speciality-service/doctor/{doctor}', 'SpecialityServiceController@specialityByDoctor')->name('speciality-service.specialityByDoctor');
 Route::get('speciality-service/paginate/{per_page}/filter/{filter?}', 'SpecialityServiceController@paginateFilter')->name('speciality-service.paginateFilter');
+Route::get('specialties/config', 'SpecialityServiceController@configureDoctorSpecialties')->name('speciality-service.configureDoctorSpecialties');
+
 
 
 /**
@@ -214,6 +218,8 @@ Route::get('doctor-schedule/speciality/doctor/{speciality_id}/{doctor_id}', 'Doc
 Route::post('doctor-schedule/block', 'DoctorScheduleController@blockSchedules')->name('doctor-schedule.block');
 Route::post('doctor-schedule/unlock', 'DoctorScheduleController@unlockSchedules')->name('doctor-schedule.unlock');
 
+
+
 /**
  * @author:  Yanelis Sardoth
  * Fecha creación:  2021/12/15
@@ -227,6 +233,13 @@ Route::get('doctor-procedure/groupby-speciality/user/{id}', 'DoctorProcedureCont
 Route::put('doctor-procedure', 'DoctorProcedureController@update')->name('doctor-procedure.update');
 Route::delete('doctor-procedure/{id}', 'DoctorProcedureController@destroy')->name('doctor-procedure.destroy');
 Route::delete('doctor-procedure/restore/{id}', 'DoctorProcedureController@restore')->name('doctor-procedure.restore');
+Route::get('admin/manageDoctors', 'DoctorProcedureController@manageDoctors')->name('doctor-procedure.manageDoctors');
+Route::post('admin/saveSpecialtyExam', 'DoctorProcedureController@saveSpecialtyExamRelationship')->name('doctor-procedure.saveSpecialtyExamRelationship');
+Route::get('admin/assignedSpecialties', 'DoctorProcedureController@assignedSpecialties')->name('doctor-procedure.assignedSpecialties');
+Route::get('admin/assignedSpecialtiesByCampaing', 'DoctorProcedureController@assignedSpecialtiesByCampaing')->name('doctor-procedure.assignedSpecialtiesByCampaing');
+
+
+
 
 
 
@@ -246,9 +259,9 @@ Route::get('schedule/paginate/{per_page}', 'ScheduleController@paginate')->name(
 Route::post('schedule/agendamiento', 'ScheduleController@agendamiento')->name('schedule.agendamiento');
 Route::get('schedule/client/{client}', 'ScheduleController@scheduleByclient')->name('schedule.scheduleByclient');
 Route::get('schedule/paginate/{per_page}/client/{client}/{campaign}/{sort_field}/{sort_order}', 'ScheduleController@paginateScheduleByclient')->name('schedule.paginateScheduleByclient');
-Route::get('schedule/confirmation/{id}/{user_id}', 'ScheduleController@confirmation')->name('schedule.confirmation');
-Route::get('schedule/cancel/{id}/{tipify}/{user_id}', 'ScheduleController@cancel')->name('schedule.cancel');
-Route::get('schedule/cancel-block/{id}/{tipify}/{user_id}', 'ScheduleController@cancelAndBlock')->name('schedule.cancelAndBlock');
+Route::post('schedule/confirmation', 'ScheduleController@confirmation')->name('schedule.confirmation');
+Route::post('schedule/cancel', 'ScheduleController@cancel')->name('schedule.cancel');
+Route::post('schedule/cancel-block', 'ScheduleController@cancelAndBlock')->name('schedule.cancelAndBlock');
 Route::post('schedule/scheduleByprocedureGroupByDay', 'ScheduleController@scheduleByprocedureGroupByDay')->name('schedule.scheduleByprocedureGroupByDay');
 Route::post('schedule/printScheduleByprocedureGroupByDay', 'ScheduleController@printScheduleByprocedureGroupByDay')->name('schedule.printScheduleByprocedureGroupByDay');
 Route::post('schedule/nextScheduleByprocedure', 'ScheduleController@nextScheduleByprocedure')->name('schedule.nextScheduleByprocedure');
@@ -258,6 +271,9 @@ Route::get('schedule/doctor/{doctor}', 'ScheduleController@scheduleByDoctor')->n
 Route::get('schedule/client/paginate/{per_page}/{criterion}/{id}/{client}', 'ScheduleController@paginateScheduleByclientAndCriterion')->name('schedule.paginateScheduleByclientAndCriterion');
 Route::get('schedule/client/{criterion}/{id}', 'ScheduleController@scheduleByclientAndCriterion')->name('schedule.scheduleByclientAndCriterion');
 Route::get('schedule/calendar/client/{client}/{campaign}', 'ScheduleController@scheduleCalendarByclient')->name('schedule.scheduleCalendarByclient');
+Route::get('client_appointments', 'ScheduleController@clientAppointments')->name('schedule.clientAppointments');
+Route::get('schedules/medical_states', 'ScheduleController@scheduledMedicalStates')->name('schedule.scheduledMedicalStates');
+Route::get('seeSchedulesDoctor', 'DoctorScheduleController@seeSchedulesByDoctor')->name('doctor-schedule.index'); //->name('schedule.seeSchedulesByDoctor');
 
 
 //paginate/5/client/1/1
@@ -281,6 +297,8 @@ Route::post('temporal-schedule/release/', 'TemporalScheduleController@releaseTem
  * Servicios CRUD Tipification
  */
 Route::get('tipificationByAction/{action}', 'TipificationController@tipificationByAction')->name('tipification.tipificationByAction');
+Route::get('tipification/cancel', 'TipificationController@cancelAction')->name('tipification.cancelAction');
+
 
 
 
@@ -290,6 +308,8 @@ Route::get('tipificationByAction/{action}', 'TipificationController@tipification
  * Servicios CRUD Doctor-user
  */
 Route::get('history/paginate/{per_page}/client/{client}/{campaign}/{sort_field}/{sort_order}', 'HistoryController@paginateHistoryByclient')->name('history.paginateHistoryByclient');
+Route::get('history/dating_history', 'HistoryController@datingHistory')->name('history.datingHistory');
+
 
 Route::get('entities', 'EntityController@index')->name('entity.index');
 Route::get('entities/{campaignId}', 'EntityController@entitiesByCampign')->name('entity.bycampaign');

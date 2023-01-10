@@ -10,8 +10,7 @@ use App\Models\SpecialityService;
 use Illuminate\Support\Facades\Log;
 use App\Models\EntitySpecialityservice;
 use Illuminate\Support\Facades\Validator;
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use App\Models\DoctorProcedure;
 
 class SpecialityServiceController extends Controller
 {
@@ -284,5 +283,107 @@ class SpecialityServiceController extends Controller
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
+    }
+
+
+
+      /**  Configurar especialidades medicos
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?campaign_id=1
+     * @link http://127.0.0.1:8007/api/specialties/config?campaign_id=1
+     * @return \Illuminate\Http\Response |
+     * @example   {
+       * "id": 1,
+       * "name": "ANESTESIOLOGIA",
+       * "campaign_id": 1,
+       * "template_id": 10,
+       * "campaign": {
+       *     "id": 1,
+       *     "name": "Clínica del Country"
+       * },
+       * "procedure": [
+       *     {
+       *         "id": 11,
+       *         "name": "TELEPREADMISION",
+       *         "speciality_id": 1,
+       *         "duration": 20,
+       *         "data": null,
+       *         "observation": null,
+       *         "path_preparation": null,
+       *         "path_file_name": null,
+       *         "examenOld_id": 2482,
+       *         "speciality_service": {
+       *             "id": 1,
+       *             "name": "ANESTESIOLOGIA",
+       *             "campaign_id": 1,
+       *             "template_id": 10,
+       *             "campaign": {
+       *                 "id": 1,
+       *                 "name": "Clínica del Country"
+       *             }
+       *         }
+       *     } ],
+       *  "select_speciality": false
+       *  }
+     */
+    public function configureDoctorSpecialties(Request $request)
+    {
+        try {
+            if (isset($request->doctor_id) && $request->doctor_id != '') {
+
+                $all_data = SpecialityService::campaignid($request->campaign_id)->with('procedure')->get();
+
+                $confirm_doctor = \DB::table('speciality_services')
+                ->join('doctor_procedures', 'speciality_services.id', '=', 'doctor_procedures.speciality_id')
+                ->leftJoin('procedures', 'procedures.id', '=', 'doctor_procedures.procedure_id')
+                ->where([['speciality_services.campaign_id',$request->campaign_id],['doctor_procedures.doctor_id',$request->doctor_id]])
+                ->select(
+                    'procedures.id as procedure_id',
+                )
+                ->get()->toArray();
+
+
+                $response = $all_data->map(function($info) use ($confirm_doctor){
+
+                    $procedure = $info->procedure;
+                    $procedure = $procedure->toArray();
+                    $info = $info->toArray();
+
+                    $confirm_doctor = array_column($confirm_doctor,'procedure_id');
+
+                    foreach ($confirm_doctor as $key) {
+                        $search_procedure = array_search($key, array_column($procedure,'id'));
+                        if (isset($search_procedure) && $search_procedure >-1) {
+                            /* se crea llave con el fin que se detecte en todo el listado los procedimientos que posee el doctor
+                            se debe retornar de nuevo toda la informacion de acuerdo al requeriemiento del front */
+                            $info['procedure'][$search_procedure]['select_procedure'] = TRUE;
+                            $info['select_speciality'] = TRUE;
+                        }else{
+                            $info['procedure'][$search_procedure]['select_procedure'] = FALSE;
+                            $info['select_speciality'] = FALSE;
+                        }
+                    }
+                    return $info;
+
+                    });
+            }else {
+                $all_data = SpecialityService::campaignid($request->campaign_id)->with('procedure')->get();
+                $response =  $all_data->map(function($info){
+                    $info = $info->toArray();
+                    $info['select_speciality'] = FALSE;
+                    return $info;
+                    });
+            }
+            return $this->successResponse($response);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN configureDoctorSpecialties  DEL CONTROLADOR  SpecialityServiceController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SSC0001',$th->getMessage(),400);
+
+        }
+
     }
 }

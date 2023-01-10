@@ -7,11 +7,14 @@ use App\Models\SpecialityService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use  App\Http\Controllers\Controller;
 
 class ProcedureController extends Controller
 {
+    public function __construct(Controller $controller)
+    {
+        $this->controller = $controller; //funciones generales
+    }
     /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
@@ -46,27 +49,60 @@ class ProcedureController extends Controller
      */
     public function store(Request $request)
     {
-        //
         $rules = [
             'name'          => 'required',
             'speciality_id' => 'required',
             'duration'      => 'required',
-            'data'          => 'required'
+            'medical_center_id' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
         try {
+
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            } else {
-                $data = Procedure::create($request->all());
-                $response = $data;
-                return $this->successResponse($response, $request->all());
+            }else {
+                //Verificación en caso de uso externo
+                $confirm_speciality = SpecialityService::whereId($request->speciality_id)->first();
+                if (empty($confirm_speciality)) {
+                    return $this->errorResponse('Por favor verifica la especialidad, no logramos encontrarla', 403);
+                }elseif (isset($confirm_speciality->campaign_id) &&  $confirm_speciality->campaign_id !=  $request->medical_center_id) {
+                    return $this->errorResponse('La especialidad indicada no se encuentra en el centro medico seleccionado.', 403);
+                }
+                //Guardando archivo.
+                $files = $_FILES;
+                $data = [
+                    'name'          => $request->name,
+                    'speciality_id' => $request->speciality_id,
+                    'duration'      => $request->duration,
+                    'observation'      => $request->observation ?? null
+                ];
+
+
+                $new  = Procedure::create($data);
+
+                if (count($files)>0) {
+
+                    $fileResult = $this->controller->saveFileInStorageNative(
+                        "procedures/preparations/procedure_$new->id/",
+                        $files['file']
+                    );
+                    Procedure::whereId($new->id)->update([
+                        'path_preparation'=> str_replace("//","/",$fileResult->fullPath),
+                        'path_file_name'=> $files['file']['name']
+                    ]);
+
+                }
+
+                return $this->successResponse('El examen '.$new->name.' se ha creado correctamente');
+
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0002',$th->getMessage(),400);
+
         }
     }
 
@@ -113,31 +149,40 @@ class ProcedureController extends Controller
      */
     public function update(Request $request)
     {
-        //
-        $rules = [
-            'id'            => 'required',
-            'name'          => 'required',
-            'speciality_id' => 'required',
-            'duration'      => 'required'
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-
         try {
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors()->first(), 400);
-            } else {
-                Procedure::where('id', $request->id)->update([
-                    'name'=>$request->name,
-                    'speciality_id'=>$request->speciality_id,
-                    'duration'=>$request->duration
-                ]);
-                $response = Procedure::where('id', $request->id);
-                return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
+            $confirm_procedure = Procedure::whereId($request->id)->first();
+            if ($confirm_procedure) {
+                $name = $confirm_procedure->name  ;
+                //Guardando archivo.
+                $files = $_FILES;
+
+                if (count($files)>0) {
+
+                    $fileResult = $this->controller->saveFileInStorageNative(
+                        "procedures/preparations/procedure_$confirm_procedure->id/",
+                        $files['file']
+                    );
+                    $confirm_procedure->path_preparation = $fileResult->fullPath ?  str_replace("//","/",$fileResult->fullPath) : $confirm_procedure->path_preparation ;
+                    $confirm_procedure->path_file_name =$files['file']['name'] ? $files['file']['name'] : $confirm_procedure->path_file_name ;
+
+                }
+                $confirm_procedure->speciality_id = $request->speciality_id ? $request->speciality_id  : $confirm_procedure->speciality_id ;
+                $confirm_procedure->duration      = $request->duration ? $request->duration  : $confirm_procedure->duration ;
+                $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
+                $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
+                $confirm_procedure->save();
+
+                return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");
+
+            }else {
+                return $this->errorResponse('No se encuentra el examen, por favor verifica', 403);
             }
+
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0003',$th->getMessage(),400);
+
         }
     }
 
@@ -260,5 +305,43 @@ class ProcedureController extends Controller
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
+    }
+
+     /**  Lista de administración de examenes
+     * date 05/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?duration=30&procedure_id=1&speciality_name=VUL&medical_center_id=1
+     * @link http://127.0.0.1:8007/api/admin/manageProcedures
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *    "id": 467,
+        *    "name": "DOPPLER ESCROTAL",
+        *    "medical_center_name": "Clínica la Colina",
+        *    "medical_center_id": 2,
+        *    "speciality_service_name": "RADIOLOGIA",
+        *    "speciality_service_id": 42,
+        *    "duration": 30
+        *}
+     */
+
+    public function listAdminProcedure(Request $request)
+    {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            //información de acuerdo a los filtros
+            $data = Procedure::get_list_procedures($request);
+            $response = $this->controller->paginateTwo($data, $per_page, $page);
+            return $this->successResponse($response);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN listAdminProcedure  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0001',$th->getMessage(),400);
+
+        }
+
     }
 }

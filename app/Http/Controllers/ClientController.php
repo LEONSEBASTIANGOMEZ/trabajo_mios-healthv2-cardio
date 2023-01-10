@@ -114,7 +114,6 @@ class ClientController extends Controller
     {
         $rules = [
             'id'             => 'required',
-            'identification' => 'required',
             'data'           => 'required'
         ];
 
@@ -195,10 +194,15 @@ class ClientController extends Controller
     public function clientByIdentification($identification)
     {
         try {
-            return $this->successResponse(Client::where('identification', $identification)->get());
+            $client = Client::where('identification', $identification)->get();
+            if ($client->count() < 1) {
+                return $this->errorResponse('Este usuario no se encuentra registrado. Confirma la información con el cliente antes de crear un nuevo registro', 403);
+            }
+            return $this->successResponse($client);
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN clientByIdentification  DEL CONTROLADOR  ClientController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_CC0001',$th->getMessage(),400);
         }
     }
 

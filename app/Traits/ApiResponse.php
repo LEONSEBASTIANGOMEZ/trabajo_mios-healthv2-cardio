@@ -22,5 +22,4 @@ trait ApiResponse
     {
         return response()->json(['error' => $errorMessage, 'error_info'=>$infoErrorMessage,'error_code' => $statusCode], $statusCode);
     }
-
 }

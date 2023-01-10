@@ -216,8 +216,8 @@ class ParameterController extends Controller
     public function byType($type_id)
     {
         try {
-            if (Parameter::where('parameter_type_id', $type_id)->get()) {
-                $response = Parameter::where('parameter_type_id', $type_id)->get();
+            if (Parameter::whereIn('parameter_type_id',(array) $type_id)->get()) {
+                $response = Parameter::whereIn('parameter_type_id',(array) $type_id)->get();
                 return $this->successResponse($response, $type_id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
@@ -226,6 +226,18 @@ class ParameterController extends Controller
             Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
+    }
+    /**
+     * Estados
+     */
+    public function stateByName($type_id,$name)
+    {
+        //Lista de estados (confirmando que estado se esta utilizando)
+        $state_list = $this->byType($type_id);
+        $state_list = $state_list->original;
+        $state_selected = current($state_list->where('name',$name)->toArray());
+
+        return $state_selected;
     }
     public function parameterName($type_id)
     {
@@ -241,4 +253,5 @@ class ParameterController extends Controller
             return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
         }
     }
+
 }

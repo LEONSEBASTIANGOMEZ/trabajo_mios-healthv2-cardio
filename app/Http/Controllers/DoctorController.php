@@ -10,8 +10,7 @@ use App\Models\DoctorProcedure;
 use App\Models\SpecialityService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Storage;
 
 class DoctorController extends Controller
 {
@@ -62,16 +61,26 @@ class DoctorController extends Controller
 
         try {
             if ($validator->fails()) {
-                return $this->errorResponse($validator->errors()->first(), 400);
+                return $this->errorResponse($validator->errors()->first(), 403);
             } else {
-                $request->password = Hash::make($request->identification);
-                $data = Doctor::create($request->all());
-                $response = $data;
-                return $this->successResponse($response, $request->all());
+                $data = $request->all();
+                $data['password'] = Hash::make($request->identification);
+                //confirmando si el correo ya esta en uso
+                $valid = Doctor::where('email',$data['email'])->get();
+
+                if ($valid->count() > 0) {
+                    return $this->errorResponse('El correo registrado ya se encuentra en uso, por favor valida la información', 403);
+
+                }
+
+                $create = Doctor::create($data);
+
+                return $this->successResponse('Nuevo usuario creado '.$create->id);
             }
         } catch (\Throwable $th) {
-            Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  DoctorController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DC0001',$th->getMessage(),400);
         }
 
     }
@@ -121,27 +130,19 @@ class DoctorController extends Controller
      */
     public function update(Request $request)
     {
-        //
-        $rules = [
-            'first_name' => 'required',
-            'last_name' => 'required',
-            'email' => 'required',
-            'identification' => 'required',
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-
         try {
-            if ($validator->fails()) {
-                return $this->errorResponse($validator->errors()->first(), 400);
-            } else {
-                Doctor::where('id', $request->id)->update($request->all());
-                $response = Doctor::where('id', $request->id);
-                return $this->successResponse("Recurso editado satisfactoriamente", $request->all());
+            $doctor = Doctor::whereId($request->doctor_id)->first();
+            if (isset($doctor) && $doctor->count() >0) {
+                $doctor->update($request->update_data);
+            }else {
+                return $this->errorResponse('Por favor verifica, no logramos encontrar al medico', 403);
             }
+            return $this->successResponse("Recurso editado satisfactoriamente");
+
         } catch (\Throwable $th) {
-            Log::info('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  DoctorController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DC0002',$th->getMessage(),400);
         }
     }
 
@@ -284,9 +285,17 @@ class DoctorController extends Controller
     public function doctorByProcedure($procedure)
     {
         try {
-            //$Procedure = Procedure::find($procedure);
-            //return $this->successResponse(Doctor::where('speciality_id', $Procedure->speciality_id)->get());
-            return $this->successResponse(DoctorProcedure::where('procedure_id', $procedure)->get());
+            $procedure = DoctorProcedure::where('procedure_id', $procedure)->get();
+            $resp = [];
+            foreach ($procedure as $key => $info) {
+                if ($info->doctor != null) {
+                    $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
+                    $info->observation = $info->procedure['observation'] ?? NULL;
+                    $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
+                    array_push($resp,  $info);
+                }
+            }
+            return $this->successResponse($resp);
 
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
@@ -344,8 +353,11 @@ class DoctorController extends Controller
     public function doctorByCampaign($campaignId) {
 
         $specilityIds = SpecialityService::where('campaign_id',$campaignId)->get()->pluck('id');
-        $doctors = DoctorProcedure::select('doctor_id', 'speciality_id')->whereIn('speciality_id',$specilityIds)->distinct()->get();
-        return $this->successResponse($doctors);
+        $doctors = DoctorProcedure::select('doctor_id', 'speciality_id')->whereIn('speciality_id',$specilityIds)->distinct()->pluck('doctor_id');
+
+        $response = Doctor::whereIn('id', $doctors)->orderBy('first_name','ASC')->get();
+
+        return $this->successResponse($response);
 
     }
 

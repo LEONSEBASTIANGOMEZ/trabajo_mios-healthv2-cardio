@@ -17,13 +17,25 @@ use App\Exports\ConfirmationsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
-use Carbon\Carbon;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 
-// use Illuminate\Support\Collection;
-// use Illuminate\Pagination\LengthAwarePaginator;
+use App\Http\Controllers\TemporalScheduleController;
+use App\Services\CiuService;
+use  App\Http\Controllers\Controller;
+use App\Models\Parameter;
+use App\Models\Tipification;
+
 
 class ScheduleController extends Controller
 {
+
+    public function __construct(TemporalScheduleController $states,CiuService $ciuService,Controller $controller)
+    {
+        $this->states = $states;
+        $this->ciuService = $ciuService;
+        $this->controller = $controller; //funciones generales
+    }
     /**
      * Display a listing of the resource.
      * @author:  Cesar Cuellar
@@ -251,30 +263,33 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function confirmation($id, $user_id)
+    public function confirmation(Request $request)
     {
         try {
-            $ScheduleHistory = Schedule::find($id);
-            $Schedule = Schedule::where('id', $id)->update(['state' => 13]);
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)->update(['state' => 13]);
 
+            $state = $this->states->statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
+
+            $update = Schedule::whereId($request->schedule_id)->withTrashed()->update(['state' => $state['id']]);
+
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)->update(['state' => $state['id']]);
+
+            $ScheduleHistory = Schedule::whereId($request->schedule_id)->first(); //se realiza de nuevo la consulta por falla en  Method Illuminate\\Database\\Eloquent\\Collection::update does not exist
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => 25,
-                'user_id'            => $user_id
+                'tipification_id'    => $request->tipification_id,
+                'user_id'            => $request->agent,
+                'state_id'            => $state['id'],
+                'observation'       => $request->observation,
 
             ]);
-
-            return array(
-                'message' => "Confirmacion exitosa",
-                'status => 200'
-            );
+            return $this->successResponse('Confirmacion exitosa');
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN confirmation  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0004',$th->getMessage(),400);
         }
     }
 
@@ -284,36 +299,37 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function cancel($id, $tipify, $user_id)
+    public function cancel(Request $request)
     {
         try {
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)
+
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->where('state','<>',14)
             ->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
 
-            $ScheduleHistory  = Schedule::find($id);
+            $ScheduleHistory  = Schedule::whereId($request->schedule_id)->withTrashed()->first();
 
 
 
+            $state_cancel = $this->states->statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $tipify,
-                'user_id'            => $user_id
+                'tipification_id'    => $request->tipification_id,
+                'user_id'            => $request->agent,
+                'state_id'            => $state_cancel['id'],
+                'observation'       => $request->observation,
 
             ]);
 
-            $Schedule         = Schedule::where('id', $id)->delete();
-
-            return array(
-                'message' => "Cancelacion exitosa",
-                'status => 200'
-            );
+            $Schedule         = Schedule::where('id', $request->schedule_id)->update(['state' => $state_cancel['id']]);
+            return $this->successResponse('Cancelacion exitosa');
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN cancel  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0005',$th->getMessage(),400);
         }
     }
 
@@ -324,37 +340,41 @@ class ScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @return \Illuminate\Http\Response
      */
-    public function cancelAndBlock($id, $tipify, $user_id)
+    public function cancelAndBlock(Request $request)
     {
         try {
 
-            $TemporalSchedule = TemporalSchedule::where('schedule_id', $id)
-            ->update(['state' => 14]);
-            // ->update(['user_delete' => $user_id]);
-            // TemporalSchedule::where('schedule_id', $id)->delete();
+            $tipification = Tipification::whereId($request->tipification_id)->first();
+            $action = $tipification->action_object['name'];
+            if ($action == 'Reagendar') {
+                $state = $this->states->statusRequired('Reagendado y bloqueado'); //Reutilizando función de  TemporalScheduleController
+            }else {
+                $state = $this->states->statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
+            }
+            $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
+            ->update(['state' => $state['id']]);
 
-            $ScheduleHistory  = Schedule::find($id);
 
+            $ScheduleHistory  = Schedule::whereId($request->schedule_id)->withTrashed()->first();
 
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $tipify,
-                'user_id'            => $user_id
-
+                'tipification_id'    => $request->tipification_id,
+                'user_id'            => $request->agent,
+                'state_id'            => $state['id'],
+                'observation'       => $request->observation,
             ]);
 
-            $Schedule         = Schedule::where('id', $id)->delete();
+            $Schedule         = Schedule::where('id', $request->schedule_id)->update(['state' => $state['id']]);
 
-            return array(
-                'message' => "Cancelacion exitosa",
-                'status => 200'
-            );
+            return $this->successResponse("Cancelacion exitosa");
         } catch (\Throwable $th) {
-            Log::erro('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+            \Log::error('FALLA EN LA FUNCIÓN cancelAndBlock  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
         }
     }
 
@@ -862,39 +882,44 @@ class ScheduleController extends Controller
     }
 
     public function scheduleDownload(Request $request){
-        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
-        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+        $dateStart= date_format(date_create($request->date_start), 'Y-m-d');
+        $dateEnd= date_format(date_create($request->date_end), 'Y-m-d');
         $dateEnd = date('Y-m-d', strtotime($dateEnd . '+1 day'));
 
-        if($request->document_number != null){
-            $client = Client::where('identification',$request->document_number)->first();
-            if($request->doctor_id != null){
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+        $states = [12,13,14,58];
+        if ($request->tap == 'agendadas') {
+            $states = [12,58];
+        }
+
+        if($request->number_id != ''){
+            $client = Client::where('identification',$request->number_id)->first();
+            if($request->doctor_id != ''){
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                                     ->where('doctor_id',$request->doctor_id)
                                     ->where('client_id',$client->id)
-                                    ->whereIn('state',[12,13,14])
+                                    ->whereIn('state',$states)
                                     ->whereBetween('start', [$dateStart, $dateEnd])
                                     ->orderBy('start')
                                     ->get();
             }else{
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                            ->whereIn('state',[12,13,14])
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
+                            ->whereIn('state',$states)
                             ->where('client_id',$client->id)
                             ->whereBetween('start', [$dateStart, $dateEnd])
                             ->orderBy('start')
                             ->get();;
             }
         }else{
-            if($request->doctor_id != null){
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
+            if($request->doctor_id != ''){
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
                                     ->where('doctor_id',$request->doctor_id)
-                                    ->whereIn('state',[12,13,14])
+                                    ->whereIn('state',$states)
                                     ->whereBetween('start', [$dateStart, $dateEnd])
                                     ->orderBy('start')
                                     ->get();;
             }else{
-                $schedules = Schedule::where('campaign_id',$request->campaign_id)
-                            ->whereIn('state',[12,13,14])
+                $schedules = Schedule::where('campaign_id',$request->medical_center_id)
+                            ->whereIn('state',$states)
                             ->whereBetween('start', [$dateStart, $dateEnd])
                             ->orderBy('start')
                             ->get();
@@ -902,8 +927,12 @@ class ScheduleController extends Controller
         }
         $rows = [];
         foreach ($schedules as $schedule) {
+            $first_name  = isset($schedule->client->data['first_name']) ?  $schedule->client->data['first_name'] : '';
+            $last_name  = isset($schedule->client->data['last_name']) ?  $schedule->client->data['last_name'] : '';
+
+
             $row['Identificacion'] = $schedule->client->identification;
-            $row['Usuario'] = $schedule->client->data['first_name']. ' ' .$schedule->client->data['last_name'];
+            $row['Usuario'] =  $first_name. ' ' .$last_name;
             $row['Telefono'] = $schedule->client->data['mobile1'];
             $row['date'] = $schedule->start;
             $row['campaign'] = $schedule->campaign->name. ' / ' .$schedule->procedure->speciality_service->name;
@@ -917,6 +946,187 @@ class ScheduleController extends Controller
         $titleHeaders = ['Identificacion', 'Usuario', 'Telefono', 'Fecha y hora de la cita', 'Centro médico / Especialidad', 'Examen', 'Doctor', 'Consultorio', 'Estado'];
 
         return Excel::download(new ConfirmationsExport($rows, $titleHeaders), 'AgendasPorConfirmar.xlsx');
+    }
+
+    /**  Agendamientos y citas del cliente
+     * date 29/11/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?client_id=75434&page=1&per_page=10
+     * @link http://127.0.0.1:8007/api/client_appointments?client_id=75434&page=1&per_page=10
+     * @return \Illuminate\Http\Response |
+     * @example {
+        * "id_schedule": 96195,
+        * "created_at": "2022-11-29T13:57:17.000000Z",
+        * "specialty_name": "MATERNO FETAL",
+        * "procedure_name": "AMNIOCENTESIS",
+        * "doctor_name": "VIVIANA ANDREA CAMACHO MUÑOZ",
+        * "appointment_date": "2022-11-30 07:45:00",
+        * "adviser": "Lina Hueso",
+        * "state": "Agendado",
+        * "state_id": 12
+        * }
+     */
+    public function clientAppointments(Request $request)
+    {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            //Se crea una sola consulta para acelerar la busqueda
+            $appointments = Schedule::join('clients', 'schedules.client_id', '=', 'clients.id')
+            ->join('procedures', 'schedules.procedure_id', '=', 'procedures.id')
+            ->join('doctors', 'schedules.doctor_id', '=', 'doctors.id')
+            ->join('parameters', 'schedules.state', '=', 'parameters.id')
+            ->join('speciality_services', 'schedules.speciality_id', '=', 'speciality_services.id')
+            ->join('consulting_rooms', 'schedules.consulting_room_id', '=', 'consulting_rooms.id')
+            ->join('histories', \DB::raw("json_extract(histories.data, '$.id')"),"=","schedules.id")
+            ->join('tipifications', 'histories.tipification_id', '=', 'tipifications.id')
+            ->where('schedules.client_id',$request->client_id)
+            ->where('schedules.campaign_id',$request->campaign_id)
+            ->withTrashed()
+            ->orderBy('histories.id','DESC')
+            ->get([
+                'schedules.id AS id_schedule',
+                'schedules.created_at AS created_at',
+                'speciality_services.name AS specialty_name',
+                'procedures.name AS procedure_name',
+                'procedures.id AS procedure_id',
+                \DB::raw("CONCAT(doctors.first_name,' ',doctors.last_name) AS  doctor_name"),
+                'schedules.start AS appointment_date',
+                'histories.user_id as adviser',
+                'parameters.name as state',
+                'parameters.id as state_id',
+                'clients.id as client_id',
+                'tipifications.name AS reason_name',
+            ]);
+
+            $info_adviser = $appointments->pluck('adviser')->unique()->toArray();
+            \Log::info('REVISION clientAppointments  DEL CONTROLADOR  ScheduleController: $info_adviser');
+            \Log::info( $info_adviser);
+            $advisers = $this->ciuService->getMergeRrhhData($info_adviser); //Se utliliza el merge de ciu en caso futuro de necesitar otra información del agente
+
+            $resp = $appointments->map(function($appointment) use($advisers)  {
+
+                $rw_adviser = array_search($appointment->adviser, array_column($advisers,'rrhh_id')); //buscando al usuario que gestiono la cita del paciente
+                \Log::info('REVISION clientAppointments  DEL CONTROLADOR  ScheduleController: $rw_adviser');
+                \Log::error( $rw_adviser);
+
+
+                $appointment->adviser = $advisers[$rw_adviser]->name ? $advisers[$rw_adviser]->name: 'No encontrado';
+
+                //Mostrar o no iconos en el front de acuerdo al estado
+
+                $appointment->reschedule = false;
+                $appointment->cancel = false;
+                $appointment->confirm = false;
+                $appointment->cancel_and_block = false;
+                $appointment->reschedule_and_block = false;
+
+                if ($appointment->state == 'Agendado' || $appointment->state == 'Agendar' || $appointment->state == 'Reagendar' || $appointment->state == 'Reagendado' ) {
+                    $appointment->reschedule = true;
+                    $appointment->confirm = true;
+                    $appointment->cancel = true;
+                    $appointment->cancel_and_block = true;
+                    $appointment->reschedule_and_block = true;
+                }elseif ($appointment->state == 'Confirmado') {
+                    $appointment->reschedule = true;
+                    $appointment->cancel = true;
+                    $appointment->cancel_and_block = true;
+                    $appointment->reschedule_and_block = true;
+                }
+                $appointment = $appointment->toArray();
+                $key_delete = array('campaign','doctor_sender','doctor','client','procedure','speciality_service','consulting_room','state_object');
+                $info = $this->controller->deleteProtectedWith($appointment,  $key_delete );
+
+                return $info;
+
+                });
+
+            $resp = $resp->toArray();
+            $unique =  $this->controller->unique_multidim_array($resp,'id_schedule');
+
+            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent
+            $response = $this->controller->paginateTwo($unique, $per_page, $page);
+
+            return $this->successResponse($response);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN clientAppointments  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0001',$th->getMessage(),400);
+
+        }
+
+
+    }
+
+    /**  Nuevo tap front -> citas agendadas del cliente
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?doctor_id=14&procedure_id=158&number_id=1018511653&tap=cancelaciones&medical_center_id=1&speciality_id=1&consulting_room_id=1&date_start=2022-12-02 10:00:00&date_end=2022-12-02 11:00:00&reason_id=18
+     * @link http://127.0.0.1:8007/api/schedules/medical_states?tap=cancelaciones
+     * @return \Illuminate\Http\Response |
+     * @example {
+        *    "id": 96196,
+        *    "patient": "Lina Fernanda Hueso Martínez",
+        *    "id_number": "1018511653",
+        *    "patient_phone": 3126017148,
+        *    "appointment_date": "2022-11-30 10:50:00",
+        *    "test": "ECOCARDIOGRAMA CORTOCIRCUITOS",
+        *    "doctor_name": "CARDIOLOGO AM - PM",
+        *    "doctor_id": 14,
+        *    "living_room": "SALA CARDIOLOGIA",
+        *    "state": "Reagendada",
+        *    "reason_name": "Motivos Personales"
+        *}
+     */
+    public function scheduledMedicalStates(Request $request)
+    {
+        try {
+            $page = $request->page == null ? 1 : $request->page;
+            $per_page = $request->per_page == null ? 5 : $request->per_page;
+
+            switch ($request->tap) {
+                case 'agendadas':
+                    $state = Parameter::whereIn('name',['Agendado','Agendar'])->pluck('id');
+                    break;
+                case 'confirmaciones':
+                    $state = Parameter::whereIn('name',['Confirmado','Confirmar'])->pluck('id');
+                    break;
+                case 'cancelaciones':
+                    $state = Parameter::whereIn('name',['Cancelar','Cancelada y Bloqueada','Cancelada'])->pluck('id');
+                    break;
+                default:
+                    $state = Parameter::all()->pluck('id');
+                    break;
+            }
+
+            if ($request->tap != 'cancelaciones') {
+                $response = Schedule::get_search_schedule($request,$state);
+            }else{
+                $response = Schedule::get_search_schedule_with_history($request,$state);
+            }
+            if (isset($response['data'])) {
+                $resp = $response['data'];
+                $total_items = $response['total_items'];
+            }else {
+                return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0002',$response,400);
+            }
+
+            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
+            $data = $this->controller->paginateTwo($resp, $per_page, $page,[],$total_items);
+            return $this->successResponse($data);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN scheduledMedicalStates  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0002',$th->getMessage(),400);
+
+
+        }
+
     }
 
     /**  Portal publico, reporte de horarios de acuerdo a la campaña
@@ -972,4 +1182,6 @@ class ScheduleController extends Controller
         }
 
     }
+
+
 }
