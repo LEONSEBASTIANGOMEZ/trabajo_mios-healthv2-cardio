@@ -337,7 +337,7 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::get('public_portal/reports/info_schedule', 'ScheduleController@publicInfoSchedule')->name('request.requestList');
     Route::get('auth/logout', 'AuthController@logout');
     Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
-    Route::get('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
+    Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
 
 
 
