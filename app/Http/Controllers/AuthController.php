@@ -10,6 +10,7 @@ use App\Services\NotificationService;
 use Illuminate\Support\Facades\Hash;
 use App\Models\passwordReset;
 use Carbon\Carbon;
+use App\Models\Roles;
 
 class AuthController extends Controller
 {
@@ -46,6 +47,13 @@ class AuthController extends Controller
         if (!$token) {
             return $this->errorResponse('Contraseña o identificación errada',403);
         }
+        //Confirm rol
+        $info = Roles::get_role_use(auth()->user()->id);
+        $jwt_extra = [
+            'info'=>$info
+        ];
+        $token = auth()->claims($jwt_extra)->attempt($credentials);
+
         $user = auth()->user()->first_name.' '.auth()->user()->last_name;
         $response = [
             'user' => $user ?? '',

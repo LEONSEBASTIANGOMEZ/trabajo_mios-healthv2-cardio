@@ -17,8 +17,7 @@ class User extends Authenticatable implements JWTSubject
         'email',
         'first_name',
         'last_name',
-        'identification',
-        'campaign_id'
+        'identification'
     ];
 
     protected $hidden = [
@@ -38,8 +37,7 @@ class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims()
     {
         return [
-            "user_id" => $this->id,
-            'campaign_id' => $this->rrhh_id
+            "user_id" => $this->id
         ];
     }
 
