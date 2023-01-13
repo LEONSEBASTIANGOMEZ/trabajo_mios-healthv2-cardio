@@ -11,7 +11,8 @@ use App\Models\User;
 use App\Models\Doctor;
 use App\Models\Campaign;
 use App\Models\Type_request;
-
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ConfirmationsExport;
 
 class RequestController extends Controller
 {
@@ -259,5 +260,56 @@ class RequestController extends Controller
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_RC0005',$th->getMessage(),400);
         }
 
+    }
+
+    /**  Descarga de solicitud
+     * date 11/01/2023
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request |GET
+     * @param  ?is_admin=true&date_start=2023-01-01&date_end=2023-01-01
+     * @link http://127.0.0.1:8007/api/public_portal/request_downloand
+     * @return \Illuminate\Http\Response |
+     */
+
+    public function request_downloand(Request $request)
+    {
+        try {
+            $dateStart= date_format(date_create($request->date_start), 'Y-m-d');
+            $dateEnd= date_format(date_create($request->date_end), 'Y-m-d');
+            $dateEnd = date('Y-m-d', strtotime($dateEnd . '+1 day'));
+
+            if ($request->is_admin == TRUE) {
+                $information = modelRequest::with('doctor','type_request','parameter')->get();
+            } else {
+                $information = modelRequest::where('user_id',$request->user_id)->with('doctor','type_request','parameter')->get();
+            }
+
+            $rows = [];
+
+            foreach ($information as $info) {
+                $first_name  = isset($info->doctor['first_name']) ?  $info->doctor['first_name'] : '';
+                $last_name  = isset($info->doctor['last_name']) ?  $info->doctor['last_name'] : '';
+
+
+                $row['date'] = $info->created_at;
+                $row['medical_center'] =  $info->created_at; //pendiente
+                $row['doctor_name'] = $first_name. ' ' .$last_name;
+                $row['type_process'] = $info->type_request['name'];
+                $row['novelty_date'] = $info->novelty_date;
+                $row['status'] = $info->parameter['name'];
+                array_push($rows, $row);
+            }
+
+            $titleHeaders = ['Fecha solicitud', 'Institución', 'Especialista', 'Tipo de proceso', 'Fecha de la novedad', 'Estado'];
+
+            return Excel::download(new ConfirmationsExport($rows, $titleHeaders), 'reporte_de_solicitudes.xlsx');
+
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN request_downloand  DEL CONTROLADOR  RequestController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_RC0005',$th->getMessage(),400);
+
+        }
     }
 }

@@ -19,6 +19,7 @@ use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Carbon\Carbon;
 
 use App\Http\Controllers\TemporalScheduleController;
 use App\Services\CiuService;
@@ -1159,21 +1160,19 @@ class ScheduleController extends Controller
     public function publicInfoSchedule(Request $request)
     {
         try {
-            $date_diff = 0;
-            //validando filtro de fechas
-            if(isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end)){
+            $isFilterDates =isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end) ;
+            $schedule = Schedule::when( $isFilterDates, function($query) use($request) {
                 $date_start = Carbon::createFromFormat('Y-m-d', $request->date_start);
                 $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
+                $query->whereBetween("start",[$date_start,$date_end]);
+            })
+            ->when( $request->medical_center_id , function( $query ) use ($request){
+                $query->where("campaign_id" , $request->medical_center_id);
+            } )
+            ->paginate();
 
-                $date_diff = $date_start->diffInDays($date_end);
-            }
+            return $schedule;
 
-            if ($date_diff < 31) { //se limita la consulta con el fin de mejorar tiempos
-                $schedules = Schedule::get_report_schedule($request);
-                return $this->successResponse($schedules);
-            }else {
-                return $this->errorResponse('El rango seleccionada supera los 31 días, por favor cambia el rango de fechas de tal manera que no supere el limite indicado',403);
-            }
         } catch (\Throwable $th) {
             \Log::error('FALLA EN LA FUNCIÓN publicInfoSchedule  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
             \Log::error($th);
