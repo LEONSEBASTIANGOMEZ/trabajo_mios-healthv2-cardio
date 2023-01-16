@@ -1169,7 +1169,7 @@ class ScheduleController extends Controller
             ->when( $request->medical_center_id , function( $query ) use ($request){
                 $query->where("campaign_id" , $request->medical_center_id);
             } )
-            ->paginate();
+            ->paginate($request->per_page ? $request->per_page : 5);
 
             return $schedule;
 
