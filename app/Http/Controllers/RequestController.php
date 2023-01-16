@@ -13,6 +13,7 @@ use App\Models\Campaign;
 use App\Models\Type_request;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ConfirmationsExport;
+use Carbon\Carbon;
 
 class RequestController extends Controller
 {
@@ -174,7 +175,24 @@ class RequestController extends Controller
             $page = $request->page == null ? 1 : $request->page;
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
-            $info = modelRequest::get_request_by_user($request->user_id);
+            $isFilterDates =isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end) ;
+            
+
+            $info = modelRequest
+                        ::with('doctor','type_request','parameter','user','assignedDoctor')
+                        ->userId($request->user_id)
+                        ->when( $request->parameter_id , function($query) use ($request) {
+                            $query->where("parameter_id",$request->parameter_id);
+                        })
+                        ->when( $isFilterDates, function($query) use($request) {
+                            $date_start = Carbon::createFromFormat('Y-m-d', $request->date_start);
+                            $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
+                            $query->whereBetween("created_at",[$date_start,$date_end]);
+                        })
+                        ->orderBy('id','DESC')
+                        ->get();
+                        ;
+            
 
             $response = $info->map(function($raw){
 
