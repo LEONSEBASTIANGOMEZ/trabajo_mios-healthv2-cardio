@@ -35,6 +35,7 @@ Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('camp
 Route::get('campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
 Route::get('campaign/paginate/{per_page}/filter/{filter?}', 'CampaignController@paginateFilter')->name('campaign.paginateFilter');
 Route::get('campaign/user/{user}', 'CampaignController@campaignByUser')->name('campaign.campaignByUser');
+Route::get('campaign/campaign/{campaign}', 'CampaignController@campaignByDoctor');
 
 
 /**
