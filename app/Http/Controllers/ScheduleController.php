@@ -1168,11 +1168,24 @@ class ScheduleController extends Controller
             ->when( $request->medical_center_id , function( $query ) use ($request){
                 $query->where("campaign_id" , $request->medical_center_id);
             } )
+            ->when( $request->speciality_id , function( $query ) use ($request){
+                $query->where("speciality_id" , $request->speciality_id);
+            })
+            ->when( $request->procedure_id , function( $query ) use ($request){
+                $query->where("procedure_id" , $request->procedure_id);
+            })
+            ->when( $request->doctor_id , function( $query ) use ($request){
+                $query->where("doctor_id" , $request->doctor_id);
+            })
+            ->when( $request->consulting_room_id , function( $query ) use ($request){
+                $query->where("consulting_room_id" , $request->consulting_room_id);
+            })
             ->when( $request->identificacion , function( $query ) use ($request){
                 $query->whereHas('client', function ($query) use ($request){
                     $query->where("identification" , $request->identificacion);
                 });
             } )
+            
             ->paginate($request->per_page ? $request->per_page : 5)
             ;
 
