@@ -149,6 +149,64 @@ class RequestController extends Controller
         }
     }
 
+    private function requestListFilter(Request $request){
+        
+        $isFilterDates    = isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end) ;
+        $info             = modelRequest
+                                ::with('doctor','type_request','parameter','user','assignedDoctor')
+                                ->userId($request->user_id)
+                                ->when( $request->parameter_id , function($query) use ($request) {
+                                    $query->where("parameter_id",$request->parameter_id);
+                                })
+                                ->when( $isFilterDates, function($query) use($request) {
+                                    $date_start = Carbon::createFromFormat('Y-m-d', $request->date_start);
+                                    $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
+                                    $query->whereBetween("created_at",[$date_start,$date_end]);
+                                })
+                                ->orderBy('id','DESC')
+                                ->get();
+                                ;
+
+        return $info->map(function($raw){
+            $medical_center = '';
+            $doctor_name = '';
+
+            if ($raw->user['campaign_id']) {
+                $medical_center = Campaign::whereId($raw->user['campaign_id'])->withTrashed()->first();
+                $medical_center = $medical_center->name;
+            }
+
+            if ($raw->doctor) {
+                $doctor_name = $raw->doctor['first_name'].' '.$raw->doctor['last_name'];
+            }else {
+                //buscando el doctor en los registros eliminados
+                $doctor =  Doctor::whereId($raw->doctor_id)->withTrashed()->get();
+                $doctor_name = $doctor->first_name.' '.$doctor->last_name;
+            }
+
+            if ($raw->assignedDoctor != null) {
+                $assigned_doctor_name = $raw->assignedDoctor['first_name'].' '.$raw->assignedDoctor['last_name'];
+            }
+            return [
+                'id' => $raw->id,
+                'doctor_id' => $raw->doctor_id,
+                'request_date' => date_format($raw->created_at,"Y-m-d H:i:s") ,
+                'medical_center' => $medical_center,
+                'doctor_name' => $doctor_name,
+                'type_request' =>$raw->type_request['name'],
+                'novelty_date' => date_format(date_create($raw->novelty_date),"Y/m/d"),
+                'state' =>$raw->parameter['name'],
+                'observation' =>$raw->observation,
+                'site' =>$raw->site,
+                'new_date' => date_format(date_create($raw->new_date),"Y/m/d"),
+                'schelude' => $raw->schedule,
+                'schelude_reposition' => $raw->schelude_reposition,
+                'request_response' => json_decode($raw->request_response),
+                'assigned_doctor_name'  =>$assigned_doctor_name ?? null,
+            ];
+        });
+    }
+
     /**  lista de solicitudes
      * date 21/12/2022
      * @author Lina Hueso
@@ -172,72 +230,58 @@ class RequestController extends Controller
     public function request_list(Request $request)
     {
         try {
-            $page = $request->page == null ? 1 : $request->page;
+            $page     = $request->page == null ? 1 : $request->page;
             $per_page = $request->per_page == null ? 5 : $request->per_page;
-
-            $isFilterDates =isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end) ;
-            
-
-            $info = modelRequest
-                        ::with('doctor','type_request','parameter','user','assignedDoctor')
-                        ->userId($request->user_id)
-                        ->when( $request->parameter_id , function($query) use ($request) {
-                            $query->where("parameter_id",$request->parameter_id);
-                        })
-                        ->when( $isFilterDates, function($query) use($request) {
-                            $date_start = Carbon::createFromFormat('Y-m-d', $request->date_start);
-                            $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
-                            $query->whereBetween("created_at",[$date_start,$date_end]);
-                        })
-                        ->orderBy('id','DESC')
-                        ->get();
-                        ;
-            
-
-            $response = $info->map(function($raw){
-
-                $medical_center = '';
-                $doctor_name = '';
-
-                if ($raw->user['campaign_id']) {
-                    $medical_center = Campaign::whereId($raw->user['campaign_id'])->withTrashed()->first();
-                    $medical_center = $medical_center->name;
-                }
-
-                if ($raw->doctor) {
-                    $doctor_name = $raw->doctor['first_name'].' '.$raw->doctor['last_name'];
-                }else {
-                    //buscando el doctor en los registros eliminados
-                    $doctor =  Doctor::whereId($raw->doctor_id)->withTrashed()->get();
-                    $doctor_name = $doctor->first_name.' '.$doctor->last_name;
-                }
-
-                if ($raw->assignedDoctor != null) {
-                    $assigned_doctor_name = $raw->assignedDoctor['first_name'].' '.$raw->assignedDoctor['last_name'];
-                }
-                return [
-                    'id' => $raw->id,
-                    'doctor_id' => $raw->doctor_id,
-                    'request_date' => date_format($raw->created_at,"Y-m-d H:i:s") ,
-                    'medical_center' => $medical_center,
-                    'doctor_name' => $doctor_name,
-                    'type_request' =>$raw->type_request['name'],
-                    'novelty_date' => date_format(date_create($raw->novelty_date),"Y/m/d"),
-                    'state' =>$raw->parameter['name'],
-                    'observation' =>$raw->observation,
-                    'site' =>$raw->site,
-                    'new_date' => date_format(date_create($raw->new_date),"Y/m/d"),
-                    'schelude' => $raw->schedule,
-                    'schelude_reposition' => $raw->schelude_reposition,
-                    'request_response' => json_decode($raw->request_response),
-                    'assigned_doctor_name'  =>$assigned_doctor_name ?? null,
-                ];
-                });
-
-            $data = $this->controller->paginateTwo($response, $per_page, $page);
+            $response = $this->requestListFilter($request);
+            $data     = $this->controller->paginateTwo($response, $per_page, $page);
 
             return $this->successResponse($data);
 
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN request_list  DEL CONTROLADOR  RequestController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_RC0004',$th->getMessage(),400);
+
+
+        }
+    }
+
+    public function requestListExcel(Request $request)
+    {
+        try {
+            //return $this->requestListFilter($request);
+            $response = $this->requestListFilter($request)->map( function($item){
+                $result =  [
+                    "Fecha"         => $item["request_date"],
+                    "Doctor"         => $item["doctor_name"],
+                    "Tipo"         => $item["type_request"],
+                    "Fecha de novedad"         => $item["novelty_date"],
+                    "Estado"         => $item["state"],
+                    "Observaciones"         => $item["observation"],
+                ];
+                if( !is_null($item["request_response"])){
+                    $result["Cancelado"]                  = $item["request_response"]->cancel;
+                    $result["Reprogramado"]               = $item["request_response"]->reprogram;
+                    $result["Observaciones respuesta"]    = $item["request_response"]->observations;
+                    $result["Fecha respuesta"]            = $item["request_response"]->response_date;
+                    $result["Días respuesta"]             = $item["request_response"]->response_days;
+                    $result["Número de ubicación"]        = $item["request_response"]->location_number;
+                    $result["Pacientes afectados"]        = $item["request_response"]->affected_patients;
+                }
+                else
+                {
+                    $result["Cancelado"]                  = null;
+                    $result["Reprogramado"]               = null;
+                    $result["Observaciones respuesta"]    = null;
+                    $result["Fecha respuesta"]            = null;
+                    $result["Días respuesta"]             = null;
+                    $result["Número de ubicación"]        = null;
+                    $result["Pacientes afectados"]        = null;
+                }
+                return $result;
+            } );
+            
+            return Excel::download(new ConfirmationsExport($response->toArray() , array_keys($response->first())), 'reporte_de_solicitudes.xlsx');
         } catch (\Throwable $th) {
             \Log::error('FALLA EN LA FUNCIÓN request_list  DEL CONTROLADOR  RequestController:' . $th->getMessage());
             \Log::error($th);

@@ -336,7 +336,9 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::put('public_portal/request/edit', 'RequestController@edit_request')->name('request.edit_request');
     Route::delete('public_portal/request/delete', 'RequestController@delete_request')->name('request.delete_request');
     Route::post('public_portal/request/list', 'RequestController@request_list')->name('request.requestList');
+    Route::post('public_portal/request/request_list_excel', 'RequestController@requestListExcel');
     Route::post('public_portal/reports/info_schedule', 'ScheduleController@publicInfoSchedule')->name('request.requestList');
+    Route::post('public_portal/reports/info_schedule_excel', 'ScheduleController@publicInfoScheduleExcel')->name('request.requestList');
     Route::get('auth/logout', 'AuthController@logout');
     Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
     Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
