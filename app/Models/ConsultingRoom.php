@@ -28,6 +28,11 @@ class ConsultingRoom extends Model
         return $this->belongsTo(Campaign::class);
     }
 
+    public function procedures()
+    {
+        return $this->belongsToMany(Procedure::class, 'consultingroom_procedures',"consultingRoom_id");
+    }
+
     public function doctor(){
         return $this->hasMany(Doctor::class);
     }
@@ -42,5 +47,5 @@ class ConsultingRoom extends Model
 
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
-    }    
+    }
 }
