@@ -44,23 +44,24 @@ class RequestController extends Controller
     {
         try {
             $validator = \Validator::make($request->all(), [
-                'user_id' => 'required',
-                'doctor_id' => 'required',
+                'user_id'         => 'required',
+                'doctor_id'       => 'required',
                 'type_request_id' => 'required',
-                'parameter_id' => 'required',
-                'novelty_date' => 'required',
-                'new_date' => 'required',
-                'schedule' => 'required'
+                'parameter_id'    => 'required',
+                'novelty_date'    => 'required',
+                'new_date'        => 'required',
+                'schedule'        => 'required'
             ]);
             if ($validator->fails()) {
                 return $this->errorResponse( 'Ups!...'.$validator->errors(),403);
             }else{
                 //Verificando usuario y doctor
-                $user_id = User::whereId($request->user_id)->first();
-                $doctor_id = Doctor::whereId($request->doctor_id)->first();
+                $user_id     = User::whereId($request->user_id)->with("roles")->first();
+                $campaign_id = $user_id->roles->first()->pivot->campaign_id;
+                $doctor_id   = Doctor::whereId($request->doctor_id)->first();
 
                 if (isset($user_id->id) &&  isset($doctor_id->id)) {
-                    $response = modelRequest::create($request->all());
+                    $response = modelRequest::create($request->all()  + ["campaign_id" => $campaign_id ] );
                 }else{
                     return $this->errorResponse('¡Caramba!, no fue posible crear la nueva solicitud, por favor verifica la información e intentalo de nuevo',400);
                 }
@@ -150,11 +151,24 @@ class RequestController extends Controller
     }
 
     private function requestListFilter(Request $request){
-        
-        $isFilterDates    = isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end) ;
-        $info             = modelRequest
+
+        $isFilterDates = isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end) ;
+        $isAdmin       = User::whereId($request->user_id)
+                                ->with("roles")
+                                ->first()
+                                ->roles
+                                ->filter(function($item){
+                                    return $item->name == "admin";
+                                })
+                                ->first()
+                                ;
+
+
+        $info          = modelRequest
                                 ::with('doctor','type_request','parameter','user','assignedDoctor')
-                                ->userId($request->user_id)
+                                ->when( is_null($isAdmin) ,function($query) use($request){
+                                    $query->userId($request->user_id);
+                                })
                                 ->when( $request->parameter_id , function($query) use ($request) {
                                     $query->where("parameter_id",$request->parameter_id);
                                 })
@@ -163,6 +177,9 @@ class RequestController extends Controller
                                     $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
                                     $query->whereBetween("created_at",[$date_start,$date_end]);
                                 })
+                                ->when( $request->medical_center_id , function($query) use ($request){
+                                    $query->where("campaign_id",$request->medical_center_id);
+                                } )
                                 ->orderBy('id','DESC')
                                 ->get();
                                 ;
@@ -280,7 +297,7 @@ class RequestController extends Controller
                 }
                 return $result;
             } );
-            
+
             return Excel::download(new ConfirmationsExport($response->toArray() , array_keys($response->first())), 'reporte_de_solicitudes.xlsx');
         } catch (\Throwable $th) {
             \Log::error('FALLA EN LA FUNCIÓN request_list  DEL CONTROLADOR  RequestController:' . $th->getMessage());

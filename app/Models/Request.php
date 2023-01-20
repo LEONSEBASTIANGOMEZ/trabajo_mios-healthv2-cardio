@@ -21,7 +21,8 @@ class Request extends Model
         'observation',
         'schelude_reposition',
         'request_response',
-        'assigned_doctor'
+        'assigned_doctor',
+        'campaign_id'
     ];
 
     public function doctor(){

@@ -41,4 +41,9 @@ class User extends Authenticatable implements JWTSubject
         ];
     }
 
+    public function roles()
+    {
+        return $this->belongsToMany(Roles::class, 'role_users',"user_id","role_id")->withPivot('campaign_id');;
+    }
+
 }
