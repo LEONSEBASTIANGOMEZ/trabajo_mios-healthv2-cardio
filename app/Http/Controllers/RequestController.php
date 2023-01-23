@@ -188,8 +188,8 @@ class RequestController extends Controller
             $medical_center = '';
             $doctor_name = '';
 
-            if ($raw->user['campaign_id']) {
-                $medical_center = Campaign::whereId($raw->user['campaign_id'])->withTrashed()->first();
+            if ($raw->campaign_id) {
+                $medical_center = Campaign::whereId($raw->campaign_id)->withTrashed()->first();
                 $medical_center = $medical_center->name;
             }
 
