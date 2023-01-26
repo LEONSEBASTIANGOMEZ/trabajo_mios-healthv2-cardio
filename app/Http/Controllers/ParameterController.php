@@ -239,4 +239,19 @@ class ParameterController extends Controller
 
         return $state_selected;
     }
+    public function parameterName($type_id)
+    {
+        try {
+            if (Parameter::where('parameter_type_id', $type_id)->get()) {
+                $response = Parameter::where('parameter_type_id', $type_id)->get();
+                return $this->successResponse($response->id);
+            } else {
+                return $this->errorResponse('El recurso solicitado no existe', 400);
+            }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al mostrar el recurso solicitado. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al mostrar el recurso solicitado.', 500);
+        }
+    }
+
 }

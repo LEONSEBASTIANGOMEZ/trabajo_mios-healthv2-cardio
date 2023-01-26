@@ -247,4 +247,23 @@ class CampaignController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
         }
     }
+
+    /**
+     * Get campaigns by doctor id
+     */
+    public function campaignByDoctor($doctorId){
+        try {
+            return Campaign::select("campaigns.*")
+                        ->join("speciality_services","speciality_services.campaign_id","campaigns.id")
+                        ->join("doctor_procedures","doctor_procedures.speciality_id","speciality_services.id")
+                        ->where("doctor_procedures.doctor_id",$doctorId)
+                        ->orderBy("campaigns.name")
+                        ->groupBy("campaigns.id")
+                        ->get();
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
+        }
+        
+    }
 }

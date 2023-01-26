@@ -15,6 +15,6 @@ class AppMasterController extends Controller
      */
     public function inicio()
     {
-        return 'WELCOME TO HEALTH';
+        return view('welcome');
     }
 }

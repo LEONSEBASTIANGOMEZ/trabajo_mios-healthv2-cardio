@@ -20,6 +20,7 @@ Route::get('/', 'AppMasterController@inicio')->name('start');
 Route::get('/home', 'HomeController@index')->name('home');
 
 
+Route::group(['middleware' => ['auth']], function() {
 /**
  * @author:  Cesar Cuellar
  * Fecha creación:  2021/11/23
@@ -34,6 +35,7 @@ Route::delete('campaign/restore/{id}', 'CampaignController@restore')->name('camp
 Route::get('campaign/paginate/{per_page}', 'CampaignController@paginate')->name('campaign.paginate');
 Route::get('campaign/paginate/{per_page}/filter/{filter?}', 'CampaignController@paginateFilter')->name('campaign.paginateFilter');
 Route::get('campaign/user/{user}', 'CampaignController@campaignByUser')->name('campaign.campaignByUser');
+Route::get('campaign/campaign/{campaign}', 'CampaignController@campaignByDoctor');
 
 
 /**
@@ -116,6 +118,7 @@ Route::put('parameter-type', 'ParameterTypeController@update')->name('parameter-
 Route::delete('parameter-type/{id}', 'ParameterTypeController@destroy')->name('parameter-type.destroy');
 Route::delete('parameter-type/restore/{id}', 'ParameterTypeController@restore')->name('parameter-type.restore');
 Route::get('parameter-type/paginate/{per_page}', 'ParameterTypeController@paginate')->name('parameter-type.paginate');
+Route::get('parameter_type_name/{name}', 'ParameterTypeController@parameterTypeByName')->name('parameter-type.parameterTypeByName');
 
 /**
  * @author:  Cesar Cuellar
@@ -130,6 +133,8 @@ Route::delete('parameter/{id}', 'ParameterController@destroy')->name('parameter.
 Route::delete('parameter/restore/{id}', 'ParameterController@restore')->name('parameter.restore');
 Route::get('parameter/paginate/{per_page}', 'ParameterController@paginate')->name('parameter.paginate');
 Route::get('parameter/byType/{type_id}', 'ParameterController@byType')->name('parameter.byType');
+Route::get('parameter/byType/state/{id}', 'ParameterController@parameterName')->name('parameter-type.parameterName');
+
 
 
 /**
@@ -179,6 +184,7 @@ Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name(
 Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
 Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@paginate')->name('consulting-room.paginate');
 Route::get('consulting-room/campaign/{campaign}', 'ConsultingRoomController@consultingRoomByCampaign')->name('consulting-room.consultingRoomByCampaign');
+Route::get('consulting-room/procedure/{procedure}', 'ConsultingRoomController@consultingRoomByProcedure')->name('consulting-room.consultingRoomByProcedure');
 Route::get('consulting-room/paginate/{per_page}/filter/{filter?}', 'ConsultingRoomController@paginateFilter')->name('consulting-room.paginateFilter');
 
 /**
@@ -321,3 +327,26 @@ Route::put('consultingroom-procedure', 'ConsultingroomProcedureController@update
 
 Route::post('schedule/paginate', 'ScheduleController@paginateSchedule')->name('schedule.paginateSchedule');
 Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('schedule.scheduleDownload');
+
+
+/**
+ * API's of RequestController
+ */
+    Route::post('public_portal/request/create', 'RequestController@create_request')->name('request.create_request');
+    Route::put('public_portal/request/edit', 'RequestController@edit_request')->name('request.edit_request');
+    Route::delete('public_portal/request/delete', 'RequestController@delete_request')->name('request.delete_request');
+    Route::post('public_portal/request/list', 'RequestController@request_list')->name('request.requestList');
+    Route::post('public_portal/request/request_list_excel', 'RequestController@requestListExcel');
+    Route::post('public_portal/reports/info_schedule', 'ScheduleController@publicInfoSchedule')->name('request.requestList');
+    Route::post('public_portal/reports/info_schedule_excel', 'ScheduleController@publicInfoScheduleExcel')->name('request.requestList');
+    Route::get('auth/logout', 'AuthController@logout');
+    Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
+    Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
+
+
+
+});
+
+Route::post('auth/login', 'AuthController@login');
+Route::post('auth/resetPassword', 'AuthController@reset_password');
+Route::post('auth/updatePassword/{token}', 'AuthController@update_password');

@@ -219,6 +219,26 @@ class ConsultingRoomController extends Controller
     }
 
     /**
+     * Display a list of consulting room by procedure id 
+     * @return \Illuminate\Http\Response
+     */
+    public function consultingRoomByProcedure($procedureId)
+    {
+        try {
+            
+            $rooms = ConsultingRoom::whereHas("procedures" , function($q) use ($procedureId){
+                $q->where("procedure_id",$procedureId);
+            })
+            ->orderBy('name', 'asc')
+            ->get()
+            ;
+            return $this->successResponse($rooms);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+    /**
      * Display a listing of the resource paginate filter.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/27

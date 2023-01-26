@@ -264,4 +264,46 @@ class Schedule extends Model
         }
 
     }
+    protected static function get_report_schedule($request)
+    {
+        try {
+            if (isset($request->number_id) && $request->number_id != '') {
+                $ids = \DB::table('clients')
+                ->where('identification',$request->number_id)->pluck('id')->toArray();
+            }
+            $clients_ids = isset($ids) ? (array)$ids : '';
+            //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
+            $response = Schedule::doctorid($request->doctor_id)
+            ->campaignid($request->medical_center_id)
+            ->procedureid($request->procedure_id)
+            ->specialityid($request->speciality_id)
+            ->consultingid($request->consulting_room_id)
+            ->daterange($request->date_start,$request->date_end)
+            ->clientId($clients_ids)
+            ->orderBy('id','DESC')->get();
+
+            $resp = $response->map(function($info){
+                return [
+                    'Doctor' => $info->doctor['first_name'].' '.$info->doctor['last_name'] ?? '',
+                    'Especialidad' => $info->procedure['speciality_service']['name'].' '.$info->client['data']['last_name'] ?? '',
+                    'Procedimiento' => $info->procedure['name'] ?? '',
+                    'Duracion' => $info->procedure['duration'] ?? '',
+                    'Consultorio'=> $info->consulting_room['name'] ?? '',
+                    'Paciente'=> $info->client['data']['first_name'].' '.$info->client['data']['last_name'] ?? '',
+                    'Documento_del_paciente'=>  $info->client['identification'] ?? '',
+                    'Edad'=> $info->client['data']['age'] ?? '',
+                    'Telefono_de_contacto'=> $info->client['data']['mobile1'] ?? '',
+                    'Entidad_afiliado'=>  $info->client['data']['entity']  ?? '',
+                    'Fecha_cita'=> $info->start ?? '',
+                    'Fecha_fin_de_cita'=> $info->end ?? '',
+                    'Estado'=> $info->state_object['name'] ?? ''
+                ];
+                });
+
+            return $resp->toArray();
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
+    }
+
 }

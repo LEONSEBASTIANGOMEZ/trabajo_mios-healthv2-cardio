@@ -19,13 +19,13 @@ use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
+use Carbon\Carbon;
 
 use App\Http\Controllers\TemporalScheduleController;
 use App\Services\CiuService;
 use  App\Http\Controllers\Controller;
 use App\Models\Parameter;
 use App\Models\Tipification;
-
 
 class ScheduleController extends Controller
 {
@@ -1133,7 +1133,97 @@ class ScheduleController extends Controller
 
 
         }
+    }
+
+    private function filterInfoSchedule(Request $request){
+        $isFilterDates = isset($request->date_start) && !is_null($request->date_start) && isset($request->date_end) && !is_null($request->date_end) ;
+        return Schedule::when( $isFilterDates, function($query) use($request) {
+            $date_start = Carbon::createFromFormat('Y-m-d', $request->date_start);
+            $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
+            $query->whereBetween("start",[$date_start,$date_end]);
+        })
+        ->when( $request->medical_center_id , function( $query ) use ($request){
+            $query->where("campaign_id" , $request->medical_center_id);
+        } )
+        ->when( $request->speciality_id , function( $query ) use ($request){
+            $query->where("speciality_id" , $request->speciality_id);
+        })
+        ->when( $request->procedure_id , function( $query ) use ($request){
+            $query->where("procedure_id" , $request->procedure_id);
+        })
+        ->when( $request->doctor_id , function( $query ) use ($request){
+            $query->where("doctor_id" , $request->doctor_id);
+        })
+        ->when( $request->consulting_room_id , function( $query ) use ($request){
+            $query->where("consulting_room_id" , $request->consulting_room_id);
+        })
+        ->when( $request->identificacion , function( $query ) use ($request){
+            $query->whereHas('client', function ($query) use ($request){
+                $query->where("identification" , $request->identificacion);
+            });
+        } )
+        ;
+
 
     }
+
+    /**  Portal publico, reporte de horarios de acuerdo a la campaña
+     * date 01/12/2022
+     * @author Lina Hueso
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?medical_center_id=1&date_start=2022-06-14&date_end=2022-06-22&number_id=40008438
+     * @link http://127.0.0.1:8007/api/public_portal/reports/info_schedule?medical_center_id=1&date_start=2022-06-14&date_end=2022-06-22
+     */
+
+    public function publicInfoSchedule(Request $request)
+    {
+        try {
+            $schedule  = $this->filterInfoSchedule($request);
+            return $schedule->paginate($request->per_page ? $request->per_page : 5);
+        } catch (\Throwable $th) {
+            \Log::error('FALLA EN LA FUNCIÓN publicInfoSchedule  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+            \Log::error($th);
+            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
+
+        }
+    }
+    
+    /**  Portal publico, reporte de horarios de acuerdo a la campaña en excel
+     * @version 1
+     * @param  \Illuminate\Http\Request
+     * @param  ?medical_center_id=1&date_start=2022-06-14&date_end=2022-06-22&number_id=40008438
+     * @link http://127.0.0.1:8007/api/public_portal/reports/info_schedule?medical_center_id=1&date_start=2022-06-14&date_end=2022-06-22
+     */
+
+     public function publicInfoScheduleExcel(Request $request)
+     {
+         try {
+             $schedule  = $this->filterInfoSchedule($request);
+             $rows = $schedule->get()->map(function ($item) {
+                //$row                    = new \StdClass();
+                return [
+                    "Fecha"         => $item->start,
+                    "Centro médico" => $item->campaign->name,
+                    "Doctor"        => $item->doctor->first_name ." ". $item->doctor->last_name,
+                    "Procedimiento" => $item->procedure->name,
+                    "Cliente"       => $item->client->data["first_name"] . " " . $item->client->data["last_name"],
+                    "Consultorio"   => $item->consulting_room->name,
+                    "Estado"        => $item->state_object->name,
+                    "Edad"          => $item->client->data["age"],
+                    "Teléfono"      => $item->client->data["phone"],
+                ];
+                return $row;
+            });
+            return Excel::download(new ConfirmationsExport($rows, array_keys($rows[0])), 'reporte_de_solicitudes.xlsx');
+
+         } catch (\Throwable $th) {
+             \Log::error('FALLA EN LA FUNCIÓN publicInfoSchedule  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
+             \Log::error($th);
+             return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
+ 
+         }
+     }
+    
 
 }
