@@ -53,7 +53,6 @@ class AuthController extends Controller
         if(auth()->user()->doctor_id){
             $info["doctor_id"] = auth()->user()->doctor_id;
         }
-        return $info;
         $jwt_extra = [
             'info'=>$info
         ];
