@@ -266,24 +266,30 @@ class RequestController extends Controller
     public function requestListExcel(Request $request)
     {
         try {
-            //return $this->requestListFilter($request);
+            // return $this->requestListFilter($request);
             $response = $this->requestListFilter($request)->map( function($item){
                 $result =  [
-                    "Fecha"         => $item["request_date"],
+                    "Fecha solicitud"         => $item["request_date"],
+                    "Institución"   =>  $item["medical_center"],
                     "Doctor"         => $item["doctor_name"],
                     "Tipo"         => $item["type_request"],
                     "Fecha de novedad"         => $item["novelty_date"],
+                    "Especialista"         => $item["assigned_doctor_name"],
+                    "Reposición de agenda" => $item["schelude_reposition"],
+                    "Nueva fecha"   => $item["new_date"],
+                    "Horario"   => $item["schelude"],
+                    "Sede de atención"  => $item["site"],
                     "Estado"         => $item["state"],
                     "Observaciones"         => $item["observation"],
                 ];
                 if( !is_null($item["request_response"])){
+                    $result["Fecha respuesta"]            = date('d-m-Y', strtotime($item["request_response"]->response_date));
+                    $result["Días respuesta"]             = $item["request_response"]->response_days;
+                    $result["Pacientes afectados"]        = $item["request_response"]->affected_patients;
                     $result["Cancelado"]                  = $item["request_response"]->cancel;
                     $result["Reprogramado"]               = $item["request_response"]->reprogram;
-                    $result["Observaciones respuesta"]    = $item["request_response"]->observations;
-                    $result["Fecha respuesta"]            = $item["request_response"]->response_date;
-                    $result["Días respuesta"]             = $item["request_response"]->response_days;
                     $result["Número de ubicación"]        = $item["request_response"]->location_number;
-                    $result["Pacientes afectados"]        = $item["request_response"]->affected_patients;
+                    $result["Observaciones respuesta"]    = $item["request_response"]->observations;
                 }
                 else
                 {
@@ -294,6 +300,14 @@ class RequestController extends Controller
                     $result["Días respuesta"]             = null;
                     $result["Número de ubicación"]        = null;
                     $result["Pacientes afectados"]        = null;
+
+                    $result["Fecha respuesta"]            = null;
+                    $result["Días respuesta"]             = null;
+                    $result["Pacientes afectados"]        = null;
+                    $result["Cancelado"]                  = null;
+                    $result["Reprogramado"]               = null;
+                    $result["Número de ubicación"]        = null;
+                    $result["Observaciones respuesta"]    = null;
                 }
                 return $result;
             } );
