@@ -48,7 +48,11 @@ class AuthController extends Controller
             return $this->errorResponse('Contraseña o identificación errada',403);
         }
         //Confirm rol
-        $info = Roles::get_role_use(auth()->user()->id);
+        $info = array();
+        $info["roles"] = Roles::get_role_use(auth()->user()->id);
+        if(auth()->user()->doctor_id){
+            $info["doctor_id"] = auth()->user()->doctor_id;
+        }
         $jwt_extra = [
             'info'=>$info
         ];
