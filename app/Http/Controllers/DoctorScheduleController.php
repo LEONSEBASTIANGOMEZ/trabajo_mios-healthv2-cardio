@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use  App\Http\Controllers\Controller;
+use App\Models\HistoryCancelSchedule;
 
 class DoctorScheduleController extends Controller
 {
@@ -482,6 +483,15 @@ class DoctorScheduleController extends Controller
             $temporal->save();
         }
 
+        $History = HistoryCancelSchedule::create([
+            'doctor_id'          => $request->doctorId,
+            'action'             => 'Bloqueo',
+            'start_date'         => $dateStart.' '.$request->hourStart,
+            'end_date'           => $dateEnd.' '.$request->hourEnd,
+            'user_id'            => $request->user_id,
+            'state_id'            => 14
+        ]);
+
         $temporalSchedulesBusy = $temporalSchedules->whereIn('state',[12,13,58]);
 
         $data = [
@@ -522,8 +532,16 @@ class DoctorScheduleController extends Controller
             $temporal->state = 11;
             $temporal->save();
         }
-
+        
         // $temporalSchedulesBusy = $temporalSchedules->whereIn('state',[12,13,58]);
+        $History = HistoryCancelSchedule::create([
+            'doctor_id'          => $request->doctorId,
+            'action'             => 'Desbloqueo',
+            'start_date'         => $dateStart.' '.$request->hourStart,
+            'end_date'           => $dateEnd.' '.$request->hourEnd,
+            'user_id'            => $request->user_id,
+            'state_id'            => 11
+        ]);
 
         $data = [
             "temporalSchedulesAvailables" => $temporalSchedulesAvailables,
