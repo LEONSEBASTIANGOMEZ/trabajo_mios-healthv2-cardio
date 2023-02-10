@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Validator;
 use function GuzzleHttp\Promise\exception_for;
 
 use App\Http\Controllers\ParameterController;
+use App\utils\GlobalVariableUtil;  
 
 class TemporalScheduleController extends Controller
 {
@@ -786,13 +787,27 @@ class TemporalScheduleController extends Controller
                 $params1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
                 $params2 = '<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
 
+                $paramsTeleConsulta = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b><br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $temporalScheduleMail->procedure->name . ' agendada para el día ' . $temporalScheduleMail->start . ', procedimiento que se efectuará por Teleconsulta'. '.<br><br>Los pacientes que presenten alguna de estas condiciones deben venir con un acompañante adulto durante su atención.<ul><li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li><li>Paciente menor de 5 años y mayor de 65 años.</li><li>Paciente con limitación física.</li><li>Mujeres en último trimestre de gestación</li></ul><br>';
+
+                $paramsTeleConsulta1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
+                $paramsTeleConsulta2 = '<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
 
                 if ($Procedure->path_preparation!=  null) {
                     $document[] = ['file' => Storage::get($Procedure->path_preparation), 'name' => $Procedure->path_file_name];
-                    $params = $params.$params1.$params2;
+                    if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
+                        $params = '';
+                        $params = $paramsTeleConsulta.$paramsTeleConsulta1.$paramsTeleConsulta2;
+                    } else {
+                        $params = $params.$params1.$params2;
+                    }
                 }else {
                     $document[] = [];
-                    $params = $params.$params2;
+                    if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
+                        $params = '';
+                        $params = $paramsTeleConsulta.$paramsTeleConsulta1.$paramsTeleConsulta2;
+                    } else {
+                        $params = $params.$params2;
+                    }
                 }
 
                 /**Sms Notification Begin Code*/
@@ -813,8 +828,10 @@ class TemporalScheduleController extends Controller
                         // }
                         break;
                     case 2:
-                        if($temporalScheduleMail->consulting_room->location == null){
-                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                        if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
+                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina se Programo por Teleconsulta '. $temporalScheduleMail->start;
+                        }else if($temporalScheduleMail->consulting_room->location == null){
+                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
                         }else{
                             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
                         }
