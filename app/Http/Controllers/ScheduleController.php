@@ -1142,7 +1142,7 @@ class ScheduleController extends Controller
             $query->where("speciality_id" , $request->speciality_id);
         })
         ->when( $request->procedure_id , function( $query ) use ($request){
-            $query->where("procedure_id" , $request->procedure_id);
+            $query->whereIn("procedure_id" , [$request->procedure_id]);
         })
         ->when( $request->doctor_id , function( $query ) use ($request){
             $query->where("doctor_id" , $request->doctor_id);
@@ -1199,8 +1199,10 @@ class ScheduleController extends Controller
                     "Fecha"         => $item->start,
                     "Centro médico" => $item->campaign->name,
                     "Doctor"        => $item->doctor->first_name ." ". $item->doctor->last_name,
+                    "Especialidad"  => $item->speciality_service->name,
                     "Procedimiento" => $item->procedure->name,
                     "Cliente"       => $item->client->data["first_name"] . " " . $item->client->data["last_name"],
+                    "Identificación" => $item->client->data["identification"],
                     "Consultorio"   => $item->consulting_room->name,
                     "Estado"        => $item->state_object->name,
                     "Edad"          => $item->client->data["age"],
@@ -1218,5 +1220,22 @@ class ScheduleController extends Controller
          }
      }
     
+    public function Actualizacionstate(Request $request) {
+        if (isset($request->Asistio)) {
+            $Actualizacion = Schedule::find($request->Asistio);
+            if($Actualizacion){
+                $Actualizacion->state = '56';
+                $Actualizacion->save();
+            }
+            return $Actualizacion;
+        } elseif (isset($request->NoAsistio)) {
+            $Actualizacion = Schedule::find($request->NoAsistio);
+            if($Actualizacion){
+                $Actualizacion->state = '57';
+                $Actualizacion->save();
+            }
+            return $Actualizacion;
+        }
+    }
 
 }

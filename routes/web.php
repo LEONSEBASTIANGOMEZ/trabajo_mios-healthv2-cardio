@@ -105,6 +105,8 @@ Route::get('doctor/speciality/{speciality}', 'DoctorController@doctorBySpecialit
 Route::get('doctor/paginate/{per_page}/filter/{filter?}', 'DoctorController@paginateFilter')->name('doctor.paginateFilter');
 Route::post('doctor/by-criterion', 'DoctorController@byCriterion')->name('doctor.byCriterion');
 Route::get('doctor/campaign/{campaign}', 'DoctorController@doctorByCampaign')->name('doctor.doctorByCampaign');
+Route::post('doctor/procedure/multiple', 'DoctorController@doctorByProcedureMultiple')->name('doctor.doctorByProcedureMultiple');
+
 
 /**
  * @author:  Cesar Cuellar
@@ -186,6 +188,7 @@ Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@pagi
 Route::get('consulting-room/campaign/{campaign}', 'ConsultingRoomController@consultingRoomByCampaign')->name('consulting-room.consultingRoomByCampaign');
 Route::get('consulting-room/procedure/{procedure}', 'ConsultingRoomController@consultingRoomByProcedure')->name('consulting-room.consultingRoomByProcedure');
 Route::get('consulting-room/paginate/{per_page}/filter/{filter?}', 'ConsultingRoomController@paginateFilter')->name('consulting-room.paginateFilter');
+Route::post('consulting-room/procedure/multiple', 'ConsultingRoomController@consultingRoomByProcedureMultiple')->name('consulting-room.consultingRoomByProcedureMultiple');
 
 /**
  * @author:  Cesar Cuellar
@@ -276,7 +279,7 @@ Route::get('schedule/calendar/client/{client}/{campaign}', 'ScheduleController@s
 Route::get('client_appointments', 'ScheduleController@clientAppointments')->name('schedule.clientAppointments');
 Route::get('schedules/medical_states', 'ScheduleController@scheduledMedicalStates')->name('schedule.scheduledMedicalStates');
 Route::get('seeSchedulesDoctor', 'DoctorScheduleController@seeSchedulesByDoctor')->name('doctor-schedule.index'); //->name('schedule.seeSchedulesByDoctor');
-
+Route::post('schedule/assistance', 'ScheduleController@Actualizacionstate')->name('schedule.actualizacionstate');
 
 //paginate/5/client/1/1
 
