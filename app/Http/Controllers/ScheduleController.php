@@ -713,7 +713,14 @@ class ScheduleController extends Controller
                     break;
             }
             if ($client_identification == 'null') {
-                $datos = Schedule::where($field, $id)->orderBy('start', 'desc')->paginate($per_page);
+                if($field == 'doctor_id') {
+                    $datos = Schedule::where($field, $id)
+                                        ->whereIn('state',[12,13,56])
+                                        ->orderBy('start', 'desc')
+                                        ->paginate($per_page);
+                }else{
+                    $datos = Schedule::where($field, $id)->orderBy('start', 'desc')->paginate($per_page);
+                }
             } else {
                 $datos = Schedule::where('client_id', $client)->where($field, $id)->orderBy('start', 'desc')->paginate($per_page);
             }

@@ -62,12 +62,12 @@ class NotificationService
         $request->parts = $parts;
         $params = array(
             'idType' => 1,
-            'origin' => 'HEALTH',
+            'origin' => 'CYM_SMS',
             'request' => $request
         );
 
         $this->request('POST', 'api/notification/send', $params);
 
-    }    
+    }
 
 }
