@@ -275,8 +275,9 @@ class DoctorScheduleController extends Controller
      * @param  \App\Models\DoctorSchedule  $DoctorSchedule
      * @return \Illuminate\Http\Response
      */
-    public function destroyConfirmed($id)
+    public function destroyConfirmed(Request $request)
     {
+        $id = $request->id;
         try {
             $doctorSchedule = DoctorSchedule::find($id);
             $start_date = date("Y-m-d", strtotime($doctorSchedule->date));
@@ -290,12 +291,12 @@ class DoctorScheduleController extends Controller
             $end_time   = date("H:i", $end);
             if ($doctorSchedule) {
                 $totalTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                                                    ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                                                    ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                                                    ->where('speciality_id', $doctorSchedule->speciality_id)
-                                                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                                                    ->get();
-
+                ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                ->where('speciality_id', $doctorSchedule->speciality_id)
+                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                ->get();
+                
                 $permitTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
                                                             ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
                                                             ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
@@ -305,13 +306,24 @@ class DoctorScheduleController extends Controller
                                                             ->get();
 
                 if(count($totalTemporalSchedules) == count($permitTemporalSchedules)){
+                    
                     DoctorSchedule::where('id', $id)->delete();
-                    TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                                                    ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                                                    ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                                                    ->where('speciality_id', $doctorSchedule->speciality_id)
-                                                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                                                    ->delete();
+                    $temp = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                    ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                    ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                    ->where('speciality_id', $doctorSchedule->speciality_id)
+                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                    ->delete();
+                    
+                    $History = HistoryCancelSchedule::create([
+                        'doctor_id'          => $request->doctor_id,
+                        'action'             => 'Eliminacion horario',
+                        'start_date'         => $request->date_start.' '.$request->hour_start,
+                        'end_date'           => $request->date_start.' '.$request->hour_end,
+                        'user_id'            => $request->rrhh_id,
+                        'state_id'            => 14
+                    ]);
+
                     return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
                 }else{
                     return $this->errorResponse('Agenda ocupada, primero bloquee o libere la agenda', 400);

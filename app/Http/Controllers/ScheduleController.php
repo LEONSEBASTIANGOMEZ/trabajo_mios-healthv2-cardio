@@ -573,32 +573,35 @@ class ScheduleController extends Controller
                 $validos = [];
                 while ($date <= $maxDateAvailable) {
                     $times = GetScheduleAvailableByDay($request);
-
                     foreach ($times as $key=>$value) {
                         if ($request->doctor_id != null) {
                             $id = TemporalSchedule::where('campaign_id', $campaign_id)
-                                ->whereIn('consulting_room_id',$consultingRoomsId)
-                                ->where('state', 11)
-                                ->where('doctor_id', $request['doctor_id'])
-                                ->where('start', date('Y-m-d', $date) . " " . $value)
-                                ->first();
+                            ->whereIn('consulting_room_id',$consultingRoomsId)
+                            ->where('state', 11)
+                            ->where('doctor_id', $request['doctor_id'])
+                            ->where('start', date('Y-m-d', $date) . " " . $value)
+                            ->first();
                         } else {
                             $id = TemporalSchedule::where('campaign_id', $campaign_id)
-                                ->whereIn('doctor_id',$doctorsId)
-                                ->whereIn('consulting_room_id',$consultingRoomsId)
-                                ->where('state', 11)
-                                ->where('start', date('Y-m-d', $date) . " " . $value)
-                                ->first();
+                            ->whereIn('doctor_id',$doctorsId)
+                            ->whereIn('consulting_room_id',$consultingRoomsId)
+                            ->where('state', 11)
+                            ->where('start', date('Y-m-d', $date) . " " . $value)
+                            ->first();
                         }
                         if($key == 0){
-                            $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                            $doctor = "";
+                            $doctor = Doctor::find($id['doctor_id']);
+                            $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value, "doctor" => ($doctor["first_name"]." ".$doctor["last_name"])?? ""];
                             array_push($validos,$value);
                         }else{
                             if(strtotime($value) < strtotime($validos[$key-1] . "+ $duration minute")){
                                 array_push($validos,$validos[$key-1]);
                             }else{
+                                $doctor = "";
+                                $doctor = Doctor::find($id['doctor_id']);
                                 array_push($validos,$value);
-                                $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                                $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value, "doctor" => ($doctor["first_name"]." ".$doctor["last_name"])?? ""];
                             }
                         }
 
