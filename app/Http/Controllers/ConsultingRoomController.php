@@ -260,4 +260,27 @@ class ConsultingRoomController extends Controller
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
         }
     }
+
+
+        /**
+     * Display a list of consulting room by procedure id 
+     * @return \Illuminate\Http\Response
+     */
+    public function consultingRoomByProcedureMultiple(Request $procedures)
+    {
+        try {
+            
+            $rooms = ConsultingRoom::whereHas("procedures" , function($q) use ($procedures){
+                $q->whereIn("procedure_id",$procedures);
+            })
+            ->orderBy('name', 'asc')
+            ->get()
+            ;
+            return $this->successResponse($rooms);
+        } catch (\Throwable $th) {
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th, 500);
+        }
+    }
+
+
 }

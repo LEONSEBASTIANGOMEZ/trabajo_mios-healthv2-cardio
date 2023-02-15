@@ -220,6 +220,7 @@ class RequestController extends Controller
                 'schelude_reposition' => $raw->schelude_reposition,
                 'request_response' => json_decode($raw->request_response),
                 'assigned_doctor_name'  =>$assigned_doctor_name ?? null,
+                'createdBy' => User::whereId($raw->user_id)->get()
             ];
         });
     }
@@ -270,6 +271,7 @@ class RequestController extends Controller
             $response = $this->requestListFilter($request)->map( function($item){
                 $result =  [
                     "Fecha solicitud"         => $item["request_date"],
+                    "Solicitante"   => $item["createdBy"][0]->first_name.' '.$item["createdBy"][0]->last_name ?? '',
                     "Institución"   =>  $item["medical_center"],
                     "Doctor"         => $item["doctor_name"],
                     "Tipo"         => $item["type_request"],

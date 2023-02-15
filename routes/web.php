@@ -105,6 +105,8 @@ Route::get('doctor/speciality/{speciality}', 'DoctorController@doctorBySpecialit
 Route::get('doctor/paginate/{per_page}/filter/{filter?}', 'DoctorController@paginateFilter')->name('doctor.paginateFilter');
 Route::post('doctor/by-criterion', 'DoctorController@byCriterion')->name('doctor.byCriterion');
 Route::get('doctor/campaign/{campaign}', 'DoctorController@doctorByCampaign')->name('doctor.doctorByCampaign');
+Route::post('doctor/procedure/multiple', 'DoctorController@doctorByProcedureMultiple')->name('doctor.doctorByProcedureMultiple');
+
 
 /**
  * @author:  Cesar Cuellar
@@ -186,6 +188,7 @@ Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@pagi
 Route::get('consulting-room/campaign/{campaign}', 'ConsultingRoomController@consultingRoomByCampaign')->name('consulting-room.consultingRoomByCampaign');
 Route::get('consulting-room/procedure/{procedure}', 'ConsultingRoomController@consultingRoomByProcedure')->name('consulting-room.consultingRoomByProcedure');
 Route::get('consulting-room/paginate/{per_page}/filter/{filter?}', 'ConsultingRoomController@paginateFilter')->name('consulting-room.paginateFilter');
+Route::post('consulting-room/procedure/multiple', 'ConsultingRoomController@consultingRoomByProcedureMultiple')->name('consulting-room.consultingRoomByProcedureMultiple');
 
 /**
  * @author:  Cesar Cuellar
@@ -212,13 +215,14 @@ Route::get('doctor-schedule/generate/{id}', 'DoctorScheduleController@generate')
 Route::get('doctor-schedule/{id}', 'DoctorScheduleController@show')->name('doctor-schedule.show');
 Route::put('doctor-schedule', 'DoctorScheduleController@update')->name('doctor-schedule.update');
 Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name('doctor-schedule.destroy');
-Route::delete('doctor-schedule/confirmed/{id}', 'DoctorScheduleController@destroyConfirmed')->name('doctor-schedule.destroyConfirmed');
+//Route::delete('doctor-schedule/confirmed/{id}', 'DoctorScheduleController@destroyConfirmed')->name('doctor-schedule.destroyConfirmed');
 Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
 Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
 Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
 Route::get('doctor-schedule/speciality/doctor/{speciality_id}/{doctor_id}', 'DoctorScheduleController@doctorScheduleBySpecialityDoctor')->name('doctor-schedule.doctorScheduleBySpecialityDoctor');
 Route::post('doctor-schedule/block', 'DoctorScheduleController@blockSchedules')->name('doctor-schedule.block');
 Route::post('doctor-schedule/unlock', 'DoctorScheduleController@unlockSchedules')->name('doctor-schedule.unlock');
+Route::post('doctor-schedule/confirmed/delete', 'DoctorScheduleController@destroyConfirmed')->name('doctor-schedule.destroyConfirmed');
 
 
 
@@ -276,7 +280,7 @@ Route::get('schedule/calendar/client/{client}/{campaign}', 'ScheduleController@s
 Route::get('client_appointments', 'ScheduleController@clientAppointments')->name('schedule.clientAppointments');
 Route::get('schedules/medical_states', 'ScheduleController@scheduledMedicalStates')->name('schedule.scheduledMedicalStates');
 Route::get('seeSchedulesDoctor', 'DoctorScheduleController@seeSchedulesByDoctor')->name('doctor-schedule.index'); //->name('schedule.seeSchedulesByDoctor');
-
+Route::post('schedule/assistance', 'ScheduleController@Actualizacionstate')->name('schedule.actualizacionstate');
 
 //paginate/5/client/1/1
 

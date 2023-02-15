@@ -573,32 +573,35 @@ class ScheduleController extends Controller
                 $validos = [];
                 while ($date <= $maxDateAvailable) {
                     $times = GetScheduleAvailableByDay($request);
-
                     foreach ($times as $key=>$value) {
                         if ($request->doctor_id != null) {
                             $id = TemporalSchedule::where('campaign_id', $campaign_id)
-                                ->whereIn('consulting_room_id',$consultingRoomsId)
-                                ->where('state', 11)
-                                ->where('doctor_id', $request['doctor_id'])
-                                ->where('start', date('Y-m-d', $date) . " " . $value)
-                                ->first();
+                            ->whereIn('consulting_room_id',$consultingRoomsId)
+                            ->where('state', 11)
+                            ->where('doctor_id', $request['doctor_id'])
+                            ->where('start', date('Y-m-d', $date) . " " . $value)
+                            ->first();
                         } else {
                             $id = TemporalSchedule::where('campaign_id', $campaign_id)
-                                ->whereIn('doctor_id',$doctorsId)
-                                ->whereIn('consulting_room_id',$consultingRoomsId)
-                                ->where('state', 11)
-                                ->where('start', date('Y-m-d', $date) . " " . $value)
-                                ->first();
+                            ->whereIn('doctor_id',$doctorsId)
+                            ->whereIn('consulting_room_id',$consultingRoomsId)
+                            ->where('state', 11)
+                            ->where('start', date('Y-m-d', $date) . " " . $value)
+                            ->first();
                         }
                         if($key == 0){
-                            $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                            $doctor = "";
+                            $doctor = Doctor::find($id['doctor_id']);
+                            $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value, "doctor" => ($doctor["first_name"]." ".$doctor["last_name"])?? ""];
                             array_push($validos,$value);
                         }else{
                             if(strtotime($value) < strtotime($validos[$key-1] . "+ $duration minute")){
                                 array_push($validos,$validos[$key-1]);
                             }else{
+                                $doctor = "";
+                                $doctor = Doctor::find($id['doctor_id']);
                                 array_push($validos,$value);
-                                $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value];
+                                $response[] = ['id' => $id->id, 'date' =>  date('Y-m-d', $date), "times" => $value, "doctor" => ($doctor["first_name"]." ".$doctor["last_name"])?? ""];
                             }
                         }
 
@@ -1149,7 +1152,7 @@ class ScheduleController extends Controller
             $query->where("speciality_id" , $request->speciality_id);
         })
         ->when( $request->procedure_id , function( $query ) use ($request){
-            $query->where("procedure_id" , $request->procedure_id);
+            $query->whereIn("procedure_id" , [$request->procedure_id]);
         })
         ->when( $request->doctor_id , function( $query ) use ($request){
             $query->where("doctor_id" , $request->doctor_id);
@@ -1206,8 +1209,10 @@ class ScheduleController extends Controller
                     "Fecha"         => $item->start,
                     "Centro médico" => $item->campaign->name,
                     "Doctor"        => $item->doctor->first_name ." ". $item->doctor->last_name,
+                    "Especialidad"  => $item->speciality_service->name,
                     "Procedimiento" => $item->procedure->name,
                     "Cliente"       => $item->client->data["first_name"] . " " . $item->client->data["last_name"],
+                    "Identificación" => $item->client->data["identification"],
                     "Consultorio"   => $item->consulting_room->name,
                     "Estado"        => $item->state_object->name,
                     "Edad"          => $item->client->data["age"],
@@ -1225,5 +1230,22 @@ class ScheduleController extends Controller
          }
      }
     
+    public function Actualizacionstate(Request $request) {
+        if (isset($request->Asistio)) {
+            $Actualizacion = Schedule::find($request->Asistio);
+            if($Actualizacion){
+                $Actualizacion->state = '56';
+                $Actualizacion->save();
+            }
+            return $Actualizacion;
+        } elseif (isset($request->NoAsistio)) {
+            $Actualizacion = Schedule::find($request->NoAsistio);
+            if($Actualizacion){
+                $Actualizacion->state = '57';
+                $Actualizacion->save();
+            }
+            return $Actualizacion;
+        }
+    }
 
 }
