@@ -6,6 +6,7 @@ use App\Console\Commands\BreakPromiseCommand;
 use App\Console\Commands\DisableBrokenPromisesCommand;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use App\Console\Commands\SendMessages;
 
 class Kernel extends ConsoleKernel
 {
@@ -17,7 +18,8 @@ class Kernel extends ConsoleKernel
     protected $commands = [
         Commands\QuotaPromiseCommand::class,
         Commands\BreakPromiseCommand::class,
-        Commands\DisableBrokenPromisesCommand::class
+        Commands\DisableBrokenPromisesCommand::class,
+        Commands\SendMessages::class
     ];
 
     /**
@@ -31,6 +33,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('interest:arrears')->dailyAt('06:00');
         $schedule->command('promises:break')->monthlyOn(1,'00:00');
         $schedule->command('promises:disable')->monthlyOn(1,'00:00');
+        $schedule->command('send:message')->daily();
     }
 
     /**
