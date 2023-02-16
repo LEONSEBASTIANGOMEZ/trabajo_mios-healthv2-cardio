@@ -46,7 +46,6 @@ class SendMessages extends Command
     public function handle()
     {
         $date = Carbon::now()->timezone('America/Bogota')->addDay()->format('Y-m-d');
-        $now = Carbon::now()->timezone('America/Bogota')->format('Y-m-d');
         $dates = DB::table('SMS_Confirmacion')->where('FechaCita', '>=', ($date.' '.'00:00:00'))
         ->where('FechaCita', '<=', ($date.' '.'23:59:59'))->get();
         
