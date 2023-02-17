@@ -49,19 +49,19 @@ class SendMessages extends Command
         $dates = DB::table('SMS_Confirmacion')->where('FechaCita', '>=', ($date.' '.'00:00:00'))
         ->where('FechaCita', '<=', ($date.' '.'23:59:59'))->get();
         
+        $toSms = [];
+        $bodySms=[];
         foreach ($dates as $value) {
-            $toSms = [];
-            $bodySms='';
-            $bodySms = $value->Mensaje;
             $phone = '';
+            array_push($bodySms, $value->Mensaje);
             $phone = substr($value->Telefono, 2);
             array_push($toSms, $phone);
-            try {                
-                $this->notificationServices->sendSms($toSms, $bodySms, 1);                
-            } catch (\Throwable $th) {
-                Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
-            }            
         }
+        try {                              
+            $this->notificationServices->sendSmsMasive($toSms, $bodySms, 1);                
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
+        } 
         
     }
 }
