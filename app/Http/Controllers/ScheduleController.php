@@ -1146,13 +1146,15 @@ class ScheduleController extends Controller
             $query->whereBetween("start",[$date_start,$date_end]);
         })
         ->when( $request->medical_center_id , function( $query ) use ($request){
-            $query->where("campaign_id" , $request->medical_center_id);
+            $campaigns = explode(',', $request->medical_center_id);
+            $query->whereIn("campaign_id" , $campaigns);
         } )
         ->when( $request->speciality_id , function( $query ) use ($request){
             $query->where("speciality_id" , $request->speciality_id);
         })
         ->when( $request->procedure_id , function( $query ) use ($request){
-            $query->whereIn("procedure_id" , [$request->procedure_id]);
+            $procedures = explode(',', $request->procedure_id);
+            $query->whereIn("procedure_id" , $procedures);
         })
         ->when( $request->doctor_id , function( $query ) use ($request){
             $query->where("doctor_id" , $request->doctor_id);
