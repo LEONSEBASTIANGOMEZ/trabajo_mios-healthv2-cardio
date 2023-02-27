@@ -570,7 +570,8 @@ class TemporalScheduleController extends Controller
                                 ->groupBy('id', 'start')
                                 ->select('id', 'start')
                                 ->get();
-                            $response[] =  ['id' => $consulta1[0]['id'], 'times' => date('H:i:s', strtotime($consulta1[0]['start']))];
+
+                            $response[] =  ['id' => $consulta1[0]['id'], 'times' => date('H:i:s', strtotime($consulta1[0]['start'])), 'doctor' => $value->doctor->first_name.' '.$value->doctor->last_name];
                         }
 
                     }

@@ -126,6 +126,16 @@ class DoctorScheduleController extends Controller
                     $this->generate($data->id);
                     array_push($responseData, $data);
                 }
+
+                $History = HistoryCancelSchedule::create([
+                    'doctor_id'          => $request->doctor_id,
+                    'action'             => 'Habilitar agenda',
+                    'start_date'         => $request->dateStart.' '.$request->hourStart,
+                    'end_date'           => $request->dateEnd.' '.$request->hourEnd,
+                    'user_id'            => $request->rrhh_id,
+                    'state_id'            => 11
+                ]);
+
                 return $this->successResponse($responseData, $request->all());
             }
     }
