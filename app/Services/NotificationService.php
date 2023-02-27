@@ -70,4 +70,26 @@ class NotificationService
 
     }
 
+    /** Daniel Martinez Vargas
+     * Servicio que permite el envio de sms utilizando el API de notifications
+     * @param $parts
+     * @param $body
+     * @param $to
+     */
+    public function sendSmsMasive($to, $body, $parts)
+    {
+        $request = new \stdClass();
+        $request->to = $to; //para quien "son arreglos"
+        $request->body = $body;
+        $request->parts = $parts;
+        $params = array(
+            'idType' => 1,
+            'origin' => 'CYM_SMS',
+            'request' => $request
+        );
+
+        $this->request('POST', 'api/notification/sendMasive', $params);
+
+    }
+
 }
