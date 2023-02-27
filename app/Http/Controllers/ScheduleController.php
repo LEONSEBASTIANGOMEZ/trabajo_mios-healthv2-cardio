@@ -410,7 +410,8 @@ class ScheduleController extends Controller
                     $request['timestamp'] = date('Y-m-d H:i:s', strtotime("$value->start 00:00:00"));
                     $times = GetScheduleAvailableByDay($request);
                     $quantity = sizeof($times);
-                    $response[] = ['date' => $value->start, 'times' => $times, 'quantity' => $quantity];
+                    $doctor = $value->doctor->first_name.' '.$value->doctor->last_name;
+                    $response[] = ['date' => $value->start, 'times' => $times, 'quantity' => $quantity, 'doctor' => $doctor];
                 }
                 return $response;
             }
