@@ -1144,7 +1144,7 @@ class ScheduleController extends Controller
         return Schedule::when( $isFilterDates, function($query) use($request) {
             $date_start = Carbon::createFromFormat('Y-m-d', $request->date_start);
             $date_end = Carbon::createFromFormat('Y-m-d', $request->date_end);
-            $query->whereBetween("start",[$date_start,$date_end]);
+            $query->whereBetween("start",[$date_start->format('Y-m-d').' 00:00:00', $date_end->format('Y-m-d').' 23:59:59']);
         })
         ->when( $request->medical_center_id , function( $query ) use ($request){
             $campaigns = explode(',', $request->medical_center_id);
