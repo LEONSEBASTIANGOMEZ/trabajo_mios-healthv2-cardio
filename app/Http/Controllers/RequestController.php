@@ -290,7 +290,7 @@ class RequestController extends Controller
                     $result["Pacientes afectados"]        = $item["request_response"]->affected_patients;
                     $result["Cancelado"]                  = $item["request_response"]->cancel;
                     $result["Reprogramado"]               = $item["request_response"]->reprogram;
-                    $result["Número de ubicación"]        = $item["request_response"]->location_number;
+                    $result["No ubicado"]                 = $item["request_response"]->location_number;
                     $result["Observaciones respuesta"]    = $item["request_response"]->observations;
                 }
                 else
@@ -300,7 +300,7 @@ class RequestController extends Controller
                     $result["Observaciones respuesta"]    = null;
                     $result["Fecha respuesta"]            = null;
                     $result["Días respuesta"]             = null;
-                    $result["Número de ubicación"]        = null;
+                    $result["No ubicado"]                 = null;
                     $result["Pacientes afectados"]        = null;
 
                     $result["Fecha respuesta"]            = null;
@@ -308,7 +308,7 @@ class RequestController extends Controller
                     $result["Pacientes afectados"]        = null;
                     $result["Cancelado"]                  = null;
                     $result["Reprogramado"]               = null;
-                    $result["Número de ubicación"]        = null;
+                    $result["No ubicado"]                 = null;
                     $result["Observaciones respuesta"]    = null;
                 }
                 return $result;
