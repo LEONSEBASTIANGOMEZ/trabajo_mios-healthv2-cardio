@@ -20,6 +20,8 @@ class CreateDoctorsTable extends Migration
             $table->string('last_name',120);
             $table->string('identification',120)->unique();
             $table->string('password',120);
+            // $table->string('code')->unique();
+            // $table->integer('fullname',120);
             $table->timestamps();
             $table->softDeletes();
         });
