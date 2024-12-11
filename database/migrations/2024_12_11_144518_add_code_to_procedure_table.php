@@ -26,7 +26,7 @@ class AddCodeToProcedureTable extends Migration
     public function down()
     {
         Schema::table('procedures', function (Blueprint $table) {
-            //
+            $table->dropColumn('code');
         });
     }
 }
