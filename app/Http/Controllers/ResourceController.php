@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Resource;
+use App\Models\ResourceCategory;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -10,6 +11,23 @@ use Illuminate\Support\Facades\Log;
 
 class ResourceController extends Controller
 {
+    public function categoryIndex()
+    {
+        try {
+            $resourcesCategory = ResourceCategory::all()->toArray();
+            return response()->json([
+                "data" => $resourcesCategory,
+                "status_code" => Response::HTTP_OK
+            ], Response::HTTP_OK);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "message" => "A ocurrido un error al consultar las categorías de los recursos.",
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -34,16 +52,6 @@ class ResourceController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -51,7 +59,24 @@ class ResourceController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        try {
+            $request->validate([
+                "name" => "required|string",
+                "code" => "required|string",
+                "resource_category_id" => "required|numeric|exists:resource_categories,id"
+            ]);
+            Resource::create($request->all());
+            return response()->json([
+                "message" => "Recurso creado exitosamente!!",
+                "status_code" => Response::HTTP_CREATED
+            ], Response::HTTP_CREATED);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "error" => "Ocurrió un error al crear el recurso.",
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ]);
+        }
     }
 
     /**
@@ -62,18 +87,18 @@ class ResourceController extends Controller
      */
     public function show(Resource $resource)
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Resource  $resource
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Resource $resource)
-    {
-        //
+        try {
+            return response()->json([
+                "data" => $resource,
+                "status_code" => Response::HTTP_OK
+            ], Response::HTTP_OK);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "error" => "Ocurrió un error al consultar el recurso.",
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ]);
+        }
     }
 
     /**
@@ -85,7 +110,27 @@ class ResourceController extends Controller
      */
     public function update(Request $request, Resource $resource)
     {
-        //
+        try {
+            $request->validate([
+                "name" => "string",
+                "code" => "string",
+                "resource_category_id" => "numeric|exists:resource_categories,id"
+            ]);
+            foreach ($request->all() as $key => $value) {
+                $resource->$key = $value;
+            }
+            $resource->update();
+            return response()->json([
+                "message" => "Recurso actualizado exitosamente!!",
+                "status_code" => Response::HTTP_OK
+            ], Response::HTTP_OK);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "error" => "Ocurrió un error al actualizar el recurso.",
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ]);
+        }
     }
 
     /**
@@ -96,6 +141,38 @@ class ResourceController extends Controller
      */
     public function destroy(Resource $resource)
     {
-        //
+        try {
+            $resource->delete();
+            return response()->json([
+                "message" => "Recurso eliminado exitosamente!!",
+                "status_code" => Response::HTTP_OK
+            ], Response::HTTP_OK);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "error" => "Ocurrió un error al eliminar el recurso.",
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ]);
+        }
+    }
+
+    public function restore($id)
+    {
+        try {
+            $resource = Resource::find($id);
+            if ($resource) {
+                $resource->restore();
+            }
+            return response()->json([
+                "message" => "Recurso restaurado exitosamente!!",
+                "status_code" => Response::HTTP_OK
+            ], Response::HTTP_OK);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "error" => "Ocurrió un error al restaurar el recurso.",
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ]);
+        }
     }
 }

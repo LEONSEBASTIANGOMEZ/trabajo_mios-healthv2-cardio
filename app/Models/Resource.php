@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Resource extends Model
 {
+    use SoftDeletes;
+
     /**
      * Categoría del recurso
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>

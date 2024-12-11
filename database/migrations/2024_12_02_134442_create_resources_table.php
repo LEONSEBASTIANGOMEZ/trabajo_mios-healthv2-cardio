@@ -21,6 +21,7 @@ class CreateResourcesTable extends Migration
             $table->string("code")->comment("Código del recurso.");
             $table->string("name")->comment("Nombre del recurso.");
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // create table `resources` (`id` bigint unsigned not null auto_increment primary key, `resource_category_id` bigint unsigned not null, `code` varchar(255) not null comment 'Código del recurso.', `name` varchar(255) not null comment 'Nombre del recurso.', `created_at` timestamp null, `updated_at` timestamp null) default character set utf8mb4 collate 'utf8mb4_unicode_ci'
