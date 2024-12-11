@@ -49,6 +49,7 @@ class ConsultingRoomController extends Controller
     {
         $rules = [
             'name'        => 'required',
+            'code'        => 'required',
             'campaign_id' => 'required'
         ];
 
@@ -115,6 +116,7 @@ class ConsultingRoomController extends Controller
         $rules = [
             'id'          => 'required',
             'name'        => 'required',
+            'code'        => 'required',
             'campaign_id' => 'required'
         ];
 
