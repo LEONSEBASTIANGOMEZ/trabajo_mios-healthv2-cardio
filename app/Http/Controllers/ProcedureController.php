@@ -53,7 +53,7 @@ class ProcedureController extends Controller
             'name'          => 'required',
             'speciality_id' => 'required',
             'duration'      => 'required',
-            'medical_center_id' => 'required',
+            'code' => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -74,6 +74,7 @@ class ProcedureController extends Controller
                 $files = $_FILES;
                 $data = [
                     'name'          => $request->name,
+                    'code'          => $request->code,
                     'speciality_id' => $request->speciality_id,
                     'duration'      => $request->duration,
                     'observation'      => $request->observation ?? null
@@ -170,6 +171,7 @@ class ProcedureController extends Controller
                 $confirm_procedure->duration      = $request->duration ? $request->duration  : $confirm_procedure->duration ;
                 $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
                 $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
+                $confirm_procedure->code          = $request->code ? $request->code  : $confirm_procedure->code ;
                 $confirm_procedure->save();
 
                 return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");
