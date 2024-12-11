@@ -16,7 +16,8 @@ class Procedure extends Model
         'duration',
         'data',
         'observation',
-        'path_preparation'
+        'path_preparation',
+        'code'
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
