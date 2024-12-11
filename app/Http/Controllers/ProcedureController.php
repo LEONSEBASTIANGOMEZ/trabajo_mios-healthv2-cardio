@@ -53,6 +53,7 @@ class ProcedureController extends Controller
             'name'          => 'required',
             'speciality_id' => 'required',
             'duration'      => 'required',
+            'medical_center_id' => 'required',
             'code' => 'required',
         ];
 
