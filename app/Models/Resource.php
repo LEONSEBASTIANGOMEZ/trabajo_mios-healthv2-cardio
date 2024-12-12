@@ -9,6 +9,12 @@ class Resource extends Model
 {
     use SoftDeletes;
 
+    protected $fillable = [
+        "name",
+        "code",
+        "resource_category_id"
+    ];
+
     /**
      * Categoría del recurso
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
