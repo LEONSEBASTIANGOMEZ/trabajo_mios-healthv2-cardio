@@ -94,6 +94,7 @@ class Procedure extends Model
                 return [
                     'id' => $info->id,
                     'name'=> $info->name,
+                    'code' =>$info->code,
                     'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
                     'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
                     'speciality_service_name'=> $info->speciality_service['name']?? '',
