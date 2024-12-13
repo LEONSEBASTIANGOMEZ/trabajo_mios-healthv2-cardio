@@ -28,7 +28,7 @@ class DoctorSchedule extends Model
         'deleted_at'
     ];
 
-    protected $with = array('doctor','speciality_service','consulting_room');
+    protected $with = array('doctor','speciality_service','consulting_room', 'procedure');
 
 
 
@@ -106,7 +106,8 @@ class DoctorSchedule extends Model
                     'hour_end' => $info->data['end'],
                     'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
-                    'speciality' => $info->speciality_service['name'] ?? ''
+                    'speciality' => $info->speciality_service['name'] ?? '',
+                    'procedure' => $info->procedure['name'] ?? ''
                 ];
                 });
 
