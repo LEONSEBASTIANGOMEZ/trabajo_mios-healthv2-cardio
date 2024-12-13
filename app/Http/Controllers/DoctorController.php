@@ -51,10 +51,13 @@ class DoctorController extends Controller
     {
         //
         $rules = [
-            'first_name' => 'required',
-            'last_name' => 'required',
-            'email' => 'required',
-            'identification' => 'required',
+            // 'first_name' => 'required',
+            // 'last_name' => 'required',
+            // 'email' => 'required',
+            // 'identification' => 'required',
+            'code' => 'required',
+            'full_name' => 'required',
+
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -64,12 +67,12 @@ class DoctorController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 403);
             } else {
                 $data = $request->all();
-                $data['password'] = Hash::make($request->identification);
-                //confirmando si el correo ya esta en uso
-                $valid = Doctor::where('email',$data['email'])->get();
+                // $data['password'] = Hash::make($request->identification);
+                //confirmando si el code ya esta en uso
+                $valid = Doctor::where('code',$data['code'])->get();
 
                 if ($valid->count() > 0) {
-                    return $this->errorResponse('El correo registrado ya se encuentra en uso, por favor valida la información', 403);
+                    return $this->errorResponse('El codigo registrado ya se encuentra en uso, por favor valida la información', 403);
 
                 }
 

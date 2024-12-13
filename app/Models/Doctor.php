@@ -12,17 +12,19 @@ class Doctor extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'email',
-        'first_name',
-        'last_name',
-        'identification',
-        'password',
-        'preference',
-        'remitter',
+        // 'email',
+        // 'first_name',
+        // 'last_name',
+        // 'identification',
+        // 'password',
+        // 'preference',
+        // 'remitter',
+        'code',
+        'full_name',
     ];
 
     protected $hidden = [
-        'password',
+        // 'password',
         'created_at',
         'updated_at',
         'deleted_at'
