@@ -58,6 +58,11 @@ class ConsultingRoomController extends Controller
         try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
+            } 
+            // Validar que el código no exista
+            $existingCode = ConsultingRoom::where('code', $request->input('code'))->first();
+            if ($existingCode) {
+                return $this->errorResponse('El código ya está en uso.', 409); 
             } else {
                 $data = ConsultingRoom::create($request->all());
                 $response = $data;
