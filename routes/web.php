@@ -158,14 +158,14 @@ Route::get('campaign-user/user/{user}', 'CampaignUserController@campaignByUser')
  * Fecha creación:  2021/11/26
  * Servicios CRUD Speciality Service
  */
-Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
+// Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
 Route::post('speciality-service', 'SpecialityServiceController@store')->name('speciality-service.store');
 Route::get('speciality-service/{id}', 'SpecialityServiceController@show')->name('speciality-service.show');
 Route::put('speciality-service', 'SpecialityServiceController@update')->name('speciality-service.update');
 Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')->name('speciality-service.destroy');
 Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
 Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
-Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
+// Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 Route::post('speciality-service/campaign', 'SpecialityServiceController@specialityByCampaignEntity')->name('speciality-service.specialityByCampaignEntity');
 Route::get('speciality-service/doctor/{doctor}', 'SpecialityServiceController@specialityByDoctor')->name('speciality-service.specialityByDoctor');
 Route::get('speciality-service/paginate/{per_page}/filter/{filter?}', 'SpecialityServiceController@paginateFilter')->name('speciality-service.paginateFilter');
@@ -358,3 +358,5 @@ Route::post('auth/updatePassword/{token}', 'AuthController@update_password');
 Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
+Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
+Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
