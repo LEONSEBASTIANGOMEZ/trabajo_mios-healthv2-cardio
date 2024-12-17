@@ -465,6 +465,26 @@ class DoctorScheduleController extends Controller
         // }
     }
 
+    public function doctorScheduleByCodeDoctor($code_doctor)
+    {
+        // try {
+            $today = date('Y-m-d');
+            $doctor=Doctor::where('code', $code_doctor)->first();
+            $schedules = DoctorSchedule::where('doctor_id', $doctor->id)
+                                        ->where('date','>=',$today)
+                                        ->get();
+
+            foreach ($schedules as $schedule) {
+                $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
+            }
+            $schedules->sortBy('dateStart');
+            return $this->successResponse($schedules);
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        // }
+    }
+
 
         /**
      * Display a listing of the resource by user.
