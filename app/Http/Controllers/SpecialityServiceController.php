@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\EntitySpecialityservice;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
+use App\Models\Campaign;
 
 class SpecialityServiceController extends Controller
 {
@@ -220,6 +221,17 @@ class SpecialityServiceController extends Controller
     {
         try {
             return $this->successResponse(SpecialityService::where('campaign_id', $campaign)->orderBy('name', 'asc')->get());
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
+    public function specialityByCodeCampaign($code_campaign)
+    {
+        try {
+            $campaign= Campaign::where('code', $code_campaign)->first();
+            return $this->successResponse(SpecialityService::where('campaign_id', $campaign->id)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
