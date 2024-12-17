@@ -275,6 +275,17 @@ class ProcedureController extends Controller
         }
     }
 
+    public function procedureByCodeSpeciality($code_speciality)
+    {
+        try {
+            $speciality= specialityService::where('code', $code_speciality)->first();
+            return $this->successResponse(Procedure::where('speciality_id', $speciality->id)->orderBy('name', 'asc')->get());
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
     public function procedureByCampaign($campaign){
         try {
             $specialities = SpecialityService::where('campaign_id',$campaign)->get()->pluck('id');
