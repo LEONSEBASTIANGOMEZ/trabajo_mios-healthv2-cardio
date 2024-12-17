@@ -306,6 +306,28 @@ class DoctorController extends Controller
         }
     }
 
+    public function doctorByCodeProcedure($code_procedure)
+    {
+        try {
+            $doctorProcedure = Procedure::where ('code', $code_procedure)->first();
+            $procedure = DoctorProcedure::where('procedure_id', $doctorProcedure->id)->get();
+            $resp = [];
+            foreach ($procedure as $key => $info) {
+                if ($info->doctor != null) {
+                    $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
+                    $info->observation = $info->procedure['observation'] ?? NULL;
+                    $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
+                    array_push($resp,  $info);
+                }
+            }
+            return $this->successResponse($resp);
+
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
 
     /**
      * Display a listing of the resource by procedure.
