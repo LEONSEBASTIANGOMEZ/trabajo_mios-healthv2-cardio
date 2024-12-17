@@ -66,11 +66,11 @@ class DoctorProcedure extends Model
 
             if (isset($request->number_id) && $request->number_id != '') {
                 $ids = \DB::table('doctors')
-                ->where('identification', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
+                ->where('code', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
             }
             if (isset($request->name) && $request->name != '') {
                 $ids = \DB::table('doctors')
-                ->where(\DB::raw('CONCAT(first_name," ",last_name)'),'like', "%{$request->name}%")->pluck('id')->toArray();
+                ->where(\DB::raw('CONCAT(full_name)'),'like', "%{$request->name}%")->pluck('id')->toArray();
             }
             if (isset($request->medical_center_id) && $request->medical_center_id != '') {
                 $speciality_ids = \DB::table('speciality_services')
@@ -88,8 +88,8 @@ class DoctorProcedure extends Model
             $rep =  \DB::table('doctor_procedures AS dc')
             ->select(
                 'doctor_id AS doc',
-                'd.identification',
-                \DB::raw('CONCAT(d.first_name," ",d.last_name) as doctor_name'),
+                'd.code',
+                \DB::raw('CONCAT(d.full_name) as doctor_name'),
                 \DB::raw('(SELECT DISTINCT GROUP_CONCAT(p.name)
                 from doctor_procedures  where doctor_id = doc ) as doctor_tests'),
 
@@ -126,7 +126,7 @@ class DoctorProcedure extends Model
                 return [
                     'doctor_name'=> $data->doctor_name,
                     'doctor_id'=> $data->doc,
-                    'id_number'=>$data->identification,
+                    'code'=>$data->code,
                     'medical_center' => $data->campaign_name ?? 'Sin asignar',
                     'medical_center_id' =>$data->campaign_id ?? 'Sin asignar',
                     'total_speciality' => $data->total_speciality,
@@ -188,9 +188,9 @@ class DoctorProcedure extends Model
 
             $resp = $doctors->map(function($data){
                 return  [
-                    'doctor_name'=> $data->first_name.' '.$data->last_name ?? '',
+                    'doctor_name'=> $data->full_name ?? '',
                     'doctor_id'=> $data->id ?? '',
-                    'id_number'=> $data->identification ?? '',
+                    'code'=> $data->code ?? '',
                     'medical_center' => '',
                     'medical_center_id' => '',
                     'total_speciality' => 0,

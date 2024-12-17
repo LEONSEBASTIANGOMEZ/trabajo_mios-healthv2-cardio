@@ -79,7 +79,7 @@ Route::post('admin/updateProcedure', 'ProcedureController@update')->name('proced
 Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
-Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
+// Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('procedure/campaign/{speciality}', 'ProcedureController@procedureByCampaign')->name('procedure.procedureByCampaign');
 Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureController@paginateFilter')->name('procedure.paginateFilter');
 Route::get('admin/manageProcedures', 'ProcedureController@listAdminProcedure')->name('procedure.listAdminProcedure');
@@ -100,7 +100,7 @@ Route::delete('doctor/restore/{id}', 'DoctorController@restore')->name('doctor.r
 Route::get('doctor/paginate/{per_page}', 'DoctorController@paginate')->name('doctor.paginate');
 Route::get('doctor/consulting-room/{consultingRoom}', 'DoctorController@doctorByConsultingRoom')->name('doctor.doctorByConsultingRoom');
 //Route::get('doctor/user/{user}', 'DoctorController@doctorByUser')->name('doctor.doctorByUser');
-Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
+// Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
 Route::get('doctor/speciality/{speciality}', 'DoctorController@doctorBySpeciality')->name('doctor.doctorBySpeciality');
 Route::get('doctor/paginate/{per_page}/filter/{filter?}', 'DoctorController@paginateFilter')->name('doctor.paginateFilter');
 Route::post('doctor/by-criterion', 'DoctorController@byCriterion')->name('doctor.byCriterion');
@@ -158,14 +158,14 @@ Route::get('campaign-user/user/{user}', 'CampaignUserController@campaignByUser')
  * Fecha creación:  2021/11/26
  * Servicios CRUD Speciality Service
  */
-Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
+// Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
 Route::post('speciality-service', 'SpecialityServiceController@store')->name('speciality-service.store');
 Route::get('speciality-service/{id}', 'SpecialityServiceController@show')->name('speciality-service.show');
 Route::put('speciality-service', 'SpecialityServiceController@update')->name('speciality-service.update');
 Route::delete('speciality-service/{id}', 'SpecialityServiceController@destroy')->name('speciality-service.destroy');
 Route::delete('speciality-service/restore/{id}', 'SpecialityServiceController@restore')->name('speciality-service.restore');
 Route::get('speciality-service/paginate/{per_page}', 'SpecialityServiceController@paginate')->name('speciality-service.paginate');
-Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
+// Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 Route::post('speciality-service/campaign', 'SpecialityServiceController@specialityByCampaignEntity')->name('speciality-service.specialityByCampaignEntity');
 Route::get('speciality-service/doctor/{doctor}', 'SpecialityServiceController@specialityByDoctor')->name('speciality-service.specialityByDoctor');
 Route::get('speciality-service/paginate/{per_page}/filter/{filter?}', 'SpecialityServiceController@paginateFilter')->name('speciality-service.paginateFilter');
@@ -195,14 +195,14 @@ Route::post('consulting-room/procedure/multiple', 'ConsultingRoomController@cons
  * Fecha creación:  2021/11/29
  * Servicios CRUD Doctor-procedure-quota
  */
-Route::get('doctor-procedure-quota', 'DoctorProcedureQuotaController@index')->name('doctor-procedure-quota.index');
-Route::post('doctor-procedure-quota', 'DoctorProcedureQuotaController@store')->name('doctor-procedure-quota.store');
-Route::get('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@show')->name('doctor-procedure-quota.show');
-Route::put('doctor-procedure-quota', 'DoctorProcedureQuotaController@update')->name('doctor-procedure-quota.update');
-Route::delete('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@destroy')->name('doctor-procedure-quota.destroy');
-Route::delete('doctor-procedure-quota/restore/{id}', 'DoctorProcedureQuotaController@restore')->name('doctor-procedure-quota.restore');
-Route::get('doctor-procedure-quota/paginate/{per_page}', 'DoctorProcedureQuotaController@paginate')->name('doctor-procedure-quota.paginate');
-Route::get('doctor-procedure-quota/doctor/{doctor}', 'DoctorProcedureQuotaController@doctorProcedureQuotaByDoctor')->name('doctor-procedure-quota.doctorProcedureQuotaByDoctor');
+// Route::get('doctor-procedure-quota', 'DoctorProcedureQuotaController@index')->name('doctor-procedure-quota.index');
+// Route::post('doctor-procedure-quota', 'DoctorProcedureQuotaController@store')->name('doctor-procedure-quota.store');
+// Route::get('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@show')->name('doctor-procedure-quota.show');
+// Route::put('doctor-procedure-quota', 'DoctorProcedureQuotaController@update')->name('doctor-procedure-quota.update');
+// Route::delete('doctor-procedure-quota/{id}', 'DoctorProcedureQuotaController@destroy')->name('doctor-procedure-quota.destroy');
+// Route::delete('doctor-procedure-quota/restore/{id}', 'DoctorProcedureQuotaController@restore')->name('doctor-procedure-quota.restore');
+// Route::get('doctor-procedure-quota/paginate/{per_page}', 'DoctorProcedureQuotaController@paginate')->name('doctor-procedure-quota.paginate');
+// Route::get('doctor-procedure-quota/doctor/{doctor}', 'DoctorProcedureQuotaController@doctorProcedureQuotaByDoctor')->name('doctor-procedure-quota.doctorProcedureQuotaByDoctor');
 
 /**
  * @author:  Cesar Cuellar
@@ -218,7 +218,7 @@ Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name(
 //Route::delete('doctor-schedule/confirmed/{id}', 'DoctorScheduleController@destroyConfirmed')->name('doctor-schedule.destroyConfirmed');
 Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
 Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
-Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
+// Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
 Route::get('doctor-schedule/speciality/doctor/{speciality_id}/{doctor_id}', 'DoctorScheduleController@doctorScheduleBySpecialityDoctor')->name('doctor-schedule.doctorScheduleBySpecialityDoctor');
 Route::post('doctor-schedule/block', 'DoctorScheduleController@blockSchedules')->name('doctor-schedule.block');
 Route::post('doctor-schedule/unlock', 'DoctorScheduleController@unlockSchedules')->name('doctor-schedule.unlock');
@@ -320,8 +320,8 @@ Route::get('history/dating_history', 'HistoryController@datingHistory')->name('h
 Route::get('entities', 'EntityController@index')->name('entity.index');
 Route::get('entities/{campaignId}', 'EntityController@entitiesByCampign')->name('entity.bycampaign');
 
-Route::get('entitiesbyspeciality', 'EntitySpecialityserviceController@entitiesBySpeciality')->name('entity.index');
-Route::get('specialitiesbyentity', 'EntitySpecialityserviceController@specialitiesByEntity')->name('entity.index');
+// Route::get('entitiesbyspeciality', 'EntitySpecialityserviceController@entitiesBySpeciality')->name('entity.index');
+// Route::get('specialitiesbyentity', 'EntitySpecialityserviceController@specialitiesByEntity')->name('entity.index');
 Route::get('preferred-doctor/{specialityId}', 'PreferredDoctorController@index')->name('preferred-doctor.index');
 Route::get('refered-doctor/{specialityId}', 'ReferringDoctorController@index')->name('refered-doctor.index');
 
@@ -346,11 +346,17 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::get('auth/logout', 'AuthController@logout');
     Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
     Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
-
-
-
+    Route::get("resources/categories", "ResourceController@categoryIndex");
+    Route::apiResource("resources", "ResourceController");
+    Route::delete("resources/restore/{id}", "ResourceController@restore");
 });
 
 Route::post('auth/login', 'AuthController@login');
 Route::post('auth/resetPassword', 'AuthController@reset_password');
 Route::post('auth/updatePassword/{token}', 'AuthController@update_password');
+
+Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
+Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
+Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
+Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
+Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');

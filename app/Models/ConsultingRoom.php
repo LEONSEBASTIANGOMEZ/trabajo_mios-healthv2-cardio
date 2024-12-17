@@ -13,7 +13,7 @@ class ConsultingRoom extends Model
     protected $fillable= [
         'name',
         'campaign_id',
-        'address'
+        'code'
     ];
 
     protected $hidden = [
