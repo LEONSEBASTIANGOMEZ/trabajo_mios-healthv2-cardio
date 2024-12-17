@@ -346,10 +346,10 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::get('auth/logout', 'AuthController@logout');
     Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
     Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
-    Route::get("resources/categories", "ResourceController@categoryIndex");
-    Route::apiResource("resources", "ResourceController");
-    Route::delete("resources/restore/{id}", "ResourceController@restore");
 });
+Route::get("resources/categories", "ResourceController@categoryIndex");
+Route::apiResource("resources", "ResourceController");
+Route::delete("resources/restore/{id}", "ResourceController@restore");
 
 Route::post('auth/login', 'AuthController@login');
 Route::post('auth/resetPassword', 'AuthController@reset_password');
