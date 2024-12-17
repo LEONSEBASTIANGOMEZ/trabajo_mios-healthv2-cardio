@@ -354,5 +354,3 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
 Route::post('auth/login', 'AuthController@login');
 Route::post('auth/resetPassword', 'AuthController@reset_password');
 Route::post('auth/updatePassword/{token}', 'AuthController@update_password');
-Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
-Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
