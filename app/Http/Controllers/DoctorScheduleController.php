@@ -467,7 +467,7 @@ class DoctorScheduleController extends Controller
 
     public function doctorScheduleByCodeDoctor($code_doctor)
     {
-        // try {
+        try {
             $today = date('Y-m-d');
             $doctor=Doctor::where('code', $code_doctor)->first();
             $schedules = DoctorSchedule::where('doctor_id', $doctor->id)
@@ -479,10 +479,10 @@ class DoctorScheduleController extends Controller
             }
             $schedules->sortBy('dateStart');
             return $this->successResponse($schedules);
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
     }
 
 
