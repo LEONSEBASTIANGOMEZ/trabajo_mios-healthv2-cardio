@@ -360,3 +360,9 @@ Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBy
 Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
+
+
+Route::get('speciality-service/campaignByCode/{code_campaign}', 'SpecialityServiceController@specialityByCodeCampaign')->name('speciality-service.specialityByCodeCampaign');
+Route::get('procedure/specialityByCode/{code_speciality}', 'ProcedureController@procedureByCodeSpeciality')->name('procedure.procedureByCodeSpeciality');
+Route::get('doctor-schedule/ByCodeDoctor/{code_doctor}', 'DoctorScheduleController@doctorScheduleByCodeDoctor')->name('doctor-schedule.doctorScheduleByCodeDoctor');
+Route::get('doctor/doctorByCodeProcedure/{code_procedure}', 'DoctorController@doctorByCodeProcedure')->name('doctor.doctorByCodeProcedure');
