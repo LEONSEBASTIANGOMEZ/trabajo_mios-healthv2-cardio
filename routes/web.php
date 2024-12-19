@@ -186,7 +186,6 @@ Route::delete('consulting-room/{id}', 'ConsultingRoomController@destroy')->name(
 Route::delete('consulting-room/restore/{id}', 'ConsultingRoomController@restore')->name('consulting-room.restore');
 Route::get('consulting-room/paginate/{per_page}', 'ConsultingRoomController@paginate')->name('consulting-room.paginate');
 Route::get('consulting-room/campaign/{campaign}', 'ConsultingRoomController@consultingRoomByCampaign')->name('consulting-room.consultingRoomByCampaign');
-Route::get('consulting-room/procedure/{procedure}', 'ConsultingRoomController@consultingRoomByProcedure')->name('consulting-room.consultingRoomByProcedure');
 Route::get('consulting-room/paginate/{per_page}/filter/{filter?}', 'ConsultingRoomController@paginateFilter')->name('consulting-room.paginateFilter');
 Route::post('consulting-room/procedure/multiple', 'ConsultingRoomController@consultingRoomByProcedureMultiple')->name('consulting-room.consultingRoomByProcedureMultiple');
 
@@ -366,3 +365,4 @@ Route::get('speciality-service/campaignByCode/{code_campaign}', 'SpecialityServi
 Route::get('procedure/specialityByCode/{code_speciality}', 'ProcedureController@procedureByCodeSpeciality')->name('procedure.procedureByCodeSpeciality');
 Route::get('doctor-schedule/ByCodeDoctor/{code_doctor}', 'DoctorScheduleController@doctorScheduleByCodeDoctor')->name('doctor-schedule.doctorScheduleByCodeDoctor');
 Route::get('doctor/doctorByCodeProcedure/{code_procedure}', 'DoctorController@doctorByCodeProcedure')->name('doctor.doctorByCodeProcedure');
+Route::get('consulting-room/procedure/{procedure}', 'ConsultingRoomController@consultingRoomByProcedure')->name('consulting-room.consultingRoomByProcedure');
