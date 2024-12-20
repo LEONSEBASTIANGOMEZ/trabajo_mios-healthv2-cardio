@@ -273,14 +273,15 @@ class ScheduleController extends Controller
 
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)->update(['state' => $state['id']]);
 
-            $ScheduleHistory = Schedule::whereId($request->schedule_id)->first(); //se realiza de nuevo la consulta por falla en  Method Illuminate\\Database\\Eloquent\\Collection::update does not exist
+            $ScheduleHistory = Schedule::whereId($request->schedule_id)->first();
+            //se realiza de nuevo la consulta por falla en  Method Illuminate\\Database\\Eloquent\\Collection::update does not exist
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $request->tipification_id,
-                'user_id'            => $request->agent,
+                'tipification_id'    => $request->tipification_id ?? 1,
+                'user_id'            => auth()->user()->rrhh_id ?? 1,
                 'state_id'            => $state['id'],
                 'observation'       => $request->observation,
 
@@ -317,8 +318,8 @@ class ScheduleController extends Controller
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $request->tipification_id,
-                'user_id'            => $request->agent,
+                'tipification_id'    => $request->tipification_id ?? 1,
+                'user_id'            => auth()->user()->rrhh_id ?? 1,
                 'state_id'            => $state_cancel['id'],
                 'observation'       => $request->observation,
 
