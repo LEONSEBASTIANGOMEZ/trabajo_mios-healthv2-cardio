@@ -292,6 +292,8 @@ class DoctorController extends Controller
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
+                    $info->code = $info->doctor['code'] ?? NULL;
+                    $info->full_name = $info->doctor['full_name'] ?? NULL;
                     $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
                     $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
@@ -399,7 +401,11 @@ class DoctorController extends Controller
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
+                    dd("xd");
+                    $info->code = $info->doctor['code'] ?? NULL;
+                    $info->full_name = $info->doctor['full_name'] ?? NULL;
                     $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
+                    $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
                     array_push($resp,  $info);
