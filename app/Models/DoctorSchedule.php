@@ -22,6 +22,10 @@ class DoctorSchedule extends Model
         'data' =>'array'
     ];
 
+    protected $appends = [
+        'consulting_room_code'
+    ];
+
     protected $hidden=[
         'created_at',
         'updated_at',
@@ -46,6 +50,10 @@ class DoctorSchedule extends Model
 
     public function procedure(){
         return $this->belongsTo(Procedure::class,'procedure_id');
+    }
+
+    public function getConsultingRoomCodeAttribute(){
+    return $this->consulting_room->code ?? null;
     }
 
     //SCOPE's
