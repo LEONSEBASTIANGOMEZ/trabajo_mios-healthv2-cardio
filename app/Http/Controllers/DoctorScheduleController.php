@@ -456,6 +456,7 @@ class DoctorScheduleController extends Controller
 
             foreach ($schedules as $schedule) {
                 $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
+                $schedule->start = $schedule->data['start']; 
             }
             $schedules->sortBy('dateStart');
             return $this->successResponse($schedules);
