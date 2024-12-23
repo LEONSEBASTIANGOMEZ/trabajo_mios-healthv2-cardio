@@ -118,9 +118,16 @@ class ProcedureController extends Controller
     public function show($id)
     {
         try {
-            if (Procedure::find($id)) {
-                $response = Procedure::find($id);
-                return $this->successResponse($response, $id);
+            $procedure = Procedure::find($id);
+            if ($procedure) {
+                $minutes = $procedure->duration;
+                $hours = floor($minutes / 60); 
+                $minutes = $minutes % 60; 
+                $duration_show = sprintf("%02d:%02d", $hours, $minutes); 
+
+                $procedure->duration = $duration_show;
+    
+                return $this->successResponse($procedure, $id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
