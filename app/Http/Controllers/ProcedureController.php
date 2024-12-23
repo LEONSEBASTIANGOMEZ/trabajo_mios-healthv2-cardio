@@ -275,7 +275,14 @@ class ProcedureController extends Controller
     public function procedureBySpeciality($speciality)
     {
         try {
-            return $this->successResponse(Procedure::where('speciality_id', $speciality)->orderBy('name', 'asc')->get());
+            return $this->successResponse(Procedure::where('speciality_id', $speciality)->orderBy('name', 'asc')->get()
+            ->map(function ($procedure){
+                $minutes = $procedure->duration;
+                $hours = floor($minutes / 60);
+                $minutes = $minutes % 60;
+                $procedure->duration = sprintf("%02d:%02d", $hours, $minutes);
+                return $procedure;
+            }));
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
@@ -287,6 +294,7 @@ class ProcedureController extends Controller
         try {
             $speciality= specialityService::where('code', $code_speciality)->first();
             return $this->successResponse(Procedure::where('speciality_id', $speciality->id)->orderBy('name', 'asc')->get());
+
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
