@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use  App\Http\Controllers\Controller;
 use App\Models\HistoryCancelSchedule;
+use App\Models\Schedule;
 
 class DoctorScheduleController extends Controller
 {
@@ -465,6 +466,66 @@ class DoctorScheduleController extends Controller
         //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         // }
     }
+
+            /**
+     * Temporal for test.
+     * @author:  Los de sena
+     * Fecha creación:  2024/12/12
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorScheduleByDoctortest(Request $request)
+    {
+        $rules = [
+            'doctor_id' => 'required|integer|exists:doctors,id',
+            'speciality_id' => 'required|integer|exists:schedules,speciality_id',
+            'procedure_id' => 'required|integer|exists:schedules,procedure_id',
+        ];
+    
+        $validator = Validator::make($request->all(), $rules);
+    
+        if ($validator->fails()) {
+            return $this->errorResponse($validator->errors(), 422);
+        }
+    
+        $doctor_id = $request->input('doctor_id');
+        $speciality_id = $request->input('speciality_id');
+        $procedure_id = $request->input('procedure_id');
+    
+        $schedules = TemporalSchedule::where('doctor_id', $doctor_id)
+                            ->where('start', '>=', date('Y-m-d'))
+                            ->where('speciality_id', $speciality_id)
+                            ->where('procedure_id', $procedure_id)
+                            ->where('state', 11)
+                            ->get();
+    
+        if ($schedules->isEmpty()) {
+            return $this->errorResponse('No se encontraron horarios para los criterios proporcionados.', 404);
+        }
+    
+        $existingCode = ConsultingRoom::where('id', $doctor_id)->first();
+    
+        if (!$existingCode) {
+            return $this->errorResponse('Consulting Room no encontrado.', 404);
+        }
+    
+        $response = $schedules->map(function ($schedule) use ($doctor_id, $speciality_id, $procedure_id, $existingCode) {
+            return [
+                'Temporal_schedule_id' => $schedule->id,
+                'doctor_id' => $doctor_id,
+                'speciality_id' => $speciality_id,
+                'procedure_id' => $procedure_id,
+                'status' => $schedule->state,
+                'consulting_room_code' => $existingCode->code,
+                'star' => $schedule->start,
+                'end' => $schedule->end,
+                'Datestart' => $schedule->start . ' ' . $schedule->end,
+            ];
+        });
+    
+        return $this->successResponse($response);
+    }
+    
+
 
     public function doctorScheduleByCodeDoctor($code_doctor)
     {

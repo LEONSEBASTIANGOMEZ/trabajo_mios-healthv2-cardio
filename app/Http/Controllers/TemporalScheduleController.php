@@ -668,6 +668,7 @@ class TemporalScheduleController extends Controller
             'client_id'            => 'required',
             'procedure_id'         => 'required',
             'user_id'              => 'required',
+            'motivo'              => '',
 
         ];
 
@@ -679,7 +680,7 @@ class TemporalScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 403);
             } else {
                 //Estados en uso
-                $state_selected  =   $this->statusRequired('Seleccionado');
+                $state_sin_agendar  =   $this->statusRequired('Sin agendar');
                 $it_is_scheduled =  $this->statusRequired('Agendado');
                 $occupied =  $this->statusRequired('Médico ocupado con otra cita');
 
@@ -692,7 +693,7 @@ class TemporalScheduleController extends Controller
                 $duration  = $Procedure->duration;
 
                 $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)
-                                                    ->where('state',$state_selected['id'])
+                                                    ->where('state',$state_sin_agendar['id'])
                                                     ->first();
 
                 $start = $TemporalSchedule->start;
@@ -702,7 +703,7 @@ class TemporalScheduleController extends Controller
                 $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$TemporalSchedule->doctor_id)
                                                 ->where('start','>=',$start)
                                                 ->where('start','<',$end)
-                                                ->where('state', $state_selected['id'])
+                                                ->where('state', $state_sin_agendar['id'])
                                                 ->where('client_id', $request->user_id)
                                                 ->where('consulting_room_id', $TemporalSchedule->consulting_room_id)
                                                 ->get();
@@ -740,8 +741,8 @@ class TemporalScheduleController extends Controller
                 $Schedule->procedure_id = $request->procedure_id;
                 $Schedule->speciality_id = $Procedure->speciality_service->id;
                 $Schedule->consulting_room_id = $TemporalSchedule->consulting_room_id;
-                $Schedule->sender = $request->remitente["id"];
-                $Schedule->prefered_doctor = $request->preferente["id"];
+                // $Schedule->sender = $request->remitente["id"];
+                // $Schedule->prefered_doctor = $request->preferente["id"];
                 $Schedule->entity = $entity;
                 $Schedule->date_client = $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null;
                 $Schedule->first_date = $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null;
@@ -759,7 +760,7 @@ class TemporalScheduleController extends Controller
                     'procedure_id'      => $request->procedure_id,
                     'doctor_id'         => $TemporalSchedule->doctor_id,
                     'data'              => $Schedule,
-                    'tipification_id'   => $request->motivo,
+                    'tipification_id'   => $request->motivo ?? 3,
                     'observation'       => $request->observation,
                     'user_id'           => $request->user_id,
                     'state_id'          => $state_history['id']
