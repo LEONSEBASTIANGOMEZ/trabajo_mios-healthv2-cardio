@@ -306,8 +306,10 @@ class ScheduleController extends Controller
 
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->where('state','<>',14)
-            ->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
+            ->update(['state' => 11, 'client_id' => null,  'schedule_id' => null]);  // 'procedure_id' => null,
 
+           
+            
             $ScheduleHistory  = Schedule::whereId($request->schedule_id)->withTrashed()->first();
 
 
