@@ -52,9 +52,11 @@ class ProcedureController extends Controller
         $rules = [
             'name'          => 'required',
             'speciality_id' => 'required',
-            'duration'      => 'required',
             'medical_center_id' => 'required',
             'code' => 'required',
+            'cups' => 'required',
+            'concepto_facturacion' => 'required',
+            'valor_cita' => 'nullable',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -77,8 +79,10 @@ class ProcedureController extends Controller
                     'name'          => $request->name,
                     'code'          => $request->code,
                     'speciality_id' => $request->speciality_id,
-                    'duration'      => $request->duration,
-                    'observation'      => $request->observation ?? null
+                    'observation'      => $request->observation ?? null,
+                    'cups'      => $request->cups ?? '00',
+                    'concepto_facturacion'      => $request->concepto_facturacion ?? '00',
+                    'valor_cita'      => $request->valor_cita ?? null,
                 ];
 
 
@@ -118,16 +122,9 @@ class ProcedureController extends Controller
     public function show($id)
     {
         try {
-            $procedure = Procedure::find($id);
-            if ($procedure) {
-                $minutes = $procedure->duration;
-                $hours = floor($minutes / 60); 
-                $minutes = $minutes % 60; 
-                $duration_show = sprintf("%02d:%02d", $hours, $minutes); 
-
-                $procedure->duration = $duration_show;
-    
-                return $this->successResponse($procedure, $id);
+            if (Procedure::find($id)) {
+                $response = Procedure::find($id);
+                return $this->successResponse($response, $id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
@@ -176,10 +173,12 @@ class ProcedureController extends Controller
 
                 }
                 $confirm_procedure->speciality_id = $request->speciality_id ? $request->speciality_id  : $confirm_procedure->speciality_id ;
-                $confirm_procedure->duration      = $request->duration ? $request->duration  : $confirm_procedure->duration ;
                 $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
                 $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
                 $confirm_procedure->code          = $request->code ? $request->code  : $confirm_procedure->code ;
+                $confirm_procedure->cups          = $request->cups ? $request->cups  : $confirm_procedure->cups ;
+                $confirm_procedure->concepto_facturacion          = $request->concepto_facturacion ? $request->concepto_facturacion  : $confirm_procedure->concepto_facturacion ;
+                $confirm_procedure->valor_cita    = $request->valor_cita ? $request->valor_cita  : $confirm_procedure->valor_cita ;
                 $confirm_procedure->save();
 
                 return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");
@@ -275,14 +274,7 @@ class ProcedureController extends Controller
     public function procedureBySpeciality($speciality)
     {
         try {
-            return $this->successResponse(Procedure::where('speciality_id', $speciality)->orderBy('name', 'asc')->get()
-            ->map(function ($procedure){
-                $minutes = $procedure->duration;
-                $hours = floor($minutes / 60);
-                $minutes = $minutes % 60;
-                $procedure->duration = sprintf("%02d:%02d", $hours, $minutes);
-                return $procedure;
-            }));
+            return $this->successResponse(Procedure::where('speciality_id', $speciality)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
