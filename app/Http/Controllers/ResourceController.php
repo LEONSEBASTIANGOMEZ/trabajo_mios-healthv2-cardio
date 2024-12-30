@@ -81,7 +81,7 @@ class ResourceController extends Controller
             ], Response::HTTP_CREATED);
         } catch (Exception $e) {
             Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
-            return $this->errorResponseInfo('Presentamos un problema, por favor inténtalo más tarde. [LACARDIO01]',$th->getMessage(),400
+            return $this->errorResponseInfo('Presentamos un problema, por favor inténtalo más tarde. [LACARDIO01]',$e->getMessage(),400
             );
         }
     }
@@ -142,7 +142,7 @@ class ResourceController extends Controller
             ], Response::HTTP_OK);
         } catch (Exception $e) {
             Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
-            return $this->errorResponseInfo('Presentamos un problema, por favor inténtalo más tarde. [LACARDIO01]',$th->getMessage(),400
+            return $this->errorResponseInfo('Presentamos un problema, por favor inténtalo más tarde. [LACARDIO02]',$e->getMessage(),400
             );
         }
     }
