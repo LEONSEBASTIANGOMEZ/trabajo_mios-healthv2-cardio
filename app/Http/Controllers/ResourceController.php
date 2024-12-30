@@ -60,12 +60,21 @@ class ResourceController extends Controller
     public function store(Request $request)
     {
         try {
-            $request->validate([
+            $data=$request->validate([
                 "name" => "required|string",
                 "code" => "required|string",
-                "resource_category_id" => "required|numeric|exists:resource_categories,id"
+                "resource_category_id" => "required|numeric|exists:resource_categories,id",
+                'duration' => 'nullable|date_format:H:i:s',
             ]);
-            Resource::create($request->all());
+            // Convertir hh:mm:ss a hh:mm
+            // $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
+            // $data['duration'] = $time->format('H:i');
+            if (!empty($data['duration'])) {
+                $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
+                $data['duration'] = $time->format('H:i');
+            }
+
+            Resource::create($data);
             return response()->json([
                 "message" => "Recurso creado exitosamente!!",
                 "status_code" => Response::HTTP_CREATED
@@ -111,15 +120,24 @@ class ResourceController extends Controller
     public function update(Request $request, Resource $resource)
     {
         try {
-            $request->validate([
+            $data=$request->validate([
                 "name" => "string",
                 "code" => "string",
-                "resource_category_id" => "numeric|exists:resource_categories,id"
+                "resource_category_id" => "numeric|exists:resource_categories,id",
+                'duration' => 'nullable|date_format:H:i:s',
             ]);
-            foreach ($request->all() as $key => $value) {
+            // Convertir hh:mm:ss a hh:mm
+            // $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
+            // $data['duration'] = $time->format('H:i');
+            if (!empty($data['duration'])) {
+                $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
+                $data['duration'] = $time->format('H:i');
+            }
+
+            foreach ($data as $key => $value) {
                 $resource->$key = $value;
             }
-            $resource->update();
+            $resource->update($data);
             return response()->json([
                 "message" => "Recurso actualizado exitosamente!!",
                 "status_code" => Response::HTTP_OK
