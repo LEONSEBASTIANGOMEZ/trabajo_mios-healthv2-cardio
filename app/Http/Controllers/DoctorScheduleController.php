@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use  App\Http\Controllers\Controller;
 use App\Models\HistoryCancelSchedule;
+use App\Models\Procedure;
+use App\Models\Resource;
 use App\Models\Schedule;
 
 class DoctorScheduleController extends Controller
@@ -492,11 +494,10 @@ class DoctorScheduleController extends Controller
         $procedure_id = $request->input('procedure_id');
     
         $schedules = TemporalSchedule::where('doctor_id', $doctor_id)
-                            ->where('start', '>=', date('Y-m-d'))
-                            ->where('speciality_id', $speciality_id)
-                            ->where('procedure_id', $procedure_id)
-                            ->where('state', 11)
-                            ->get();
+            ->where('speciality_id', $speciality_id)
+            ->where('procedure_id', $procedure_id)
+            ->whereIn('state', [11, 12])
+            ->get();
     
         if ($schedules->isEmpty()) {
             return $this->errorResponse('No se encontraron horarios para los criterios proporcionados.', 404);
@@ -508,24 +509,28 @@ class DoctorScheduleController extends Controller
             return $this->errorResponse('Consulting Room no encontrado.', 404);
         }
     
-        $response = $schedules->map(function ($schedule) use ($doctor_id, $speciality_id, $procedure_id, $existingCode) {
+        $codes = $schedules->pluck('tipo_programacion_code')->unique();
+    
+        $durations = Resource::whereIn('code', $codes)->pluck('duration', 'code');
+    
+        $response = $schedules->map(function ($schedule) use ($doctor_id, $speciality_id, $procedure_id, $existingCode, $durations) {
             return [
-                'Temporal_schedule_id' => $schedule->id,
+                'temporal_schedule_id' => $schedule->id,
                 'doctor_id' => $doctor_id,
                 'speciality_id' => $speciality_id,
                 'procedure_id' => $procedure_id,
                 'status' => $schedule->state,
                 'consulting_room_code' => $existingCode->code,
-                'star' => $schedule->start,
-                'end' => $schedule->end,
-                'Datestart' => $schedule->start . ' ' . $schedule->end,
+                'start' => date('H:i', strtotime($schedule->start)),
+                'datestart' => $schedule->start,
+                'tipo_programacion_code' => $schedule->tipo_programacion_code,
+                'duration' => $durations[$schedule->tipo_programacion_code] ?? null,
             ];
         });
     
         return $this->successResponse($response);
     }
     
-
 
     public function doctorScheduleByCodeDoctor($code_doctor)
     {
