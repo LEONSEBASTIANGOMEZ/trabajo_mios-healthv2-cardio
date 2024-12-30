@@ -13,11 +13,12 @@ class Procedure extends Model
     protected $fillable=[
         'name',
         'speciality_id',
-        'duration',
         'data',
         'observation',
         'path_preparation',
-        'code'
+        'code',
+        'cups',
+        'concepto_facturacion'
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
@@ -52,12 +53,6 @@ class Procedure extends Model
         return $this->hasMany(DoctorProcedure::class);
     }
 
-    public function scopeDuration($query,$duration){
-		if(!empty($duration) && !is_null($duration)){
-			return $query->where('duration',$duration);
-		}
-		return $query;
-	}
     public function scopeProcedure($query,$id){
 		if(!empty($id) && !is_null($id)){
 			return $query->where('id',$id);
@@ -85,8 +80,7 @@ class Procedure extends Model
 
 
 
-            $procedures = Procedure::duration($request->duration)
-            ->procedure($request->procedure_id)
+            $procedures = Procedure::procedure($request->procedure_id)
             ->specialityId($speciality_id)
             ->orderBy('name','ASC')->get();
 
@@ -95,11 +89,12 @@ class Procedure extends Model
                     'id' => $info->id,
                     'name'=> $info->name,
                     'code' =>$info->code,
+                    'cups' =>$info->cups,
+                    'concepto_facturacion' =>$info->concepto_facturacion,
                     'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
                     'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
                     'speciality_service_name'=> $info->speciality_service['name']?? '',
                     'speciality_service_id'=> $info->speciality_service['id']?? '',
-                    'duration'=> $info->duration?? '',
                     'observation'=> $info->observation?? '',
                     'path_file_name'=> $info->path_file_name ?? null,
                     'fullPath'=> $info->path_preparation != null ? env('APP_URL').Storage::url($info->path_preparation) : null
