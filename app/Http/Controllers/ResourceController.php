@@ -64,13 +64,13 @@ class ResourceController extends Controller
                 "name" => "required|string",
                 "code" => "required|string",
                 "resource_category_id" => "required|numeric|exists:resource_categories,id",
-                'duration' => 'nullable|date_format:H:i:s',
+                'duration' => 'nullable|date_format:H:i',
             ]);
             // Convertir hh:mm:ss a hh:mm
             // $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
             // $data['duration'] = $time->format('H:i');
             if (!empty($data['duration'])) {
-                $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
+                $time = \Carbon\Carbon::createFromFormat('H:i', $data['duration']);
                 $data['duration'] = $time->format('H:i');
             }
 
@@ -81,10 +81,8 @@ class ResourceController extends Controller
             ], Response::HTTP_CREATED);
         } catch (Exception $e) {
             Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
-            return response()->json([
-                "error" => "Ocurrió un error al crear el recurso.",
-                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
-            ]);
+            return $this->errorResponseInfo('Presentamos un problema, por favor inténtalo más tarde. [LACARDIO01]',$th->getMessage(),400
+            );
         }
     }
 
@@ -124,13 +122,13 @@ class ResourceController extends Controller
                 "name" => "string",
                 "code" => "string",
                 "resource_category_id" => "numeric|exists:resource_categories,id",
-                'duration' => 'nullable|date_format:H:i:s',
+                'duration' => 'nullable|date_format:H:i',
             ]);
             // Convertir hh:mm:ss a hh:mm
             // $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
             // $data['duration'] = $time->format('H:i');
             if (!empty($data['duration'])) {
-                $time = \Carbon\Carbon::createFromFormat('H:i:s', $data['duration']);
+                $time = \Carbon\Carbon::createFromFormat('H:i', $data['duration']);
                 $data['duration'] = $time->format('H:i');
             }
 
@@ -144,10 +142,8 @@ class ResourceController extends Controller
             ], Response::HTTP_OK);
         } catch (Exception $e) {
             Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
-            return response()->json([
-                "error" => "Ocurrió un error al actualizar el recurso.",
-                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
-            ]);
+            return $this->errorResponseInfo('Presentamos un problema, por favor inténtalo más tarde. [LACARDIO01]',$th->getMessage(),400
+            );
         }
     }
 
