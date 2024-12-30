@@ -217,7 +217,7 @@ Route::delete('doctor-schedule/{id}', 'DoctorScheduleController@destroy')->name(
 //Route::delete('doctor-schedule/confirmed/{id}', 'DoctorScheduleController@destroyConfirmed')->name('doctor-schedule.destroyConfirmed');
 Route::delete('doctor-schedule/restore/{id}', 'DoctorScheduleController@restore')->name('doctor-schedule.restore');
 Route::get('doctor-schedule/paginate/{per_page}', 'DoctorScheduleController@paginate')->name('doctor-schedule.paginate');
-// Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
+Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
 Route::get('doctor-schedule/speciality/doctor/{speciality_id}/{doctor_id}', 'DoctorScheduleController@doctorScheduleBySpecialityDoctor')->name('doctor-schedule.doctorScheduleBySpecialityDoctor');
 Route::post('doctor-schedule/block', 'DoctorScheduleController@blockSchedules')->name('doctor-schedule.block');
 Route::post('doctor-schedule/unlock', 'DoctorScheduleController@unlockSchedules')->name('doctor-schedule.unlock');
@@ -356,8 +356,8 @@ Route::post('auth/updatePassword/{token}', 'AuthController@update_password');
 
 Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
-Route::get('doctor-schedule/doctor', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
-Route::post('doctor-schedules/doctor', 'DoctorScheduleController@doctorScheduleByDoctortest')->name('doctor-schedules.doctorScheduleByDoctortests');
+Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
+Route::post('doctor-schedules/obtain_agendas', 'DoctorScheduleController@doctorScheduleObtainagendas')->name('doctor-schedules.doctorScheduleObtainagendas');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
 
