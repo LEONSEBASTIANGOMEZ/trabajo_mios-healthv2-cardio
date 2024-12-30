@@ -475,7 +475,7 @@ class DoctorScheduleController extends Controller
      * Fecha creación:  2024/12/12
      * @return \Illuminate\Http\Response
      */
-    public function doctorScheduleByDoctortest(Request $request)
+    public function doctorScheduleObtainagendas(Request $request)
     {
         $rules = [
             'doctor_id' => 'required|integer|exists:doctors,id',
@@ -494,6 +494,7 @@ class DoctorScheduleController extends Controller
         $procedure_id = $request->input('procedure_id');
     
         $schedules = TemporalSchedule::where('doctor_id', $doctor_id)
+            ->where('start', '>=', date('Y-m-d'))
             ->where('speciality_id', $speciality_id)
             ->where('procedure_id', $procedure_id)
             ->whereIn('state', [11, 12])

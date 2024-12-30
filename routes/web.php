@@ -357,7 +357,7 @@ Route::post('auth/updatePassword/{token}', 'AuthController@update_password');
 Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctorScheduleByDoctor')->name('doctor-schedule.doctorScheduleByDoctor');
-Route::post('doctor-schedules/doctor', 'DoctorScheduleController@doctorScheduleByDoctortest')->name('doctor-schedules.doctorScheduleByDoctortests');
+Route::post('doctor-schedules/obtain_agendas', 'DoctorScheduleController@doctorScheduleObtainagendas')->name('doctor-schedules.doctorScheduleObtainagendas');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
 
