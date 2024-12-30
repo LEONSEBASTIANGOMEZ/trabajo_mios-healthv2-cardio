@@ -55,6 +55,8 @@ class ProcedureController extends Controller
             'duration'      => 'required',
             'medical_center_id' => 'required',
             'code' => 'required',
+            'cups' => 'required',
+            'concepto_facturacion' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -78,7 +80,9 @@ class ProcedureController extends Controller
                     'code'          => $request->code,
                     'speciality_id' => $request->speciality_id,
                     'duration'      => $request->duration,
-                    'observation'      => $request->observation ?? null
+                    'observation'      => $request->observation ?? null,
+                    'cups'      => $request->cups ?? '00',
+                    'concepto_facturacion'      => $request->concepto_facturacion ?? '00'
                 ];
 
 
@@ -180,6 +184,8 @@ class ProcedureController extends Controller
                 $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
                 $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
                 $confirm_procedure->code          = $request->code ? $request->code  : $confirm_procedure->code ;
+                $confirm_procedure->cups          = $request->cups ? $request->cups  : $confirm_procedure->cups ;
+                $confirm_procedure->concepto_facturacion          = $request->concepto_facturacion ? $request->concepto_facturacion  : $confirm_procedure->concepto_facturacion ;
                 $confirm_procedure->save();
 
                 return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");

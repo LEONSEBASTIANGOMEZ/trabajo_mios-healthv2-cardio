@@ -17,7 +17,9 @@ class Procedure extends Model
         'data',
         'observation',
         'path_preparation',
-        'code'
+        'code',
+        'cups',
+        'concepto_facturacion'
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
@@ -95,6 +97,8 @@ class Procedure extends Model
                     'id' => $info->id,
                     'name'=> $info->name,
                     'code' =>$info->code,
+                    'cups' =>$info->cups,
+                    'concepto_facturacion' =>$info->concepto_facturacion,
                     'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
                     'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
                     'speciality_service_name'=> $info->speciality_service['name']?? '',
