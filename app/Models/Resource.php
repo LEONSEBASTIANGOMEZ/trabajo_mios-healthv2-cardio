@@ -12,7 +12,8 @@ class Resource extends Model
     protected $fillable = [
         "name",
         "code",
-        "resource_category_id"
+        "resource_category_id",
+        "duration"
     ];
 
     /**
