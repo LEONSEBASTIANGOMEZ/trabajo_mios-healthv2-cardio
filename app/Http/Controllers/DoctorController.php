@@ -51,10 +51,13 @@ class DoctorController extends Controller
     {
         //
         $rules = [
-            'first_name' => 'required',
-            'last_name' => 'required',
-            'email' => 'required',
-            'identification' => 'required',
+            // 'first_name' => 'required',
+            // 'last_name' => 'required',
+            // 'email' => 'required',
+            // 'identification' => 'required',
+            'code' => 'required',
+            'full_name' => 'required',
+
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -64,12 +67,12 @@ class DoctorController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 403);
             } else {
                 $data = $request->all();
-                $data['password'] = Hash::make($request->identification);
-                //confirmando si el correo ya esta en uso
-                $valid = Doctor::where('email',$data['email'])->get();
+                // $data['password'] = Hash::make($request->identification);
+                //confirmando si el code ya esta en uso
+                $valid = Doctor::where('code',$data['code'])->get();
 
                 if ($valid->count() > 0) {
-                    return $this->errorResponse('El correo registrado ya se encuentra en uso, por favor valida la información', 403);
+                    return $this->errorResponse('El codigo registrado ya se encuentra en uso, por favor valida la información', 403);
 
                 }
 
@@ -289,6 +292,30 @@ class DoctorController extends Controller
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
+                    $info->code = $info->doctor['code'] ?? NULL;
+                    $info->full_name = $info->doctor['full_name'] ?? NULL;
+                    $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
+                    $info->observation = $info->procedure['observation'] ?? NULL;
+                    $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
+                    array_push($resp,  $info);
+                }
+            }
+            return $this->successResponse($resp);
+
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
+    public function doctorByCodeProcedure($code_procedure)
+    {
+        try {
+            $doctorProcedure = Procedure::where ('code', $code_procedure)->first();
+            $procedure = DoctorProcedure::where('procedure_id', $doctorProcedure->id)->get();
+            $resp = [];
+            foreach ($procedure as $key => $info) {
+                if ($info->doctor != null) {
                     $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
                     $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
@@ -374,7 +401,11 @@ class DoctorController extends Controller
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
+                    dd("xd");
+                    $info->code = $info->doctor['code'] ?? NULL;
+                    $info->full_name = $info->doctor['full_name'] ?? NULL;
                     $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
+                    $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
                     array_push($resp,  $info);

@@ -22,6 +22,10 @@ class DoctorSchedule extends Model
         'data' =>'array'
     ];
 
+    protected $appends = [
+        'consulting_room_code'
+    ];
+
     protected $hidden=[
         'created_at',
         'updated_at',
@@ -46,6 +50,10 @@ class DoctorSchedule extends Model
 
     public function procedure(){
         return $this->belongsTo(Procedure::class,'procedure_id');
+    }
+
+    public function getConsultingRoomCodeAttribute(){
+    return $this->consulting_room->code ?? null;
     }
 
     //SCOPE's
@@ -106,7 +114,8 @@ class DoctorSchedule extends Model
                     'hour_end' => $info->data['end'],
                     'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
-                    'speciality' => $info->speciality_service['name'] ?? ''
+                    'speciality' => $info->speciality_service['name'] ?? '',
+                    'procedure' => $info->speciality_service->procedure->pluck('name')->join(', ') ?? ''
                 ];
                 });
 

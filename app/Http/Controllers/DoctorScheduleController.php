@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use  App\Http\Controllers\Controller;
 use App\Models\HistoryCancelSchedule;
+use App\Models\Procedure;
+use App\Models\Resource;
+use App\Models\Schedule;
 
 class DoctorScheduleController extends Controller
 {
@@ -456,6 +459,7 @@ class DoctorScheduleController extends Controller
 
             foreach ($schedules as $schedule) {
                 $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
+                $schedule->start = $schedule->data['start']; 
             }
             $schedules->sortBy('dateStart');
             return $this->successResponse($schedules);
@@ -463,6 +467,90 @@ class DoctorScheduleController extends Controller
         //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
         //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         // }
+    }
+
+            /**
+     * Temporal for test.
+     * @author:  Los de sena
+     * Fecha creación:  2024/12/12
+     * @return \Illuminate\Http\Response
+     */
+    public function doctorScheduleObtainagendas(Request $request)
+    {
+        $rules = [
+            'doctor_id' => 'required|integer|exists:doctors,id',
+            'speciality_id' => 'required|integer|exists:schedules,speciality_id',
+            'procedure_id' => 'required|integer|exists:schedules,procedure_id',
+        ];
+    
+        $validator = Validator::make($request->all(), $rules);
+    
+        if ($validator->fails()) {
+            return $this->errorResponse($validator->errors(), 422);
+        }
+    
+        $doctor_id = $request->input('doctor_id');
+        $speciality_id = $request->input('speciality_id');
+        $procedure_id = $request->input('procedure_id');
+    
+        $schedules = TemporalSchedule::where('doctor_id', $doctor_id)
+            ->where('start', '>=', date('Y-m-d'))
+            ->where('speciality_id', $speciality_id)
+            ->where('procedure_id', $procedure_id)
+            ->whereIn('state', [11, 12])
+            ->get();
+    
+        if ($schedules->isEmpty()) {
+            return $this->errorResponse('No se encontraron horarios para los criterios proporcionados.', 404);
+        }
+    
+        $existingCode = ConsultingRoom::where('id', $doctor_id)->first();
+    
+        if (!$existingCode) {
+            return $this->errorResponse('Consulting Room no encontrado.', 404);
+        }
+    
+        $codes = $schedules->pluck('tipo_programacion_code')->unique();
+    
+        $durations = Resource::whereIn('code', $codes)->pluck('duration', 'code');
+    
+        $response = $schedules->map(function ($schedule) use ($doctor_id, $speciality_id, $procedure_id, $existingCode, $durations) {
+            return [
+                'temporal_schedule_id' => $schedule->id,
+                'doctor_id' => $doctor_id,
+                'speciality_id' => $speciality_id,
+                'procedure_id' => $procedure_id,
+                'status' => $schedule->state,
+                'consulting_room_code' => $existingCode->code,
+                'start' => date('H:i', strtotime($schedule->start)),
+                'datestart' => $schedule->start,
+                'tipo_programacion_code' => $schedule->tipo_programacion_code,
+                'duration' => $durations[$schedule->tipo_programacion_code] ?? null,
+            ];
+        });
+    
+        return $this->successResponse($response);
+    }
+    
+
+    public function doctorScheduleByCodeDoctor($code_doctor)
+    {
+        try {
+            $today = date('Y-m-d');
+            $doctor=Doctor::where('code', $code_doctor)->first();
+            $schedules = DoctorSchedule::where('doctor_id', $doctor->id)
+                                        ->where('date','>=',$today)
+                                        ->get();
+
+            foreach ($schedules as $schedule) {
+                $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
+            }
+            $schedules->sortBy('dateStart');
+            return $this->successResponse($schedules);
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
     }
 
 

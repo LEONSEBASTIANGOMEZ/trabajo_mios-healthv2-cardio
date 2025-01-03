@@ -95,7 +95,19 @@ class DoctorProcedureController extends Controller
     {
         try {
             if (DoctorProcedure::find($id)) {
-                $response = DoctorProcedure::find($id);
+                $datos = DoctorProcedure::find($id);
+                $response = [
+                    'id' => $datos->id,
+                    'Doctor_id' => $datos->doctor_id,
+                    'code' => $datos->doctor->code,
+                    'full_name' => $datos->doctor->full_name,
+                    'Procedure_id' => $datos->procedure_id,
+                    'speciality_id' => $datos->speciality_id,
+                    'Doctor' => $datos->doctor,
+                    'speciality' => $datos->speciality,
+                    'procedure' => $datos->procedure,
+                ];
+                // dd($response);
                 return $this->successResponse($response, $id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
@@ -256,7 +268,6 @@ class DoctorProcedureController extends Controller
             if (isset($request->number_id) && $request->number_id != 'todos' || $request->number_id == 'todos' && $request->name == '') {
                 //Agregando a los medicos nuevos que no tengan procedimientos asignados
                 $add_new_doctors = DoctorProcedure::get_new_doctors($request);
-
                 foreach ($add_new_doctors as $key => $doctor) {
                     if (isset($request->number_id) && $request->number_id != 'todos') {
                         if ($doctor['id_number'] == $request->number_id) {

@@ -52,8 +52,11 @@ class ProcedureController extends Controller
         $rules = [
             'name'          => 'required',
             'speciality_id' => 'required',
-            'duration'      => 'required',
             'medical_center_id' => 'required',
+            'code' => 'required',
+            'cups' => 'required',
+            'concepto_facturacion' => 'required',
+            'valor_cita' => 'nullable',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -74,9 +77,12 @@ class ProcedureController extends Controller
                 $files = $_FILES;
                 $data = [
                     'name'          => $request->name,
+                    'code'          => $request->code,
                     'speciality_id' => $request->speciality_id,
-                    'duration'      => $request->duration,
-                    'observation'      => $request->observation ?? null
+                    'observation'      => $request->observation ?? null,
+                    'cups'      => $request->cups ?? '00',
+                    'concepto_facturacion'      => $request->concepto_facturacion ?? '00',
+                    'valor_cita'      => $request->valor_cita ?? null,
                 ];
 
 
@@ -167,9 +173,12 @@ class ProcedureController extends Controller
 
                 }
                 $confirm_procedure->speciality_id = $request->speciality_id ? $request->speciality_id  : $confirm_procedure->speciality_id ;
-                $confirm_procedure->duration      = $request->duration ? $request->duration  : $confirm_procedure->duration ;
                 $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
                 $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
+                $confirm_procedure->code          = $request->code ? $request->code  : $confirm_procedure->code ;
+                $confirm_procedure->cups          = $request->cups ? $request->cups  : $confirm_procedure->cups ;
+                $confirm_procedure->concepto_facturacion          = $request->concepto_facturacion ? $request->concepto_facturacion  : $confirm_procedure->concepto_facturacion ;
+                $confirm_procedure->valor_cita    = $request->valor_cita ? $request->valor_cita  : $confirm_procedure->valor_cita ;
                 $confirm_procedure->save();
 
                 return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");
@@ -266,6 +275,18 @@ class ProcedureController extends Controller
     {
         try {
             return $this->successResponse(Procedure::where('speciality_id', $speciality)->orderBy('name', 'asc')->get());
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
+    public function procedureByCodeSpeciality($code_speciality)
+    {
+        try {
+            $speciality= specialityService::where('code', $code_speciality)->first();
+            return $this->successResponse(Procedure::where('speciality_id', $speciality->id)->orderBy('name', 'asc')->get());
+
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
