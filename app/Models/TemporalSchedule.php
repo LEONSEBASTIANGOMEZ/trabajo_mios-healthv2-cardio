@@ -63,14 +63,11 @@ class TemporalSchedule extends Model
     }  
     
     
-
     /**
-     * Metodo que retorna la disponibilidad de un doctor en cierto horario
-     * en un consultorio y segun la especialidad
+     * Metodo que calcula la fecha y hora final de la cita     * 
      */
-    public static function getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada){
+    public static function calculateEndDate($start_date,$programming_type_id){
         try {
-
             $start_datej = new DateTime($start_date);
             // Obtenemos la duración de la cita en formato H:i
             $duration = Resource::where('id', $programming_type_id)->value('duration');
@@ -84,10 +81,25 @@ class TemporalSchedule extends Model
             // Obtenemos la fecha de finalización
             $end_date = $start_datej->format('Y-m-d H:i:s');
 
+            return $end_date;
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
+
+    /**
+     * Metodo que retorna la disponibilidad de un doctor en cierto horario
+     * en un consultorio y segun la especialidad
+     */
+    public static function getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada){
+        try {
+
+            $end_date = self::calculateEndDate($start_date,$programming_type_id);
+
             $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$doctor_id)
             ->where('start','>=',$start_date)
             ->where('end','<=',$end_date)
-            ->where('state','!=' $state_cancelada)
+            ->where('state','!=', $state_cancelada)
             ->where('client_id','!=', $client_id)
             ->where('consulting_room_id',$consulting_room_id)
             ->get();
