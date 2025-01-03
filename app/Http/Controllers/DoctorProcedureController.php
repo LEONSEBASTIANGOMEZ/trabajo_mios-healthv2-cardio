@@ -70,7 +70,7 @@ class DoctorProcedureController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
                 if ( DoctorProcedure::where("doctor_id",$request->doctor_id)
-                    ->where("speciality_id",$request->speciality_id)->count() == 0){
+                    ->where("speciality_id",$request->speciality_id)->where("procedure_id",$request->procedure_id)->count() == 0){
                         $data = DoctorProcedure::create($request->all());
                         $response = $data;
                         return $this->successResponse($response, $request->all());
