@@ -59,7 +59,8 @@ class DoctorProcedureController extends Controller
         $rules = [
             'doctor_id'         => 'required',
             'speciality_id'     => 'required',
-            'procedure_id'      => 'required'
+            'procedure_id'      => 'required',
+            'valor_cita'        => 'nullable'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -69,7 +70,7 @@ class DoctorProcedureController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
                 if ( DoctorProcedure::where("doctor_id",$request->doctor_id)
-                    ->where("speciality_id",$request->speciality_id)->where("procedure_id",$request->procedure_id)->count() == 0){
+                    ->where("speciality_id",$request->speciality_id)->where("procedure_id",$request->procedure_id)->where("valor_cita",$request->valor_cita)->count() == 0){
                         $data = DoctorProcedure::create($request->all());
                         $response = $data;
                         return $this->successResponse($response, $request->all());
@@ -106,6 +107,7 @@ class DoctorProcedureController extends Controller
                     'Doctor' => $datos->doctor,
                     'speciality' => $datos->speciality,
                     'procedure' => $datos->procedure,
+                    'valor_cita' => $datos->valor_cita,
                 ];
                 // dd($response);
                 return $this->successResponse($response, $id);
@@ -158,9 +160,7 @@ class DoctorProcedureController extends Controller
     {
         //
         $rules = [
-            'id'                 => 'required',
-            'doctor_id'            => 'required',
-            'procedure_id'      => 'required'
+            'id'                 => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
