@@ -59,7 +59,8 @@ class DoctorProcedureController extends Controller
         $rules = [
             'doctor_id'         => 'required',
             'speciality_id'     => 'required',
-            'procedure_id'      => 'required'
+            'procedure_id'      => 'required',
+            'valor_cita'        => 'nullable'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -106,6 +107,7 @@ class DoctorProcedureController extends Controller
                     'Doctor' => $datos->doctor,
                     'speciality' => $datos->speciality,
                     'procedure' => $datos->procedure,
+                    'valor_cita' => $datos->valor_cita,
                 ];
                 // dd($response);
                 return $this->successResponse($response, $id);
@@ -158,9 +160,7 @@ class DoctorProcedureController extends Controller
     {
         //
         $rules = [
-            'id'                 => 'required',
-            'doctor_id'            => 'required',
-            'procedure_id'      => 'required'
+            'id'                 => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);

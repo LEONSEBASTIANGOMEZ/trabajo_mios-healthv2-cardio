@@ -19,7 +19,6 @@ class Procedure extends Model
         'code',
         'cups',
         'concepto_facturacion',
-        'valor_cita'
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];

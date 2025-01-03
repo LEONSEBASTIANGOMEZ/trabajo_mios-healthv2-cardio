@@ -14,7 +14,8 @@ class DoctorProcedure extends Model
     protected $fillable=[
         'doctor_id',
         'speciality_id',
-        'procedure_id'
+        'procedure_id',
+        'valor_cita'
     ];
 
     protected $hidden=[
