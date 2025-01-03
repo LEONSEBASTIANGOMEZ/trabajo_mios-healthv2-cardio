@@ -665,13 +665,17 @@ class TemporalScheduleController extends Controller
      */
     public function agendamientoRegister(Request $request)
     {
+       
         $rules = [
-            'temporal_schedule_id' => 'required',
             'client_id'            => 'required',
             'procedure_id'         => 'required',
-            'user_id'              => 'required',
-            'motivo'              => '',
-
+            'rrhh_id'              => 'required',
+            'consulting_room_id'   => 'required',
+            'doctor_id'            => 'required',
+            'start_date'           => 'required',
+            'programming_type_id'  => 'required',
+            'email'                => 'required',
+            'phone'                => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -681,27 +685,49 @@ class TemporalScheduleController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 403);
             } else {
-                // id
-                // doctor_id
-                // `start`
-                // `end`
-                // state
-                // procedure_id
-                // speciality_id
-                // consulting_room_id
-                // date_client
-                // first_date
-                // sender
-                // entity
-                // campaign_id
-                // created_at
-                // updated_at
-                // deleted_at
-                // prefered_doctor
-                // callDate
-                // medicoPreferente_old
-                // medicoReferente_old
-                // client_id
+                $doctor_id = $request->doctor_id;
+                $consulting_room_id = $request->consulting_room_id;
+                $start_date = $request->start_date;
+                $programming_type_id = $request->programming_type_id;
+                $specialty_id = $request->specialty_id;
+                $client_id = $request->client_id;
+                $rrhh_id = $request->rrhh_id;
+                $procedure_id = $request->procedure_id;
+
+                $state_cancelada  =  $this->statusRequired('Cancelada');
+                $it_is_scheduled =  $this->statusRequired('Agendado');
+                $validateSchedule = TemporalSchedule::getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada['id']);
+
+                if($validateSchedule == false){
+                    return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 500);
+                }
+
+                $Procedure = Procedure::where('id',$procedure_id)->first();
+                $end_date = TemporalSchedule::calculateEndDate($start_date,$programming_type_id);
+                $Schedule = new Schedule();
+                $Schedule->doctor_id = $doctor_id;
+                $Schedule->start = $start_date;
+                $Schedule->end = $end_date;
+                $Schedule->state = $it_is_scheduled['id'];
+                $Schedule->campaign_id = $Procedure->speciality_service->campaign_id;
+                $Schedule->client_id = $client_id;
+                $Schedule->procedure_id = $procedure_id;
+                $Schedule->speciality_id = $specialty_id;
+                $Schedule->consulting_room_id = $consulting_room_id;
+                $Schedule->entity = $request->entity ?? "";
+                $Schedule->date_client = $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null;
+                $Schedule->first_date = $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null;
+                $Schedule->mode_id = $request->mode_id ?? null;
+                $Schedule->meeting_type_id = $request->meeting_type_id ?? null;
+                $Schedule->procedure_type_id = $request->procedure_type_id ?? null;
+                $Schedule->programming_type_id = $request->programming_type_id ?? null;
+                $Schedule->meeting_sub_type_id = $request->meeting_sub_type_id ?? null;
+                $Schedule->observations = $request->observations ?? null;
+                $Schedule->other_information = $request->other_information ?? null;
+                $Schedule->rrhh_id = $rrhh_id;
+                $Schedule->save();
+  
+                return $this->successResponse('La agenda se registro correctamente.', 200);
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
