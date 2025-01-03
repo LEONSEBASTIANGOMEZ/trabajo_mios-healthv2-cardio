@@ -31,6 +31,7 @@ class Schedule extends Model
         'meeting_sub_type_id',
         'observations',
         'other_information',
+        'rrhh_id',
     ];
 
     protected $hidden= [
@@ -38,7 +39,7 @@ class Schedule extends Model
     ];
 
     protected $with = array('campaign','doctor_sender','doctor','client','procedure','speciality_service','consulting_room','state_object');
-    
+
     public function campaign(){
         return $this->belongsTo(Campaign::class);
     }

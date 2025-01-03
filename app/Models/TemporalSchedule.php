@@ -20,7 +20,8 @@ class TemporalSchedule extends Model
         'speciality_id',
         'schedule_id',
         'campaign_id',
-        'user_delete'
+        'user_delete',
+        'rrhh_id',
     ];
 
     protected $hidden= [
