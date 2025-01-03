@@ -13,12 +13,13 @@ class AddAdditionalFieldsToScheduleTable extends Migration
      */
     public function up()
     {
-        Schema::table('schedule', function (Blueprint $table) {
+        Schema::table('schedules', function (Blueprint $table) {
             $table->unsignedBigInteger('mode_id')->nullable();
             $table->unsignedBigInteger('meeting_type_id')->nullable();
             $table->unsignedBigInteger('procedure_type_id')->nullable();
             $table->unsignedBigInteger('programming_type_id')->nullable();
             $table->unsignedBigInteger('meeting_sub_type_id')->nullable();
+            $table->unsignedBigInteger('rrhh_id')->nullable();
             $table->text('observations')->nullable();
             $table->json('other_information')->nullable();
             //Relaciones

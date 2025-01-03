@@ -14,7 +14,7 @@ class AddRrhhIdToTemporalSchedulesTable extends Migration
     public function up()
     {
         Schema::table('temporal_schedules', function (Blueprint $table) {
-            //
+            $table->unsignedBigInteger('rrhh_id')->nullable();
         });
     }
 
