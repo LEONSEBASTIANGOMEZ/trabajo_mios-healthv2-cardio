@@ -64,11 +64,11 @@ class TemporalSchedule extends Model
     
     
     /**
-     * Metodo que calcula la fecha y hora final de la cita     * 
+     * Método que calcula la fecha y hora final de la cita     * 
      */
     public static function calculateEndDate($start_date,$programming_type_id){
         try {
-            $start_datej = new DateTime($start_date);
+            $start_date = new DateTime($start_date);
             // Obtenemos la duración de la cita en formato H:i
             $duration = Resource::where('id', $programming_type_id)->value('duration');
 
@@ -76,10 +76,10 @@ class TemporalSchedule extends Model
             $duration_interval = new DateInterval('PT' . str_replace(':', 'H', $duration) . 'M');
 
             // Sumamos la duración a la fecha de inicio
-            $start_datej->add($duration_interval);
+            $start_date->add($duration_interval);
 
             // Obtenemos la fecha de finalización
-            $end_date = $start_datej->format('Y-m-d H:i:s');
+            $end_date = $start_date->format('Y-m-d H:i:s');
 
             return $end_date;
         } catch (\Throwable $th) {
@@ -88,8 +88,8 @@ class TemporalSchedule extends Model
     }
 
     /**
-     * Metodo que retorna la disponibilidad de un doctor en cierto horario
-     * en un consultorio y segun la especialidad
+     * Método que retorna la disponibilidad de un doctor en cierto horario
+     * en un consultorio y según la especialidad
      */
     public static function getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada){
         try {

@@ -28,7 +28,9 @@ use Illuminate\Support\Facades\Validator;
 use function GuzzleHttp\Promise\exception_for;
 
 use App\Http\Controllers\ParameterController;
-use App\utils\GlobalVariableUtil;  
+use App\Models\Resource;
+use App\utils\GlobalVariableUtil;
+use DateInterval;
 
 class TemporalScheduleController extends Controller
 {
@@ -240,7 +242,7 @@ class TemporalScheduleController extends Controller
 
 
     /**
-     * Display a listing of the resource
+     * Método para almacenar reservas del agendamiento de citas 
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/14
      * @param  \Illuminate\Http\Request  $request
@@ -248,12 +250,21 @@ class TemporalScheduleController extends Controller
      */
     public function agendamiento(Request $request)
     {
+        
+        date_default_timezone_set("America/Bogota");
+        
         $rules = [
-            'campaign_id' => 'required',
-            'start_date'  => 'required|date',
-            'end_date'    => 'required|date'
+            'client_id' => 'required',
+            'user_id' => 'required',
+            'doctor_id' => 'required|integer',
+            'start_date' => 'required|date',
+            'programming_type_id' => 'required',
+            'speciality_id' => 'required',
+            'procedure_id' => 'required',
+            'campaign_id' => 'required'
         ];
 
+        
         $validator = Validator::make($request->all(), $rules);
 
         try {
@@ -261,70 +272,51 @@ class TemporalScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
 
-                $maxDate = strtotime(TemporalSchedule::where('campaign_id', $request->campaign_id)->max('start'));
-                $fechaActual = strtotime(date('Y-m-d'));
-                if ($maxDate < $fechaActual) {
-                    $maxDate = $fechaActual;
+                // Se obtiene la fecha de la cita que se solicito
+                $start_date = $request->start_date;
+                $fechaActual = date('Y-m-d');
+
+                // Se realiza validación que la fecha de la cita no sea menor a la fecha actual
+                if ($start_date < $fechaActual) {
+                    return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la fecha actual', 400);
                 }
 
-                date_default_timezone_set("America/Bogota");
-                $start_date = strtotime($request->start_date);
-                $end_date   = strtotime($request->end_date);
-                if ($start_date > $end_date) {
-                    return $this->errorResponse('La fecha de inicio no puede ser mayor que la fecha final', 400);
-                } else {
-                    if ($start_date < $maxDate) {
-                        return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la última fecha programada o a la fecha actual', 400);
-                    } else {
-                        //$getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
-                        $getHabilityDays =[];
-
-                        $campaign_id = $request->campaign_id;
-                        while ($start_date <= $end_date) {
-                            $start_date = date("Y-m-d", $start_date);
-                            $start_day  = date("N", strtotime($start_date));
-                            $DoctorSchedule     = DoctorSchedule::where('data->day', $start_day)
-                                ->join('consulting_rooms', function ($join) use ($campaign_id) {
-                                    $join->on('doctor_schedules.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
-                                })->select('*', 'doctor_schedules.id')->get();
-                            foreach ($DoctorSchedule as $value) {
-                                $start     = date("H:i", strtotime($value->data['start']));
-                                $start     = strtotime($start);
-                                $end       = date("H:i", strtotime($value->data['end']));
-                                $end       = strtotime($end);
-                                while ($start < $end) {
-                                    $start      = date("H:i", $start);
-                                    $start_time = $start;
-                                    $start      = strtotime($start . "+ 5 minute");
-                                    $end_time   = date("H:i", $start);
-
-                                    //if (in_array($start_date, $getHabilityDays['habilityDates'])) {
-
-                                        TemporalSchedule::create([
-                                            "doctor_id"=> $value->doctor_id,
-                                            "state"=> 11,
-                                            "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
-                                            "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
-                                            "speciality_id"=> $value->speciality_id,
-                                            "campaign_id"=> $request->campaign_id,
-                                            "consulting_room_id" => $value->consulting_room_id
-                                        ]);
-                                    //}
-                                }
-                            }
-                            $start_date = strtotime($start_date . "+ 1 days");
-                        }
-
-                        return array(
-                            'message' => "Registros insertados exitosamente" . $maxDate,
-                            'status => 200'
-                        );
-                    }
+                // Obtenemos la información del doctor
+                $doctorSchedule = DoctorSchedule::where('doctor_id', $request->doctor_id)->first();
+                
+                $state = $this->statusRequired('Cancelada');
+                // Verificamos si hay citas del cliente
+                $verification = TemporalSchedule::getTemporalSchedule($request->doctor_id, $doctorSchedule->consulting_room_id, $start_date, $request->programming_type_id, $request->client_id, $state);
+                
+                if ($verification) {
+                    $end_date = TemporalSchedule::calculateEndDate($start_date, $request->programming_type_id);
+                    $newState = $this->statusRequired('Sin agendar');
+                    $speciality_id = $request->speciality_id;
+                }else{
+                    return $this->errorResponse('La agenda fue ocupada en el tiempo seleccionado.', 500);
                 }
+                
+                TemporalSchedule::create([
+                    "doctor_id"=> $doctorSchedule->doctor_id,
+                    "start"=> $start_date,
+                    "end"=> $end_date,
+                    "state"=> $newState,
+                    "procedure_id"=> $request->procedure_id,
+                    "speciality_id"=> $speciality_id,
+                    "campaign_id"=> $request->campaign_id,
+                    "consulting_room_id" => $doctorSchedule->consulting_room_id,
+                    "client_id" => $request->client_id
+                ]);
+
+                return array(
+                    'message' => "Registros insertados exitosamente" . $start_date,
+                    'status => 200'
+                );
+                
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            Log::error('Ocurrió un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrió un error al intentar crear el recurso.', 500);
         }
     }
 
@@ -384,7 +376,7 @@ class TemporalScheduleController extends Controller
                         if (sizeof($temporalSchedule) == 0) {
 
                             TemporalSchedule::create([
-                                "doctor_id"           =>  $request->doctor_id,
+                                "doctor_id"          =>  $request->doctor_id,
                                 "state"              => 11,
                                 "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
                                 "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
