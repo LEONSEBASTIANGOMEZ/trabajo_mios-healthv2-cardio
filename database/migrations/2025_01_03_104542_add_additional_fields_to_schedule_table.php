@@ -19,7 +19,7 @@ class AddAdditionalFieldsToScheduleTable extends Migration
             $table->unsignedBigInteger('procedure_type_id')->nullable();
             $table->unsignedBigInteger('programming_type_id')->nullable();
             $table->unsignedBigInteger('meeting_sub_type_id')->nullable();
-            $table->unsignedBigInteger('rrhh_id')->nullable();
+            $table->integer('rrhh_id')->nullable();
             $table->text('observations')->nullable();
             $table->json('other_information')->nullable();
             //Relaciones

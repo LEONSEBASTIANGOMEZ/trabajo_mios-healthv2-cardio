@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use DateInterval;
+use DateTime;
 
 class TemporalSchedule extends Model
 {
@@ -58,5 +60,47 @@ class TemporalSchedule extends Model
 
     public function campaign(){
         return $this->belongsTo(Campaign::class);
-    }    
+    }  
+    
+    
+
+    /**
+     * Metodo que retorna la disponibilidad de un doctor en cierto horario
+     * en un consultorio y segun la especialidad
+     */
+    public static function getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada){
+        try {
+
+            $start_datej = new DateTime($start_date);
+            // Obtenemos la duración de la cita en formato H:i
+            $duration = Resource::where('id', $programming_type_id)->value('duration');
+
+            // Convertimos la duración a un objeto DateInterval
+            $duration_interval = new DateInterval('PT' . str_replace(':', 'H', $duration) . 'M');
+
+            // Sumamos la duración a la fecha de inicio
+            $start_datej->add($duration_interval);
+
+            // Obtenemos la fecha de finalización
+            $end_date = $start_datej->format('Y-m-d H:i:s');
+
+            $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$doctor_id)
+            ->where('start','>=',$start_date)
+            ->where('end','<=',$end_date)
+            ->where('state','!=' $state_cancelada)
+            ->where('client_id','!=', $client_id)
+            ->where('consulting_room_id',$consulting_room_id)
+            ->get();
+
+
+            if(empty($temporalScheduleRegister->toArray())){ // si esta vacio es decir la agenda esta disponible
+                return true;
+            }else{
+                return false;
+            }
+
+        } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
 }
