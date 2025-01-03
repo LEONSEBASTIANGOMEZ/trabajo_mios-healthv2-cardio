@@ -23,7 +23,15 @@ class Schedule extends Model
         'campaign_id',
         'sender',
         'date_client',
-        'first_date'
+        'first_date',
+        'mode_id',
+        'meeting_type_id',
+        'procedure_type_id',
+        'programming_type_id',
+        'meeting_sub_type_id',
+        'observations',
+        'other_information',
+        'rrhh_id',
     ];
 
     protected $hidden= [
