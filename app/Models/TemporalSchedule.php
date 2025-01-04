@@ -97,11 +97,14 @@ class TemporalSchedule extends Model
             $end_date = self::calculateEndDate($start_date,$programming_type_id);
 
             $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$doctor_id)
-            ->where('start','>=',$start_date)
-            ->where('end','<=',$end_date)
             ->where('state','!=', $state_cancelada)
-            ->where('client_id','!=', $client_id)
             ->where('consulting_room_id',$consulting_room_id)
+            ->where(function ($query) use ($start_date, $end_date) {
+                $query->where(function ($subQuery) use ($start_date, $end_date) {
+                    $subQuery->where('start', '<', $end_date)
+                             ->where('end', '>', $start_date);
+                });
+            })
             ->get();
 
 

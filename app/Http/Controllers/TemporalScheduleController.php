@@ -255,7 +255,7 @@ class TemporalScheduleController extends Controller
         
         $rules = [
             'client_id' => 'required',
-            'user_id' => 'required',
+            'rrhh_id' => 'required',
             'doctor_id' => 'required|integer',
             'start_date' => 'required|date',
             'programming_type_id' => 'required',
@@ -286,7 +286,7 @@ class TemporalScheduleController extends Controller
                 
                 $state = $this->statusRequired('Cancelada');
                 // Verificamos si hay citas del cliente
-                $verification = TemporalSchedule::getTemporalSchedule($request->doctor_id, $doctorSchedule->consulting_room_id, $start_date, $request->programming_type_id, $request->client_id, $state);
+                $verification = TemporalSchedule::getTemporalSchedule($request->doctor_id, $doctorSchedule->consulting_room_id, $start_date, $request->programming_type_id, $request->client_id, $state['id']);
                 
                 if ($verification) {
                     $end_date = TemporalSchedule::calculateEndDate($start_date, $request->programming_type_id);
@@ -300,23 +300,24 @@ class TemporalScheduleController extends Controller
                     "doctor_id"=> $doctorSchedule->doctor_id,
                     "start"=> $start_date,
                     "end"=> $end_date,
-                    "state"=> $newState,
+                    "state"=> $newState['id'],
                     "procedure_id"=> $request->procedure_id,
                     "speciality_id"=> $speciality_id,
                     "campaign_id"=> $request->campaign_id,
                     "consulting_room_id" => $doctorSchedule->consulting_room_id,
-                    "client_id" => $request->client_id
+                    "client_id" => $request->client_id,
+                    "rrhh_id" => $request->rrhh_id
                 ]);
 
                 return array(
-                    'message' => "Registros insertados exitosamente" . $start_date,
+                    'message' => "Registros insertados exitosamente " . $start_date,
                     'status => 200'
                 );
                 
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrió un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrió un error al intentar crear el recurso.', 500);
+            return $this->errorResponse('Ocurrió un error al intentar crear el recurso.'.$th, 500);
         }
     }
 
