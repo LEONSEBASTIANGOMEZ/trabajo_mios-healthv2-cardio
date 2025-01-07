@@ -281,32 +281,38 @@ class TemporalScheduleController extends Controller
                     return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la fecha actual', 400);
                 }
 
-                // Obtenemos la información del doctor
-                $doctorSchedule = DoctorSchedule::where('doctor_id', $request->doctor_id)->first();
-                
+                $doctor_id = $request->doctor_id;
+                $consulting_room_id = $request->consulting_room_id;
+                $programming_type_id = $request->programming_type_id;    
+                $client_id = $request->client_id;
+
                 $state = $this->statusRequired('Cancelada');
-                // Verificamos si hay citas del cliente
-                $verification = TemporalSchedule::getTemporalSchedule($request->doctor_id, $doctorSchedule->consulting_room_id, $start_date, $request->programming_type_id, $request->client_id, $state['id']);
+                // Verificamos si hay citas disponibles en el rango de tiempo seleccionado
+                $verification = TemporalSchedule::getTemporalSchedule($doctor_id, $consulting_room_id, $start_date, $programming_type_id, $client_id, $state['id']);
                 
                 if ($verification) {
                     $end_date = TemporalSchedule::calculateEndDate($start_date, $request->programming_type_id);
                     $newState = $this->statusRequired('Sin agendar');
+
+                    $procedure_id = $request->procedure_id;
                     $speciality_id = $request->speciality_id;
+                    $campaign_id = $request->campaign_id;
+                    $rrhh_id = $request->rrhh_id;
                 }else{
                     return $this->errorResponse('La agenda fue ocupada en el tiempo seleccionado.', 500);
                 }
                 
-                TemporalSchedule::create([
-                    "doctor_id"=> $doctorSchedule->doctor_id,
+                TemporalSchedule::updateOrCreate([ "doctor_id"=> $doctor_id, "start"=> $start_date, "client_id" => $client_id ], [
+                    "doctor_id"=> $doctor_id,
                     "start"=> $start_date,
                     "end"=> $end_date,
                     "state"=> $newState['id'],
-                    "procedure_id"=> $request->procedure_id,
+                    "procedure_id"=> $procedure_id,
                     "speciality_id"=> $speciality_id,
-                    "campaign_id"=> $request->campaign_id,
-                    "consulting_room_id" => $doctorSchedule->consulting_room_id,
-                    "client_id" => $request->client_id,
-                    "rrhh_id" => $request->rrhh_id
+                    "campaign_id"=> $campaign_id,
+                    "consulting_room_id" => $consulting_room_id,
+                    "client_id" => $client_id,
+                    "rrhh_id" => $rrhh_id
                 ]);
 
                 return array(

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use DateInterval;
 use DateTime;
+use Illuminate\Support\Facades\DB;
 
 class TemporalSchedule extends Model
 {
@@ -127,6 +128,41 @@ class TemporalSchedule extends Model
             }
 
         } catch (\Throwable $th) {
+            throw $th;
+        }
+    }
+    
+    /* Método que realiza la creación o actualización del registro en TemporalSchedule,
+    ** los campos que se toman para actualizar el registro son doctor_id, start_date, client_id y consulting_room_id
+    */
+    public static function saveOrUpdateSchedule($doctor_id, $start_date, $end_date, $newState, $procedure_id, $speciality_id, $campaign_id, $consulting_room_id, $client_id, $rrhh_id)
+    {
+
+        DB::beginTransaction();
+        try{
+            return self::updateOrCreate(
+                [
+                    "doctor_id" => $doctor_id,
+                    "start" => $start_date,
+                    "client_id" => $client_id,
+                    "consulting_room_id" => $consulting_room_id
+                ],
+                [
+                    "doctor_id" => $doctor_id,
+                    "start" => $start_date,
+                    "end" => $end_date,
+                    "state" => $newState['id'],
+                    "procedure_id" => $procedure_id,
+                    "speciality_id" => $speciality_id,
+                    "campaign_id" => $campaign_id,
+                    "consulting_room_id" => $consulting_room_id,
+                    "client_id" => $client_id,
+                    "rrhh_id" => $rrhh_id
+                ]
+            );
+            DB::commit();
+        } catch (\Throwable $th){
+            DB::rollBack();
             throw $th;
         }
     }
