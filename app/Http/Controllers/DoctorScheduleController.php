@@ -130,7 +130,7 @@ class DoctorScheduleController extends Controller
                         ],
                         'generate' => 0
                     ]);
-                    $this->generate($data->id);
+                    // $this->generate($data->id);
                     array_push($responseData, $data);
                 }
 
