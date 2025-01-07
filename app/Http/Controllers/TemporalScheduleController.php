@@ -255,7 +255,6 @@ class TemporalScheduleController extends Controller
         
         $rules = [
             'client_id' => 'required',
-            'rrhh_id' => 'required',
             'doctor_id' => 'required|integer',
             'start_date' => 'required|date',
             'programming_type_id' => 'required',
@@ -297,23 +296,23 @@ class TemporalScheduleController extends Controller
                     $procedure_id = $request->procedure_id;
                     $speciality_id = $request->speciality_id;
                     $campaign_id = $request->campaign_id;
-                    $rrhh_id = $request->rrhh_id;
+                    $rrhh_id = session('rrhh_id');
                 }else{
                     return $this->errorResponse('La agenda fue ocupada en el tiempo seleccionado.', 500);
                 }
                 
-                TemporalSchedule::updateOrCreate([ "doctor_id"=> $doctor_id, "start"=> $start_date, "client_id" => $client_id ], [
-                    "doctor_id"=> $doctor_id,
-                    "start"=> $start_date,
-                    "end"=> $end_date,
-                    "state"=> $newState['id'],
-                    "procedure_id"=> $procedure_id,
-                    "speciality_id"=> $speciality_id,
-                    "campaign_id"=> $campaign_id,
-                    "consulting_room_id" => $consulting_room_id,
-                    "client_id" => $client_id,
-                    "rrhh_id" => $rrhh_id
-                ]);
+                TemporalSchedule::saveOrUpdateSchedule(
+                    $doctor_id,
+                    $start_date,
+                    $end_date,
+                    $newState['id'],
+                    $procedure_id,
+                    $speciality_id,
+                    $campaign_id,
+                    $consulting_room_id,
+                    $client_id,
+                    $rrhh_id
+                );
 
                 return array(
                     'message' => "Registros insertados exitosamente " . $start_date,
