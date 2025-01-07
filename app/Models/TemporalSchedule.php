@@ -111,7 +111,19 @@ class TemporalSchedule extends Model
             if(empty($temporalScheduleRegister->toArray())){ // si esta vacio es decir la agenda esta disponible
                 return true;
             }else{
-                return false;
+               // Filtrar las citas que corresponden al cliente
+                $to_client = $temporalScheduleRegister->filter(function ($schedule) use ($client_id) {
+                    return $schedule->client_id === $client_id;
+                });
+              
+                if ($to_client->isNotEmpty()) {
+                    // Hay citas para este cliente
+                    return true;
+                }else{
+                   return  false;
+                }
+
+              
             }
 
         } catch (\Throwable $th) {
