@@ -303,18 +303,18 @@ class TemporalScheduleController extends Controller
                     return $this->errorResponse('La agenda fue ocupada en el tiempo seleccionado.', 500);
                 }
                 
-                TemporalSchedule::updateOrCreate([ "doctor_id"=> $doctor_id, "start"=> $start_date, "client_id" => $client_id ], [
-                    "doctor_id"=> $doctor_id,
-                    "start"=> $start_date,
-                    "end"=> $end_date,
-                    "state"=> $newState['id'],
-                    "procedure_id"=> $procedure_id,
-                    "speciality_id"=> $speciality_id,
-                    "campaign_id"=> $campaign_id,
-                    "consulting_room_id" => $consulting_room_id,
-                    "client_id" => $client_id,
-                    "rrhh_id" => $rrhh_id
-                ]);
+                TemporalSchedule::saveOrUpdateSchedule(
+                    $doctor_id,
+                    $start_date,
+                    $end_date,
+                    $newState['id'],
+                    $procedure_id,
+                    $speciality_id,
+                    $campaign_id,
+                    $consulting_room_id,
+                    $client_id,
+                    $rrhh_id
+                );
 
                 return array(
                     'message' => "Registros insertados exitosamente " . $start_date,
