@@ -113,14 +113,14 @@ class TemporalSchedule extends Model
             }else{
                // Filtrar las citas que corresponden al cliente
                 $to_client = $temporalScheduleRegister->filter(function ($schedule) use ($client_id) {
-                    return $schedule->client_id === $client_id;
+                    return $schedule->client_id != $client_id;
                 });
               
                 if ($to_client->isNotEmpty()) {
                     // Hay citas para este cliente
-                    return true;
+                    return false;
                 }else{
-                   return  false;
+                   return  true;
                 }
 
               
