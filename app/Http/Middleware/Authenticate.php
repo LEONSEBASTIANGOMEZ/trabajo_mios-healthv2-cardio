@@ -30,6 +30,11 @@ class Authenticate extends Middleware
             $tokenParts = explode(".", $token);
             $tokenPayload = base64_decode($tokenParts[1]);
             $jwtPayload = json_decode($tokenPayload);
+            session(
+                [
+                    'rrhh_id' => $jwtPayload->rrhh_id
+                ]
+            );
             return $next($request);
 
         } catch (\Throwable $th) {

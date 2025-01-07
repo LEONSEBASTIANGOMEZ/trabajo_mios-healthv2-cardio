@@ -13,6 +13,7 @@ use App\Models\Schedule;
 use App\Models\Procedure;
 use Illuminate\Http\Request;
 use App\Models\DoctorSchedule;
+use Illuminate\Support\Facades\DB;
 
 
 
@@ -28,7 +29,9 @@ use Illuminate\Support\Facades\Validator;
 use function GuzzleHttp\Promise\exception_for;
 
 use App\Http\Controllers\ParameterController;
-use App\utils\GlobalVariableUtil;  
+use App\Models\Resource;
+use App\utils\GlobalVariableUtil;
+use DateInterval;
 
 class TemporalScheduleController extends Controller
 {
@@ -240,7 +243,7 @@ class TemporalScheduleController extends Controller
 
 
     /**
-     * Display a listing of the resource
+     * Método para almacenar reservas del agendamiento de citas 
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/14
      * @param  \Illuminate\Http\Request  $request
@@ -248,12 +251,20 @@ class TemporalScheduleController extends Controller
      */
     public function agendamiento(Request $request)
     {
+        
+        date_default_timezone_set("America/Bogota");
+        
         $rules = [
-            'campaign_id' => 'required',
-            'start_date'  => 'required|date',
-            'end_date'    => 'required|date'
+            'client_id' => 'required',
+            'doctor_id' => 'required|integer',
+            'start_date' => 'required|date',
+            'programming_type_id' => 'required',
+            'speciality_id' => 'required',
+            'procedure_id' => 'required',
+            'consulting_room_id' => 'required'
         ];
 
+        
         $validator = Validator::make($request->all(), $rules);
 
         try {
@@ -261,70 +272,59 @@ class TemporalScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
 
-                $maxDate = strtotime(TemporalSchedule::where('campaign_id', $request->campaign_id)->max('start'));
-                $fechaActual = strtotime(date('Y-m-d'));
-                if ($maxDate < $fechaActual) {
-                    $maxDate = $fechaActual;
+                // Se obtiene la fecha de la cita que se solicito
+                $start_date = $request->start_date;
+                $fechaActual = date('Y-m-d');
+
+                // Se realiza validación que la fecha de la cita no sea menor a la fecha actual
+                if ($start_date < $fechaActual) {
+                    return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la fecha actual', 400);
                 }
 
-                date_default_timezone_set("America/Bogota");
-                $start_date = strtotime($request->start_date);
-                $end_date   = strtotime($request->end_date);
-                if ($start_date > $end_date) {
-                    return $this->errorResponse('La fecha de inicio no puede ser mayor que la fecha final', 400);
-                } else {
-                    if ($start_date < $maxDate) {
-                        return $this->errorResponse('Rango no permitido. La fecha de inicio es inferior a la última fecha programada o a la fecha actual', 400);
-                    } else {
-                        //$getHabilityDays = $this->nominaServices->getHabilityDays($request->start_date, $request->end_date);
-                        $getHabilityDays =[];
+                $doctor_id = $request->doctor_id;
+                $consulting_room_id = $request->consulting_room_id;
+                $programming_type_id = $request->programming_type_id;    
+                $client_id = $request->client_id;
 
-                        $campaign_id = $request->campaign_id;
-                        while ($start_date <= $end_date) {
-                            $start_date = date("Y-m-d", $start_date);
-                            $start_day  = date("N", strtotime($start_date));
-                            $DoctorSchedule     = DoctorSchedule::where('data->day', $start_day)
-                                ->join('consulting_rooms', function ($join) use ($campaign_id) {
-                                    $join->on('doctor_schedules.consulting_room_id', '=', 'consulting_rooms.id')->where('consulting_rooms.campaign_id', '=', $campaign_id);
-                                })->select('*', 'doctor_schedules.id')->get();
-                            foreach ($DoctorSchedule as $value) {
-                                $start     = date("H:i", strtotime($value->data['start']));
-                                $start     = strtotime($start);
-                                $end       = date("H:i", strtotime($value->data['end']));
-                                $end       = strtotime($end);
-                                while ($start < $end) {
-                                    $start      = date("H:i", $start);
-                                    $start_time = $start;
-                                    $start      = strtotime($start . "+ 5 minute");
-                                    $end_time   = date("H:i", $start);
+                $state = $this->statusRequired('Cancelada');
+                // Verificamos si hay citas disponibles en el rango de tiempo seleccionado
+                $verification = TemporalSchedule::getTemporalSchedule($doctor_id, $consulting_room_id, $start_date, $programming_type_id, $client_id, $state['id']);
+                
+                if ($verification) {
+                    $end_date = TemporalSchedule::calculateEndDate($start_date, $request->programming_type_id);
+                    $newState = $this->statusRequired('Sin agendar');
 
-                                    //if (in_array($start_date, $getHabilityDays['habilityDates'])) {
-
-                                        TemporalSchedule::create([
-                                            "doctor_id"=> $value->doctor_id,
-                                            "state"=> 11,
-                                            "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
-                                            "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
-                                            "speciality_id"=> $value->speciality_id,
-                                            "campaign_id"=> $request->campaign_id,
-                                            "consulting_room_id" => $value->consulting_room_id
-                                        ]);
-                                    //}
-                                }
-                            }
-                            $start_date = strtotime($start_date . "+ 1 days");
-                        }
-
-                        return array(
-                            'message' => "Registros insertados exitosamente" . $maxDate,
-                            'status => 200'
-                        );
-                    }
+                    $procedure_id = $request->procedure_id;
+                    $speciality_id = $request->speciality_id;
+                    $Procedure = Procedure::where('id',$procedure_id)->first();
+                    $campaign_id = $Procedure->speciality_service->campaign_id;
+                    $rrhh_id = session('rrhh_id');
+                }else{
+                    return $this->errorResponse('La agenda fue ocupada en el tiempo seleccionado.', 500);
                 }
+                
+                TemporalSchedule::saveOrUpdateSchedule(
+                    $doctor_id,
+                    $start_date,
+                    $end_date,
+                    $newState['id'],
+                    $procedure_id,
+                    $speciality_id,
+                    $campaign_id,
+                    $consulting_room_id,
+                    $client_id,
+                    $rrhh_id
+                );
+
+                return array(
+                    'message' => "Registros insertados exitosamente " . $start_date,
+                    'status => 200'
+                );
+                
             }
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+            Log::error('Ocurrió un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrió un error al intentar crear el recurso.'.$th, 500);
         }
     }
 
@@ -384,7 +384,7 @@ class TemporalScheduleController extends Controller
                         if (sizeof($temporalSchedule) == 0) {
 
                             TemporalSchedule::create([
-                                "doctor_id"           =>  $request->doctor_id,
+                                "doctor_id"          =>  $request->doctor_id,
                                 "state"              => 11,
                                 "start"              => date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
                                 "end"                => date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
@@ -660,230 +660,193 @@ class TemporalScheduleController extends Controller
      * Fecha creación:  2021/12/17
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
+     * @update by Angie Vargas
+     * @update_at 2025/01/02
      */
     public function agendamientoRegister(Request $request)
     {
+
         $rules = [
-            'temporal_schedule_id' => 'required',
             'client_id'            => 'required',
             'procedure_id'         => 'required',
-            'user_id'              => 'required',
-            'motivo'              => '',
-
+            'consulting_room_id'   => 'required',
+            'doctor_id'            => 'required',
+            'start_date'           => 'required',
+            'programming_type_id'  => 'required',
+            'email'                => 'required',
+            'first_name'           => 'required',
+            'last_name'            => 'required',
         ];
 
         $validator = Validator::make($request->all(), $rules);
 
-        // try {
+        try {
 
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 403);
             } else {
-                //Estados en uso
-                $state_sin_agendar  =   $this->statusRequired('Sin agendar');
-                $it_is_scheduled =  $this->statusRequired('Agendado');
-                $occupied =  $this->statusRequired('Médico ocupado con otra cita');
+                DB::beginTransaction();
+                date_default_timezone_set("America/Bogota");
+                $doctor_id = $request->doctor_id;
+                $consulting_room_id = $request->consulting_room_id;
+                $start_date = $request->start_date;
+                $programming_type_id = $request->programming_type_id;
+                $specialty_id = $request->specialty_id;
+                $client_id = $request->client_id;
+                $rrhh_id = session('rrhh_id');
+                $procedure_id = $request->procedure_id;
 
-                $dataClient = Client::find($request->client_id)->data;
-                $entity = $dataClient['entity'];
-                $procedure_id         = $request->procedure_id;
-                $temporal_schedule_id = $request->temporal_schedule_id;
+                $state_cancelada  =  $this->statusRequired('Cancelada');
+                $it_is_scheduled =  $this->statusRequired('Agendado');
+                $validateSchedule = TemporalSchedule::getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada['id']);
+                $end_date = TemporalSchedule::calculateEndDate($start_date,$programming_type_id);
+
+                if($validateSchedule == false){
+                    return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 400);
+                }
 
                 $Procedure = Procedure::where('id',$procedure_id)->first();
-                $duration  = $Procedure->duration;
+                $campaign_id = $Procedure->speciality_service->campaign_id;
 
-                $TemporalSchedule = TemporalSchedule::where('id',$temporal_schedule_id)
-                                                    ->where('state',$state_sin_agendar['id'])
-                                                    ->first();
+                /**Registra en la tabla temporal */
+                TemporalSchedule::saveOrUpdateSchedule($doctor_id, $start_date, $end_date, $it_is_scheduled, $procedure_id,$specialty_id,$campaign_id,$consulting_room_id, $client_id, $rrhh_id);
+                
 
-                $start = $TemporalSchedule->start;
-                $end = new Carbon($TemporalSchedule->start);
-                $end = $end->addMinutes($duration);
+                $exist_schedule = Schedule::where('doctor_id',$doctor_id)
+                ->where('start',$start_date)
+                ->where('procedure_id',$procedure_id)
+                ->where('consulting_room_id',$consulting_room_id)
+                ->first();
 
-                $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$TemporalSchedule->doctor_id)
-                                                ->where('start','>=',$start)
-                                                ->where('start','<',$end)
-                                                ->where('state', $state_sin_agendar['id'])
-                                                ->where('client_id', $request->user_id)
-                                                ->where('consulting_room_id', $TemporalSchedule->consulting_room_id)
-                                                ->get();
-
-
-                if(count($temporalScheduleRegister)==$duration / 5){
-
-                    TemporalSchedule::whereIn('id', $temporalScheduleRegister->pluck('id'))
-                                ->update([
-                                    'state'        => $it_is_scheduled['id'],
-                                    'procedure_id' => $procedure_id,
-                                    'client_id'    => $request->client_id,
-                                ]);
-                    foreach ($temporalScheduleRegister as $temporalRegister) {
-                        $espacio= TemporalSchedule::find($temporalRegister->id);
-                        TemporalSchedule::where('start', $espacio->start)
-                                    ->where('doctor_id',$espacio->doctor_id)
-                                    ->where('id','<>', $temporalRegister->id)
-                                    ->update([
-                                        'state'        => $occupied['id'],
-                                        'schedule_id'  => $temporalRegister->id
-                                    ]);
-                    }
-                }else{
-                    return $this->errorResponse('La agenda fue ocupada en el tiempo de selección.', 403);
+                if(isset($exist_schedule)){
+                    return $this->errorResponse('Ya tiene una cita asignada con el mismo doctor y mismo horario.', 400);
                 }
 
+                /** Registra la cita */
                 $Schedule = new Schedule();
-                $Schedule->doctor_id = $TemporalSchedule->doctor_id;
-                $Schedule->start = $TemporalSchedule->start;
-                $Schedule->end = $end;
+                $Schedule->doctor_id = $doctor_id;
+                $Schedule->start = $start_date;
+                $Schedule->end = $end_date;
                 $Schedule->state = $it_is_scheduled['id'];
-                $Schedule->campaign_id = $Procedure->speciality_service->campaign_id;
-                $Schedule->client_id = $request->client_id;
-                $Schedule->procedure_id = $request->procedure_id;
-                $Schedule->speciality_id = $Procedure->speciality_service->id;
-                $Schedule->consulting_room_id = $TemporalSchedule->consulting_room_id;
-                // $Schedule->sender = $request->remitente["id"];
-                // $Schedule->prefered_doctor = $request->preferente["id"];
-                $Schedule->entity = $entity;
+                $Schedule->campaign_id = $campaign_id;
+                $Schedule->client_id = $client_id;
+                $Schedule->procedure_id = $procedure_id;
+                $Schedule->speciality_id = $specialty_id;
+                $Schedule->consulting_room_id = $consulting_room_id;
+                $Schedule->entity = $request->entity ?? "";
                 $Schedule->date_client = $request->date_client ? date('Y-m-d H:i:s', strtotime("$request->date_client")) : null;
                 $Schedule->first_date = $request->first_date ? date('Y-m-d H:i:s', strtotime("$request->first_date")) : null;
+                $Schedule->mode_id = $request->mode_id ?? null;
+                $Schedule->meeting_type_id = $request->meeting_type_id ?? null;
+                $Schedule->procedure_type_id = $request->procedure_type_id ?? null;
+                $Schedule->programming_type_id = $request->programming_type_id ?? null;
+                $Schedule->meeting_sub_type_id = $request->meeting_sub_type_id ?? null;
+                $Schedule->observations = $request->observations ?? null;
+                $Schedule->other_information = $request->other_information ?? null;
+                $Schedule->rrhh_id = $rrhh_id;
                 $Schedule->save();
+             
 
-                //Enviando bandera de acuerdo a la acción que se este realizando
-                if(empty($request->flag) || $request->flag ==  $it_is_scheduled['id']){
-                    $state_history =  $it_is_scheduled;
-                }else {
-                    $state_history =  $this->statusRequired($request->flag,'id');
-                }
-
+                /**Crea un historico de la cita guardada */
                 $History = History::create([
-                    'client_id'         => $request->client_id,
-                    'procedure_id'      => $request->procedure_id,
-                    'doctor_id'         => $TemporalSchedule->doctor_id,
+                    // 'client_id'         => $request->client_id,
+                    'procedure_id'      => $procedure_id,
+                    'doctor_id'         => $doctor_id,
                     'data'              => $Schedule,
                     'tipification_id'   => $request->motivo ?? 3,
-                    'observation'       => $request->observation,
-                    'user_id'           => $request->user_id,
-                    'state_id'          => $state_history['id']
-                    ]);
-
-                /*Se marcan como agendado los espacios necesarios para la cita dependiendo de su duración   */
-                TemporalSchedule::whereIn('id', $temporalScheduleRegister->pluck('id'))
-                                ->update([
-                                    'schedule_id'  => $Schedule->id
-                                ]);
-
-                /*Variables utilizadas para obtener la informacion necesaria para el correo electronico y el sms*/
+                    'observation'       => $request->observations,
+                    'user_id'           => $rrhh_id,
+                    'state_id'          => $it_is_scheduled['id']
+                ]);
 
                 $procedureId = $request->procedure_id;
-                $temporalScheduleMail = TemporalSchedule::find($temporal_schedule_id);
-                $now = new \DateTime();
+              
+               
+                $room_name = $Schedule->consulting_room->name;
+                $campaign_name = $Schedule->consulting_room->campaign->name;
+                $procedure_name = $Schedule->procedure->name;
+                $path_preparation = $Procedure->path_preparation;
+                $path_file_name = $Procedure->path_file_name;
+                $dataClient = [
+                    'first_name' => $request->first_name,
+                    'last_name' => $request->last_name
+                ];
 
+                
                 /**Email Notification Begin Code */
                 $to = [];
-                array_push($to, $dataClient['email']);
+                array_push($to, $request->email);
                 $cc = [];
                 $cco = [];
                 $subject = 'Cita Agendada';
-                $textTime = $temporalScheduleMail->consulting_room->campaign->id == 2 ? '<br>Favor llegar 30 minutos antes de la hora' : '';
-                $params = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b><br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $temporalScheduleMail->procedure->name . ' agendada para el día ' . $temporalScheduleMail->start . ', procedimiento que se efectuará en la dirección ' . $temporalScheduleMail->consulting_room->address . ' ' . $temporalScheduleMail->consulting_room->name . '.<br><br>Los pacientes que presenten alguna de estas condiciones deben venir con un acompañante adulto durante su atención.<ul><li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li><li>Paciente menor de 5 años y mayor de 65 años.</li><li>Paciente con limitación física.</li><li>Mujeres en último trimestre de gestación</li></ul><br>'. $textTime;
-
-                $params1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
-                $params2 = '<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
-
-                $paramsTeleConsulta = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b><br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $temporalScheduleMail->procedure->name . ' agendada para el día ' . $temporalScheduleMail->start . ', procedimiento que se efectuará por Teleconsulta'. '.<br><br>Los pacientes que presenten alguna de estas condiciones deben venir con un acompañante adulto durante su atención.<ul><li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li><li>Paciente menor de 5 años y mayor de 65 años.</li><li>Paciente con limitación física.</li><li>Mujeres en último trimestre de gestación</li></ul><br>';
-
-                $paramsTeleConsulta1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
-                $paramsTeleConsulta2 = '<br><br>Gracias por elegirnos.<br>' . $temporalScheduleMail->consulting_room->campaign->name.'</p></div>';
-
-                if ($Procedure->path_preparation!=  null) {
-                    $document[] = ['file' => Storage::get($Procedure->path_preparation), 'name' => $Procedure->path_file_name];
-                    if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
-                        $params = '';
-                        $params = $paramsTeleConsulta.$paramsTeleConsulta1.$paramsTeleConsulta2;
-                    } else {
-                        $params = $params.$params1.$params2;
-                    }
-                }else {
-                    $document[] = [];
-                    if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
-                        $params = '';
-                        $params = $paramsTeleConsulta.$paramsTeleConsulta1.$paramsTeleConsulta2;
-                    } else {
-                        $params = $params.$params2;
-                    }
-                }
+                $params = paramsEmail($dataClient,$campaign_id,$campaign_name,$room_name,$start_date,$procedure_name,$path_preparation,$path_file_name,$procedure_id);
+                
+               
 
                 /**Sms Notification Begin Code*/
-                switch ($temporalScheduleMail->consulting_room->campaign->id) {
-                    case 1:
-                        if($temporalScheduleMail->speciality_service->id == 10){
-                            break;
-                        }
-                        if($temporalScheduleMail->consulting_room->location == null){
-                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        }else{
-                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        }
-                        // if($temporalScheduleMail->speciality_service->id == 5 || $temporalScheduleMail->speciality_service->id == 9){
-                        //     $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country sede  Office Park '.$temporalScheduleMail->consulting_room->address.' se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        // }else{
-                        //     $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        // }
-                        break;
-                    case 2:
-                        if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
-                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina se Programo por Teleconsulta '. $temporalScheduleMail->start;
-                        }else if($temporalScheduleMail->consulting_room->location == null){
-                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 30 minutos antes de la hora';
-                        }else{
-                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 30 minutos antes de la hora';
-                        }
-                        break;
-                    case 3:
-                        if($temporalScheduleMail->consulting_room->location == null){
-                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        }else{
-                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        }
-                        break;
-                    default:
-                        if($temporalScheduleMail->consulting_room->location == null){
-                        $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        }else{
-                            $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-                        }
-                        break;
-                }
-                // $bodySms = 'Sr(a) ' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . ' programo con ' . $temporalScheduleMail->consulting_room->campaign->name . ' una cita de ' . $temporalScheduleMail->procedure->name . ' el ' . $temporalScheduleMail->start . '.Info 5300470, Favor Debe llegar 20 minutos de anticipación';
-                $toSms = [];
-                array_push($toSms, $dataClient['mobile1']);
+                // switch ($campaign_id) {
+                //     case 1:
+                //         if($temporalScheduleMail->speciality_service->id == 10){
+                //             break;
+                //         }
+                //         if($temporalScheduleMail->consulting_room->location == null){
+                //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                //         }else{
+                //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                //         }
+                //         break;
+                //     case 2:
+                //         if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
+                //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina se Programo por Teleconsulta '. $temporalScheduleMail->start;
+                //         }else if($temporalScheduleMail->consulting_room->location == null){
+                //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 30 minutos antes de la hora';
+                //         }else{
+                //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 30 minutos antes de la hora';
+                //         }
+                //         break;
+                //     case 3:
+                //         if($temporalScheduleMail->consulting_room->location == null){
+                //         $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                //         }else{
+                //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                //         }
+                //         break;
+                //     default:
+                //         if($temporalScheduleMail->consulting_room->location == null){
+                //         $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                //         }else{
+                //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
+                //         }
+                //         break;
+                // }
+               
+                // $toSms = [];
+                // array_push($toSms, $dataClient['mobile1']);
                 // array_push($toSms, $dataClient['mobile2']);
 
                 try {
-                    if($temporalScheduleMail->speciality_service->id != 10){
-                        $this->notificationServices->sendEmail($params, $subject, $to, $cc, $cco, $document);
+                    if($specialty_id != 10){
+                        $this->notificationServices->sendEmail($params['params'], $subject, $to, $cc, $cco, $params['document']);
                     }
                 } catch (\Throwable $th) {
                     Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
                 }
 
-                try {
-                    if($temporalScheduleMail->speciality_service->id != 10){
-                        $this->notificationServices->sendSms($toSms, $bodySms, 1);
-                    }
-                } catch (\Throwable $th) {
-                    Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
-                }
-
-                return array(
-                    'message' => "Se agendo la cita exitosamente",
-                    'status => 200'
-                );
+                // try {
+                //     if($temporalScheduleMail->speciality_service->id != 10){
+                //         $this->notificationServices->sendSms($toSms, $bodySms, 1);
+                //     }
+                // } catch (\Throwable $th) {
+                //     Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
+                // }
+                DB::commit();                
+                return $this->successResponse('La agenda se registro correctamente.', 200);
             }
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
-        // }
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.'.$th, 500);
+        }
     }
 
     public function selectTemporal(Request $request){
