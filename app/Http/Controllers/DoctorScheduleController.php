@@ -11,10 +11,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use  App\Http\Controllers\Controller;
+use App\Models\DoctorProcedure;
 use App\Models\HistoryCancelSchedule;
 use App\Models\Procedure;
 use App\Models\Resource;
 use App\Models\Schedule;
+use Carbon\Carbon;
+use Exception;
+use Symfony\Component\VarDumper\Caster\DoctrineCaster;
 
 class DoctorScheduleController extends Controller
 {
@@ -532,6 +536,53 @@ class DoctorScheduleController extends Controller
         return $this->successResponse($response);
     }
     
+
+    /**
+     * Obtiene las fechas y salas de consulta de un doctor para una especialidad específica.
+     * 
+     * Esta función consulta las agendas de un doctor basado en un ID de procedimiento doctor-especialidad.
+     * Retorna una respuesta JSON con los registros filtrados o un mensaje de error en caso de fallo.
+     *
+     * @param int $doctor_procedure_id El ID del procedimiento que vincula al doctor con su especialidad.
+     * @throws \Throwable En caso de que ocurra un error durante la consulta de los registros.
+     * @return \Illuminate\Http\JsonResponse La respuesta JSON con los registros o un mensaje de error.
+     * @author Neyder Martinez
+     * @date 07/01/2025
+    */
+    public function getDoctorScheduleDatesByConsultingRoom($doctor_procedure_id)
+    {
+        try {
+            $doctorProcedure = DoctorProcedure::find($doctor_procedure_id);
+            if (!$doctorProcedure) {
+                return $this->errorResponse('El código del doctor-especialidad no existe', 404);
+            }
+
+            // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
+            $doctorSchedule = DoctorSchedule::with('consulting_room')
+                ->where('doctor_id', $doctorProcedure->doctor_id)
+                ->where('speciality_id', $doctorProcedure->speciality_id)
+                ->whereDate('date', '>=', Carbon::today()) 
+                ->orderBy('date') 
+                ->get()
+                ->map(function ($schedule) { 
+                    return [
+                        'id' => $schedule->id, 
+                        'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
+                    ];
+                });
+
+            return $this->successResponse($doctorSchedule);
+
+        } catch (\Throwable $e) {
+            Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
+                'doctor_procedure_id' => $doctor_procedure_id,
+                'trace' => $e->getTraceAsString()
+            ]);
+
+            return $this->errorResponse('Ocurrió un error al obtener las agendas. Intente de nuevo más tarde.', 500);
+        }
+    }
+
 
     public function doctorScheduleByCodeDoctor($code_doctor)
     {
