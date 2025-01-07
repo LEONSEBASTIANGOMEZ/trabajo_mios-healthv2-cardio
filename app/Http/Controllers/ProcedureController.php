@@ -55,7 +55,7 @@ class ProcedureController extends Controller
             'medical_center_id' => 'required',
             'code' => 'required',
             'cups' => 'required',
-            'concepto_facturacion' => 'required',
+            'concepto_facturacion' => 'nullable',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -80,7 +80,7 @@ class ProcedureController extends Controller
                     'speciality_id' => $request->speciality_id,
                     'observation'      => $request->observation ?? null,
                     'cups'      => $request->cups ?? '00',
-                    'concepto_facturacion'      => $request->concepto_facturacion ?? '00',
+                    'concepto_facturacion'      => $request->concepto_facturacion ?? null,
                 ];
 
 

@@ -90,7 +90,7 @@ class Procedure extends Model
                     'name'=> $info->name,
                     'code' =>$info->code,
                     'cups' =>$info->cups,
-                    'concepto_facturacion' =>$info->concepto_facturacion,
+                    'concepto_facturacion' =>$info->concepto_facturacion ?? null,
                     'valor_cita' =>$info->valor_cita ?? null,
                     'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
                     'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
