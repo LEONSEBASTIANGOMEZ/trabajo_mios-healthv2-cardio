@@ -140,7 +140,7 @@ class TemporalSchedule extends Model
 
         DB::beginTransaction();
         try{
-            return self::updateOrCreate(
+            $update =  self::updateOrCreate(
                 [
                     "doctor_id" => $doctor_id,
                     "start" => $start_date,
