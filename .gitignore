@@ -16,3 +16,4 @@ composer.lock
 packge-lock.json
 /storage/framework/laravel-excel
 /auth_keys/*
+.codegpt
