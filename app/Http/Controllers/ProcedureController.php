@@ -57,7 +57,6 @@ class ProcedureController extends Controller
     {
         $rules = [
             'name'          => 'required',
-            // 'speciality_id' => 'required',
             'specialities'       => 'required|array',
             'specialities.*'     => 'exists:speciality_services,id',
             'medical_center_id' => 'required',
@@ -163,19 +162,41 @@ class ProcedureController extends Controller
      * Update the specified resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
+     * 
+     * Fecha actualización:  2025/01/09
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Procedimiento y Especialidades. Al actualizar un procedimiento, se pueden asociar o eliminar una o más
+     * especialidades a través de la tabla pivote `procedure_speciality_service`,.
+     * 
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request)
     {
+        $rules = [
+            'id' => 'required|exists:procedures,id', 
+            'specialities' => 'required|array', 
+            'specialities.*' => 'exists:speciality_services,id', 
+            'name' => 'required', 
+            'code' => 'required', 
+            'cups' => 'required', 
+            'concepto_facturacion' => 'nullable', 
+            'observation' => 'nullable', 
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
         try {
+            if ($validator->fails()) {
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
             $confirm_procedure = Procedure::whereId($request->id)->first();
             if ($confirm_procedure) {
                 $name = $confirm_procedure->name  ;
-                //Guardando archivo.
-                $files = $_FILES;
 
+                // Guardando archivo si se adjunta
+                $files = $_FILES;
                 if (count($files)>0) {
 
                     $fileResult = $this->controller->saveFileInStorageNative(
@@ -186,12 +207,20 @@ class ProcedureController extends Controller
                     $confirm_procedure->path_file_name =$files['file']['name'] ? $files['file']['name'] : $confirm_procedure->path_file_name ;
 
                 }
-                $confirm_procedure->speciality_id = $request->speciality_id ? $request->speciality_id  : $confirm_procedure->speciality_id ;
-                $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
-                $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
-                $confirm_procedure->code          = $request->code ? $request->code  : $confirm_procedure->code ;
-                $confirm_procedure->cups          = $request->cups ? $request->cups  : $confirm_procedure->cups ;
-                $confirm_procedure->concepto_facturacion          = $request->concepto_facturacion ? $request->concepto_facturacion  : $confirm_procedure->concepto_facturacion ;
+
+                // Actualizar los datos del procedimiento
+                $confirm_procedure->observation = $request->observation ?? $confirm_procedure->observation;
+                $confirm_procedure->name = $request->name ?? $confirm_procedure->name;
+                $confirm_procedure->code = $request->code ?? $confirm_procedure->code;
+                $confirm_procedure->cups = $request->cups ?? $confirm_procedure->cups;
+                $confirm_procedure->concepto_facturacion = $request->concepto_facturacion ?? $confirm_procedure->concepto_facturacion;
+                
+                // Sincronizar las especialidades con el procedimiento
+                if ($request->has('specialities')) {
+                    $confirm_procedure->specialityServices()->sync($request->specialities);
+                }
+
+
                 $confirm_procedure->save();
 
                 return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");
@@ -201,8 +230,9 @@ class ProcedureController extends Controller
             }
 
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            Log::error($th);
+
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0003',$th->getMessage(),400);
 
         }
