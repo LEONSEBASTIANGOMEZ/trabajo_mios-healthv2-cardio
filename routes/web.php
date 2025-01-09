@@ -72,10 +72,10 @@ Route::get('client/identification/{identification}', 'ClientController@clientByI
  * Fecha creación:  2021/11/24
  * Servicios CRUD Procedure
  */
-// Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
-// Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
-// Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show');
-// Route::post('admin/updateProcedure', 'ProcedureController@update')->name('procedure.update');
+Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
+Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
+Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show');
+Route::post('admin/updateProcedure', 'ProcedureController@update')->name('procedure.update');
 Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
 Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
@@ -358,7 +358,7 @@ Route::get('doctor/procedure/{procedure}', 'DoctorController@doctorByProcedure')
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctor-schedule')->name('doctor-schedule.doctorScheduleByDoctor');
 Route::get('doctor-schedules/date-consulting-room/{doctor_procedure_id}', 'DoctorScheduleController@getDoctorScheduleDatesByConsultingRoom')->name('doctor-schedules.getDoctorScheduleDatesByConsultingRoom');
-Route::get('doctor-schedules/available-agendas/{doctor_procedure_id}/{resource_id}', 'DoctorScheduleController@getDoctorScheduleAvailableAgendas')->name('doctor-schedules.getDoctorScheduleAvailableAgendas');
+Route::get('doctor-schedules/available-agendas/{doctor_schedule_id}/{resource_id}', 'DoctorScheduleController@getDoctorScheduleAvailableAgendas')->name('doctor-schedules.getDoctorScheduleAvailableAgendas');
 Route::post('doctor-schedules/obtain_agendas', 'DoctorScheduleController@doctorScheduleObtainagendas')->name('doctor-schedules.doctorScheduleObtainagendas');
 Route::get('speciality-service/campaign/{campaign}', 'SpecialityServiceController@specialityByCampaign')->name('speciality-service.specialityByCampaign');
 Route::get('speciality-service', 'SpecialityServiceController@index')->name('speciality-service.index');
@@ -371,8 +371,3 @@ Route::get('doctor/doctorByCodeProcedure/{code_procedure}', 'DoctorController@do
 Route::get('consulting-room/procedure/{procedure}', 'ConsultingRoomController@consultingRoomByProcedure')->name('consulting-room.consultingRoomByProcedure');
 Route::post('schedule/confirmation', 'ScheduleController@confirmation')->name('schedule.confirmation');
 Route::post('schedule/cancel', 'ScheduleController@cancel')->name('schedule.cancel');
-
-Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
-Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
-Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show');
-Route::post('admin/updateProcedure', 'ProcedureController@update')->name('procedure.update');
