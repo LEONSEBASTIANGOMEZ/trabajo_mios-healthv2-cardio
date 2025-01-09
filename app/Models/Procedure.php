@@ -33,6 +33,11 @@ class Procedure extends Model
         return $this->belongsTo(SpecialityService::class, 'speciality_id');
     }
 
+    public function specialityServices()
+    {
+        return $this->belongsToMany(SpecialityService::class, 'procedure_speciality_services', 'procedure_id', 'speciality_service_id');
+    }
+
     public function doctor_procedure_quota(){
         return $this->hasMany(DoctorProcedureQuota::class);
     }

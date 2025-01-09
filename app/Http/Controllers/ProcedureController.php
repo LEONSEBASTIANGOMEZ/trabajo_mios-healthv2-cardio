@@ -44,6 +44,12 @@ class ProcedureController extends Controller
      * Store a newly created resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
+     * 
+     * Fecha actualización:  2025/01/09
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Procedimiento y Especialidades. Ahora, al guardar un procedimiento, se puede asociar uno o más
+     * registros de especialidades a través de la tabla pivote `procedure_speciality_services`.
+     * 
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
@@ -51,7 +57,9 @@ class ProcedureController extends Controller
     {
         $rules = [
             'name'          => 'required',
-            'speciality_id' => 'required',
+            // 'speciality_id' => 'required',
+            'specialities'       => 'required|array',
+            'specialities.*'     => 'exists:speciality_services,id',
             'medical_center_id' => 'required',
             'code' => 'required',
             'cups' => 'required',
@@ -64,47 +72,55 @@ class ProcedureController extends Controller
 
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }else {
-                //Verificación en caso de uso externo
-                $confirm_speciality = SpecialityService::whereId($request->speciality_id)->first();
-                if (empty($confirm_speciality)) {
-                    return $this->errorResponse('Por favor verifica la especialidad, no logramos encontrarla', 403);
-                }elseif (isset($confirm_speciality->campaign_id) &&  $confirm_speciality->campaign_id !=  $request->medical_center_id) {
-                    return $this->errorResponse('La especialidad indicada no se encuentra en el centro medico seleccionado.', 403);
-                }
-                //Guardando archivo.
-                $files = $_FILES;
-                $data = [
-                    'name'          => $request->name,
-                    'code'          => $request->code,
-                    'speciality_id' => $request->speciality_id,
-                    'observation'      => $request->observation ?? null,
-                    'cups'      => $request->cups ?? '00',
-                    'concepto_facturacion'      => $request->concepto_facturacion ?? null,
-                ];
-
-
-                $new  = Procedure::create($data);
-
-                if (count($files)>0) {
-
-                    $fileResult = $this->controller->saveFileInStorageNative(
-                        "procedures/preparations/procedure_$new->id/",
-                        $files['file']
-                    );
-                    Procedure::whereId($new->id)->update([
-                        'path_preparation'=> str_replace("//","/",$fileResult->fullPath),
-                        'path_file_name'=> $files['file']['name']
-                    ]);
-
-                }
-
-                return $this->successResponse('El examen '.$new->name.' se ha creado correctamente');
-
             }
+            
+            
+            // Verificar si el centro médico está asociado a las especialidades
+            foreach ($request->specialities as $specialityId) {
+                $confirmSpeciality = SpecialityService::whereId($specialityId)->first();
+
+                if (!$confirmSpeciality) {
+                    return $this->errorResponse('Por favor verifica la especialidad, no logramos encontrarla', 403);
+                } elseif (isset($confirmSpeciality->campaign_id) && $confirmSpeciality->campaign_id != $request->medical_center_id) {
+                    return $this->errorResponse('La especialidad indicada no se encuentra en el centro médico seleccionado.', 403);
+                }
+            }
+            
+            // Crear el procedimiento
+            $data = [
+                'name'                  => $request->name,
+                'code'                  => $request->code,
+                'observation'           => $request->observation ?? null,
+                'cups'                  => $request->cups ?? '00',
+                'concepto_facturacion'  => $request->concepto_facturacion ?? null,
+            ];
+
+            $newProcedure = Procedure::create($data);
+
+            // Guardar las especialidades en la tabla pivote
+            $newProcedure->specialityServices()->sync($request->specialities);
+
+
+            // Manejo de archivos
+            $files = $_FILES;
+            if (count($files) > 0) {
+                $fileResult = $this->controller->saveFileInStorageNative(
+                    "procedures/preparations/procedure_$newProcedure->id/",
+                    $files['file']
+                );
+    
+                $newProcedure->update([
+                    'path_preparation' => str_replace("//", "/", $fileResult->fullPath),
+                    'path_file_name'   => $files['file']['name'],
+                ]);
+            }
+
+            return $this->successResponse('El examen '.$newProcedure->name.' se ha creado correctamente');
+
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            Log::error($th);
+
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0002',$th->getMessage(),400);
 
         }
