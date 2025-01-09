@@ -82,13 +82,15 @@ class Procedure extends Model
                 $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
             }
-            $speciality_id = ($speciality_id) ? $speciality_id : '';
+
+            $speciality_id = $speciality_id ?? [];
 
 
 
             $procedures = Procedure::procedure($request->procedure_id)
             ->specialityId($speciality_id)
-            ->orderBy('name','ASC')->get();
+            ->orderBy('name', 'ASC')
+            ->get();
 
             $resp = $procedures->map(function($info){
                 return [
@@ -100,8 +102,8 @@ class Procedure extends Model
                     'valor_cita' =>$info->valor_cita ?? null,
                     'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
                     'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
-                    'speciality_service_name'=> $info->speciality_service['name']?? '',
-                    'speciality_service_id'=> $info->speciality_service['id']?? '',
+                    'speciality_service_name'=>$info->specialityServices->pluck('name')->implode(', ')?? '',
+                    'speciality_service_id'=> $info->specialityServices->pluck('id')->toArray()?? '',
                     'observation'=> $info->observation?? '',
                     'path_file_name'=> $info->path_file_name ?? null,
                     'fullPath'=> $info->path_preparation != null ? env('APP_URL').Storage::url($info->path_preparation) : null

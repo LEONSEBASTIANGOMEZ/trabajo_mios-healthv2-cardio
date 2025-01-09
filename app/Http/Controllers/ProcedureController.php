@@ -191,7 +191,7 @@ class ProcedureController extends Controller
         }
 
         $request->merge(['specialities' => $specialitiesArray]);
-        
+
         $rules = [
             'id' => 'required|exists:procedures,id', 
             'specialities' => 'required|array', 
@@ -433,8 +433,8 @@ class ProcedureController extends Controller
             $response = $this->controller->paginateTwo($data, $per_page, $page);
             return $this->successResponse($response);
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN listAdminProcedure  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN listAdminProcedure  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            Log::error($th);
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0001',$th->getMessage(),400);
 
         }
