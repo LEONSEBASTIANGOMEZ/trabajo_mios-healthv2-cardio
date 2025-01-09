@@ -242,15 +242,29 @@ class ProcedureController extends Controller
      * Remove the specified resource from storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
+     * 
+     * Fecha actualización:  2025/01/09
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Procedimiento y Especialidades. Ahora, Elimina de manera lógica el recurso especificado (Procedure) y sus relaciones asociadas.
+     * Primero se elimina el procedimiento de manera lógica y, si la eliminación es exitosa, 
+     * se eliminan las relaciones asociadas en la tabla pivot 'procedure_speciality_services'.
+     * 
      * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
-     */
+    */
     public function destroy($id)
     {
         try {
-            if (Procedure::find($id)) {
-                Procedure::where('id', $id)->delete();
-                return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+            $procedure = Procedure::find($id);
+            if ($procedure) {
+                $procedureDeleted = $procedure->delete(); 
+
+                if ($procedureDeleted) {
+                    $procedure->specialityServices()->update(['procedure_speciality_services.deleted_at' => now()]);
+                    return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+                } else {
+                    return $this->errorResponse('No se pudo eliminar el procedimiento, intente nuevamente.', 500);
+                }
             } else {
                 if (Procedure::onlyTrashed()->find($id)) {
                     return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);

@@ -11,7 +11,10 @@ class ProcedureSpecialityService extends Model
     use SoftDeletes;
 
     // protected $fillable=[
-    //     // 'procedure_id',
+    //     'procedure_id',
     //     'speciality_service_id',
     // ];
+
+    // protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
+
 }
