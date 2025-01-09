@@ -55,6 +55,15 @@ class ProcedureController extends Controller
      */
     public function store(Request $request)
     {
+        $specialities = trim($request['specialities'], '"');
+        $specialitiesArray = json_decode($specialities);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return $this->errorResponse('El formato de especialidades no es válido.', 400);
+        }
+
+        $request->merge(['specialities' => $specialitiesArray]);
+
         $rules = [
             'name'          => 'required',
             'specialities'       => 'required|array',
@@ -174,6 +183,15 @@ class ProcedureController extends Controller
      */
     public function update(Request $request)
     {
+        $specialities = trim($request['specialities'], '"');
+        $specialitiesArray = json_decode($specialities);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return $this->errorResponse('El formato de especialidades no es válido.', 400);
+        }
+
+        $request->merge(['specialities' => $specialitiesArray]);
+        
         $rules = [
             'id' => 'required|exists:procedures,id', 
             'specialities' => 'required|array', 
