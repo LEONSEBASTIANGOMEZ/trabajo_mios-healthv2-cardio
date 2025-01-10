@@ -44,14 +44,30 @@ class ProcedureController extends Controller
      * Store a newly created resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
+     * 
+     * Fecha actualización:  2025/01/09
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Procedimiento y Especialidades. Ahora, al guardar un procedimiento, se puede asociar uno o más
+     * registros de especialidades a través de la tabla pivote `procedure_speciality_services`.
+     * 
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
     {
+        $specialities = trim($request['specialities'], '"');
+        $specialitiesArray = json_decode($specialities);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return $this->errorResponse('El formato de especialidades no es válido.', 400);
+        }
+
+        $request->merge(['specialities' => $specialitiesArray]);
+
         $rules = [
             'name'          => 'required',
-            'speciality_id' => 'required',
+            'specialities'       => 'required|array',
+            'specialities.*'     => 'exists:speciality_services,id',
             'medical_center_id' => 'required',
             'code' => 'required',
             'cups' => 'required',
@@ -64,47 +80,55 @@ class ProcedureController extends Controller
 
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
-            }else {
-                //Verificación en caso de uso externo
-                $confirm_speciality = SpecialityService::whereId($request->speciality_id)->first();
-                if (empty($confirm_speciality)) {
-                    return $this->errorResponse('Por favor verifica la especialidad, no logramos encontrarla', 403);
-                }elseif (isset($confirm_speciality->campaign_id) &&  $confirm_speciality->campaign_id !=  $request->medical_center_id) {
-                    return $this->errorResponse('La especialidad indicada no se encuentra en el centro medico seleccionado.', 403);
-                }
-                //Guardando archivo.
-                $files = $_FILES;
-                $data = [
-                    'name'          => $request->name,
-                    'code'          => $request->code,
-                    'speciality_id' => $request->speciality_id,
-                    'observation'      => $request->observation ?? null,
-                    'cups'      => $request->cups ?? '00',
-                    'concepto_facturacion'      => $request->concepto_facturacion ?? null,
-                ];
-
-
-                $new  = Procedure::create($data);
-
-                if (count($files)>0) {
-
-                    $fileResult = $this->controller->saveFileInStorageNative(
-                        "procedures/preparations/procedure_$new->id/",
-                        $files['file']
-                    );
-                    Procedure::whereId($new->id)->update([
-                        'path_preparation'=> str_replace("//","/",$fileResult->fullPath),
-                        'path_file_name'=> $files['file']['name']
-                    ]);
-
-                }
-
-                return $this->successResponse('El examen '.$new->name.' se ha creado correctamente');
-
             }
+            
+            
+            // Verificar si el centro médico está asociado a las especialidades
+            foreach ($request->specialities as $specialityId) {
+                $confirmSpeciality = SpecialityService::whereId($specialityId)->first();
+
+                if (!$confirmSpeciality) {
+                    return $this->errorResponse('Por favor verifica la especialidad, no logramos encontrarla', 403);
+                } elseif (isset($confirmSpeciality->campaign_id) && $confirmSpeciality->campaign_id != $request->medical_center_id) {
+                    return $this->errorResponse('La especialidad indicada no se encuentra en el centro médico seleccionado.', 403);
+                }
+            }
+            
+            // Crear el procedimiento
+            $data = [
+                'name'                  => $request->name,
+                'code'                  => $request->code,
+                'observation'           => $request->observation ?? null,
+                'cups'                  => $request->cups ?? '00',
+                'concepto_facturacion'  => $request->concepto_facturacion ?? null,
+            ];
+
+            $newProcedure = Procedure::create($data);
+
+            // Guardar las especialidades en la tabla pivote
+            $newProcedure->procedure_speciality_services()->sync($request->specialities);
+
+
+            // Manejo de archivos
+            $files = $_FILES;
+            if (count($files) > 0) {
+                $fileResult = $this->controller->saveFileInStorageNative(
+                    "procedures/preparations/procedure_$newProcedure->id/",
+                    $files['file']
+                );
+    
+                $newProcedure->update([
+                    'path_preparation' => str_replace("//", "/", $fileResult->fullPath),
+                    'path_file_name'   => $files['file']['name'],
+                ]);
+            }
+
+            return $this->successResponse('El examen '.$newProcedure->name.' se ha creado correctamente');
+
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN store  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            Log::error($th);
+
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0002',$th->getMessage(),400);
 
         }
@@ -147,19 +171,50 @@ class ProcedureController extends Controller
      * Update the specified resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
+     * 
+     * Fecha actualización:  2025/01/09
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Procedimiento y Especialidades. Al actualizar un procedimiento, se pueden asociar o eliminar una o más
+     * especialidades a través de la tabla pivote `procedure_speciality_service`,.
+     * 
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request)
     {
+        $specialities = trim($request['specialities'], '"');
+        $specialitiesArray = json_decode($specialities);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return $this->errorResponse('El formato de especialidades no es válido.', 400);
+        }
+
+        $request->merge(['specialities' => $specialitiesArray]);
+
+        $rules = [
+            'id' => 'required|exists:procedures,id', 
+            'specialities' => 'required|array', 
+            'specialities.*' => 'exists:speciality_services,id', 
+            'name' => 'required', 
+            'code' => 'required', 
+            'cups' => 'required', 
+            'concepto_facturacion' => 'nullable', 
+            'observation' => 'nullable', 
+        ];
+
+        $validator = Validator::make($request->all(), $rules);
+
         try {
+            if ($validator->fails()) {
+                return $this->errorResponse($validator->errors()->first(), 400);
+            }
             $confirm_procedure = Procedure::whereId($request->id)->first();
             if ($confirm_procedure) {
                 $name = $confirm_procedure->name  ;
-                //Guardando archivo.
-                $files = $_FILES;
 
+                // Guardando archivo si se adjunta
+                $files = $_FILES;
                 if (count($files)>0) {
 
                     $fileResult = $this->controller->saveFileInStorageNative(
@@ -170,12 +225,20 @@ class ProcedureController extends Controller
                     $confirm_procedure->path_file_name =$files['file']['name'] ? $files['file']['name'] : $confirm_procedure->path_file_name ;
 
                 }
-                $confirm_procedure->speciality_id = $request->speciality_id ? $request->speciality_id  : $confirm_procedure->speciality_id ;
-                $confirm_procedure->observation   = $request->observation ? $request->observation  : $confirm_procedure->observation ;
-                $confirm_procedure->name          = $request->name ? $request->name  : $confirm_procedure->name ;
-                $confirm_procedure->code          = $request->code ? $request->code  : $confirm_procedure->code ;
-                $confirm_procedure->cups          = $request->cups ? $request->cups  : $confirm_procedure->cups ;
-                $confirm_procedure->concepto_facturacion          = $request->concepto_facturacion ? $request->concepto_facturacion  : $confirm_procedure->concepto_facturacion ;
+
+                // Actualizar los datos del procedimiento
+                $confirm_procedure->observation = $request->observation ?? $confirm_procedure->observation;
+                $confirm_procedure->name = $request->name ?? $confirm_procedure->name;
+                $confirm_procedure->code = $request->code ?? $confirm_procedure->code;
+                $confirm_procedure->cups = $request->cups ?? $confirm_procedure->cups;
+                $confirm_procedure->concepto_facturacion = $request->concepto_facturacion ?? $confirm_procedure->concepto_facturacion;
+                
+                // Sincronizar las especialidades con el procedimiento
+                if ($request->has('specialities')) {
+                    $confirm_procedure->procedure_speciality_services()->sync($request->specialities);
+                }
+
+
                 $confirm_procedure->save();
 
                 return $this->successResponse("Examen:  {$name}, se ha actualizado correctamente");
@@ -185,8 +248,9 @@ class ProcedureController extends Controller
             }
 
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN update  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            Log::error($th);
+
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0003',$th->getMessage(),400);
 
         }
@@ -196,15 +260,29 @@ class ProcedureController extends Controller
      * Remove the specified resource from storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
+     * 
+     * Fecha actualización:  2025/01/09
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Procedimiento y Especialidades. Ahora, Elimina de manera lógica el recurso especificado (Procedure) y sus relaciones asociadas.
+     * Primero se elimina el procedimiento de manera lógica y, si la eliminación es exitosa, 
+     * se eliminan las relaciones asociadas en la tabla pivot 'procedure_speciality_services'.
+     * 
      * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
-     */
+    */
     public function destroy($id)
     {
         try {
-            if (Procedure::find($id)) {
-                Procedure::where('id', $id)->delete();
-                return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+            $procedure = Procedure::find($id);
+            if ($procedure) {
+                $procedureDeleted = $procedure->delete(); 
+
+                if ($procedureDeleted) {
+                    $procedure->procedure_speciality_services()->update(['procedure_speciality_services.deleted_at' => now()]);
+                    return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
+                } else {
+                    return $this->errorResponse('No se pudo eliminar el procedimiento, intente nuevamente.', 500);
+                }
             } else {
                 if (Procedure::onlyTrashed()->find($id)) {
                     return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
@@ -355,8 +433,8 @@ class ProcedureController extends Controller
             $response = $this->controller->paginateTwo($data, $per_page, $page);
             return $this->successResponse($response);
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN listAdminProcedure  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN listAdminProcedure  DEL CONTROLADOR  ProcedureController:' . $th->getMessage());
+            Log::error($th);
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0001',$th->getMessage(),400);
 
         }
