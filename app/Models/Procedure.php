@@ -73,7 +73,7 @@ class Procedure extends Model
         }
         return $query;
 	}
-
+    
     protected static function get_list_procedures($request)
     {
         try {

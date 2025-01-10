@@ -106,7 +106,7 @@ class ProcedureController extends Controller
             $newProcedure = Procedure::create($data);
 
             // Guardar las especialidades en la tabla pivote
-            $newProcedure->specialityServices()->sync($request->specialities);
+            $newProcedure->procedure_speciality_services()->sync($request->specialities);
 
 
             // Manejo de archivos
@@ -235,7 +235,7 @@ class ProcedureController extends Controller
                 
                 // Sincronizar las especialidades con el procedimiento
                 if ($request->has('specialities')) {
-                    $confirm_procedure->specialityServices()->sync($request->specialities);
+                    $confirm_procedure->procedure_speciality_services()->sync($request->specialities);
                 }
 
 
@@ -278,7 +278,7 @@ class ProcedureController extends Controller
                 $procedureDeleted = $procedure->delete(); 
 
                 if ($procedureDeleted) {
-                    $procedure->specialityServices()->update(['procedure_speciality_services.deleted_at' => now()]);
+                    $procedure->procedure_speciality_services()->update(['procedure_speciality_services.deleted_at' => now()]);
                     return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
                 } else {
                     return $this->errorResponse('No se pudo eliminar el procedimiento, intente nuevamente.', 500);
