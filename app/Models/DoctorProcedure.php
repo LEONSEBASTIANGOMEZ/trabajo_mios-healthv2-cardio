@@ -191,7 +191,7 @@ class DoctorProcedure extends Model
                 return  [
                     'doctor_name'=> $data->full_name ?? '',
                     'doctor_id'=> $data->id ?? '',
-                    'code'=> $data->code ?? '',
+                    'id_number'=> $data->code ?? '',
                     'medical_center' => '',
                     'medical_center_id' => '',
                     'total_speciality' => 0,
