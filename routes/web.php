@@ -285,10 +285,10 @@ Route::post('schedule/assistance', 'ScheduleController@Actualizacionstate')->nam
 
 Route::get('temporal-schedule', 'TemporalScheduleController@index')->name('temporal-schedule.index');
 Route::get('temporal-schedule/{id}', 'TemporalScheduleController@show')->name('temporal-schedule.show');
-Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agendamiento')->name('temporal-schedule.agendamiento');
+// Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agendamiento')->name('temporal-schedule.agendamiento');
 Route::post('temporal-schedule/agendamiento/hours', 'TemporalScheduleController@agendamientoHours')->name('temporal-schedule.agendamientoHours');
 Route::post('temporal-schedule/agendamiento-doctor', 'TemporalScheduleController@agendamientoDoctor')->name('temporal-schedule.agendamientoDoctor');
-Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
+// Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
 Route::get('temporal-schedule/maxAgendamiento/{campaign}', 'TemporalScheduleController@maxDateAgendamiento')->name('temporal-schedule.maxDateAgendamiento');
 Route::post('temporal-schedule/agendamiento/doctor/hours', 'TemporalScheduleController@agendamientoHoursDoctor')->name('temporal-schedule.agendamientoHoursDoctor');
 Route::delete('temporal-schedule/destroy/{id}/{user_id}', 'TemporalScheduleController@destroy')->name('temporal-schedule.destroy');
@@ -371,3 +371,6 @@ Route::get('doctor/doctorByCodeProcedure/{code_procedure}', 'DoctorController@do
 Route::get('consulting-room/procedure/{procedure}', 'ConsultingRoomController@consultingRoomByProcedure')->name('consulting-room.consultingRoomByProcedure');
 Route::post('schedule/confirmation', 'ScheduleController@confirmation')->name('schedule.confirmation');
 Route::post('schedule/cancel', 'ScheduleController@cancel')->name('schedule.cancel');
+
+Route::post('temporal-schedule/agendamiento', 'TemporalScheduleController@agendamiento')->name('temporal-schedule.agendamiento');
+Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleController@agendamientoRegister')->name('temporal-schedule.agendamientoRegister');
