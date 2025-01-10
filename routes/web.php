@@ -72,7 +72,12 @@ Route::get('client/identification/{identification}', 'ClientController@clientByI
  * Fecha creación:  2021/11/24
  * Servicios CRUD Procedure
  */
-
+Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
+Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
+Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show');
+Route::post('admin/updateProcedure', 'ProcedureController@update')->name('procedure.update');
+Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
+Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');
 Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->name('procedure.paginate');
 // Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('procedure/campaign/{speciality}', 'ProcedureController@procedureByCampaign')->name('procedure.procedureByCampaign');
@@ -369,9 +374,3 @@ Route::post('schedule/cancel', 'ScheduleController@cancel')->name('schedule.canc
 
 Route::get('admin/manageProcedures', 'ProcedureController@listAdminProcedure')->name('procedure.listAdminProcedure');
 
-Route::get('procedure', 'ProcedureController@index')->name('procedure.index');
-Route::post('procedure', 'ProcedureController@store')->name('procedure.store');
-Route::get('procedure/{id}', 'ProcedureController@show')->name('procedure.show');
-Route::post('admin/updateProcedure', 'ProcedureController@update')->name('procedure.update');
-Route::delete('procedure/{id}', 'ProcedureController@destroy')->name('procedure.destroy');
-Route::delete('procedure/restore/{id}', 'ProcedureController@restore')->name('procedure.restore');

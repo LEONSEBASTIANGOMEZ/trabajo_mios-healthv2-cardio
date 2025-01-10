@@ -67,8 +67,8 @@ class Procedure extends Model
 	}
     public function scopeSpecialityId($query,$ids){
         if (!empty($ids) && !is_null($ids)) {
-            return $query->whereHas('procedure_speciality_services', function ($q) use ($ids) {
-                $q->whereIn('speciality_service_id', $ids);
+            return $query->whereHas('procedure_speciality_services', function ($query) use ($ids) {
+                $query->whereIn('speciality_service_id', $ids);
             });
         }
         return $query;
