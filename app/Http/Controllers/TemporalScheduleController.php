@@ -307,7 +307,7 @@ class TemporalScheduleController extends Controller
                     $doctor_id,
                     $start_date,
                     $end_date,
-                    $newState['id'],
+                    $newState,
                     $procedure_id,
                     $speciality_id,
                     $campaign_id,
