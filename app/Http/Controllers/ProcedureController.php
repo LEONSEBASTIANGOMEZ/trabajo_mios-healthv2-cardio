@@ -69,7 +69,7 @@ class ProcedureController extends Controller
             'specialities'       => 'required|array',
             'specialities.*'     => 'exists:speciality_services,id',
             'medical_center_id' => 'required',
-            'code' => 'required',
+            'code' => 'required|unique:procedures,code',
             'cups' => 'required',
             'concepto_facturacion' => 'nullable',
         ];
@@ -105,6 +105,19 @@ class ProcedureController extends Controller
 
             $newProcedure = Procedure::create($data);
 
+            if ($newProcedure) {
+                // Guardar las especialidades en la tabla pivote
+                $newProcedure->procedure_speciality_services()->sync(
+                    collect($request->specialities)->mapWithKeys(function ($speciality) {
+                        return [$speciality => [
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]];
+                    })->toArray()
+                );
+            } else {
+                return $this->errorResponse('No se pudo crear el Examen', 400);
+            }
             // Guardar las especialidades en la tabla pivote
             $newProcedure->procedure_speciality_services()->sync($request->specialities);
 
@@ -197,7 +210,7 @@ class ProcedureController extends Controller
             'specialities' => 'required|array', 
             'specialities.*' => 'exists:speciality_services,id', 
             'name' => 'required', 
-            'code' => 'required', 
+            'code' => 'required|unique:procedures,code,' . $request->id, 
             'cups' => 'required', 
             'concepto_facturacion' => 'nullable', 
             'observation' => 'nullable', 
@@ -235,7 +248,13 @@ class ProcedureController extends Controller
                 
                 // Sincronizar las especialidades con el procedimiento
                 if ($request->has('specialities')) {
-                    $confirm_procedure->procedure_speciality_services()->sync($request->specialities);
+                    $confirm_procedure->procedure_speciality_services()->sync(
+                        collect($request->specialities)->mapWithKeys(function ($speciality) {
+                            return [$speciality => [
+                                'updated_at' => now(),
+                            ]];
+                        })->toArray()
+                    );
                 }
 
 
