@@ -567,7 +567,10 @@ class DoctorScheduleController extends Controller
                 ->map(function ($schedule) { 
                     return [
                         'id' => $schedule->id, 
+                        'consulting_room_id' => $schedule->consulting_room->id,
                         'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
+                        'consulting_room_date' => "{$schedule->date}",
+                        'consulting_room_code' => $schedule->consulting_room->code,
                     ];
                 });
 
