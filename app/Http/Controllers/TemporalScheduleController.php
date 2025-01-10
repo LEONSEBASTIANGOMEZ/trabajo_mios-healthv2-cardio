@@ -298,7 +298,7 @@ class TemporalScheduleController extends Controller
                     $speciality_id = $request->speciality_id;
                     $Procedure = Procedure::where('id',$procedure_id)->first();
                     $campaign_id = $Procedure->speciality_service->campaign_id;
-                    $rrhh_id = session('rrhh_id');
+                    $rrhh_id = session('rrhh_id') ?? 1;
                 }else{
                     return $this->errorResponse('La agenda fue ocupada en el tiempo seleccionado.', 500);
                 }
@@ -693,7 +693,7 @@ class TemporalScheduleController extends Controller
                 $programming_type_id = $request->programming_type_id;
                 $specialty_id = $request->specialty_id;
                 $client_id = $request->client_id;
-                $rrhh_id = session('rrhh_id');
+                $rrhh_id = session('rrhh_id') ?? 1;
                 $procedure_id = $request->procedure_id;
 
                 $state_cancelada  =  $this->statusRequired('Cancelada');
