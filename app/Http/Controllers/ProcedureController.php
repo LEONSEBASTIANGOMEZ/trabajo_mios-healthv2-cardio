@@ -344,12 +344,21 @@ class ProcedureController extends Controller
      * Display a listing of the resource by speciality.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/16
+     * 
+     * Fecha actualización:  2025/01/10
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para listar los examenes asociados a una especialidad específica. 
+     * La lógica fue actualizada para manejar relaciones de muchos a muchos entre Procedure y Speciality a través de la tabla pivote procedure_speciality_services. 
+     * Ahora, el método utiliza una consulta relacional para buscar examenes relacionados con una especialidad específica
+     *
      * @return \Illuminate\Http\Response
      */
     public function procedureBySpeciality($speciality)
     {
         try {
-            return $this->successResponse(Procedure::where('speciality_id', $speciality)->orderBy('name', 'asc')->get());
+            $procedure = Procedure::whereHas('procedure_speciality_services', function ($query) use ($speciality) {
+                $query->where('speciality_service_id', $speciality);
+            })->orderBy('name', 'asc')->get();
+            return $this->successResponse( $procedure);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
