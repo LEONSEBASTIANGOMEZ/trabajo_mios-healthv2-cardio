@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\Models\Campaign;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -16,5 +17,9 @@ class ProcedureSpecialityService extends Model
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
+
+    public function campaign(){
+        return $this->belongsTo(Campaign::class);
+    }
 
 }

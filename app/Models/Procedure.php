@@ -28,13 +28,13 @@ class Procedure extends Model
         'data' => 'array'
     ];
 
-    protected $with = array('speciality_service');
+    protected $with = array('speciality_service', 'procedure_speciality_services');
 
     public function speciality_service(){
         return $this->belongsTo(SpecialityService::class, 'speciality_id');
     }
 
-    public function specialityServices()
+    public function procedure_speciality_services()
     {
         return $this->belongsToMany(SpecialityService::class, 'procedure_speciality_services', 'procedure_id', 'speciality_service_id');
     }
@@ -65,18 +65,19 @@ class Procedure extends Model
 		}
 		return $query;
 	}
-    public function scopeSpecialityId($query,$id){
-		if(!empty($id) && !is_null($id)){
-			return $query->whereIn('speciality_id',$id);
-		}
-		return $query;
+    public function scopeSpecialityId($query,$ids){
+        if (!empty($ids) && !is_null($ids)) {
+            return $query->whereHas('procedure_speciality_services', function ($q) use ($ids) {
+                $q->whereIn('speciality_service_id', $ids);
+            });
+        }
+        return $query;
 	}
 
     protected static function get_list_procedures($request)
     {
         try {
-
-            $speciality_id =  $request->speciality_id ? (array) $request->speciality_id : null;
+            $speciality_id =  $request->speciality_id ? array_values(array_map('strval', (array) json_decode($request->speciality_id, true))) : null;
 
             if (isset($request->medical_center_id) && $request->medical_center_id != '' && is_null($speciality_id) ) {
                 $speciality_id = \DB::table('speciality_services')
@@ -84,9 +85,7 @@ class Procedure extends Model
             }
 
             $speciality_id = $speciality_id ?? [];
-
-
-
+            
             $procedures = Procedure::procedure($request->procedure_id)
             ->specialityId($speciality_id)
             ->orderBy('name', 'ASC')
@@ -100,10 +99,10 @@ class Procedure extends Model
                     'cups' =>$info->cups,
                     'concepto_facturacion' =>$info->concepto_facturacion ?? null,
                     'valor_cita' =>$info->valor_cita ?? null,
-                    'medical_center_name'=> $info->speciality_service['campaign']['name']?? '',
-                    'medical_center_id'=> $info->speciality_service['campaign']['id'] ?? '',
-                    'speciality_service_name'=>$info->specialityServices->pluck('name')->implode(', ')?? '',
-                    'speciality_service_id'=> $info->specialityServices->pluck('id')->toArray()?? '',
+                    'medical_center_name'=> $info->procedure_speciality_services[0]->campaign->name?? '',
+                    'medical_center_id'=> $info->procedure_speciality_services[0]->campaign->id ?? '',
+                    'speciality_service_name'=>$info->procedure_speciality_services->pluck('name')->implode(',')?? '',
+                    'speciality_service_id'=> $info->procedure_speciality_services->pluck('id')->toArray()?? '',
                     'observation'=> $info->observation?? '',
                     'path_file_name'=> $info->path_file_name ?? null,
                     'fullPath'=> $info->path_preparation != null ? env('APP_URL').Storage::url($info->path_preparation) : null
