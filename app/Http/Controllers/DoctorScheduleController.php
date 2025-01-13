@@ -643,7 +643,10 @@ class DoctorScheduleController extends Controller
 
             // Obtener horarios ocupados
             $occupiedSchedules = Schedule::where('doctor_id', $doctorSchedule->doctor_id)
-                ->where('speciality_id', $doctorSchedule->speciality_id)
+            // *****************************************************************
+            // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
+            ->where('speciality_id', $doctorSchedule->speciality_service->speciality_id)
+            // *****************************************************************
                 ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
                 ->whereIn('state', [12, 13]) // Estados ocupados
                 ->whereDate('start', $date)
@@ -652,7 +655,10 @@ class DoctorScheduleController extends Controller
 
             // Obtener horarios reservados
             $reservedSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                ->where('speciality_id', $doctorSchedule->speciality_id)
+            // *****************************************************************
+            // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
+            ->where('speciality_id', $doctorSchedule->speciality_service->speciality_id)
+            // *****************************************************************
                 ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
                 ->whereIn('state', [11, 12])
                 ->whereDate('start', '=', $date)
