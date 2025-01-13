@@ -375,7 +375,7 @@ class ProcedureController extends Controller
     public function procedureBySpeciality($speciality)
     {
         // try {
-            $procedures = ProcedureSpecialityService::join("procedures", "procedure_id", "id")
+            $procedures = ProcedureSpecialityService::join("procedures", "procedure_id", "procedures.id")
             ->where("speciality_service_id", $speciality)
             ->orderBy('name', 'asc')
             ->get([
