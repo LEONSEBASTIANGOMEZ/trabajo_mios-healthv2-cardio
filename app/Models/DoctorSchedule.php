@@ -86,8 +86,9 @@ class DoctorSchedule extends Model
     {
         // try {
 
+            $doctorProcedures = new DoctorProcedure;
             if (isset($$request->speciality_id) && $$request->speciality_id != '') {
-                $doctorProcedures = DoctorProcedure::where("speciality_id", $request->speciality_id);
+                $doctorProcedures = $doctorProcedures->where("speciality_id", $request->speciality_id);
             }
             if (isset($$request->procedure_id) && $$request->procedure_id != '') {
                 $doctorProcedures = $doctorProcedures->where("procedure_id", $request->procedure_id);
