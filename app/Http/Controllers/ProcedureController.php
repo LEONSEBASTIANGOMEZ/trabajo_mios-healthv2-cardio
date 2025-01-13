@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
-use App\ProcedureSpecialityService;
+use App\Models\ProcedureSpecialityService;
 
 class ProcedureController extends Controller
 {
