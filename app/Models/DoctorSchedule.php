@@ -84,7 +84,7 @@ class DoctorSchedule extends Model
 
     protected static function get_search_schedule_by_doctor($request)
     {
-        // try {
+        try {
 
             $doctorProcedures = new DoctorProcedure;
             if (isset($$request->speciality_id) && $$request->speciality_id != '') {
@@ -131,9 +131,9 @@ class DoctorSchedule extends Model
                 'data' =>$resp->toArray(),
                 'total_items' => $total_items
             ];
-        // } catch (Exception $e) {
-        //     return array("error"=>true,'msg'=>$e->getMessage());
-        // }
+        } catch (Exception $e) {
+            return array("error"=>true,'msg'=>$e->getMessage());
+        }
     }
 
 }
