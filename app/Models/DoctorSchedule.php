@@ -91,7 +91,7 @@ class DoctorSchedule extends Model
                 $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
             }
-            $speciality_id = $speciality_id ?? '';
+            $speciality_id = $speciality_id ?? null;
 
             //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
             $response = DoctorSchedule::doctorid($request->doctor_id)
