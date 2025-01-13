@@ -115,7 +115,7 @@ class DoctorSchedule extends Model
                     'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
                     'speciality' => $info->speciality_service['name'] ?? '',
-                    'procedure' => $info->speciality_service->procedure->pluck('name')->join(', ') ?? ''
+                    'procedure' => !is_null($info->speciality_service) ? $info->speciality_service->procedure->pluck('name')->join(', ') : ''
                 ];
                 });
 
