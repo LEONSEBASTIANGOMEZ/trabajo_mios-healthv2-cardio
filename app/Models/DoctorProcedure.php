@@ -128,6 +128,7 @@ class DoctorProcedure extends Model
                     'doctor_name'=> $data->doctor_name,
                     'doctor_id'=> $data->doc,
                     'code'=>$data->code,
+                    'id_number'=>$data->code,
                     'medical_center' => $data->campaign_name ?? 'Sin asignar',
                     'medical_center_id' =>$data->campaign_id ?? 'Sin asignar',
                     'total_speciality' => $data->total_speciality,
@@ -191,6 +192,7 @@ class DoctorProcedure extends Model
                 return  [
                     'doctor_name'=> $data->full_name ?? '',
                     'doctor_id'=> $data->id ?? '',
+                    'id_number'=> $data->code ?? '',
                     'code'=> $data->code ?? '',
                     'medical_center' => '',
                     'medical_center_id' => '',

@@ -567,7 +567,10 @@ class DoctorScheduleController extends Controller
                 ->map(function ($schedule) { 
                     return [
                         'id' => $schedule->id, 
+                        'consulting_room_id' => $schedule->consulting_room->id,
                         'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
+                        'consulting_room_date' => "{$schedule->date}",
+                        'consulting_room_code' => $schedule->consulting_room->code,
                     ];
                 });
 
@@ -591,7 +594,7 @@ class DoctorScheduleController extends Controller
      * Calcula los intervalos disponibles dentro del horario del doctor, garantizando que no se crucen  
      * con horarios ya ocupados o reservados. 
      * 
-     * @param int $doctor_procedure_id ID del procedimiento del doctor.
+     * @param int $doctor_procedure_id ID del procedimiento del doctor. (ese dato es el id de la tabla)
      * @param int $resource_id ID del recurso.
      * @return \Illuminate\Http\JsonResponse Respuesta con las agendas disponibles o un mensaje de error.
      * @author Neyder Martinez
@@ -675,6 +678,7 @@ class DoctorScheduleController extends Controller
                     $availableIntervals[] = [
                         'schedule_time' => "{$this->minutesToTime($currentTime)} - {$this->minutesToTime($currentTime + $durationInMinutes)}",
                         'schedule_date_time' => "{$date} {$this->minutesToTime($currentTime)}",
+                        'start' => date('H:i', strtotime($this->minutesToTime($currentTime))),
                     ];
                     $currentTime += $durationInMinutes;
                 }  else {
