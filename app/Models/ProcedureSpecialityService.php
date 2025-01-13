@@ -3,12 +3,14 @@
 namespace App;
 
 use App\Models\Campaign;
+use App\Models\Procedure;
+use App\Models\SpecialityService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProcedureSpecialityService extends Model
 {
-    
+
     use SoftDeletes;
 
     protected $fillable=[
@@ -20,6 +22,16 @@ class ProcedureSpecialityService extends Model
 
     public function campaign(){
         return $this->belongsTo(Campaign::class);
+    }
+
+    public function procedure()
+    {
+        return $this->belongsTo(Procedure::class);
+    }
+
+    public function specialty()
+    {
+        return $this->belongsTo(SpecialityService::class, "speciality_service_id", "id");
     }
 
 }

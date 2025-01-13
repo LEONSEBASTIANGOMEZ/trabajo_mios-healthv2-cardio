@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
+use App\ProcedureSpecialityService;
 
 class ProcedureController extends Controller
 {
@@ -44,12 +45,12 @@ class ProcedureController extends Controller
      * Store a newly created resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
-     * 
+     *
      * Fecha actualización:  2025/01/09
-     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre
      * Procedimiento y Especialidades. Ahora, al guardar un procedimiento, se puede asociar uno o más
      * registros de especialidades a través de la tabla pivote `procedure_speciality_services`.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
@@ -81,8 +82,8 @@ class ProcedureController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             }
-            
-            
+
+
             // Verificar si el centro médico está asociado a las especialidades
             foreach ($request->specialities as $specialityId) {
                 $confirmSpeciality = SpecialityService::whereId($specialityId)->first();
@@ -93,7 +94,7 @@ class ProcedureController extends Controller
                     return $this->errorResponse('La especialidad indicada no se encuentra en el centro médico seleccionado.', 403);
                 }
             }
-            
+
             // Crear el procedimiento
             $data = [
                 'name'                  => $request->name,
@@ -129,7 +130,7 @@ class ProcedureController extends Controller
                     "procedures/preparations/procedure_$newProcedure->id/",
                     $files['file']
                 );
-    
+
                 $newProcedure->update([
                     'path_preparation' => str_replace("//", "/", $fileResult->fullPath),
                     'path_file_name'   => $files['file']['name'],
@@ -184,12 +185,12 @@ class ProcedureController extends Controller
      * Update the specified resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
-     * 
+     *
      * Fecha actualización:  2025/01/09
-     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre
      * Procedimiento y Especialidades. Al actualizar un procedimiento, se pueden asociar o eliminar una o más
      * especialidades a través de la tabla pivote `procedure_speciality_service`,.
-     * 
+     *
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
@@ -206,14 +207,14 @@ class ProcedureController extends Controller
         $request->merge(['specialities' => $specialitiesArray]);
 
         $rules = [
-            'id' => 'required|exists:procedures,id', 
-            'specialities' => 'required|array', 
-            'specialities.*' => 'exists:speciality_services,id', 
-            'name' => 'required', 
-            'code' => 'required|unique:procedures,code,' . $request->id, 
-            'cups' => 'required', 
-            'concepto_facturacion' => 'nullable', 
-            'observation' => 'nullable', 
+            'id' => 'required|exists:procedures,id',
+            'specialities' => 'required|array',
+            'specialities.*' => 'exists:speciality_services,id',
+            'name' => 'required',
+            'code' => 'required|unique:procedures,code,' . $request->id,
+            'cups' => 'required',
+            'concepto_facturacion' => 'nullable',
+            'observation' => 'nullable',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -245,7 +246,7 @@ class ProcedureController extends Controller
                 $confirm_procedure->code = $request->code ?? $confirm_procedure->code;
                 $confirm_procedure->cups = $request->cups ?? $confirm_procedure->cups;
                 $confirm_procedure->concepto_facturacion = $request->concepto_facturacion ?? $confirm_procedure->concepto_facturacion;
-                
+
                 // Sincronizar las especialidades con el procedimiento
                 if ($request->has('specialities')) {
                     $confirm_procedure->procedure_speciality_services()->sync(
@@ -279,13 +280,13 @@ class ProcedureController extends Controller
      * Remove the specified resource from storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/24
-     * 
+     *
      * Fecha actualización:  2025/01/09
-     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre 
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para manejar la relación de muchos a muchos entre
      * Procedimiento y Especialidades. Ahora, Elimina de manera lógica el recurso especificado (Procedure) y sus relaciones asociadas.
-     * Primero se elimina el procedimiento de manera lógica y, si la eliminación es exitosa, 
+     * Primero se elimina el procedimiento de manera lógica y, si la eliminación es exitosa,
      * se eliminan las relaciones asociadas en la tabla pivot 'procedure_speciality_services'.
-     * 
+     *
      * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
     */
@@ -294,7 +295,7 @@ class ProcedureController extends Controller
         try {
             $procedure = Procedure::find($id);
             if ($procedure) {
-                $procedureDeleted = $procedure->delete(); 
+                $procedureDeleted = $procedure->delete();
 
                 if ($procedureDeleted) {
                     $procedure->procedure_speciality_services()->update(['procedure_speciality_services.deleted_at' => now()]);
@@ -363,10 +364,10 @@ class ProcedureController extends Controller
      * Display a listing of the resource by speciality.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/16
-     * 
+     *
      * Fecha actualización:  2025/01/10
-     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para listar los examenes asociados a una especialidad específica. 
-     * La lógica fue actualizada para manejar relaciones de muchos a muchos entre Procedure y Speciality a través de la tabla pivote procedure_speciality_services. 
+     * Descripción: Este método ha sido actualizado por @author: Neyder Martinez para listar los examenes asociados a una especialidad específica.
+     * La lógica fue actualizada para manejar relaciones de muchos a muchos entre Procedure y Speciality a través de la tabla pivote procedure_speciality_services.
      * Ahora, el método utiliza una consulta relacional para buscar examenes relacionados con una especialidad específica
      *
      * @return \Illuminate\Http\Response
@@ -374,10 +375,17 @@ class ProcedureController extends Controller
     public function procedureBySpeciality($speciality)
     {
         try {
-            $procedure = Procedure::whereHas('procedure_speciality_services', function ($query) use ($speciality) {
-                $query->where('speciality_service_id', $speciality);
-            })->orderBy('name', 'asc')->get();
-            return $this->successResponse( $procedure);
+            $procedures = ProcedureSpecialityService::join("procedures", "procedure_id", "id")
+            ->where("speciality_service_id", $speciality)
+            ->orderBy('name', 'asc')
+            ->get([
+                "procedure_speciality_services.id as procedure_specialty_service_id",
+                "procedures.id",
+                "procedures.name",
+                "procedures.code",
+                "procedures.concepto_facturacion"
+            ]);
+            return $this->successResponse($procedures);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
