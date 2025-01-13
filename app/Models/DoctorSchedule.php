@@ -63,8 +63,9 @@ class DoctorSchedule extends Model
         }
         return $query;
     }
-    public function scopeSpecialityid($query,$id){
-        if(!empty($id) && !is_null($id)){
+    public function scopeSpecialityid($query, ?array $id){
+        if (is_null($id)) $id = [];
+        if(!empty($id)){
             return $query->whereIn('speciality_id',(array)$id);
         }
         return $query;
