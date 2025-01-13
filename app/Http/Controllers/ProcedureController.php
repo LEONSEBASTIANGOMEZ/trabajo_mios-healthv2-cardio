@@ -374,7 +374,7 @@ class ProcedureController extends Controller
      */
     public function procedureBySpeciality($speciality)
     {
-        // try {
+        try {
             $procedures = ProcedureSpecialityService::join("procedures", "procedure_id", "procedures.id")
             ->where("speciality_service_id", $speciality)
             ->orderBy('name', 'asc')
@@ -386,10 +386,10 @@ class ProcedureController extends Controller
                 "procedures.concepto_facturacion"
             ]);
             return $this->successResponse($procedures);
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
     }
 
     public function procedureByCodeSpeciality($code_speciality)

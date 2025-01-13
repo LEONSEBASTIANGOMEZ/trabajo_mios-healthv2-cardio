@@ -121,7 +121,8 @@ class DoctorScheduleController extends Controller
                     $data = DoctorSchedule::create([
                         'doctor_id' => $request->doctor_id,
                         // *******************************************************************************
-                        'speciality_id' => $request->procedure_id, // ? Guarda la relación con el examen
+                        // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
+                        'speciality_id' => $request->procedure_id,
                         // *******************************************************************************
                         'consulting_room_id' => $request->consulting_room_id,
                         'date' => $validatesDate["date"],
@@ -563,7 +564,8 @@ class DoctorScheduleController extends Controller
             $doctorSchedule = DoctorSchedule::with('consulting_room')
                 ->where('doctor_id', $doctorProcedure->doctor_id)
                 // ******************************************************************************************
-                ->where('speciality_id', $doctorProcedure->procedure_id) // ? Consulta por examen
+                // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
+                ->where('speciality_id', $doctorProcedure->id)
                 // ******************************************************************************************
                 ->whereDate('date', '>=', Carbon::today())
                 ->orderBy('date')
