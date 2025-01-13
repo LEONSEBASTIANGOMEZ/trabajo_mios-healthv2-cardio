@@ -480,7 +480,8 @@ class DoctorProcedureController extends Controller
                     foreach ($info as $key => $value) {
                         if (isset($value['procedure'])) {
                             unset($value['procedure']['speciality_service']);
-                            array_push($response,$value['procedure']);
+                            $value['procedure']['doctor_procedure_id'] = $value['id'];
+                            array_push($response, $value['procedure']);
                         }
                     }
                 }

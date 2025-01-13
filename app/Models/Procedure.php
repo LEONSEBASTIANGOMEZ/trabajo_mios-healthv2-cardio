@@ -73,7 +73,7 @@ class Procedure extends Model
         }
         return $query;
 	}
-    
+
     protected static function get_list_procedures($request)
     {
         try {
@@ -85,7 +85,7 @@ class Procedure extends Model
             }
 
             $speciality_id = $speciality_id ?? [];
-            
+
             $procedures = Procedure::procedure($request->procedure_id)
             ->specialityId($speciality_id)
             ->orderBy('name', 'ASC')
@@ -98,7 +98,6 @@ class Procedure extends Model
                     'code' =>$info->code,
                     'cups' =>$info->cups,
                     'concepto_facturacion' =>$info->concepto_facturacion ?? null,
-                    'valor_cita' =>$info->valor_cita ?? null,
                     'medical_center_name'=> $info->procedure_speciality_services[0]->campaign->name?? '',
                     'medical_center_id'=> $info->procedure_speciality_services[0]->campaign->id ?? '',
                     'speciality_service_name'=>$info->procedure_speciality_services->pluck('name')->implode(',')?? '',

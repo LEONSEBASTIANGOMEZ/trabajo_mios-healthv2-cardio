@@ -41,7 +41,7 @@ class DoctorSchedule extends Model
     }
 
     public function speciality_service(){
-        return $this->belongsTo(SpecialityService::class, 'speciality_id');
+        return $this->belongsTo(DoctorProcedure::class, 'speciality_id');
     }
 
     public function consulting_room(){
@@ -84,24 +84,32 @@ class DoctorSchedule extends Model
 
     protected static function get_search_schedule_by_doctor($request)
     {
-        try {
+        // try {
 
-            $medical_center_id = $request->medical_center_id ?? null;
-            if (isset($request->medical_center_id) && $request->medical_center_id != '') {
-                $speciality_id = \DB::table('speciality_services')
-                ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
+            $doctorProcedures = new DoctorProcedure;
+            if (isset($$request->speciality_id) && $$request->speciality_id != '') {
+                $doctorProcedures = $doctorProcedures->where("speciality_id", $request->speciality_id);
             }
-            $speciality_id = $speciality_id ?? '';
+            if (isset($$request->procedure_id) && $$request->procedure_id != '') {
+                $doctorProcedures = $doctorProcedures->where("procedure_id", $request->procedure_id);
+            }
+            $doctorProcedures = $doctorProcedures->pluck("id")->toArray();
 
             //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
             $response = DoctorSchedule::doctorid($request->doctor_id)
-            ->specialityid($speciality_id)
+            // *****************************************************************
+            // ? Filtro de consulta por ids de procedimientos de doctor
+            ->specialityid($doctorProcedures)
+            // *****************************************************************
             ->daterange($request->date_start,$request->date_end)
             ->orderBy('date','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
 
 
             $total_items =  DoctorSchedule::doctorid($request->doctor_id)
-            ->specialityid($speciality_id)
+            // *****************************************************************
+            // ? Filtro de consulta por ids de procedimientos de doctor
+            ->specialityid($doctorProcedures)
+            // *****************************************************************
             ->daterange($request->date_start,$request->date_end)->count(); //conteo total de registros de acuerdo a la busqueda
 
             $resp = $response->map(function($info){
@@ -112,10 +120,10 @@ class DoctorSchedule extends Model
                     'date_start' => $info->date,
                     'hour_start' => $info->data['start'],
                     'hour_end' => $info->data['end'],
-                    'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
+                    // 'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
-                    'speciality' => $info->speciality_service['name'] ?? '',
-                    'procedure' => $info->speciality_service->procedure->pluck('name')->join(', ') ?? ''
+                    'speciality' => $info->speciality_service['speciality_service']["name"] ?? '',
+                    'procedure' => $info->speciality_service->procedure->name ?? ''
                 ];
                 });
 
@@ -123,9 +131,9 @@ class DoctorSchedule extends Model
                 'data' =>$resp->toArray(),
                 'total_items' => $total_items
             ];
-        } catch (Exception $e) {
-            return array("error"=>true,'msg'=>$e->getMessage());
-        }
+        // } catch (Exception $e) {
+        //     return array("error"=>true,'msg'=>$e->getMessage());
+        // }
     }
 
 }

@@ -120,7 +120,10 @@ class DoctorScheduleController extends Controller
                 foreach ($validatesDates as $validatesDate) {
                     $data = DoctorSchedule::create([
                         'doctor_id' => $request->doctor_id,
-                        'speciality_id' => $request->speciality_id,
+                        // *******************************************************************************
+                        // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
+                        'speciality_id' => $request->procedure_id,
+                        // *******************************************************************************
                         'consulting_room_id' => $request->consulting_room_id,
                         'date' => $validatesDate["date"],
                         'data' => [
@@ -313,7 +316,7 @@ class DoctorScheduleController extends Controller
                 ->where('speciality_id', $doctorSchedule->speciality_id)
                 ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
                 ->get();
-                
+
                 $permitTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
                                                             ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
                                                             ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
@@ -323,7 +326,7 @@ class DoctorScheduleController extends Controller
                                                             ->get();
 
                 if(count($totalTemporalSchedules) == count($permitTemporalSchedules)){
-                    
+
                     DoctorSchedule::where('id', $id)->delete();
                     $temp = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
                     ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
@@ -331,7 +334,7 @@ class DoctorScheduleController extends Controller
                     ->where('speciality_id', $doctorSchedule->speciality_id)
                     ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
                     ->delete();
-                    
+
                     $History = HistoryCancelSchedule::create([
                         'doctor_id'          => $request->doctor_id,
                         'action'             => 'Eliminacion horario',
@@ -463,7 +466,7 @@ class DoctorScheduleController extends Controller
 
             foreach ($schedules as $schedule) {
                 $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
-                $schedule->start = $schedule->data['start']; 
+                $schedule->start = $schedule->data['start'];
             }
             $schedules->sortBy('dateStart');
             return $this->successResponse($schedules);
@@ -486,38 +489,38 @@ class DoctorScheduleController extends Controller
             'speciality_id' => 'required|integer|exists:schedules,speciality_id',
             'procedure_id' => 'required|integer|exists:schedules,procedure_id',
         ];
-    
+
         $validator = Validator::make($request->all(), $rules);
-    
+
         if ($validator->fails()) {
             return $this->errorResponse($validator->errors(), 422);
         }
-    
+
         $doctor_id = $request->input('doctor_id');
         $speciality_id = $request->input('speciality_id');
         $procedure_id = $request->input('procedure_id');
-    
+
         $schedules = TemporalSchedule::where('doctor_id', $doctor_id)
             ->where('start', '>=', date('Y-m-d'))
             ->where('speciality_id', $speciality_id)
             ->where('procedure_id', $procedure_id)
             ->whereIn('state', [11, 12])
             ->get();
-    
+
         if ($schedules->isEmpty()) {
             return $this->errorResponse('No se encontraron horarios para los criterios proporcionados.', 404);
         }
-    
+
         $existingCode = ConsultingRoom::where('id', $doctor_id)->first();
-    
+
         if (!$existingCode) {
             return $this->errorResponse('Consulting Room no encontrado.', 404);
         }
-    
+
         $codes = $schedules->pluck('tipo_programacion_code')->unique();
-    
+
         $durations = Resource::whereIn('code', $codes)->pluck('duration', 'code');
-    
+
         $response = $schedules->map(function ($schedule) use ($doctor_id, $speciality_id, $procedure_id, $existingCode, $durations) {
             return [
                 'temporal_schedule_id' => $schedule->id,
@@ -532,14 +535,14 @@ class DoctorScheduleController extends Controller
                 'duration' => $durations[$schedule->tipo_programacion_code] ?? null,
             ];
         });
-    
+
         return $this->successResponse($response);
     }
-    
+
 
     /**
      * Obtiene las fechas y salas de consulta de un doctor para una especialidad específica.
-     * 
+     *
      * Esta función consulta las agendas de un doctor basado en un ID de procedimiento doctor-especialidad.
      * Retorna una respuesta JSON con los registros filtrados o un mensaje de error en caso de fallo.
      *
@@ -560,13 +563,16 @@ class DoctorScheduleController extends Controller
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
             $doctorSchedule = DoctorSchedule::with('consulting_room')
                 ->where('doctor_id', $doctorProcedure->doctor_id)
-                ->where('speciality_id', $doctorProcedure->speciality_id)
-                ->whereDate('date', '>=', Carbon::today()) 
-                ->orderBy('date') 
+                // ******************************************************************************************
+                // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
+                ->where('speciality_id', $doctorProcedure->id)
+                // ******************************************************************************************
+                ->whereDate('date', '>=', Carbon::today())
+                ->orderBy('date')
                 ->get()
-                ->map(function ($schedule) { 
+                ->map(function ($schedule) {
                     return [
-                        'id' => $schedule->id, 
+                        'id' => $schedule->id,
                         'consulting_room_id' => $schedule->consulting_room->id,
                         'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
                         'consulting_room_date' => "{$schedule->date}",
@@ -590,10 +596,10 @@ class DoctorScheduleController extends Controller
     /**
      * Obtiene las agendas disponibles de un doctor para un recurso específico(tiempo de duracion de la cita).
      *
-     * La función valida la existencia del horario del doctor y del recurso(tiempo de duracion de la cita).  
-     * Calcula los intervalos disponibles dentro del horario del doctor, garantizando que no se crucen  
-     * con horarios ya ocupados o reservados. 
-     * 
+     * La función valida la existencia del horario del doctor y del recurso(tiempo de duracion de la cita).
+     * Calcula los intervalos disponibles dentro del horario del doctor, garantizando que no se crucen
+     * con horarios ya ocupados o reservados.
+     *
      * @param int $doctor_procedure_id ID del procedimiento del doctor. (ese dato es el id de la tabla)
      * @param int $resource_id ID del recurso.
      * @return \Illuminate\Http\JsonResponse Respuesta con las agendas disponibles o un mensaje de error.
@@ -612,29 +618,29 @@ class DoctorScheduleController extends Controller
             if (!$doctorSchedule) {
                 return $this->errorResponse('Horario del doctor no encontrado', 404);
             }
-    
+
             $resource = Resource::find($resource_id);
             if (!$resource) {
                 return $this->errorResponse('Recurso no encontrado', 404);
             }
-    
+
             $hourStart = $doctorSchedule->data['start'] ?? null;
             $hourEnd = $doctorSchedule->data['end'] ?? null;
             $date = $doctorSchedule->date;
-    
+
             if (!$hourStart || !$hourEnd) {
                 return $this->errorResponse('Datos de inicio o fin del horario no encontrados', 400);
             }
-    
+
             // Convertir horas a minutos
             $durationInMinutes = $this->timeToMinutes($resource->duration);
             $startMinutes = $this->timeToMinutes($hourStart);
             $endMinutes = $this->timeToMinutes($hourEnd);
-    
+
             if ($startMinutes >= $endMinutes) {
                 return $this->errorResponse('El horario de inicio es mayor o igual al de fin', 400);
             }
-    
+
             // Obtener horarios ocupados
             $occupiedSchedules = Schedule::where('doctor_id', $doctorSchedule->doctor_id)
                 ->where('speciality_id', $doctorSchedule->speciality_id)
@@ -643,7 +649,7 @@ class DoctorScheduleController extends Controller
                 ->whereDate('start', $date)
                 ->orderBy('start')
                 ->get(['start', 'end']);
-            
+
             // Obtener horarios reservados
             $reservedSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
                 ->where('speciality_id', $doctorSchedule->speciality_id)
@@ -652,10 +658,10 @@ class DoctorScheduleController extends Controller
                 ->whereDate('start', '=', $date)
                 ->orderBy('start')
                 ->get(['start', 'end']);
-    
+
             $allSchedules = $occupiedSchedules->concat($reservedSchedules);
 
-            // Convertir los horarios ocupados y reservados a intervalos en minutos 
+            // Convertir los horarios ocupados y reservados a intervalos en minutos
             $occupiedIntervals = collect($allSchedules->map(function ($schedule) {
                 return [
                     'start' => $this->timeToMinutes(date('H:i', strtotime($schedule->start))),
@@ -665,14 +671,14 @@ class DoctorScheduleController extends Controller
 
             $availableIntervals = [];
             $currentTime = $startMinutes;
-    
+
             // Verifica los intervalos disponibles dentro del horario del doctor.
             while ($currentTime + $durationInMinutes <= $endMinutes) {
-                // Verifica si el intervalo actual está ocupado                
+                // Verifica si el intervalo actual está ocupado
                 $isOccupied = $occupiedIntervals->contains(function ($interval) use ($currentTime, $durationInMinutes) {
                     return $currentTime < $interval['end'] && ($currentTime + $durationInMinutes) > $interval['start'];
                 });
-    
+
                 if (!$isOccupied) {
                     // Agrega intervalo disponible
                     $availableIntervals[] = [
@@ -685,11 +691,11 @@ class DoctorScheduleController extends Controller
                     $occupiedIntervalEnd = $occupiedIntervals->filter(function ($interval) use ($currentTime, $durationInMinutes) {
                         return $currentTime < $interval['end'] && ($currentTime + $durationInMinutes) > $interval['start'];
                     })->first()['end'];
-    
-                    $currentTime = $occupiedIntervalEnd; 
+
+                    $currentTime = $occupiedIntervalEnd;
                 }
             }
-    
+
             return $this->successResponse($availableIntervals);
         } catch (\Throwable $e) {
             Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
@@ -697,7 +703,7 @@ class DoctorScheduleController extends Controller
                 'resource_id' => $resource_id,
                 'trace' => $e->getTraceAsString(),
             ]);
-    
+
             return $this->errorResponse('Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.', 500);
         }
     }
@@ -829,7 +835,7 @@ class DoctorScheduleController extends Controller
             $temporal->state = 11;
             $temporal->save();
         }
-        
+
         // $temporalSchedulesBusy = $temporalSchedules->whereIn('state',[12,13,58]);
         $History = HistoryCancelSchedule::create([
             'doctor_id'          => $request->doctorId,
