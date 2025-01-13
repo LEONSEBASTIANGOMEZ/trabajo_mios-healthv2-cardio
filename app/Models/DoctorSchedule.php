@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\ProcedureSpecialityService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -63,9 +64,8 @@ class DoctorSchedule extends Model
         }
         return $query;
     }
-    public function scopeSpecialityid($query, ?array $id){
-        if (is_null($id)) $id = [];
-        if(!empty($id)){
+    public function scopeSpecialityid($query,$id){
+        if(!empty($id) && !is_null($id)){
             return $query->whereIn('speciality_id',(array)$id);
         }
         return $query;
@@ -91,8 +91,10 @@ class DoctorSchedule extends Model
             if (isset($request->medical_center_id) && $request->medical_center_id != '') {
                 $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
+                $speciality_id = ProcedureSpecialityService::whereIn("speciality_service_id", $speciality_id)
+                ->pluck("procedure_id")->toArray();
             }
-            $speciality_id = $speciality_id ?? null;
+            $speciality_id = $speciality_id ?? '';
 
             //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
             $response = DoctorSchedule::doctorid($request->doctor_id)
@@ -116,7 +118,7 @@ class DoctorSchedule extends Model
                     'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
                     'speciality' => $info->speciality_service['name'] ?? '',
-                    'procedure' => !is_null($info->speciality_service) ? $info->speciality_service->procedure->pluck('name')->join(', ') : ''
+                    'procedure' => $info->speciality_service->procedure->pluck('name')->join(', ') ?? ''
                 ];
                 });
 
