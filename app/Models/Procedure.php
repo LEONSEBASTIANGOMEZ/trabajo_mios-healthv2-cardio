@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
-use Exception;
+use App\ProcedureSpecialityService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class Procedure extends Model
@@ -16,7 +15,6 @@ class Procedure extends Model
         'name',
         'speciality_id',
         'data',
-        'observation',
         'path_preparation',
         'code',
         'cups',
@@ -37,6 +35,10 @@ class Procedure extends Model
     public function procedure_speciality_services()
     {
         return $this->belongsToMany(SpecialityService::class, 'procedure_speciality_services', 'procedure_id', 'speciality_service_id');
+    }
+
+    public function doctor_procedure_quota(){
+        return $this->hasMany(DoctorProcedureQuota::class);
     }
 
     public function schedule(){
@@ -76,7 +78,7 @@ class Procedure extends Model
             $speciality_id =  $request->speciality_id ? array_values(array_map('strval', (array) json_decode($request->speciality_id, true))) : null;
 
             if (isset($request->medical_center_id) && $request->medical_center_id != '' && is_null($speciality_id) ) {
-                $speciality_id = DB::table('speciality_services')
+                $speciality_id = \DB::table('speciality_services')
                 ->where('campaign_id', $request->medical_center_id)->pluck('id')->toArray();
             }
 
@@ -93,6 +95,7 @@ class Procedure extends Model
                     'name'=> $info->name,
                     'code' =>$info->code,
                     'cups' =>$info->cups,
+                    'concepto_facturacion' =>$info->concepto_facturacion ?? null,
                     'medical_center_name'=> $info->procedure_speciality_services[0]->campaign->name?? '',
                     'medical_center_id'=> $info->procedure_speciality_services[0]->campaign->id ?? '',
                     'speciality_service_name'=>$info->procedure_speciality_services->pluck('name')->implode(',')?? '',
@@ -107,6 +110,7 @@ class Procedure extends Model
         } catch (Exception $e) {
             return array("error"=>true,'msg'=>$e->getMessage());
         }
+
     }
 
 }
