@@ -352,8 +352,9 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     // GET /companies/{id} → show (mostrar).
     // PUT/PATCH /companies/{id} → update (actualizar).
     // DELETE /companies/{id} → destroy (eliminar).
+    Route::get('companies/list' ,'CompanyController@list')->name('company.list');
     Route::resource('companies', CompanyController::class);
-    Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('request.updateState');
+    Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('company.updateState');
 
     
 });

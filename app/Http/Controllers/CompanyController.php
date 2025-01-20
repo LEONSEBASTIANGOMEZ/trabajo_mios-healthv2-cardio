@@ -36,6 +36,21 @@ class CompanyController extends Controller
         }
     }
 
+
+    /**
+     * Metodo que retorna tdos los recursos 
+     * @author: Angie Julieth Vargas 
+     * @created_at: 2025-01-20
+     */
+    public function list(){
+        try {
+           return $this->successResponse(Company::all(), Response::HTTP_OK);
+        } catch (\Throwable $th) {
+            \Log::error('Ocurrio un error listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error listar los recursos. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
     /**
      * Show the form for creating a new resource.
      *
