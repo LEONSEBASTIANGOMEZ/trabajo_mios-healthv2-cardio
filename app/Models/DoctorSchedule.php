@@ -66,6 +66,17 @@ class DoctorSchedule extends Model
     }
 
     /**
+     * Tipo de modalidad
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function typeOfAppointment()
+    {
+        return $this->belongsTo(Resource::class, "type_of_appointment", "id");
+    }
+
+    /**
      * Tipo de programación
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
