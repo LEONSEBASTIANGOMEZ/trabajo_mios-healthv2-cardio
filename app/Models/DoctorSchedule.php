@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -148,7 +149,6 @@ class DoctorSchedule extends Model
             ->daterange($request->date_start,$request->date_end)->count(); //conteo total de registros de acuerdo a la busqueda
 
             $resp = $response->map(function($info){
-
                 return [
                     'id' => $info->id,
                     'doctor_id' => $info->doctor_id,
@@ -163,7 +163,7 @@ class DoctorSchedule extends Model
                     'agreement_types' => $info->agreementTypes()->pluck("name")->join(", "),
                     'type_programming' => $info->typeProgramming->name
                 ];
-                });
+            });
 
             return [
                 'data' =>$resp->toArray(),
