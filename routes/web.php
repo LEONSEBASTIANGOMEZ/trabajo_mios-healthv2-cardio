@@ -82,6 +82,8 @@ Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->nam
 // Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('procedure/campaign/{speciality}', 'ProcedureController@procedureByCampaign')->name('procedure.procedureByCampaign');
 Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureController@paginateFilter')->name('procedure.paginateFilter');
+Route::post("procedure/specialties", "ProcedureController@saveSpecialtyProcedures");
+Route::get("procedure/{id}/specialties", "ProcedureController@showSpecialtyProcedures");
 
 
 /**
@@ -357,6 +359,10 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('company.updateState');
 
     
+    /**
+     * Tipos de Programacion (Duracion de las consultas)
+     */
+    Route::resource('type-programming', 'TypeProgrammingController');
 });
 Route::get("resources/categories", "ResourceController@categoryIndex");
 Route::apiResource("resources", "ResourceController");

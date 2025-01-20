@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
 use App\Models\ProcedureSpecialityService;
+use Exception;
+use Illuminate\Http\Response;
 
 class ProcedureController extends Controller
 {
@@ -72,7 +74,7 @@ class ProcedureController extends Controller
             'medical_center_id' => 'required',
             'code' => 'required|unique:procedures,code',
             'cups' => 'required',
-            'concepto_facturacion' => 'nullable',
+            'procedure_type' => 'required|exists:resources,id'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -97,11 +99,10 @@ class ProcedureController extends Controller
 
             // Crear el procedimiento
             $data = [
-                'name'                  => $request->name,
-                'code'                  => $request->code,
-                'observation'           => $request->observation ?? null,
-                'cups'                  => $request->cups ?? '00',
-                'concepto_facturacion'  => $request->concepto_facturacion ?? null,
+                'name'  => $request->name,
+                'code'  => $request->code,
+                'cups'  => $request->cups ?? '00',
+                'procedure_type' => $request->procedure_type
             ];
 
             $newProcedure = Procedure::create($data);
@@ -119,8 +120,8 @@ class ProcedureController extends Controller
             } else {
                 return $this->errorResponse('No se pudo crear el Examen', 400);
             }
-            // Guardar las especialidades en la tabla pivote
-            $newProcedure->procedure_speciality_services()->sync($request->specialities);
+            // // Guardar las especialidades en la tabla pivote
+            // $newProcedure->procedure_speciality_services()->sync($request->specialities);
 
 
             // Manejo de archivos
@@ -144,7 +145,6 @@ class ProcedureController extends Controller
             Log::error($th);
 
             return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_PC0002',$th->getMessage(),400);
-
         }
     }
 
@@ -176,9 +176,62 @@ class ProcedureController extends Controller
      * @param  \App\Models\Procedure  $procedure
      * @return \Illuminate\Http\Response
      */
-    public function edit(Procedure $procedure)
+    public function saveSpecialtyProcedures(Request $request)
     {
-        //
+        try {
+            collect($request->specialty_procedures)->each(function ($specialtyProcedureData) {
+                $specialtyProcedure = ProcedureSpecialityService::find($specialtyProcedureData["id"]);
+                $specialtyProcedure->billing_concepts = $specialtyProcedureData["billing_concepts"];
+                $specialtyProcedure->preparation_comments = $specialtyProcedureData["preparation_comments"];
+                $specialtyProcedure->observation = $specialtyProcedureData["observation"];
+                $specialtyProcedure->save();
+            });
+            return response()->json([
+                "message" => "Datos guardados correctamente.",
+                "status_code" => Response::HTTP_CREATED
+            ], Response::HTTP_CREATED);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "message" => "Ocurrió un error al insertar los datos.",
+                "error" => $e->getMessage(),
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public function showSpecialtyProcedures($id)
+    {
+        try {
+            $specialtyProcedures = Procedure::join(
+                "procedure_speciality_services",
+                "procedure_speciality_services.procedure_id",
+                "procedures.id"
+            )->join(
+                "speciality_services",
+                "speciality_services.id",
+                "procedure_speciality_services.speciality_service_id"
+            )->where("procedures.id", $id)
+            ->get([
+                "procedure_speciality_services.id",
+                "speciality_services.name",
+                "procedure_speciality_services.billing_concepts",
+                "procedure_speciality_services.preparation_comments",
+                "procedure_speciality_services.observation"
+            ]);
+
+            return response()->json([
+                "data" => $specialtyProcedures,
+                "status_code" => Response::HTTP_OK
+            ], Response::HTTP_OK);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "message" => "Ocurrió un error al mostrar los datos.",
+                "error" => $e->getMessage(),
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
