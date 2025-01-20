@@ -53,6 +53,8 @@ class ServinteService
      */
     public function createAppointment(array $data)
     {
-        $this->request("POST", "His/SaveAppointment", $data);
+        $this->request("POST", "His/SaveAppointment", $data, [
+            "Authorization" => "Bearer $this->token"
+        ]);
     }
 }

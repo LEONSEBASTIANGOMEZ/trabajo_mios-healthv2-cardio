@@ -12,6 +12,7 @@ class TypeProgrammingController extends Controller
 {
     /**
      * Display a listing of the resource.
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
      * @return \Illuminate\Http\Response
      */

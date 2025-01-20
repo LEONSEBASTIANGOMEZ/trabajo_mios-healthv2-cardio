@@ -133,8 +133,18 @@ class DoctorScheduleController extends Controller
                                     "end" => $request->hourEnd,
                                     "day" => $validatesDate["day"]
                         ],
-                        'generate' => 0
+                        'generate' => 0,
+                        'type_programming_id' => $request->type_programming_id,
+                        'type_of_appointment' => $request->type_of_appointment
                     ]);
+                    $data->agreementTypes()->sync(
+                        collect($request->agreement_types)->mapWithKeys(function ($agreement_type) {
+                            return [$agreement_type => [
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]];
+                        })->toArray()
+                    );
                     // $this->generate($data->id);
                     array_push($responseData, $data);
                 }
