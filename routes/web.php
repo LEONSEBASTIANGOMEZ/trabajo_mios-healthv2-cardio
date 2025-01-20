@@ -347,6 +347,18 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
     Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
 
+
+    // Esto creará automáticamente todas las rutas necesarias para un CRUD. Por ejemplo:
+    // GET /companies → index (listar todos).
+    // POST /companies → store (guardar).
+    // GET /companies/{id} → show (mostrar).
+    // PUT/PATCH /companies/{id} → update (actualizar).
+    // DELETE /companies/{id} → destroy (eliminar).
+    Route::get('companies/list' ,'CompanyController@list')->name('company.list');
+    Route::resource('companies', CompanyController::class);
+    Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('company.updateState');
+
+    
     /**
      * Tipos de Programacion (Duracion de las consultas)
      */
