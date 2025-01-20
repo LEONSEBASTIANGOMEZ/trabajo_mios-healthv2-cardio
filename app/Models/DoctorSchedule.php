@@ -66,7 +66,7 @@ class DoctorSchedule extends Model
     }
 
     /**
-     * Tipos de convenio
+     * Tipo de modalidad
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
@@ -77,18 +77,7 @@ class DoctorSchedule extends Model
     }
 
     /**
-     * Tipo de modalidad
-     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function typeOfAppointment()
-    {
-        return $this->belongsTo(Resource::class, "type_of_appointment", "id");
-    }
-
-    /**
-     * Tipo de programación
+     * Tipo de programación (Duración)
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -169,7 +158,10 @@ class DoctorSchedule extends Model
                     // 'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
                     'speciality' => $info->speciality_service['speciality_service']["name"] ?? '',
-                    'procedure' => $info->speciality_service->procedure->name ?? ''
+                    'procedure' => $info->speciality_service->procedure->name ?? '',
+                    'type_modes' => $info->typeModes()->pluck("name")->join(","),
+                    'agreement_types' => $info->agreementTypes()->pluck("name")->join(","),
+                    'type_programming' => $info->typeProgramming->name
                 ];
                 });
 
