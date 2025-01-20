@@ -180,10 +180,10 @@ class ProcedureController extends Controller
     {
         try {
             collect($request->specialty_procedures)->each(function ($specialtyProcedureData) {
-                $specialtyProcedure = ProcedureSpecialityService::find($specialtyProcedureData->id);
-                $specialtyProcedure->billing_concepts = $specialtyProcedureData->billing_concepts;
-                $specialtyProcedure->preparation_comments = $specialtyProcedureData->preparation_comments;
-                $specialtyProcedure->observation = $specialtyProcedureData->observation;
+                $specialtyProcedure = ProcedureSpecialityService::find($specialtyProcedureData["id"]);
+                $specialtyProcedure->billing_concepts = $specialtyProcedureData["billing_concepts"];
+                $specialtyProcedure->preparation_comments = $specialtyProcedureData["preparation_comments"];
+                $specialtyProcedure->observation = $specialtyProcedureData["observation"];
                 $specialtyProcedure->save();
             });
             return response()->json([
