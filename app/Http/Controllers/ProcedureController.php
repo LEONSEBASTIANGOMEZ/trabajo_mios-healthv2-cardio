@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
 use App\Models\ProcedureSpecialityService;
+use Exception;
 use Illuminate\Http\Response;
 
 class ProcedureController extends Controller
@@ -177,13 +178,26 @@ class ProcedureController extends Controller
      */
     public function saveSpecialtyProcedures(Request $request)
     {
-        collect($request->specialty_procedures)->each(function ($specialtyProcedureData) {
-            $specialtyProcedure = ProcedureSpecialityService::find($specialtyProcedureData->id);
-            $specialtyProcedure->billing_concepts = $specialtyProcedureData->billing_concepts;
-            $specialtyProcedure->preparation_comments = $specialtyProcedureData->preparation_comments;
-            $specialtyProcedure->observation = $specialtyProcedureData->observation;
-            $specialtyProcedure->update();
-        });
+        try {
+            collect($request->specialty_procedures)->each(function ($specialtyProcedureData) {
+                $specialtyProcedure = ProcedureSpecialityService::find($specialtyProcedureData->id);
+                $specialtyProcedure->billing_concepts = $specialtyProcedureData->billing_concepts;
+                $specialtyProcedure->preparation_comments = $specialtyProcedureData->preparation_comments;
+                $specialtyProcedure->observation = $specialtyProcedureData->observation;
+                $specialtyProcedure->update();
+            });
+            return response()->json([
+                "message" => "Datos guardados correctamente.",
+                "status_code" => Response::HTTP_CREATED
+            ], Response::HTTP_CREATED);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "message" => "Ocurrió un error al insertar los datos.",
+                "error" => $e->getMessage(),
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     public function showSpecialtyProcedures($id)
