@@ -20,7 +20,7 @@ class TypeProgrammingController extends Controller
     {
         try {
             return response()->json([
-                "data" => TypeProgramming::get(["id", "name"]),
+                "data" => TypeProgramming::get(["id", "code", "name"]),
                 "status_code" => Response::HTTP_OK
             ], Response::HTTP_OK);
         } catch (Exception $e) {
