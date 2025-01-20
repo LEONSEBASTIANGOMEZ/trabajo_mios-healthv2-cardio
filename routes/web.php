@@ -82,6 +82,8 @@ Route::get('procedure/paginate/{per_page}', 'ProcedureController@paginate')->nam
 // Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('procedure/campaign/{speciality}', 'ProcedureController@procedureByCampaign')->name('procedure.procedureByCampaign');
 Route::get('procedure/paginate/{per_page}/filter/{filter?}', 'ProcedureController@paginateFilter')->name('procedure.paginateFilter');
+Route::post("procedure/specialties", "ProcedureController@saveSpecialtyProcedures");
+Route::get("procedure/{id}/specialties", "ProcedureController@showSpecialtyProcedures");
 
 
 /**
@@ -346,20 +348,22 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
 
 
-
-    Route::resource('companies', CompanyController::class);
-
     // Esto creará automáticamente todas las rutas necesarias para un CRUD. Por ejemplo:
-
     // GET /companies → index (listar todos).
-    // GET /companies/create → create (formulario para crear).
     // POST /companies → store (guardar).
-    // GET /companies/{post} → show (mostrar).
-    // GET /companies/{post}/edit → edit (formulario para editar).
-    // PUT/PATCH /companies/{post} → update (actualizar).
-    // DELETE /companies/{post} → destroy (eliminar).
+    // GET /companies/{id} → show (mostrar).
+    // PUT/PATCH /companies/{id} → update (actualizar).
+    // DELETE /companies/{id} → destroy (eliminar).
+    Route::get('companies/list' ,'CompanyController@list')->name('company.list');
+    Route::resource('companies', CompanyController::class);
+    Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('company.updateState');
 
-	   #Apis para la gestión de relaciones
+    
+    /**
+     * Tipos de Programacion (Duracion de las consultas)
+     */
+    Route::resource('type-programming', 'TypeProgrammingController');
+     #Apis para la gestión de relaciones
 	Route::post("company/company_doctor", "CompanyController@CompanyDoctor");
 	Route::post("company/company_procedure", "CompanyController@CompanyProcedure");
 
@@ -368,10 +372,7 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
 
 	Route::get("company/get_doctor_company", "CompanyController@GetDoctorCompany");
 	Route::get("company/get_procedure_company", "CompanyController@GetProcedureCompany");
-
-
 });
-
 Route::get("resources/categories", "ResourceController@categoryIndex");
 Route::apiResource("resources", "ResourceController");
 Route::delete("resources/restore/{id}", "ResourceController@restore");
