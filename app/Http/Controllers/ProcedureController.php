@@ -196,12 +196,10 @@ class ProcedureController extends Controller
             "speciality_services",
             "speciality_services.id",
             "procedure_speciality_services.speciality_service_id"
-        )
-        ->where("procedures.id", $id)
+        )->where("procedures.id", $id)
         ->get([
             "procedure_speciality_services.id",
             "speciality_services.name",
-            "procedure_speciality_services",
             "procedure_speciality_services.billing_concepts",
             "procedure_speciality_services.preparation_comments",
             "procedure_speciality_services.observation"
