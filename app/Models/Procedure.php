@@ -15,11 +15,9 @@ class Procedure extends Model
         'name',
         'speciality_id',
         'data',
-        'observation',
         'path_preparation',
         'code',
         'cups',
-        'concepto_facturacion',
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
