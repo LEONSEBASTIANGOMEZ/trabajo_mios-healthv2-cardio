@@ -15,11 +15,9 @@ class Procedure extends Model
         'name',
         'speciality_id',
         'data',
-        'observation',
         'path_preparation',
         'code',
         'cups',
-        'concepto_facturacion',
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];
@@ -121,7 +119,7 @@ class Procedure extends Model
      */
     public function company()
     {
-        return $this->belongsToMany(Company::class, 'company_procedure');
+        return $this->belongsToMany(Company::class, 'company_procedure')->withTimestamps();
     }
 
 }
