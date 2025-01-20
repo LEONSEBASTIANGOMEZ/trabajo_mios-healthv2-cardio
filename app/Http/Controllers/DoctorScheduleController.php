@@ -7,13 +7,11 @@ use App\Models\Doctor;
 use Illuminate\Http\Request;
 use App\Models\DoctorSchedule;
 use App\Models\TemporalSchedule;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use  App\Http\Controllers\Controller;
 use App\Models\DoctorProcedure;
 use App\Models\HistoryCancelSchedule;
-use App\Models\Procedure;
 use App\Models\Resource;
 use App\Models\Schedule;
 use Carbon\Carbon;
@@ -71,6 +69,10 @@ class DoctorScheduleController extends Controller
             'days'                  => 'required',
             'hourStart'             => 'required',
             'hourEnd'               => 'required',
+            'type_programming_id'   => 'required|exists:type_programmings,id',
+            'type_of_appointment'   => 'required|exists:resources,id',
+            'agreement_types'       => 'array',
+            'agreement_type.*'      => 'numeric|exists:resources,id'
         ];
 
         $validator = Validator::make($request->all(), $rules);
