@@ -346,6 +346,11 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::get('auth/logout', 'AuthController@logout');
     Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
     Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
+
+    /**
+     * Tipos de Programacion (Duracion de las consultas)
+     */
+    Route::resource('type-programming', 'TypeProgrammingController');
 });
 Route::get("resources/categories", "ResourceController@categoryIndex");
 Route::apiResource("resources", "ResourceController");
