@@ -15,7 +15,9 @@ class DoctorSchedule extends Model
         'speciality_id',
         'consulting_room_id',
         'date',
-        'data'
+        'data',
+        'type_programming_id',
+        'type_of_appointment'
     ];
 
     protected $casts = [
