@@ -184,7 +184,7 @@ class ProcedureController extends Controller
                 $specialtyProcedure->billing_concepts = $specialtyProcedureData->billing_concepts;
                 $specialtyProcedure->preparation_comments = $specialtyProcedureData->preparation_comments;
                 $specialtyProcedure->observation = $specialtyProcedureData->observation;
-                $specialtyProcedure->update();
+                $specialtyProcedure->save();
             });
             return response()->json([
                 "message" => "Datos guardados correctamente.",
@@ -202,27 +202,36 @@ class ProcedureController extends Controller
 
     public function showSpecialtyProcedures($id)
     {
-        $specialtyProcedures = Procedure::join(
-            "procedure_speciality_services",
-            "procedure_speciality_services.procedure_id",
-            "procedures.id"
-        )->join(
-            "speciality_services",
-            "speciality_services.id",
-            "procedure_speciality_services.speciality_service_id"
-        )->where("procedures.id", $id)
-        ->get([
-            "procedure_speciality_services.id",
-            "speciality_services.name",
-            "procedure_speciality_services.billing_concepts",
-            "procedure_speciality_services.preparation_comments",
-            "procedure_speciality_services.observation"
-        ]);
+        try {
+            $specialtyProcedures = Procedure::join(
+                "procedure_speciality_services",
+                "procedure_speciality_services.procedure_id",
+                "procedures.id"
+            )->join(
+                "speciality_services",
+                "speciality_services.id",
+                "procedure_speciality_services.speciality_service_id"
+            )->where("procedures.id", $id)
+            ->get([
+                "procedure_speciality_services.id",
+                "speciality_services.name",
+                "procedure_speciality_services.billing_concepts",
+                "procedure_speciality_services.preparation_comments",
+                "procedure_speciality_services.observation"
+            ]);
 
-        return response()->json([
-            "data" => $specialtyProcedures,
-            "status_code" => Response::HTTP_OK
-        ], Response::HTTP_OK);
+            return response()->json([
+                "data" => $specialtyProcedures,
+                "status_code" => Response::HTTP_OK
+            ], Response::HTTP_OK);
+        } catch (Exception $e) {
+            Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            return response()->json([
+                "message" => "Ocurrió un error al mostrar los datos.",
+                "error" => $e->getMessage(),
+                "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
