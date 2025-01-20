@@ -52,8 +52,30 @@ class DoctorSchedule extends Model
         return $this->belongsTo(Procedure::class,'procedure_id');
     }
 
+    /**
+     * Tipos de convenio
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function agreementTypes()
+    {
+        return $this->belongsToMany(Resource::class, "agreement_type_doctor_schedule", "doctor_schedule_id", "agreement_type", "id", "id");
+    }
+
+    /**
+     * Tipo de programación
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function typeProgramming()
+    {
+        return $this->belongsTo(TypeProgramming::class);
+    }
+
     public function getConsultingRoomCodeAttribute(){
-    return $this->consulting_room->code ?? null;
+        return $this->consulting_room->code ?? null;
     }
 
     //SCOPE's
