@@ -159,8 +159,8 @@ class DoctorSchedule extends Model
                     'living_room'=> $info->consulting_room['name'] ?? '',
                     'speciality' => $info->speciality_service['speciality_service']["name"] ?? '',
                     'procedure' => $info->speciality_service->procedure->name ?? '',
-                    'type_modes' => $info->typeModes()->pluck("name")->join(","),
-                    'agreement_types' => $info->agreementTypes()->pluck("name")->join(","),
+                    'type_modes' => $info->typeModes()->pluck("name")->join(", "),
+                    'agreement_types' => $info->agreementTypes()->pluck("name")->join(", "),
                     'type_programming' => $info->typeProgramming->name
                 ];
                 });
