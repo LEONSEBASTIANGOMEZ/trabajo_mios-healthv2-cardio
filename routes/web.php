@@ -358,7 +358,20 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     // GET /companies/{post}/edit → edit (formulario para editar).
     // PUT/PATCH /companies/{post} → update (actualizar).
     // DELETE /companies/{post} → destroy (eliminar).
+
+	   #Apis para la gestión de relaciones
+	Route::post("company/company_doctor", "CompanyController@CompanyDoctor");
+	Route::post("company/company_procedure", "CompanyController@CompanyProcedure");
+
+	Route::get("company/get_company_doctor", "CompanyController@GetCompanyDoctor");
+	Route::get("company/get_company_procedure", "CompanyController@GetCompanyProcedure");
+
+	Route::get("company/get_doctor_company", "CompanyController@GetDoctorCompany");
+	Route::get("company/get_procedure_company", "CompanyController@GetProcedureCompany");
+
+
 });
+
 Route::get("resources/categories", "ResourceController@categoryIndex");
 Route::apiResource("resources", "ResourceController");
 Route::delete("resources/restore/{id}", "ResourceController@restore");
