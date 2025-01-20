@@ -363,6 +363,15 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
      * Tipos de Programacion (Duracion de las consultas)
      */
     Route::resource('type-programming', 'TypeProgrammingController');
+     #Apis para la gestión de relaciones
+	Route::post("company/company_doctor", "CompanyController@CompanyDoctor");
+	Route::post("company/company_procedure", "CompanyController@CompanyProcedure");
+
+	Route::get("company/get_company_doctor", "CompanyController@GetCompanyDoctor");
+	Route::get("company/get_company_procedure", "CompanyController@GetCompanyProcedure");
+
+	Route::get("company/get_doctor_company", "CompanyController@GetDoctorCompany");
+	Route::get("company/get_procedure_company", "CompanyController@GetProcedureCompany");
 });
 Route::get("resources/categories", "ResourceController@categoryIndex");
 Route::apiResource("resources", "ResourceController");
