@@ -121,7 +121,7 @@ class Procedure extends Model
      */
     public function company()
     {
-        return $this->belongsToMany(Company::class, 'company_procedure');
+        return $this->belongsToMany(Company::class, 'company_procedure')->withTimestamps();
     }
 
 }

@@ -27,7 +27,7 @@ class CompanyController extends Controller
                 return $from_page;
             });
 
-            $campanies = Company::paginate($per_page);
+            $campanies = Company::Type($request->type_id)->Name($request->name)->paginate($per_page);
 
             return $this->successResponse($campanies, Response::HTTP_OK);
         } catch (\Throwable $th) {
@@ -218,7 +218,7 @@ class CompanyController extends Controller
             $company->save();
 
             DB::commit();
-            
+
             return $this->successResponse('Actualizado correctamente.', Response::HTTP_OK);
         } catch (\Throwable $th) {
             DB::rollBack();
