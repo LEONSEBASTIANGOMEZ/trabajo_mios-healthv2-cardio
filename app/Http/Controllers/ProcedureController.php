@@ -436,7 +436,9 @@ class ProcedureController extends Controller
                 "procedures.id",
                 "procedures.name",
                 "procedures.code",
-                "procedures.concepto_facturacion"
+                "procedure_speciality_services.billing_concepts",
+                "procedure_speciality_services.preparation_comments",
+                "procedure_speciality_services.observation"
             ]);
             return $this->successResponse($procedures);
         } catch (\Throwable $th) {
