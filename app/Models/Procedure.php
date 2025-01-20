@@ -115,4 +115,13 @@ class Procedure extends Model
 
     }
 
+
+    /**
+     * Relacion muchos a muchos entre empresas y procedimientos
+     */
+    public function company()
+    {
+        return $this->belongsToMany(Company::class, 'company_procedure');
+    }
+
 }

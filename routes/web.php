@@ -344,6 +344,20 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::get('auth/logout', 'AuthController@logout');
     Route::get('public_portal/type_request', 'RequestController@list_type_request')->name('request.listTypeRequest');
     Route::post('public_portal/request_downloand', 'RequestController@request_downloand')->name('request.requestDownloand');
+
+
+
+    Route::resource('companies', CompanyController::class);
+
+    // Esto creará automáticamente todas las rutas necesarias para un CRUD. Por ejemplo:
+
+    // GET /companies → index (listar todos).
+    // GET /companies/create → create (formulario para crear).
+    // POST /companies → store (guardar).
+    // GET /companies/{post} → show (mostrar).
+    // GET /companies/{post}/edit → edit (formulario para editar).
+    // PUT/PATCH /companies/{post} → update (actualizar).
+    // DELETE /companies/{post} → destroy (eliminar).
 });
 Route::get("resources/categories", "ResourceController@categoryIndex");
 Route::apiResource("resources", "ResourceController");
