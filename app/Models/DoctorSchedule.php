@@ -66,6 +66,17 @@ class DoctorSchedule extends Model
     }
 
     /**
+     * Tipos de convenio
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function typeModes()
+    {
+        return $this->belongsToMany(Resource::class, "type_mode_doctor_schedule", "doctor_schedule_id", "type_mode", "id", "id");
+    }
+
+    /**
      * Tipo de modalidad
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
