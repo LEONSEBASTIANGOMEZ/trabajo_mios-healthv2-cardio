@@ -97,8 +97,7 @@ class CompanyController extends Controller
         $rules = [
             'name'          => 'required',
             'code'          => 'required',
-            'type_id'       => 'required',
-            'procedures'    => 'required|array'
+            'type_id'       => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -109,7 +108,7 @@ class CompanyController extends Controller
 
         try {
             DB::beginTransaction();
-            $procedures = $request->procedures;
+            $procedures = $request->procedures ?? [];
 
             $company = Company::create([
                 'name'              => $request->name,
@@ -118,7 +117,9 @@ class CompanyController extends Controller
             ]);
 
             /** Crea registros en la tabla pivot con procedimientos */
-            $company->procedures()->attach($procedures);
+            if(!empty($procedures)){
+                $company->procedures()->attach($procedures);
+            }
 
             DB::commit();
 

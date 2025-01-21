@@ -28,7 +28,7 @@ class Company extends Model
      */
     public function procedures()
     {
-        return $this->belongsToMany(Procedure::class, 'company_procedure')->withTimestamps();
+        return $this->belongsToMany(Procedure::class, 'company_procedure')->withTimestamps()->whereNull('company_procedure.deleted_at');;
     }
 
     public function resources()
