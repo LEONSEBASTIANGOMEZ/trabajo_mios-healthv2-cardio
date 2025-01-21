@@ -67,6 +67,7 @@ class DoctorController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 403);
             } else {
                 $data = $request->all();
+                $agreements = $request->agreement_type_ids;
                 // $data['password'] = Hash::make($request->identification);
                 //confirmando si el code ya esta en uso
                 $valid = Doctor::where('code',$data['code'])->get();
@@ -77,6 +78,10 @@ class DoctorController extends Controller
                 }
 
                 $create = Doctor::create($data);
+
+
+                /** actualiza registros en la tabla pivot con resourses */
+                $create->agreement()->sync($agreements);
 
                 return $this->successResponse('Nuevo usuario creado '.$create->id);
             }
@@ -101,8 +106,23 @@ class DoctorController extends Controller
     {
         try {
             if (Doctor::find($id)) {
-                $response = Doctor::find($id);
-                return $this->successResponse($response, $id);
+                $response = Doctor::with('agreement')->find($id);
+
+                $resourses = $response->agreement;
+                $data_re = [];
+
+                foreach ($resourses as $value) {
+                    $data_re[] = $value->id;
+                }
+
+                $data = [
+                    "id"            =>  $response->id,
+                    "full_name"     =>  $response->full_name,
+                    "code"          =>  $response->code,
+                    "agreement_type_ids" => $data_re
+                ];
+
+                return $this->successResponse($data, $id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
@@ -136,7 +156,10 @@ class DoctorController extends Controller
         try {
             $doctor = Doctor::whereId($request->doctor_id)->first();
             if (isset($doctor) && $doctor->count() >0) {
+                $agreements = $request->update_data['agreement_type_ids'];
                 $doctor->update($request->update_data);
+                /** actualiza registros en la tabla pivot con resourses */
+                $doctor->agreement()->sync($agreements);
             }else {
                 return $this->errorResponse('Por favor verifica, no logramos encontrar al medico', 403);
             }
