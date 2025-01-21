@@ -70,7 +70,8 @@ class DoctorScheduleController extends Controller
             'hourStart'             => 'required',
             'hourEnd'               => 'required',
             'type_programming_id'   => 'required|exists:type_programmings,id',
-            'type_of_appointment'   => 'required|exists:resources,id',
+            'type_of_appointment'   => 'required|array',
+            'type_of_appointment.*' => 'numeric|exists:resources,id',
             'agreement_types'       => 'array',
             'agreement_type.*'      => 'numeric|exists:resources,id'
         ];
@@ -135,11 +136,18 @@ class DoctorScheduleController extends Controller
                         ],
                         'generate' => 0,
                         'type_programming_id' => $request->type_programming_id,
-                        'type_of_appointment' => $request->type_of_appointment
                     ]);
                     $data->agreementTypes()->sync(
                         collect($request->agreement_types)->mapWithKeys(function ($agreement_type) {
                             return [$agreement_type => [
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]];
+                        })->toArray()
+                    );
+                    $data->typeModes()->sync(
+                        collect($request->type_of_appointment)->mapWithKeys(function ($type_of_appointment) {
+                            return [$type_of_appointment => [
                                 'created_at' => now(),
                                 'updated_at' => now(),
                             ]];

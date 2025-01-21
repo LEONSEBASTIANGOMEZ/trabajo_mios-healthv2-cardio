@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -69,15 +70,15 @@ class DoctorSchedule extends Model
      * Tipo de modalidad
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
-    public function typeOfAppointment()
+    public function typeModes()
     {
-        return $this->belongsTo(Resource::class, "type_of_appointment", "id");
+        return $this->belongsToMany(Resource::class, "type_mode_doctor_schedule", "doctor_schedule_id", "type_mode", "id", "id");
     }
 
     /**
-     * Tipo de programación
+     * Tipo de programación (Duración)
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -148,7 +149,6 @@ class DoctorSchedule extends Model
             ->daterange($request->date_start,$request->date_end)->count(); //conteo total de registros de acuerdo a la busqueda
 
             $resp = $response->map(function($info){
-
                 return [
                     'id' => $info->id,
                     'doctor_id' => $info->doctor_id,
@@ -158,9 +158,12 @@ class DoctorSchedule extends Model
                     // 'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
                     'speciality' => $info->speciality_service['speciality_service']["name"] ?? '',
-                    'procedure' => $info->speciality_service->procedure->name ?? ''
+                    'procedure' => $info->speciality_service->procedure->name ?? '',
+                    'type_modes' => $info->typeModes()->pluck("name")->join(", "),
+                    'agreement_types' => $info->agreementTypes()->pluck("name")->join(", "),
+                    'type_programming' => $info->typeProgramming->name
                 ];
-                });
+            });
 
             return [
                 'data' =>$resp->toArray(),
