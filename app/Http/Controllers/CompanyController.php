@@ -153,7 +153,7 @@ class CompanyController extends Controller
                 "name"      =>  $company->name,
                 "code"      =>  $company->code,
                 "state"     =>  $company->state_agreement,
-                "type_id"   =>  $company->resources->name,
+                "type_id"   =>  $company->type_id,
                 "procedures" => $data_pro
             ];
 
