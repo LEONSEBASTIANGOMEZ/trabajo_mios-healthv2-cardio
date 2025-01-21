@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CompanyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\Authentication;
 use Illuminate\Support\Facades\Auth;
@@ -358,7 +359,7 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::resource('companies', CompanyController::class);
     Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('company.updateState');
 
-    
+
     /**
      * Tipos de Programacion (Duracion de las consultas)
      */
