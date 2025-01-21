@@ -107,6 +107,13 @@ class CompanyController extends Controller
         }
 
         try {
+             /** Si ya existe una empresa con ese codigo asignaco no puede cambiarlo */
+            $company_validation = Company::where('code',$request->code)->first();
+
+            if(isset($company_validation)){
+                return $this->errorResponse('Ya existe una empresa con ese código asignado.', 400);
+            }
+
             DB::beginTransaction();
             $procedures = $request->procedures ?? [];
 
