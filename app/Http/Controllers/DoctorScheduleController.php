@@ -77,7 +77,7 @@ class DoctorScheduleController extends Controller
             'agreement_types'       => 'array',
             'agreement_type.*'      => 'numeric|exists:resources,id',
             'accepted_procedures'   => 'array',
-            'accepted_procedures'   => 'numeric|exists:doctor_procedures,id'
+            'accepted_procedures.*'   => 'numeric|exists:doctor_procedures,id'
         ];
 
         $validator = Validator::make($request->all(), $rules);
