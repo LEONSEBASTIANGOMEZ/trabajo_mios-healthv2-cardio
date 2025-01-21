@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\CompanyController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\Authentication;
 use Illuminate\Support\Facades\Auth;
@@ -356,7 +355,7 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     // PUT/PATCH /companies/{id} → update (actualizar).
     // DELETE /companies/{id} → destroy (eliminar).
     Route::get('companies/list' ,'CompanyController@list')->name('company.list');
-    Route::resource('companies', CompanyController::class);
+    Route::resource('companies', 'CompanyController');
     Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('company.updateState');
 
 
