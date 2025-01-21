@@ -70,7 +70,7 @@ class DoctorScheduleController extends Controller
             'hourStart'             => 'required',
             'hourEnd'               => 'required',
             'type_programming_id'   => 'required|exists:type_programmings,id',
-            'type_of_appointment'   => 'required|array',
+            'type_of_appointment'   => 'array',
             'type_of_appointment.*' => 'numeric|exists:resources,id',
             'agreement_types'       => 'array',
             'agreement_type.*'      => 'numeric|exists:resources,id'
@@ -572,16 +572,23 @@ class DoctorScheduleController extends Controller
      * @author Neyder Martinez
      * @date 07/01/2025
     */
-    public function getDoctorScheduleDatesByConsultingRoom($doctor_procedure_id)
+    public function getDoctorScheduleDatesByConsultingRoom($doctor_procedure_id, Request $request)
     {
         try {
+            $input = $request->all();
+            $validator = Validator::make($input, [
+                'agreement_type' => 'required',
+                'type_mode' => 'required'
+            ]);
+            $input["agreement_type"] = $input["agreement_type"] == '' ? [] : $input["agreement_type"];
+            $input["type_mode"] = $input["type_mode"] == '' ? [] : $input["type_mode"];
             $doctorProcedure = DoctorProcedure::find($doctor_procedure_id);
             if (!$doctorProcedure) {
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
 
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
-            $doctorSchedule = DoctorSchedule::with('consulting_room')
+            $doctorSchedule = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id')
                 ->where('doctor_id', $doctorProcedure->doctor_id)
                 // ******************************************************************************************
                 // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
@@ -590,6 +597,21 @@ class DoctorScheduleController extends Controller
                 ->whereDate('date', '>=', Carbon::today())
                 ->orderBy('date')
                 ->get()
+                ->filter(function ($schedule) use ($input) {
+                    $agreementTypes = $schedule->agreementTypes()->pluck("id")->toArray();
+                    $agreementTypesIntersect = array_intersect($input["agreement_type"], $agreementTypes);
+                    if (!count($input["agreement_type"]) || count($agreementTypesIntersect)) {
+                        return true;
+                    }
+                    return false;
+                })->filter(function ($schedule) use ($input) {
+                    $typeModes = $schedule->typeModes()->pluck("id")->toArray();
+                    $typeModesIntersect = array_intersect($input["typeModes"], $typeModes);
+                    if (!count($input["typeModes"]) || count($typeModesIntersect)) {
+                        return true;
+                    }
+                    return false;
+                })
                 ->map(function ($schedule) {
                     return [
                         'id' => $schedule->id,
