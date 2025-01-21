@@ -97,8 +97,7 @@ class CompanyController extends Controller
         $rules = [
             'name'          => 'required',
             'code'          => 'required',
-            'type_id'       => 'required',
-            'procedures'    => 'required|array'
+            'type_id'       => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -108,8 +107,15 @@ class CompanyController extends Controller
         }
 
         try {
+             /** Si ya existe una empresa con ese codigo asignaco no puede cambiarlo */
+            $company_validation = Company::where('code',$request->code)->first();
+
+            if(isset($company_validation)){
+                return $this->errorResponse('Ya existe una empresa con ese código asignado.', 400);
+            }
+
             DB::beginTransaction();
-            $procedures = $request->procedures;
+            $procedures = $request->procedures ?? [];
 
             $company = Company::create([
                 'name'              => $request->name,
@@ -118,7 +124,9 @@ class CompanyController extends Controller
             ]);
 
             /** Crea registros en la tabla pivot con procedimientos */
-            $company->procedures()->attach($procedures);
+            if(!empty($procedures)){
+                $company->procedures()->attach($procedures);
+            }
 
             DB::commit();
 
@@ -454,5 +462,22 @@ class CompanyController extends Controller
           \Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
+    }
+
+    /**
+     * Api publica que lista las empresas segun el tipo de convenio
+     * @author: Angie Julieth Vargas
+     * @return array
+     * @param : $type_id integer
+     * @created_at: 2025-01-21
+     */
+    public function agreement($type_id){
+        try {
+            $companies = Company::where('type_id',$type_id)->cursor();
+            return $this->successResponse($companies, Response::HTTP_OK);
+        } catch (\Throwable $th) {
+            \Log::error($th);
+            return $this->errorResponse('Ocurrió un error al retornar el registro'.$th, Response::HTTP_NOT_FOUND);
+        }
     }
 }
