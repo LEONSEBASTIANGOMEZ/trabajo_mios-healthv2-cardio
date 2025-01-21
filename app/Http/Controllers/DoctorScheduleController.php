@@ -14,6 +14,7 @@ use App\Models\DoctorProcedure;
 use App\Models\HistoryCancelSchedule;
 use App\Models\Resource;
 use App\Models\Schedule;
+use App\Models\TypeProgramming;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Response;
@@ -627,7 +628,9 @@ class DoctorScheduleController extends Controller
                         'consulting_room_id' => $schedule->consulting_room->id,
                         'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
                         'consulting_room_date' => "{$schedule->date}",
-                        'consulting_room_code' => $schedule->consulting_room->code
+                        'consulting_room_code' => $schedule->consulting_room->code,
+                        'type_programming_id' => $schedule->typeProgramming->id,
+                        'type_programming_name' => $schedule->typeProgramming->name
                     ];
                 });
 
@@ -657,7 +660,7 @@ class DoctorScheduleController extends Controller
      * @author Neyder Martinez
      * @date 07/01/2025
     */
-    public function getDoctorScheduleAvailableAgendas($doctor_procedure_id, $resource_id)
+    public function getDoctorScheduleAvailableAgendas($doctor_procedure_id, $type_programming_id)
     {
         try {
             $doctorSchedule = DoctorSchedule::find($doctor_procedure_id);
@@ -670,8 +673,8 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse('Horario del doctor no encontrado', 404);
             }
 
-            $resource = Resource::find($resource_id);
-            if (!$resource) {
+            $typeProgramming = TypeProgramming::find($type_programming_id);
+            if (!$typeProgramming) {
                 return $this->errorResponse('Recurso no encontrado', 404);
             }
 
@@ -684,7 +687,7 @@ class DoctorScheduleController extends Controller
             }
 
             // Convertir horas a minutos
-            $durationInMinutes = $this->timeToMinutes($resource->duration);
+            $durationInMinutes = $this->timeToMinutes($typeProgramming->duration);
             $startMinutes = $this->timeToMinutes($hourStart);
             $endMinutes = $this->timeToMinutes($hourEnd);
 
@@ -742,6 +745,7 @@ class DoctorScheduleController extends Controller
                         'schedule_time' => "{$this->minutesToTime($currentTime)} - {$this->minutesToTime($currentTime + $durationInMinutes)}",
                         'schedule_date_time' => "{$date} {$this->minutesToTime($currentTime)}",
                         'start' => date('H:i', strtotime($this->minutesToTime($currentTime))),
+                        'type_programming_code' => $typeProgramming->code
                     ];
                     $currentTime += $durationInMinutes;
                 }  else {
@@ -757,7 +761,7 @@ class DoctorScheduleController extends Controller
         } catch (\Throwable $e) {
             Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
                 'doctor_procedure_id' => $doctor_procedure_id,
-                'resource_id' => $resource_id,
+                'type_programming_id' => $type_programming_id,
                 'trace' => $e->getTraceAsString(),
             ]);
 
