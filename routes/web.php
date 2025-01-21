@@ -404,3 +404,8 @@ Route::post('temporal-schedule/agendamiento/register', 'TemporalScheduleControll
 
 Route::get('admin/manageProcedures', 'ProcedureController@listAdminProcedure')->name('procedure.listAdminProcedure');
 
+/**
+ * endpoint publico para empresas
+ */
+Route::get('companies/agreement/{type_id}' ,'CompanyController@agreement')->name('company.agreement');
+

@@ -463,4 +463,21 @@ class CompanyController extends Controller
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
+
+    /**
+     * Api publica que lista las empresas segun el tipo de convenio
+     * @author: Angie Julieth Vargas
+     * @return array
+     * @param : $type_id integer
+     * @created_at: 2025-01-21
+     */
+    public function agreement($type_id){
+        try {
+            $companies = Company::where('type_id',$type_id)->cursor();
+            return $this->successResponse($companies, Response::HTTP_OK);
+        } catch (\Throwable $th) {
+            \Log::error($th);
+            return $this->errorResponse('Ocurrió un error al retornar el registro'.$th, Response::HTTP_NOT_FOUND);
+        }
+    }
 }
