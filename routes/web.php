@@ -356,7 +356,7 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     // PUT/PATCH /companies/{id} → update (actualizar).
     // DELETE /companies/{id} → destroy (eliminar).
     Route::get('companies/list' ,'CompanyController@list')->name('company.list');
-    Route::resource('companies', CompanyController::class);
+    Route::resource('companies', "CompanyController");
     Route::put('companies/state/{id}' ,'CompanyController@updateState')->name('company.updateState');
 
 
@@ -382,7 +382,7 @@ Route::post('auth/login', 'AuthController@login');
 Route::post('auth/resetPassword', 'AuthController@reset_password');
 Route::post('auth/updatePassword/{token}', 'AuthController@update_password');
 
-Route::get('doctor/procedure/{specialty}/{procedure}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
+Route::get('doctor/procedure/{specialty}/{procedure}/{agreement}', 'DoctorController@doctorByProcedure')->name('doctor.doctorByProcedure');
 Route::get('procedure/speciality/{speciality}', 'ProcedureController@procedureBySpeciality')->name('procedure.procedureBySpeciality');
 Route::get('doctor-schedule/doctor/{doctor_id}', 'DoctorScheduleController@doctor-schedule')->name('doctor-schedule.doctorScheduleByDoctor');
 Route::get('doctor-schedules/date-consulting-room/{doctor_procedure_id}', 'DoctorScheduleController@getDoctorScheduleDatesByConsultingRoom')->name('doctor-schedules.getDoctorScheduleDatesByConsultingRoom');

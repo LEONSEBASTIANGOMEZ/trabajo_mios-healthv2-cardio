@@ -54,5 +54,13 @@ class Doctor extends Model
         return $this->hasMany(TemporalSchedule::class);
     }
 
+     /**
+     * Relacion muchos a muchos entre doctores y convenios
+     */
+    public function agreement()
+    {
+        return $this->belongsToMany(Resource::class, 'doctor_resourse','doctor_id','agreement_type')->withTimestamps()->whereNull('doctor_resourse.deleted_at');;
+    }
+
 
 }
