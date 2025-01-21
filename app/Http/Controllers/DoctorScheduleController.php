@@ -16,6 +16,7 @@ use App\Models\Resource;
 use App\Models\Schedule;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\Response;
 use Symfony\Component\VarDumper\Caster\DoctrineCaster;
 
 class DoctorScheduleController extends Controller
@@ -574,19 +575,27 @@ class DoctorScheduleController extends Controller
     */
     public function getDoctorScheduleDatesByConsultingRoom($doctor_procedure_id, Request $request)
     {
-        try {
+        // try {
             $input = $request->all();
+            $input["agreement_type"] = !isset($input["agreement_type"]) ? null : $input["agreement_type"];
+            $input["type_mode"] = !isset($input["type_mode"]) ? null : $input["type_mode"];
             $validator = Validator::make($input, [
-                'agreement_type' => 'required',
-                'type_mode' => 'required'
+                'agreement_type' => 'required|numeric|exists:resources,id',
+                'type_mode' => 'required|numeric|exists:resources,id'
+            ], [
+              'agreement_type.required' => 'Tipo de convenio requerido.',
+              'type_mode.required' => 'Tipo de modalidad requerido.'
             ]);
-            $input["agreement_type"] = $input["agreement_type"] == '' ? [] : $input["agreement_type"];
-            $input["type_mode"] = $input["type_mode"] == '' ? [] : $input["type_mode"];
+            if ($validator->fails()) {
+                return response()->json([
+                    "errors" => implode(', ', $validator->errors()->all()),
+                    "status_code" => Response::HTTP_BAD_REQUEST
+                ], Response::HTTP_BAD_REQUEST);
+            }
             $doctorProcedure = DoctorProcedure::find($doctor_procedure_id);
             if (!$doctorProcedure) {
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
-
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
             $doctorSchedule = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id')
                 ->where('doctor_id', $doctorProcedure->doctor_id)
@@ -598,16 +607,16 @@ class DoctorScheduleController extends Controller
                 ->orderBy('date')
                 ->get()
                 ->filter(function ($schedule) use ($input) {
-                    $agreementTypes = $schedule->agreementTypes()->pluck("id")->toArray();
-                    $agreementTypesIntersect = array_intersect($input["agreement_type"], $agreementTypes);
-                    if (!count($input["agreement_type"]) || count($agreementTypesIntersect)) {
+                    $agreementTypes = $schedule->agreementTypes()->pluck("resources.id")->toArray();
+                    $exist = in_array($input["agreement_type"], $agreementTypes);
+                    if (!count($agreementTypes) || $exist) {
                         return true;
                     }
                     return false;
                 })->filter(function ($schedule) use ($input) {
-                    $typeModes = $schedule->typeModes()->pluck("id")->toArray();
-                    $typeModesIntersect = array_intersect($input["typeModes"], $typeModes);
-                    if (!count($input["typeModes"]) || count($typeModesIntersect)) {
+                    $typeModes = $schedule->typeModes()->pluck("resources.id")->toArray();
+                    $exist = in_array($input["type_mode"], $typeModes);
+                    if (!count($typeModes) || $exist) {
                         return true;
                     }
                     return false;
@@ -618,20 +627,20 @@ class DoctorScheduleController extends Controller
                         'consulting_room_id' => $schedule->consulting_room->id,
                         'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
                         'consulting_room_date' => "{$schedule->date}",
-                        'consulting_room_code' => $schedule->consulting_room->code,
+                        'consulting_room_code' => $schedule->consulting_room->code
                     ];
                 });
 
             return $this->successResponse($doctorSchedule);
 
-        } catch (\Throwable $e) {
-            Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
-                'doctor_procedure_id' => $doctor_procedure_id,
-                'trace' => $e->getTraceAsString()
-            ]);
+        // } catch (\Throwable $e) {
+        //     Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
+        //         'doctor_procedure_id' => $doctor_procedure_id,
+        //         'trace' => $e->getTraceAsString()
+        //     ]);
 
-            return $this->errorResponse('Ocurrió un error al obtener las agendas. Intente de nuevo más tarde.', 500);
-        }
+        //     return $this->errorResponse('Ocurrió un error al obtener las agendas. Intente de nuevo más tarde.', 500);
+        // }
     }
 
 
