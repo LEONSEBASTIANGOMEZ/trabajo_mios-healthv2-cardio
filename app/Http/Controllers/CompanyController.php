@@ -29,9 +29,24 @@ class CompanyController extends Controller
                 return $from_page;
             });
 
-            $campanies = Company::Type($request->type_id)->Name($request->name)->paginate($per_page);
+            $companies = Company::Type($request->type_id)
+            ->Name($request->name)
+            ->paginate($per_page);
+        
+      
+            $companies->getCollection()->transform(function ($sql) {
+                $name_type = $sql->resources->name; // Accede a la relación `resources`
+            
+                return [
+                    'id' => $sql->id,
+                    'name' => $sql->name,
+                    'code' => $sql->code,
+                    'state' => $sql->state_agreement,
+                    'type_id' => $name_type,
+                ];
+            });
 
-            return $this->successResponse($campanies, Response::HTTP_OK);
+            return $this->successResponse($companies, Response::HTTP_OK);
         } catch (\Throwable $th) {
             \Log::error('Ocurrio un error listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error listar los recursos. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
@@ -125,8 +140,24 @@ class CompanyController extends Controller
     public function show($id)
     {
         try {
-            $company = Company::find($id);
-            return $this->successResponse($company, Response::HTTP_OK);
+            $company = Company::with('procedures')->find($id);
+
+            $procedures = $company->procedures;
+            $data_pro = [];
+            foreach ($procedures as $value) {
+                $data_pro[] = $value->id;
+            }
+
+            $data = [
+                "id"        =>  $company->id,
+                "name"      =>  $company->name,
+                "code"      =>  $company->code,
+                "state"     =>  $company->state_agreement,
+                "type_id"   =>  $company->type_id,
+                "procedures" => $data_pro
+            ];
+
+            return $this->successResponse($data, Response::HTTP_OK);
         } catch (\Throwable $th) {
             \Log::error('Ocurrio un error listar el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error listar el recurso. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
@@ -165,11 +196,16 @@ class CompanyController extends Controller
                 return $this->errorResponse('Ya existe una empresa con ese código asignado.', 400);
             }
 
-            $company = Company::find($id);
-            $company->name = $request->name;
-            $company->code = $request->code;
-            $company->type_id = $request->type_id;
-            $company->state_agreement = $request->state;
+            $company = Company::find($id); // si no llega la data para actualizar deja la misma
+
+            if(!isset($company)){
+                return $this->errorResponse('No exite una empresa con id: '.$id.' para actualizar', 400);
+            }
+
+            $company->name = $request->name ?? $company->name;
+            $company->code = $request->code ?? $company->code;
+            $company->type_id = $request->type_id ?? $company->type_id;
+            $company->state_agreement = $request->state ?? $company->state_agreement;
 
             /** actualiza registros en la tabla pivot con procedimientos */
             $company->procedures()->sync($procedures);
