@@ -623,10 +623,14 @@ class DoctorScheduleController extends Controller
                 ->filter(function ($schedule) use ($doctorProcedure) {
                     $acceptedProcedures = $schedule->acceptedProcedures()
                     ->pluck('doctor_procedures.id')->toArray();
-                    if (in_array($doctorProcedure->id, $acceptedProcedures)) {
+                    if (is_null($schedule->speciality_id)) {
+                        if (count($acceptedProcedures) && in_array($doctorProcedure->id, $acceptedProcedures)) {
+                            return true;
+                        }
+                        return false;
+                    } else {
                         return true;
                     }
-                    return false;
                 })
                 ->filter(function ($schedule) use ($input) {
                     $agreementTypes = $schedule->agreementTypes()->pluck("resources.id")->toArray();
