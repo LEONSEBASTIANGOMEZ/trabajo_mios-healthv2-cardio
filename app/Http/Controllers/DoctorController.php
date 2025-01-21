@@ -285,11 +285,15 @@ class DoctorController extends Controller
      * Fecha creación:  2021/12/16
      * @return \Illuminate\Http\Response
      */
-    public function doctorByProcedure($specialty, $procedure)
+    public function doctorByProcedure($specialty, $procedure,$agreement)
     {
         try {
-            $procedure = DoctorProcedure::where("speciality_id", $specialty)
-            ->where('procedure_id', $procedure)->get();
+            $procedure = DoctorProcedure::leftjoin('doctor_resourse','doctor_procedures.doctor_id','=','doctor_resourse.doctor_id')
+            ->where("speciality_id", $specialty)
+            ->where('procedure_id', $procedure)
+            ->where('doctor_resourse.agreement_type',$agreement)
+            ->select('doctor_procedures.*')
+            ->get();
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
