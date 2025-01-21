@@ -576,7 +576,7 @@ class DoctorScheduleController extends Controller
     */
     public function getDoctorScheduleDatesByConsultingRoom($doctor_procedure_id, Request $request)
     {
-        // try {
+        try {
             $input = $request->all();
             $input["agreement_type"] = !isset($input["agreement_type"]) ? null : $input["agreement_type"];
             $input["type_mode"] = !isset($input["type_mode"]) ? null : $input["type_mode"];
@@ -636,14 +636,14 @@ class DoctorScheduleController extends Controller
 
             return $this->successResponse($doctorSchedule);
 
-        // } catch (\Throwable $e) {
-        //     Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
-        //         'doctor_procedure_id' => $doctor_procedure_id,
-        //         'trace' => $e->getTraceAsString()
-        //     ]);
+        } catch (\Throwable $e) {
+            Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
+                'doctor_procedure_id' => $doctor_procedure_id,
+                'trace' => $e->getTraceAsString()
+            ]);
 
-        //     return $this->errorResponse('Ocurrió un error al obtener las agendas. Intente de nuevo más tarde.', 500);
-        // }
+            return $this->errorResponse('Ocurrió un error al obtener las agendas. Intente de nuevo más tarde.', 500);
+        }
     }
 
 
