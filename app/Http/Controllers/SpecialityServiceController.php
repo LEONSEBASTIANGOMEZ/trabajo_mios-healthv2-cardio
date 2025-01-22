@@ -12,6 +12,8 @@ use App\Models\EntitySpecialityservice;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
 use App\Models\Campaign;
+use App\Models\Company;
+use Illuminate\Http\Response;
 
 class SpecialityServiceController extends Controller
 {
@@ -217,10 +219,30 @@ class SpecialityServiceController extends Controller
      * Fecha creación:  2021/12/02
      * @return \Illuminate\Http\Response
      */
-    public function specialityByCampaign($campaign)
+    public function specialityByCampaign($campaign, Request $request)
     {
         try {
-            return $this->successResponse(SpecialityService::where('campaign_id', $campaign)->orderBy('name', 'asc')->get());
+            $validator = Validator::make($request->all(), [
+                'company' => 'numeric|exists:companies,id'
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    "message" => "Petición invalida",
+                    "errors" => implode(", ", $validator->errors()->all()),
+                    "status_code" => Response::HTTP_BAD_REQUEST
+                ], Response::HTTP_BAD_REQUEST);
+            }
+            $procedures = [];
+            if ($request->company) {
+                $procedures = Company::with("procedures")->find($request->company);
+                if ($procedures) {
+                    $procedures = $procedures->procedures()->pluck("id")->toArray();
+                }
+            }
+            $specialties = SpecialityService::join("procedure_speciality_services", "procedure_speciality_services.speciality_service_id", "speciality_services.id")
+            ->whereIn("procedure_speciality_services.procedure_id", $procedures)
+            ->where('campaign_id', $campaign)->orderBy('name', 'asc')->get();
+            return $this->successResponse($specialties);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
