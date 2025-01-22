@@ -221,7 +221,7 @@ class SpecialityServiceController extends Controller
      */
     public function specialityByCampaign($campaign, Request $request)
     {
-        try {
+        // try {
             $validator = Validator::make($request->all(), [
                 'company' => 'numeric|exists:companies,id'
             ]);
@@ -236,17 +236,24 @@ class SpecialityServiceController extends Controller
             if ($request->company) {
                 $procedures = Company::with("procedures")->find($request->company);
                 if ($procedures) {
-                    $procedures = $procedures->procedures()->pluck("id")->toArray();
+                    $procedures = $procedures->procedures()->pluck("procedures.id")->toArray();
                 }
             }
-            $specialties = SpecialityService::join("procedure_speciality_services", "procedure_speciality_services.speciality_service_id", "speciality_services.id")
-            ->whereIn("procedure_speciality_services.procedure_id", $procedures)
-            ->where('campaign_id', $campaign)->orderBy('name', 'asc')->get();
+            $specialties = SpecialityService::join("procedure_speciality_services", "procedure_speciality_services.speciality_service_id", "speciality_services.id");
+            if (!empty($procedures)) {
+                $specialties = $specialties->whereIn("procedure_speciality_services.procedure_id", $procedures);
+            }
+            $specialties = $specialties->where('campaign_id', $campaign)->orderBy('name', 'asc')->distinct()
+            ->get([
+                "speciality_services.id",
+                "speciality_services.name",
+                "speciality_services.code"
+            ]);
             return $this->successResponse($specialties);
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        }
+        // } catch (\Throwable $th) {
+        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        // }
     }
 
     public function specialityByCodeCampaign($code_campaign)
