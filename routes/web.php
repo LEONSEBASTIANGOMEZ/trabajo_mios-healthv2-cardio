@@ -365,6 +365,7 @@ Route::post('schedule/download', 'ScheduleController@scheduleDownload')->name('s
     Route::resource('type-programming', 'TypeProgrammingController');
      #Apis para la gestión de relaciones
 	Route::post("company/company_doctor", "CompanyController@CompanyDoctor");
+	Route::post("company/doctor_company", "CompanyController@DoctorCompany");
 	Route::post("company/company_procedure", "CompanyController@CompanyProcedure");
 
 	Route::get("company/get_company_doctor", "CompanyController@GetCompanyDoctor");
