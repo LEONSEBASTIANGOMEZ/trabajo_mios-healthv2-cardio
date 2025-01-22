@@ -430,6 +430,7 @@ class ProcedureController extends Controller
         try {
             $procedures = ProcedureSpecialityService::join("procedures", "procedure_id", "procedures.id")
             ->leftJoin("resources", "resources.id", "procedures.procedure_type")
+            ->leftJoin("resources as BC", "BC.id", "procedure_speciality_services.billing_concepts")
             ->where("speciality_service_id", $speciality)
             ->orderBy('name', 'asc')
             ->get([
@@ -439,6 +440,7 @@ class ProcedureController extends Controller
                 "procedures.code",
                 "resources.code AS procedure_type_code",
                 "procedure_speciality_services.billing_concepts",
+                "BC.code AS billing_concepts_code",
                 "procedure_speciality_services.preparation_comments",
                 "procedure_speciality_services.observation"
             ]);
