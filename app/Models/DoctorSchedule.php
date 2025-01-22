@@ -141,7 +141,7 @@ class DoctorSchedule extends Model
             // *****************************************************************
             // ? Filtro de consulta por ids de procedimientos de doctor
             ->where(function ($query) use ($doctorProcedures) {
-                $query->where("speciality_id", $doctorProcedures)
+                $query->whereIn("speciality_id", $doctorProcedures)
                 ->orWhereNull("speciality_id");
             })
             // *****************************************************************
@@ -162,7 +162,7 @@ class DoctorSchedule extends Model
             // *****************************************************************
             // ? Filtro de consulta por ids de procedimientos de doctor
             ->where(function ($query) use ($doctorProcedures) {
-                $query->where("speciality_id", $doctorProcedures)
+                $query->whereIn("speciality_id", $doctorProcedures)
                 ->orWhereNull("speciality_id");
             })
             // *****************************************************************
@@ -188,8 +188,8 @@ class DoctorSchedule extends Model
                     'hour_end' => $info->data['end'],
                     // 'medical_center' => $info->speciality_service['campaign']['name'] ?? '',
                     'living_room'=> $info->consulting_room['name'] ?? '',
-                    'speciality' => $info->speciality_service['speciality_service']["name"] ?? '',
-                    'procedure' => $info->speciality_service->procedure->name ?? '',
+                    'speciality' => $info->speciality_service['speciality_service']["name"] ?? 'Cualquiera',
+                    'procedure' => $info->speciality_service->procedure->name ?? 'Cualquiera',
                     'type_modes' => $info->typeModes()->pluck("name")->join(", "),
                     'agreement_types' => $info->agreementTypes()->pluck("name")->join(", "),
                     'type_programming' => $info->typeProgramming->name
