@@ -322,6 +322,39 @@ class CompanyController extends Controller
        }
     }
 
+    
+    /**
+     * Api que permite relacionar las empresas hacia los medicos
+     * Autor : Fabio Garcia
+     * @return \Illuminate\Http\Response
+     */
+    public function DoctorCompany(Request $request)
+    {
+       try {
+         //Relación de transición, eliminamos todos los registros
+         $deleted = CompanyDoctorModel::where('id_doctor', $request->id_doctor)->delete();
+
+         #Creamos la  el paquete a guardar
+         $id_companys = $request->data;
+         $data = array();
+         foreach ($id_companys as $key => $r) {
+              $insert = array();
+              $insert['id_doctor'] = $request->id_doctor;
+              $insert['id_company'] =  $r['id_company'];
+              $insert['created_at'] = date('Y-m-d H:i:s');
+              $data[] = $insert;
+         }
+
+        #Registramos
+        $response = CompanyDoctorModel::insert($data);
+        return $this->successResponse('Se realizó el registro de forma satisfactoria.', Response::HTTP_OK);
+
+       } catch (\Throwable $th) {
+          \Log::error($th);
+         return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
+       }
+    }
+
 
      /**
      * Api que permite relacionar las empresas hacia los examenes
