@@ -127,31 +127,57 @@ class DoctorSchedule extends Model
     {
         try {
 
-            $doctorProcedures = new DoctorProcedure;
-            if (isset($$request->speciality_id) && $$request->speciality_id != '') {
+            $doctorProcedures = DoctorProcedure::where("doctor_id", $request->doctor_id);
+            if (isset($request->speciality_id) && $request->speciality_id != '') {
                 $doctorProcedures = $doctorProcedures->where("speciality_id", $request->speciality_id);
             }
-            if (isset($$request->procedure_id) && $$request->procedure_id != '') {
+            if (isset($request->procedure_id) && $request->procedure_id != '') {
                 $doctorProcedures = $doctorProcedures->where("procedure_id", $request->procedure_id);
             }
             $doctorProcedures = $doctorProcedures->pluck("id")->toArray();
 
             //Se realizan dos consultas dado que al realizar el get() sin un limite los tiempos son demasiado altos
-            $response = DoctorSchedule::doctorid($request->doctor_id)
+            $response = DoctorSchedule::with("acceptedProcedures")->doctorid($request->doctor_id)
             // *****************************************************************
             // ? Filtro de consulta por ids de procedimientos de doctor
-            ->specialityid($doctorProcedures)
+            ->where(function ($query) use ($doctorProcedures) {
+                $query->where("speciality_id", $doctorProcedures)
+                ->orWhereNull("speciality_id");
+            })
             // *****************************************************************
             ->daterange($request->date_start,$request->date_end)
-            ->orderBy('date','DESC')->limit(200)->get(); //se limita la consulta con el fin de mejorar tiempos
+            ->orderBy('date','DESC')->limit(200)->get()
+            ->filter(function ($schedule) use ($doctorProcedures) {
+                if (!is_null($schedule->speciality_id)) return true;
+                $acceptedProcedures = $schedule->acceptedProcedures()
+                ->pluck('doctor_procedures.id')->toArray();
+                $validation = array_intersect($doctorProcedures, $acceptedProcedures);
+                if (count($acceptedProcedures) && count($validation)) {
+                    return true;
+                }
+                return false;
+            }); //se limita la consulta con el fin de mejorar tiempos
 
-
-            $total_items =  DoctorSchedule::doctorid($request->doctor_id)
+            $total_items =  DoctorSchedule::with("acceptedProcedures")->doctorid($request->doctor_id)
             // *****************************************************************
             // ? Filtro de consulta por ids de procedimientos de doctor
-            ->specialityid($doctorProcedures)
+            ->where(function ($query) use ($doctorProcedures) {
+                $query->where("speciality_id", $doctorProcedures)
+                ->orWhereNull("speciality_id");
+            })
             // *****************************************************************
-            ->daterange($request->date_start,$request->date_end)->count(); //conteo total de registros de acuerdo a la busqueda
+            ->daterange($request->date_start,$request->date_end)->get()
+            ->filter(function ($schedule) use ($doctorProcedures) {
+                if (!is_null($schedule->speciality_id)) return true;
+                $acceptedProcedures = $schedule->acceptedProcedures()
+                ->pluck('doctor_procedures.id')->toArray();
+                $validation = array_intersect($doctorProcedures, $acceptedProcedures);
+                if (count($acceptedProcedures) && count($validation)) {
+                    return true;
+                }
+                return false;
+            })
+            ->count(); //conteo total de registros de acuerdo a la busqueda
 
             $resp = $response->map(function($info){
                 return [
