@@ -141,7 +141,7 @@ class DoctorSchedule extends Model
             // *****************************************************************
             // ? Filtro de consulta por ids de procedimientos de doctor
             ->where(function ($query) use ($doctorProcedures) {
-                $query->where("speciality_id", $doctorProcedures)
+                $query->whereIn("speciality_id", $doctorProcedures)
                 ->orWhereNull("speciality_id");
             })
             // *****************************************************************
@@ -162,7 +162,7 @@ class DoctorSchedule extends Model
             // *****************************************************************
             // ? Filtro de consulta por ids de procedimientos de doctor
             ->where(function ($query) use ($doctorProcedures) {
-                $query->where("speciality_id", $doctorProcedures)
+                $query->whereIn("speciality_id", $doctorProcedures)
                 ->orWhereNull("speciality_id");
             })
             // *****************************************************************
