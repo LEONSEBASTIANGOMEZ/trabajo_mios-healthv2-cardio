@@ -77,6 +77,11 @@ class DoctorSchedule extends Model
         return $this->belongsToMany(Resource::class, "type_mode_doctor_schedule", "doctor_schedule_id", "type_mode", "id", "id");
     }
 
+    public function acceptedProcedures()
+    {
+        return $this->belongsToMany(DoctorProcedure::class, 'accepted_procedures', 'doctor_schedule_id', 'doctor_procedure_id', 'id', 'id');
+    }
+
     /**
      * Tipo de programación (Duración)
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
