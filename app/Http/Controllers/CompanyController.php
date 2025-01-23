@@ -31,6 +31,7 @@ class CompanyController extends Controller
 
             $companies = Company::Type($request->type_id)
             ->Name($request->name)
+            ->orderBy('id','desc')
             ->paginate($per_page);
         
       
@@ -41,8 +42,8 @@ class CompanyController extends Controller
                     'id' => $sql->id,
                     'name' => $sql->name,
                     'code' => $sql->code,
-                    "state_adults"        =>  $sql->state_adults,
-                    "state_pediatric"     =>  $sql->state_pediatric,
+                    "state_adults"        =>  ($sql->state_adults == 1) ? 'Activo': 'Inactivo' ,
+                    "state_pediatric"     =>  ($sql->state_pediatric == 1) ? 'Activo' : 'Inactivo',
                     'type_id' => $name_type,
                 ];
             });
