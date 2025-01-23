@@ -75,7 +75,9 @@ class DoctorScheduleController extends Controller
             'type_of_appointment'   => 'array',
             'type_of_appointment.*' => 'numeric|exists:resources,id',
             'agreement_types'       => 'array',
-            'agreement_type.*'      => 'numeric|exists:resources,id'
+            'agreement_type.*'      => 'numeric|exists:resources,id',
+            'accepted_procedures'   => 'array',
+            'accepted_procedures.*' => 'numeric|exists:doctor_procedures,id'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -150,6 +152,14 @@ class DoctorScheduleController extends Controller
                     $data->typeModes()->sync(
                         collect($request->type_of_appointment)->mapWithKeys(function ($type_of_appointment) {
                             return [$type_of_appointment => [
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]];
+                        })->toArray()
+                    );
+                    $data->acceptedProcedures()->sync(
+                        collect($request->accepted_procedures)->mapWithKeys(function ($accepted_procedure) {
+                            return [$accepted_procedure => [
                                 'created_at' => now(),
                                 'updated_at' => now(),
                             ]];
@@ -598,15 +608,30 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
-            $doctorSchedule = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id')
+            $doctorSchedule = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
                 ->where('doctor_id', $doctorProcedure->doctor_id)
                 // ******************************************************************************************
                 // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
-                ->where('speciality_id', $doctorProcedure->id)
+                ->where(function ($query) use ($doctorProcedure) {
+                    return $query->where('speciality_id', $doctorProcedure->id)
+                    ->orWhereNull('speciality_id');
+                })
                 // ******************************************************************************************
                 ->whereDate('date', '>=', Carbon::today())
                 ->orderBy('date')
                 ->get()
+                ->filter(function ($schedule) use ($doctorProcedure) {
+                    $acceptedProcedures = $schedule->acceptedProcedures()
+                    ->pluck('doctor_procedures.id')->toArray();
+                    if (is_null($schedule->speciality_id)) {
+                        if (count($acceptedProcedures) && in_array($doctorProcedure->id, $acceptedProcedures)) {
+                            return true;
+                        }
+                        return false;
+                    } else {
+                        return true;
+                    }
+                })
                 ->filter(function ($schedule) use ($input) {
                     $agreementTypes = $schedule->agreementTypes()->pluck("resources.id")->toArray();
                     $exist = in_array($input["agreement_type"], $agreementTypes);
