@@ -439,6 +439,7 @@ class ProcedureController extends Controller
                 "procedures.name",
                 "procedures.code",
                 "resources.code AS procedure_type_code",
+                "resources.id AS procedure_type_id",
                 "procedure_speciality_services.billing_concepts",
                 "BC.code AS billing_concepts_code",
                 "procedure_speciality_services.preparation_comments",
