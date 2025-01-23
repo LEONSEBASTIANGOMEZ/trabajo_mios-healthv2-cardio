@@ -128,13 +128,17 @@ class CompanyController extends Controller
             ]);
 
             /** Crea registros en la tabla pivot con procedimientos */
-            if(!empty($procedures)){
-                $company->procedures()->attach($procedures);
+            $validation_procedures = Company::relationProcedures($procedures,$company->id,$company->state_adults,$company->state_pediatric);
+            if($validation_procedures == true){
+                DB::commit();
+                return $this->successResponse('Se ha creado la empresa con exito.', Response::HTTP_OK);
+            }else{
+                DB::rollBack();
+                return $this->errorResponse('Ocurrio un error al crear la relación de procedimientos.', 400);
             }
+            
 
-            DB::commit();
-
-            return $this->successResponse('Se ha creado la empresa con exito.', Response::HTTP_OK);
+            
         } catch (\Throwable $th) {
             DB::rollBack();
             \Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
@@ -222,17 +226,22 @@ class CompanyController extends Controller
             $company->state_adults = $request->state_adults ?? $company->state_adults;
             $company->state_pediatric = $request->state_pediatric ?? $company->state_pediatric;
 
-            /** actualiza registros en la tabla pivot con procedimientos */
-            $company->procedures()->sync($procedures);
-
+            $validation_procedures = Company::relationProcedures($procedures,$company->id,$company->state_adults,$company->state_pediatric);
             $company->save();
 
-            DB::commit();
-            return $this->successResponse('Actualizado correctamente.', Response::HTTP_OK);
+            if($validation_procedures == true){
+                DB::commit();
+                return $this->successResponse('Actualizado correctamente.', Response::HTTP_OK);
+            }else{
+                DB::rollBack();
+                return $this->errorResponse('Ocurrio un error al actualizar la relación de procedimientos.', 400);
+            }
+
+   
         } catch (\Throwable $th) {
             DB::rollBack();
             \Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al crear el recurso solicitado. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+            return $this->errorResponse('Ocurrio un error al crear el recurso solicitado. Detalles:'.$th, Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
