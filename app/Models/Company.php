@@ -14,7 +14,9 @@ class Company extends Model
         'name',
         'code',
         'state_agreement',
-        'type_id'
+        'type_id',
+        'state_pediatric',
+        'state_adults',
     ];
 
 
