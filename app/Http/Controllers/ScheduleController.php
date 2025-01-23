@@ -308,8 +308,8 @@ class ScheduleController extends Controller
             ->where('state','<>',14)
             ->update(['state' => 11, 'client_id' => null,  'schedule_id' => null]);  // 'procedure_id' => null,
 
-           
-            
+
+
             $ScheduleHistory  = Schedule::whereId($request->schedule_id)->withTrashed()->first();
 
 
@@ -433,7 +433,7 @@ class ScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        // try {
+        try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -472,10 +472,10 @@ class ScheduleController extends Controller
                 // }
                 return $TemporalSchedule;
             }
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        }
     }
 
 
@@ -554,7 +554,7 @@ class ScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        // try {
+        try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -620,10 +620,10 @@ class ScheduleController extends Controller
                 }
                 return $response;
             }
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        }
     }
 
     /**
@@ -1197,7 +1197,7 @@ class ScheduleController extends Controller
 
         }
     }
-    
+
     /**  Portal publico, reporte de horarios de acuerdo a la campaña en excel
      * @version 1
      * @param  \Illuminate\Http\Request
@@ -1232,10 +1232,10 @@ class ScheduleController extends Controller
              \Log::error('FALLA EN LA FUNCIÓN publicInfoSchedule  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
              \Log::error($th);
              return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
- 
+
          }
      }
-    
+
     public function Actualizacionstate(Request $request) {
         if (isset($request->Asistio)) {
             $Actualizacion = Schedule::find($request->Asistio);

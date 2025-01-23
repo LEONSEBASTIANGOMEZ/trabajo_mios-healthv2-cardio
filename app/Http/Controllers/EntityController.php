@@ -21,16 +21,16 @@ class EntityController extends Controller
     }
 
     public function entitiesByCampign($campaignId){
-        // try {
+        try {
             $specialities = SpecialityService::where('campaign_id', '=', $campaignId)->get()->pluck('id');
             $entitiesId = EntityService::whereIn('specialityService_id', $specialities)->orderBy('id')->get()->pluck('entity_id');
             return $this->successResponse(Entity::where('state',1)
                                                 ->whereIn('id', $entitiesId)
                                                 ->orderBy('name')
                                                 ->get());
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
     }
 }

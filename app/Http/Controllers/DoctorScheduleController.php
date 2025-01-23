@@ -688,7 +688,7 @@ class DoctorScheduleController extends Controller
     public function getDoctorScheduleAvailableAgendas($doctor_procedure_id, $type_programming_id)
     {
         try {
-            $doctorSchedule = DoctorSchedule::find($doctor_procedure_id);
+            $doctorSchedule = DoctorSchedule::with("acceptedProcedures")->find($doctor_procedure_id);
 
             if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
                 return $this->errorResponse('La fecha del horario del doctor es: '. $doctorSchedule->date .', esta no puede ser anterior a la fecha actual: '.  Carbon::today()->toDateString(), 400);
@@ -721,28 +721,44 @@ class DoctorScheduleController extends Controller
             }
 
             // Obtener horarios ocupados
-            $occupiedSchedules = Schedule::where('doctor_id', $doctorSchedule->doctor_id)
+            $occupiedSchedules = Schedule::where('doctor_id', $doctorSchedule->doctor_id);
             // *****************************************************************
             // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-            ->where('speciality_id', $doctorSchedule->speciality_service->speciality_id)
+            if (isset($doctorSchedule->speciality_service->speciality_id)) {
+                $occupiedSchedules = $occupiedSchedules->where('speciality_id', $doctorSchedule->speciality_service->speciality_id);
+            }
             // *****************************************************************
-                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                ->whereIn('state', [12, 13]) // Estados ocupados
-                ->whereDate('start', $date)
-                ->orderBy('start')
-                ->get(['start', 'end']);
+            $occupiedSchedules = $occupiedSchedules->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+            ->whereIn('state', [12, 13]) // Estados ocupados
+            ->whereDate('start', $date)
+            ->orderBy('start')
+            ->get(['start', 'end'])
+            ->filter(function ($schedule) use ($doctorSchedule) {
+                $acceptedProcedures = $doctorSchedule->acceptedProcedures()
+                ->pluck("doctor_procedures.id")->toArray();
+                if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
+                return false;
+            });
 
             // Obtener horarios reservados
-            $reservedSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+            $reservedSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id);
             // *****************************************************************
             // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-            ->where('speciality_id', $doctorSchedule->speciality_service->speciality_id)
+            if (isset($doctorSchedule->speciality_service->speciality_id)) {
+                $reservedSchedules = $reservedSchedules->where('speciality_id', $doctorSchedule->speciality_service->speciality_id);
+            }
             // *****************************************************************
-                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                ->whereIn('state', [11, 12])
-                ->whereDate('start', '=', $date)
-                ->orderBy('start')
-                ->get(['start', 'end']);
+            $reservedSchedules = $reservedSchedules->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+            ->whereIn('state', [11, 12])
+            ->whereDate('start', '=', $date)
+            ->orderBy('start')
+            ->get(['start', 'end'])
+            ->filter(function ($schedule) use ($doctorSchedule) {
+                $acceptedProcedures = $doctorSchedule->acceptedProcedures()
+                ->pluck("doctor_procedures.id")->toArray();
+                if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
+                return false;
+            });
 
             $allSchedules = $occupiedSchedules->concat($reservedSchedules);
 
