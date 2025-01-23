@@ -243,7 +243,7 @@ class TemporalScheduleController extends Controller
 
 
     /**
-     * Método para almacenar reservas del agendamiento de citas 
+     * Método para almacenar reservas del agendamiento de citas
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/14
      * @param  \Illuminate\Http\Request  $request
@@ -251,9 +251,9 @@ class TemporalScheduleController extends Controller
      */
     public function agendamiento(Request $request)
     {
-        
+
         date_default_timezone_set("America/Bogota");
-        
+
         $rules = [
             'client_id' => 'required',
             'doctor_id' => 'required|integer',
@@ -264,7 +264,7 @@ class TemporalScheduleController extends Controller
             'consulting_room_id' => 'required'
         ];
 
-        
+
         $validator = Validator::make($request->all(), $rules);
 
         try {
@@ -283,13 +283,13 @@ class TemporalScheduleController extends Controller
 
                 $doctor_id = $request->doctor_id;
                 $consulting_room_id = $request->consulting_room_id;
-                $programming_type_id = $request->programming_type_id;    
+                $programming_type_id = $request->programming_type_id;
                 $client_id = $request->client_id;
 
                 $state = $this->statusRequired('Cancelada');
                 // Verificamos si hay citas disponibles en el rango de tiempo seleccionado
                 $verification = TemporalSchedule::getTemporalSchedule($doctor_id, $consulting_room_id, $start_date, $programming_type_id, $client_id, $state['id']);
-                
+
                 if ($verification) {
                     $end_date = TemporalSchedule::calculateEndDate($start_date, $request->programming_type_id);
                     $newState = $this->statusRequired('Sin agendar');
@@ -302,7 +302,7 @@ class TemporalScheduleController extends Controller
                 }else{
                     return $this->errorResponse('La agenda fue ocupada en el tiempo seleccionado.', 500);
                 }
-                
+
                 TemporalSchedule::saveOrUpdateSchedule(
                     $doctor_id,
                     $start_date,
@@ -320,7 +320,7 @@ class TemporalScheduleController extends Controller
                     'message' => "Registros insertados exitosamente " . $start_date,
                     'status => 200'
                 );
-                
+
             }
         } catch (\Throwable $th) {
             Log::error('Ocurrió un error al intentar crear el recurso. Detalle: ' . $th);
@@ -350,7 +350,7 @@ class TemporalScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        // try {
+        try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -403,10 +403,10 @@ class TemporalScheduleController extends Controller
                     'status => 200'
                 );
             }
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        }
     }
 
 
@@ -510,7 +510,7 @@ class TemporalScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        // try {
+        try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -592,10 +592,10 @@ class TemporalScheduleController extends Controller
                 }
                 return array_values($response);
             }
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        }
     }
 
 
@@ -710,7 +710,7 @@ class TemporalScheduleController extends Controller
 
                 /**Registra en la tabla temporal */
                 TemporalSchedule::saveOrUpdateSchedule($doctor_id, $start_date, $end_date, $it_is_scheduled, $procedure_id,$specialty_id,$campaign_id,$consulting_room_id, $client_id, $rrhh_id);
-                
+
 
                 $exist_schedule = Schedule::where('doctor_id',$doctor_id)
                 ->where('start',$start_date)
@@ -745,7 +745,7 @@ class TemporalScheduleController extends Controller
                 $Schedule->other_information = $request->other_information ?? null;
                 $Schedule->rrhh_id = $rrhh_id;
                 $Schedule->save();
-             
+
 
                 /**Crea un historico de la cita guardada */
                 $History = History::create([
@@ -760,8 +760,8 @@ class TemporalScheduleController extends Controller
                 ]);
 
                 $procedureId = $request->procedure_id;
-              
-               
+
+
                 $room_name = $Schedule->consulting_room->name;
                 $campaign_name = $Schedule->consulting_room->campaign->name;
                 $procedure_name = $Schedule->procedure->name;
@@ -772,7 +772,7 @@ class TemporalScheduleController extends Controller
                     'last_name' => $request->last_name
                 ];
 
-                
+
                 /**Email Notification Begin Code */
                 $to = [];
                 array_push($to, $request->email);
@@ -780,8 +780,8 @@ class TemporalScheduleController extends Controller
                 $cco = [];
                 $subject = 'Cita Agendada';
                 $params = paramsEmail($dataClient,$campaign_id,$campaign_name,$room_name,$start_date,$procedure_name,$path_preparation,$path_file_name,$procedure_id);
-                
-               
+
+
 
                 /**Sms Notification Begin Code*/
                 // switch ($campaign_id) {
@@ -819,7 +819,7 @@ class TemporalScheduleController extends Controller
                 //         }
                 //         break;
                 // }
-               
+
                 // $toSms = [];
                 // array_push($toSms, $dataClient['mobile1']);
                 // array_push($toSms, $dataClient['mobile2']);
@@ -839,7 +839,7 @@ class TemporalScheduleController extends Controller
                 // } catch (\Throwable $th) {
                 //     Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
                 // }
-                DB::commit();                
+                DB::commit();
                 return $this->successResponse('La agenda se registro correctamente.', 200);
             }
         } catch (\Throwable $th) {
