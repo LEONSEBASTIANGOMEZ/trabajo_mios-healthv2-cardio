@@ -734,6 +734,7 @@ class DoctorScheduleController extends Controller
             ->orderBy('start')
             ->get(['start', 'end'])
             ->filter(function ($schedule) use ($doctorSchedule) {
+                if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
                 $acceptedProcedures = $doctorSchedule->acceptedProcedures()
                 ->pluck("doctor_procedures.id")->toArray();
                 if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
@@ -754,6 +755,7 @@ class DoctorScheduleController extends Controller
             ->orderBy('start')
             ->get(['start', 'end'])
             ->filter(function ($schedule) use ($doctorSchedule) {
+                if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
                 $acceptedProcedures = $doctorSchedule->acceptedProcedures()
                 ->pluck("doctor_procedures.id")->toArray();
                 if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
