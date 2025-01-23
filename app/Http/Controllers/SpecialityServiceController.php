@@ -224,7 +224,7 @@ class SpecialityServiceController extends Controller
         // try {
             $validator = Validator::make($request->all(), [
                 'company' => 'numeric|exists:companies,id',
-                'age_group' => 'required|string'
+                'age_group' => 'string'
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -237,8 +237,11 @@ class SpecialityServiceController extends Controller
             if ($request->company) {
                 $procedures = Company::with("procedures")->find($request->company);
                 if ($procedures) {
-                    $procedures = $procedures->procedures()->where("type_company", $request->age_group)
-                    ->pluck("procedures.id")->toArray();
+                    $procedures = $procedures->procedures();
+                    if ($request->age_group) {
+                        $procedures = $procedures->where("type_company", $request->age_group);
+                    }
+                    $procedures = $procedures->pluck("procedures.id")->toArray();
                 }
             }
             $specialties = SpecialityService::join("procedure_speciality_services", "procedure_speciality_services.speciality_service_id", "speciality_services.id");
