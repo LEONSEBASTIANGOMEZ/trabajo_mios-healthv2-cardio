@@ -61,17 +61,17 @@ class TemporalSchedule extends Model
 
     public function campaign(){
         return $this->belongsTo(Campaign::class);
-    }  
-    
-    
+    }
+
+
     /**
-     * Método que calcula la fecha y hora final de la cita     * 
+     * Método que calcula la fecha y hora final de la cita     *
      */
     public static function calculateEndDate($start_date,$programming_type_id){
         try {
             $start_date = new DateTime($start_date);
             // Obtenemos la duración de la cita en formato H:i
-            $duration = Resource::where('id', $programming_type_id)->value('duration');
+            $duration = TypeProgramming::where('id', $programming_type_id)->value('duration');
 
             // Convertimos la duración a un objeto DateInterval
             $duration_interval = new DateInterval('PT' . str_replace(':', 'H', $duration) . 'M');
@@ -116,7 +116,7 @@ class TemporalSchedule extends Model
                 $to_client = $temporalScheduleRegister->filter(function ($schedule) use ($client_id) {
                     return $schedule->client_id != $client_id;
                 });
-              
+
                 if ($to_client->isNotEmpty()) {
                     // Hay citas para este cliente
                     return false;
@@ -124,14 +124,14 @@ class TemporalSchedule extends Model
                    return  true;
                 }
 
-              
+
             }
 
         } catch (\Throwable $th) {
             throw $th;
         }
     }
-    
+
     /* Método que realiza la creación o actualización del registro en TemporalSchedule,
     ** los campos que se toman para actualizar el registro son doctor_id, start_date, client_id y consulting_room_id
     */
