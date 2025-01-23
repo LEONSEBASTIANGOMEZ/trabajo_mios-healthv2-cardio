@@ -788,7 +788,8 @@ class DoctorScheduleController extends Controller
                         'schedule_time' => "{$this->minutesToTime($currentTime)} - {$this->minutesToTime($currentTime + $durationInMinutes)}",
                         'schedule_date_time' => "{$date} {$this->minutesToTime($currentTime)}",
                         'start' => date('H:i', strtotime($this->minutesToTime($currentTime))),
-                        'type_programming_code' => $typeProgramming->code
+                        'type_programming_code' => $typeProgramming->code,
+                        'type_programming_duration' => $typeProgramming->duration
                     ];
                     $currentTime += $durationInMinutes;
                 }  else {
