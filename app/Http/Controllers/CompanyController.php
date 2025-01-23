@@ -41,7 +41,8 @@ class CompanyController extends Controller
                     'id' => $sql->id,
                     'name' => $sql->name,
                     'code' => $sql->code,
-                    'state' => $sql->state_agreement,
+                    "state_adults"        =>  $sql->state_adults,
+                    "state_pediatric"     =>  $sql->state_pediatric,
                     'type_id' => $name_type,
                 ];
             });
@@ -120,7 +121,9 @@ class CompanyController extends Controller
             $company = Company::create([
                 'name'              => $request->name,
                 'code'              => $request->code,
-                'type_id'           => $request->type_id
+                'type_id'           => $request->type_id,
+                'state_adults'      => $request->state_adults,
+                'state_pediatric'   => $request->state_pediatric
             ]);
 
             /** Crea registros en la tabla pivot con procedimientos */
@@ -160,7 +163,8 @@ class CompanyController extends Controller
                 "id"        =>  $company->id,
                 "name"      =>  $company->name,
                 "code"      =>  $company->code,
-                "state"     =>  $company->state_agreement,
+                "state_adults"        =>  $company->state_adults,
+                "state_pediatric"     =>  $company->state_pediatric,
                 "type_id"   =>  $company->type_id,
                 "procedures" => $data_pro
             ];
@@ -214,6 +218,8 @@ class CompanyController extends Controller
             $company->code = $request->code ?? $company->code;
             $company->type_id = $request->type_id ?? $company->type_id;
             $company->state_agreement = $request->state ?? $company->state_agreement;
+            $company->state_adults = $request->state_adults ?? $company->state_adults;
+            $company->state_pediatric = $request->state_pediatric ?? $company->state_pediatric;
 
             /** actualiza registros en la tabla pivot con procedimientos */
             $company->procedures()->sync($procedures);
