@@ -657,7 +657,7 @@ class DoctorScheduleController extends Controller
                         'type_programming_id' => $schedule->typeProgramming->id,
                         'type_programming_name' => $schedule->typeProgramming->name
                     ];
-                });
+                })->values();
 
             return $this->successResponse($doctorSchedule);
 
