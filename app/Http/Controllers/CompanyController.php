@@ -31,6 +31,7 @@ class CompanyController extends Controller
 
             $companies = Company::Type($request->type_id)
             ->Name($request->name)
+            ->orderBy('id','desc')
             ->paginate($per_page);
         
       
@@ -41,7 +42,8 @@ class CompanyController extends Controller
                     'id' => $sql->id,
                     'name' => $sql->name,
                     'code' => $sql->code,
-                    'state' => $sql->state_agreement,
+                    "state_adults"        =>  ($sql->state_adults == 1) ? 'Activo': 'Inactivo' ,
+                    "state_pediatric"     =>  ($sql->state_pediatric == 1) ? 'Activo' : 'Inactivo',
                     'type_id' => $name_type,
                 ];
             });
@@ -120,17 +122,23 @@ class CompanyController extends Controller
             $company = Company::create([
                 'name'              => $request->name,
                 'code'              => $request->code,
-                'type_id'           => $request->type_id
+                'type_id'           => $request->type_id,
+                'state_adults'      => $request->state_adults,
+                'state_pediatric'   => $request->state_pediatric
             ]);
 
             /** Crea registros en la tabla pivot con procedimientos */
-            if(!empty($procedures)){
-                $company->procedures()->attach($procedures);
+            $validation_procedures = Company::relationProcedures($procedures,$company->id,$company->state_adults,$company->state_pediatric);
+            if($validation_procedures == true){
+                DB::commit();
+                return $this->successResponse('Se ha creado la empresa con exito.', Response::HTTP_OK);
+            }else{
+                DB::rollBack();
+                return $this->errorResponse('Ocurrio un error al crear la relación de procedimientos.', 400);
             }
+            
 
-            DB::commit();
-
-            return $this->successResponse('Se ha creado la empresa con exito.', Response::HTTP_OK);
+            
         } catch (\Throwable $th) {
             DB::rollBack();
             \Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
@@ -160,7 +168,8 @@ class CompanyController extends Controller
                 "id"        =>  $company->id,
                 "name"      =>  $company->name,
                 "code"      =>  $company->code,
-                "state"     =>  $company->state_agreement,
+                "state_adults"        =>  $company->state_adults,
+                "state_pediatric"     =>  $company->state_pediatric,
                 "type_id"   =>  $company->type_id,
                 "procedures" => $data_pro
             ];
@@ -214,18 +223,25 @@ class CompanyController extends Controller
             $company->code = $request->code ?? $company->code;
             $company->type_id = $request->type_id ?? $company->type_id;
             $company->state_agreement = $request->state ?? $company->state_agreement;
+            $company->state_adults = $request->state_adults ?? $company->state_adults;
+            $company->state_pediatric = $request->state_pediatric ?? $company->state_pediatric;
 
-            /** actualiza registros en la tabla pivot con procedimientos */
-            $company->procedures()->sync($procedures);
-
+            $validation_procedures = Company::relationProcedures($procedures,$company->id,$company->state_adults,$company->state_pediatric);
             $company->save();
 
-            DB::commit();
-            return $this->successResponse('Actualizado correctamente.', Response::HTTP_OK);
+            if($validation_procedures == true){
+                DB::commit();
+                return $this->successResponse('Actualizado correctamente.', Response::HTTP_OK);
+            }else{
+                DB::rollBack();
+                return $this->errorResponse('Ocurrio un error al actualizar la relación de procedimientos.', 400);
+            }
+
+   
         } catch (\Throwable $th) {
             DB::rollBack();
             \Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al crear el recurso solicitado. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+            return $this->errorResponse('Ocurrio un error al crear el recurso solicitado. Detalles:'.$th, Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -308,6 +324,39 @@ class CompanyController extends Controller
               $insert = array();
               $insert['id_company'] = $request->id_company;
               $insert['id_doctor'] =  $r['id_doctor'];
+              $insert['created_at'] = date('Y-m-d H:i:s');
+              $data[] = $insert;
+         }
+
+        #Registramos
+        $response = CompanyDoctorModel::insert($data);
+        return $this->successResponse('Se realizó el registro de forma satisfactoria.', Response::HTTP_OK);
+
+       } catch (\Throwable $th) {
+          \Log::error($th);
+         return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
+       }
+    }
+
+    
+    /**
+     * Api que permite relacionar las empresas hacia los medicos
+     * Autor : Fabio Garcia
+     * @return \Illuminate\Http\Response
+     */
+    public function DoctorCompany(Request $request)
+    {
+       try {
+         //Relación de transición, eliminamos todos los registros
+         $deleted = CompanyDoctorModel::where('id_doctor', $request->id_doctor)->delete();
+
+         #Creamos la  el paquete a guardar
+         $id_companys = $request->data;
+         $data = array();
+         foreach ($id_companys as $key => $r) {
+              $insert = array();
+              $insert['id_doctor'] = $request->id_doctor;
+              $insert['id_company'] =  $r['id_company'];
               $insert['created_at'] = date('Y-m-d H:i:s');
               $data[] = $insert;
          }
