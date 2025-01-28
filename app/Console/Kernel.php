@@ -19,7 +19,8 @@ class Kernel extends ConsoleKernel
         Commands\QuotaPromiseCommand::class,
         Commands\BreakPromiseCommand::class,
         Commands\DisableBrokenPromisesCommand::class,
-        Commands\SendMessages::class
+        Commands\SendMessages::class,
+        Commands\CreateDoctorProcedureRelationCommand::class
     ];
 
     /**

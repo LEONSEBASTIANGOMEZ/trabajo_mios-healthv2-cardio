@@ -31,7 +31,8 @@ class Company extends Model
      */
     public function procedures()
     {
-        return $this->belongsToMany(Procedure::class, 'company_procedure')->withTimestamps()->whereNull('company_procedure.deleted_at');;
+        return $this->belongsToMany(ProcedureSpecialityService::class, 'company_procedure', 'company_id', 'procedure_id', 'id', 'id')
+        ->withTimestamps()->whereNull('company_procedure.deleted_at');
     }
 
     public function resources()
@@ -49,10 +50,10 @@ class Company extends Model
        */
       public function scopeType($query,$type)
       {
-        if(isset($type)){ 
-            return $query->where('type_id','=',$type);         
+        if(isset($type)){
+            return $query->where('type_id','=',$type);
         }
-        
+
       }
 
        /**
@@ -64,15 +65,15 @@ class Company extends Model
        */
       public function scopeName($query,$name)
       {
-        if(isset($name)){ 
-            return $query->where('name','like','%'.$name.'%');         
+        if(isset($name)){
+            return $query->where('name','like','%'.$name.'%');
         }
-        
+
       }
 
       public static function relationProcedures($procedures,$company,$state_adults,$state_pediatric){
         try {
-           
+
 
             $types = [
                 'ADULTO' => $state_adults,
@@ -103,7 +104,7 @@ class Company extends Model
 
                     /** los nuevos */
                     $newProcedures = array_diff($procedures, $procedures_exist);
-                    
+
                     foreach ($newProcedures as $value) {
                         DB::table('company_procedure')->insert([
                             'company_id' => $company,
@@ -113,7 +114,7 @@ class Company extends Model
                             'created_at' => now(),
                         ]);
                     }
-                   
+
                      // Identificar procedimientos no sincronizados
                     $unsyncedProcedures = array_diff($procedures_exist, $procedures);
 

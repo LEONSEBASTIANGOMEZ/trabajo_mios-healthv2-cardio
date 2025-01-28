@@ -10,12 +10,13 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Log;
 
 class CompanyController extends Controller
 {
     /**
      * Display a listing of the resource.
-     * @author: Angie Julieth Vargas 
+     * @author: Angie Julieth Vargas
      * @created_at: 2025-01-20
      * @return \Illuminate\Http\Response
      */
@@ -33,11 +34,11 @@ class CompanyController extends Controller
             ->Name($request->name)
             ->orderBy('id','desc')
             ->paginate($per_page);
-        
-      
+
+
             $companies->getCollection()->transform(function ($sql) {
                 $name_type = $sql->resources->name; // Accede a la relación `resources`
-            
+
                 return [
                     'id' => $sql->id,
                     'name' => $sql->name,
@@ -50,22 +51,22 @@ class CompanyController extends Controller
 
             return $this->successResponse($companies, Response::HTTP_OK);
         } catch (\Throwable $th) {
-            \Log::error('Ocurrio un error listar los recursos. Detalle: ' . $th);
+            Log::error('Ocurrio un error listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error listar los recursos. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
 
     /**
-     * Metodo que retorna tdos los recursos 
-     * @author: Angie Julieth Vargas 
+     * Metodo que retorna tdos los recursos
+     * @author: Angie Julieth Vargas
      * @created_at: 2025-01-20
      */
     public function list(){
         try {
            return $this->successResponse(Company::all(), Response::HTTP_OK);
         } catch (\Throwable $th) {
-            \Log::error('Ocurrio un error listar los recursos. Detalle: ' . $th);
+            Log::error('Ocurrio un error listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error listar los recursos. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
@@ -82,7 +83,7 @@ class CompanyController extends Controller
 
     /**
      * Store a newly created resource in storage.
-     * @author: Angie Julieth Vargas 
+     * @author: Angie Julieth Vargas
      * @created_at: 2025-01-20
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
@@ -136,19 +137,19 @@ class CompanyController extends Controller
                 DB::rollBack();
                 return $this->errorResponse('Ocurrio un error al crear la relación de procedimientos.', 400);
             }
-            
 
-            
+
+
         } catch (\Throwable $th) {
             DB::rollBack();
-            \Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
+            Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al crear el recurso solicitado. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
     /**
      * Display the specified resource.
-     * @author: Angie Julieth Vargas 
+     * @author: Angie Julieth Vargas
      * @created_at: 2025-01-20
      * @param  \App\Company  $company
      * @return \Illuminate\Http\Response
@@ -176,7 +177,7 @@ class CompanyController extends Controller
 
             return $this->successResponse($data, Response::HTTP_OK);
         } catch (\Throwable $th) {
-            \Log::error('Ocurrio un error listar el recurso. Detalle: ' . $th);
+            Log::error('Ocurrio un error listar el recurso. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error listar el recurso. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
@@ -194,7 +195,7 @@ class CompanyController extends Controller
 
     /**
      * Update the specified resource in storage.
-     * @author: Angie Julieth Vargas 
+     * @author: Angie Julieth Vargas
      * @created_at: 2025-01-20
      * @param  \Illuminate\Http\Request  $request
      * @param  \App\Company  $company
@@ -205,7 +206,7 @@ class CompanyController extends Controller
         try {
             DB::beginTransaction();
             $procedures = $request->procedures;
-            
+
             /** Si ya existe una empresa con ese codigo asignaco no puede cambiarlo */
             $company_validation = Company::where('code',$request->code)->where('id','!=',$id)->first();
 
@@ -237,17 +238,17 @@ class CompanyController extends Controller
                 return $this->errorResponse('Ocurrio un error al actualizar la relación de procedimientos.', 400);
             }
 
-   
+
         } catch (\Throwable $th) {
             DB::rollBack();
-            \Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
+            Log::error('Ocurrio un error al crear el recurso solicitado. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al crear el recurso solicitado. Detalles:'.$th, Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
     /**
      * Remove the specified resource from storage.
-     * @author: Angie Julieth Vargas 
+     * @author: Angie Julieth Vargas
      * @created_at: 2025-01-20
      * @param  \App\Company  $company
      * @return \Illuminate\Http\Response
@@ -258,21 +259,21 @@ class CompanyController extends Controller
             DB::beginTransaction();
 
             $company = Company::find($id);
-            
+
             if(!isset($company)){
                 return $this->errorResponse('No existe ninguna empresa para eliminar.', 400);
             }
 
             $company->delete();
-          
+
             // Eliminar las relaciones en la tabla pivot
             // $company->procedures()->delete();
-            
+
             DB::commit();
             return $this->successResponse('Eliminado correctamente.', Response::HTTP_OK);
         } catch (\Throwable $th) {
             DB::rollBack();
-            \Log::error('Ocurrio un error al eliminar el recurso solicitado. Detalle: ' . $th);
+            Log::error('Ocurrio un error al eliminar el recurso solicitado. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al eliminar el recurso solicitado. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
@@ -280,7 +281,7 @@ class CompanyController extends Controller
 
     /**
      * Funcion que actualiza el estado
-     * @author: Angie Julieth Vargas 
+     * @author: Angie Julieth Vargas
      * @created_at: 2025-01-20
      */
     public function updateState(Request $request,$id){
@@ -299,7 +300,7 @@ class CompanyController extends Controller
             return $this->successResponse('Actualizado correctamente.', Response::HTTP_OK);
         } catch (\Throwable $th) {
             DB::rollBack();
-            \Log::error('Ocurrio un error al actualiza el recurso solicitado. Detalle: ' . $th);
+            Log::error('Ocurrio un error al actualiza el recurso solicitado. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al actualiza el recurso solicitado. Detalles:'.$th->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
@@ -333,12 +334,12 @@ class CompanyController extends Controller
         return $this->successResponse('Se realizó el registro de forma satisfactoria.', Response::HTTP_OK);
 
        } catch (\Throwable $th) {
-          \Log::error($th);
+           Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
 
-    
+
     /**
      * Api que permite relacionar las empresas hacia los medicos
      * Autor : Fabio Garcia
@@ -366,7 +367,7 @@ class CompanyController extends Controller
         return $this->successResponse('Se realizó el registro de forma satisfactoria.', Response::HTTP_OK);
 
        } catch (\Throwable $th) {
-          \Log::error($th);
+          Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
@@ -391,15 +392,16 @@ class CompanyController extends Controller
               $insert['company_id'] = $request->id_company;
               $insert['procedure_id'] =  $r['id_procedure'];
               $insert['created_at'] = date('Y-m-d H:i:s');
+              $insert['type_company'] = $r['type_company'];
               $data[] = $insert;
          }
 
         #Registramos
         $response = CompanyProcedureModel::insert($data);
         return $this->successResponse('Se realizó el registro de forma satisfactoria.', Response::HTTP_OK);
-        
+
        } catch (\Throwable $th) {
-         \Log::error($th);
+         Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
@@ -425,7 +427,7 @@ class CompanyController extends Controller
         return $this->successResponse($data, Response::HTTP_OK);
 
        } catch (\Throwable $th) {
-          \Log::error($th);
+          Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
@@ -438,23 +440,25 @@ class CompanyController extends Controller
     public function GetCompanyProcedure(Request $request)
     {
        try {
-        $data = CompanyProcedureModel::select('company_procedure.*',
-            'procedures.name',
-            'procedures.speciality_id',
-            'procedures.cups',
-            'procedures.code',
-            'procedures.procedure_type',
-
-            'companies.name as name_companies',
-            'companies.code  as code_companies'
+        $data = CompanyProcedureModel::select(
+                'company_procedure.*',
+                'procedure_speciality_services.id as procedure_specialty_service_id',
+                'procedures.name',
+                'procedures.speciality_id',
+                'procedures.cups',
+                'procedures.code',
+                'procedures.procedure_type',
+                'companies.name as name_companies',
+                'companies.code  as code_companies'
             )
-            ->join('procedures', 'procedures.id', '=', 'company_procedure.procedure_id')
-            ->join('companies', 'companies.id', '=', 'company_procedure.company_id')
+            ->join('procedure_speciality_services', 'procedure_speciality_services.id', 'company_procedure.procedure_id')
+            ->join('procedures', 'procedures.id', 'procedure_speciality_services.procedure_id')
+            ->join('companies', 'companies.id', 'company_procedure.company_id')
             ->where('company_procedure.company_id',$request->id_company)->get();
         return $this->successResponse($data, Response::HTTP_OK);
 
        } catch (\Throwable $th) {
-          \Log::error($th);
+          Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
@@ -480,7 +484,7 @@ class CompanyController extends Controller
         return $this->successResponse($data, Response::HTTP_OK);
 
        } catch (\Throwable $th) {
-          \Log::error($th);
+          Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
@@ -502,13 +506,14 @@ class CompanyController extends Controller
             'companies.name as name_companies',
             'companies.code  as code_companies'
             )
-            ->join('procedures', 'procedures.id', '=', 'company_procedure.procedure_id')
+            ->join('procedure_speciality_services', 'procedure_speciality_services.id', 'company_procedure.procedure_id')
+            ->join('procedures', 'procedures.id', '=', 'procedure_speciality_services.procedure_id')
             ->join('companies', 'companies.id', '=', 'company_procedure.company_id')
             ->where('company_procedure.procedure_id',$request->id_procedure)->get();
         return $this->successResponse($data, Response::HTTP_OK);
 
        } catch (\Throwable $th) {
-          \Log::error($th);
+          Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
        }
     }
@@ -525,7 +530,7 @@ class CompanyController extends Controller
             $companies = Company::where('type_id',$type_id)->cursor();
             return $this->successResponse($companies, Response::HTTP_OK);
         } catch (\Throwable $th) {
-            \Log::error($th);
+            Log::error($th);
             return $this->errorResponse('Ocurrió un error al retornar el registro'.$th, Response::HTTP_NOT_FOUND);
         }
     }

@@ -216,8 +216,9 @@ class ParameterController extends Controller
     public function byType($type_id)
     {
         try {
-            if (Parameter::whereIn('parameter_type_id',(array) $type_id)->get()) {
-                $response = Parameter::whereIn('parameter_type_id',(array) $type_id)->get();
+            $parameter = Parameter::parameterTypeFilter((array) $type_id)->get();
+            if ($parameter) {
+                $response = $parameter;
                 return $this->successResponse($response, $type_id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);

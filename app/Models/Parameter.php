@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder;
 
 class Parameter extends Model
 {
@@ -33,5 +34,18 @@ class Parameter extends Model
 
     public function tipification(){
         return $this->hasMany(Tipification::class,'id','action');
+    }
+
+    /**
+     * Filtro por tipo de parametro
+     *
+     * @param  $query
+     * @param array|null $parameter_type_id
+     * @return void
+     */
+    public function scopeParameterTypeFilter($query, ?array $parameter_type_id){
+        if(!is_null($parameter_type_id) && !empty($parameter_type_id)){
+            return $query->whereIn('parameter_type_id', $parameter_type_id);
+        }
     }
 }
