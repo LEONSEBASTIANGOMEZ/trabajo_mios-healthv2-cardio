@@ -392,6 +392,7 @@ class CompanyController extends Controller
               $insert['company_id'] = $request->id_company;
               $insert['procedure_id'] =  $r['id_procedure'];
               $insert['created_at'] = date('Y-m-d H:i:s');
+              $insert['type_company'] = $r['type_company'];
               $data[] = $insert;
          }
 
