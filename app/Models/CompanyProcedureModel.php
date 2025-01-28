@@ -13,6 +13,8 @@ class CompanyProcedureModel extends Model
     protected $fillable = [
         'company_id',
         'procedure_id',
+        'created_at',
+        'type_company'
     ];
 
     /**
