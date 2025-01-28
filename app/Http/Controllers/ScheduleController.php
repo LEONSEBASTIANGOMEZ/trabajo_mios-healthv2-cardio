@@ -17,22 +17,20 @@ use App\Exports\ConfirmationsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
 use Carbon\Carbon;
 
-use App\Http\Controllers\TemporalScheduleController;
 use App\Services\CiuService;
 use  App\Http\Controllers\Controller;
+use App\Managers\TemporalScheduleManager;
 use App\Models\Parameter;
 use App\Models\Tipification;
 
 class ScheduleController extends Controller
 {
+    private $states;
 
-    public function __construct(TemporalScheduleController $states,CiuService $ciuService,Controller $controller)
+    public function __construct(CiuService $ciuService,Controller $controller)
     {
-        $this->states = $states;
         $this->ciuService = $ciuService;
         $this->controller = $controller; //funciones generales
     }
@@ -267,7 +265,7 @@ class ScheduleController extends Controller
     {
         try {
 
-            $state = $this->states->statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
+            $state = TemporalScheduleManager::statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
 
             $update = Schedule::whereId($request->schedule_id)->withTrashed()->update(['state' => $state['id']]);
 
@@ -314,7 +312,7 @@ class ScheduleController extends Controller
 
 
 
-            $state_cancel = $this->states->statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
+            $state_cancel = TemporalScheduleManager::statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
@@ -350,9 +348,9 @@ class ScheduleController extends Controller
             $tipification = Tipification::whereId($request->tipification_id)->first();
             $action = $tipification->action_object['name'];
             if ($action == 'Reagendar') {
-                $state = $this->states->statusRequired('Reagendado y bloqueado'); //Reutilizando función de  TemporalScheduleController
+                $state = TemporalScheduleManager::statusRequired('Reagendado y bloqueado'); //Reutilizando función de  TemporalScheduleController
             }else {
-                $state = $this->states->statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
+                $state = TemporalScheduleManager::statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
             }
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->update(['state' => $state['id']]);
