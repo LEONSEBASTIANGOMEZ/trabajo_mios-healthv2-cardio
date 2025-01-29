@@ -244,11 +244,11 @@ class SpecialityServiceController extends Controller
                     $procedures = $procedures->pluck("procedures.id")->toArray();
                 }
             }
-            $specialties = SpecialityService::join("procedure_speciality_services", "procedure_speciality_services.speciality_service_id", "speciality_services.id");
+            $specialties = SpecialityService::where('campaign_id', $campaign)->orderBy('name', 'asc');
             if (!empty($procedures)) {
-                $specialties = $specialties->whereIn("procedure_speciality_services.procedure_id", $procedures);
+                $specialties = $specialties->join("procedure_speciality_services", "procedure_speciality_services.speciality_service_id", "speciality_services.id")->whereIn("procedure_speciality_services.procedure_id", $procedures);
             }
-            $specialties = $specialties->where('campaign_id', $campaign)->orderBy('name', 'asc')->distinct()
+            $specialties = $specialties->distinct()
             ->get([
                 "speciality_services.id",
                 "speciality_services.name",

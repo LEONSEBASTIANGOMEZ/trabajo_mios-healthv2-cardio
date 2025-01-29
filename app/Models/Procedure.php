@@ -18,6 +18,7 @@ class Procedure extends Model
         'path_preparation',
         'code',
         'cups',
+        'procedure_type'
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];

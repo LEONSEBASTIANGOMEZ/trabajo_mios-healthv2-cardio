@@ -4,7 +4,8 @@ namespace App\Services;
 
 use App\Traits\RequestService;
 use Exception;
-use JWTAuth;
+use stdClass;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class NotificationService
 {
@@ -32,7 +33,7 @@ class NotificationService
      */
     public function sendEmail($body, $subject, $to, $cc, $cco, $document)
     {
-        $request = new \stdClass();
+        $request = new stdClass();
         $request->to = $to; //para quien "son arreglos"
         $request->subject = $subject; //asunto
         $request->body = $body;
@@ -40,12 +41,11 @@ class NotificationService
         $request->cco = $cco; //con copia oculta
         $request->attachment = $document;
         $params = array(
-            'idType' => 2,
-            'origin' => 'HEALTH',
-            'request' => $request
+            'origin' => env("EMAIL_NOTIFICATION_ORIGIN"),
+            'data' => $request
         );
 
-        $this->request('POST', 'api/notification/send', $params);
+        $this->request('POST', 'api/notifications/send', $params);
     }
 
     /** Daniel Martinez Vargas
@@ -60,13 +60,13 @@ class NotificationService
         $request->to = $to; //para quien "son arreglos"
         $request->body = $body;
         $request->parts = $parts;
-        $params = array(
-            'idType' => 1,
-            'origin' => 'CYM_SMS',
-            'request' => $request
-        );
+        $params = [
+            'origin' => env("SMS_NOTIFICATION_ORIGIN"),
+            'data' => $request
+        ];
 
-        $this->request('POST', 'api/notification/send', $params);
+
+        $this->request('POST', 'api/notifications/send', $params);
 
     }
 
@@ -82,13 +82,13 @@ class NotificationService
         $request->to = $to; //para quien "son arreglos"
         $request->body = $body;
         $request->parts = $parts;
-        $params = array(
-            'idType' => 1,
-            'origin' => 'CYM_SMS',
-            'request' => $request
-        );
+        $params = [
+            'origin' => env("SMS_NOTIFICATION_ORIGIN"),
+            'data' => $request,
+            'massive_type' => '1'
+        ];
 
-        $this->request('POST', 'api/notification/sendMasive', $params);
+        $this->request('POST', 'api/notifications/send', $params);
 
     }
 

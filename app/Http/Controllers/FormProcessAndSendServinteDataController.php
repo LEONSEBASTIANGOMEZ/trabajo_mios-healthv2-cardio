@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AppointmentConfirmation;
+use App\Managers\TemporalScheduleManager;
 use App\Models\DoctorSchedule;
+use App\Services\NotificationService;
 use App\Services\ServinteService;
 use App\utils\Helpers;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class FormProcessAndSendServinteDataController extends Controller
@@ -16,7 +20,7 @@ class FormProcessAndSendServinteDataController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function __invoke(Request $request)
+    public function __invoke(string $stage, Request $request)
     {
         $validate = Validator::make($request->all(), [
             "doctor_schedule_ids" => "required|array",
@@ -26,6 +30,9 @@ class FormProcessAndSendServinteDataController extends Controller
         ->whereIn("id", $request->doctor_schedule_ids)
         ->pluck("typeProgramming.duration");
         $totalDuration = Helpers::SumDurations($durations);
+
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all());
+
         $data = [
             "sede" => $request->sede,
             "sexo" => $request->sexo,
@@ -96,6 +103,33 @@ class FormProcessAndSendServinteDataController extends Controller
         ];
 
         $response = (new ServinteService)->createAppointment($data);
+
+        $emailData = $registerResponse["data"];
+        $to = [$request["email"]];
+        $cc = [];
+        $cco = [];
+        $subject = 'Confirmación de la cita';
+        $body = (new AppointmentConfirmation(
+            $emailData['dataClient'],
+            $emailData['campaign_id'],
+            $emailData['campaign_name'],
+            $emailData['room_name'],
+            $emailData['start_date'],
+            $emailData['procedure_name'],
+            $emailData['path_preparation'],
+            $emailData['procedureId']
+        ))->render();
+        $document = [];
+        if ($emailData['path_preparation'] != null)
+            $document[] = ['file' => Storage::get($emailData['path_preparation']), 'name' => $emailData['path_file_name']];
+
+        try {
+            if($request->specialty_id != 10){
+                (new NotificationService)->sendEmail($body, $subject, $to, $cc, $cco, $document);
+            }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
+        }
         dd($response);
         return $response;
     }

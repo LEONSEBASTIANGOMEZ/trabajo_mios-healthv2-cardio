@@ -2,6 +2,7 @@
 
 namespace App\Managers;
 
+use App\Mail\AppointmentConfirmation;
 use App\Models\History;
 use App\Models\Parameter;
 use App\Models\Procedure;
@@ -11,6 +12,7 @@ use App\Services\NotificationService;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class TemporalScheduleManager
 {
@@ -124,13 +126,6 @@ class TemporalScheduleManager
 
 
             /**Email Notification Begin Code */
-            $to = [];
-            array_push($to, $request["email"]);
-            $cc = [];
-            $cco = [];
-            $subject = 'Cita Agendada';
-            $params = paramsEmail($dataClient,$campaign_id,$campaign_name,$room_name,$start_date,$procedure_name,$path_preparation,$path_file_name,$procedure_id);
-
 
 
             /**Sms Notification Begin Code*/
@@ -174,14 +169,6 @@ class TemporalScheduleManager
             // array_push($toSms, $dataClient['mobile1']);
             // array_push($toSms, $dataClient['mobile2']);
 
-            try {
-                if($specialty_id != 10){
-                    (new NotificationService)->sendEmail($params['params'], $subject, $to, $cc, $cco, $params['document']);
-                }
-            } catch (\Throwable $th) {
-                Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
-            }
-
             // try {
             //     if($temporalScheduleMail->speciality_service->id != 10){
             //         $this->notificationServices->sendSms($toSms, $bodySms, 1);
@@ -189,10 +176,20 @@ class TemporalScheduleManager
             // } catch (\Throwable $th) {
             //     Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
             // }
-            DB::commit();
             return [
                 "message" => 'La agenda se registro correctamente.',
-                "status_code" => 200
+                "status_code" => 200,
+                "data" => [
+                    'dataClient' => $dataClient,
+                    'campaign_id' => $campaign_id,
+                    'campaign_name' => $campaign_name,
+                    'room_name' => $room_name,
+                    'start_date' => $start_date,
+                    'procedure_name' => $procedure_name,
+                    'path_preparation' => $path_preparation,
+                    'procedureId' => $procedureId,
+                    'path_file_name' => $path_file_name
+                ]
             ];
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -203,5 +200,6 @@ class TemporalScheduleManager
                 "status_code" => 500
             ];
         }
+        DB::commit();
     }
 }

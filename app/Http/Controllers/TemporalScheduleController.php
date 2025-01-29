@@ -687,7 +687,7 @@ class TemporalScheduleController extends Controller
 
         $response = TemporalScheduleManager::agendaRegistration($request->all());
         if ($response["status_code"] != 500) {
-            return $this->successResponse($response, $response["status_code"]);
+            return $this->successResponse($response["message"], $response["status_code"]);
         } else {
             return $this->errorResponse($response["message"], $response["status_code"]);
         }
