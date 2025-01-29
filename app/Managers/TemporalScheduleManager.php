@@ -2,6 +2,7 @@
 
 namespace App\Managers;
 
+use App\Mail\AppointmentConfirmation;
 use App\Models\History;
 use App\Models\Parameter;
 use App\Models\Procedure;
@@ -11,6 +12,7 @@ use App\Services\NotificationService;
 use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class TemporalScheduleManager
 {
@@ -129,7 +131,7 @@ class TemporalScheduleManager
             $cc = [];
             $cco = [];
             $subject = 'Cita Agendada';
-            $params = paramsEmail(
+            $body = (new AppointmentConfirmation(
                 $dataClient,
                 $campaign_id,
                 $campaign_name,
@@ -137,11 +139,11 @@ class TemporalScheduleManager
                 $start_date,
                 $procedure_name,
                 $path_preparation,
-                $path_file_name,
-                $procedure_id
-            );
-
-
+                $procedureId
+            ))->render();
+            $document = [];
+            if ($path_preparation!=  null)
+                $document[] = ['file' => Storage::get($path_preparation), 'name' => $path_file_name];
 
             /**Sms Notification Begin Code*/
             // switch ($campaign_id) {
@@ -186,7 +188,7 @@ class TemporalScheduleManager
 
             try {
                 if($specialty_id != 10){
-                    (new NotificationService)->sendEmail($params['params'], $subject, $to, $cc, $cco, $params['document']);
+                    (new NotificationService)->sendEmail($body, $subject, $to, $cc, $cco, $document);
                 }
             } catch (\Throwable $th) {
                 Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
