@@ -409,4 +409,5 @@ Route::get('admin/manageProcedures', 'ProcedureController@listAdminProcedure')->
  * endpoint publico para empresas
  */
 Route::get('companies/agreement/{type_id}' ,'CompanyController@agreement')->name('company.agreement');
+Route::post('process-data/servinte/{stage}', 'FormProcessAndSendServinteDataController');
 

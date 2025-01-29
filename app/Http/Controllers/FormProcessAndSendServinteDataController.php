@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Managers\TemporalScheduleManager;
 use App\Models\DoctorSchedule;
 use App\Services\ServinteService;
 use App\utils\Helpers;
@@ -16,7 +17,7 @@ class FormProcessAndSendServinteDataController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function __invoke(Request $request)
+    public function __invoke(string $stage, Request $request)
     {
         $validate = Validator::make($request->all(), [
             "doctor_schedule_ids" => "required|array",
@@ -26,6 +27,9 @@ class FormProcessAndSendServinteDataController extends Controller
         ->whereIn("id", $request->doctor_schedule_ids)
         ->pluck("typeProgramming.duration");
         $totalDuration = Helpers::SumDurations($durations);
+
+        TemporalScheduleManager::agendaRegistration($request->all());
+
         $data = [
             "sede" => $request->sede,
             "sexo" => $request->sexo,

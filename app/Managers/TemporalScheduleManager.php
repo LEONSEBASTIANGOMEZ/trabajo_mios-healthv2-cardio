@@ -129,7 +129,17 @@ class TemporalScheduleManager
             $cc = [];
             $cco = [];
             $subject = 'Cita Agendada';
-            $params = paramsEmail($dataClient,$campaign_id,$campaign_name,$room_name,$start_date,$procedure_name,$path_preparation,$path_file_name,$procedure_id);
+            $params = paramsEmail(
+                $dataClient,
+                $campaign_id,
+                $campaign_name,
+                $room_name,
+                $start_date,
+                $procedure_name,
+                $path_preparation,
+                $path_file_name,
+                $procedure_id
+            );
 
 
 
