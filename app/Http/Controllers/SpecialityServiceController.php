@@ -233,21 +233,25 @@ class SpecialityServiceController extends Controller
                     "status_code" => Response::HTTP_BAD_REQUEST
                 ], Response::HTTP_BAD_REQUEST);
             }
-            $procedures = [];
-            if ($request->company) {
-                $procedures = Company::with("procedures")->find($request->company);
-                if ($procedures) {
-                    $procedures = $procedures->procedures();
-                    if ($request->age_group) {
-                        $procedures = $procedures->where("type_company", $request->age_group);
-                    }
-                    $procedures = $procedures->pluck("procedures.id")->toArray();
+            $specialties = SpecialityService::where('campaign_id', $campaign);
+            if ($request->company || $request->age_group) {
+                $specialties = $specialties->join(
+                    "procedure_speciality_services",
+                    "procedure_speciality_services.speciality_service_id",
+                    "speciality_services.id"
+                )->join(
+                    "company_procedure",
+                    "company_procedure.procedure_id",
+                    "procedure_speciality_services.id"
+                );
+                if ($request->company) {
+                    $specialties = $specialties->where("company_procedure.company_id", $request->company);
+                }
+                if ($request->age_group) {
+                    $specialties = $specialties->where("company_procedure.type_company", $request->age_group);
                 }
             }
-            $specialties = SpecialityService::where('campaign_id', $campaign)->orderBy('name', 'asc');
-            if (!empty($procedures)) {
-                $specialties = $specialties->join("procedure_speciality_services", "procedure_speciality_services.speciality_service_id", "speciality_services.id")->whereIn("procedure_speciality_services.procedure_id", $procedures);
-            }
+
             $specialties = $specialties->distinct()
             ->get([
                 "speciality_services.id",
