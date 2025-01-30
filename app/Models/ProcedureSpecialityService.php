@@ -15,7 +15,8 @@ class ProcedureSpecialityService extends Model
 
     protected $fillable=[
         'procedure_id',
-        'speciality_service_id'
+        'speciality_service_id',
+        "type_company"
     ];
 
     protected $hidden= ['created_at', 'updated_at', 'deleted_at'];

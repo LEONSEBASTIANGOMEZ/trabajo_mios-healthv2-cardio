@@ -2,10 +2,13 @@
 
 namespace App\Managers;
 
+use App\Mail\AppointmentConfirmation;
 use App\Models\DoctorSchedule;
+use App\Services\NotificationService;
 use App\Services\ServinteService;
 use App\utils\Helpers;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class ProcessServinteDataManager
@@ -14,14 +17,18 @@ class ProcessServinteDataManager
     {
         $registerResponse = TemporalScheduleManager::agendaRegistration($request->all());
 
-        self::send($request, $request->duracioncita);
+        self::setAndSendToServinte($request, $request->duracioncita);
+
+        if($request->specialty_id != 10){
+            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
+        }
     }
 
     public static function segmentStage(Request $request)
     {
         $registerResponse = TemporalScheduleManager::agendaRegistration($request->all());
 
-        self::send($request, $request->duracioncita);
+        self::setAndSendToServinte($request, $request->duracioncita);
     }
 
     public static function multiProceduresStage(Request $request)
@@ -38,10 +45,14 @@ class ProcessServinteDataManager
 
         $registerResponse = TemporalScheduleManager::agendaRegistration($request->all());
 
-        self::send($request, $totalDuration);
+        self::setAndSendToServinte($request, $totalDuration);
+
+        if($request->specialty_id != 10){
+            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
+        }
     }
 
-    private function send(Request $request, string $totalDuration)
+    private function setAndSendToServinte(Request $request, string $totalDuration)
     {
         $data = [
             "sede" => $request->sede,
@@ -113,5 +124,32 @@ class ProcessServinteDataManager
         ];
 
         $response = (new ServinteService)->createAppointment($data);
+    }
+
+    private function setAndSendEmail(string $email, array $data)
+    {
+        $to = [$email];
+        $cc = [];
+        $cco = [];
+        $subject = 'Confirmación de la cita';
+        $body = (new AppointmentConfirmation(
+            $data['dataClient'],
+            $data['campaign_id'],
+            $data['campaign_name'],
+            $data['room_name'],
+            $data['start_date'],
+            $data['procedure_name'],
+            $data['path_preparation'],
+            $data['procedureId']
+        ))->render();
+        $document = [];
+        if ($data['path_preparation'] != null)
+            $document[] = ['file' => Storage::get($data['path_preparation']), 'name' => $data['path_file_name']];
+
+        try {
+            (new NotificationService)->sendEmail($body, $subject, $to, $cc, $cco, $document);
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
+        }
     }
 }
