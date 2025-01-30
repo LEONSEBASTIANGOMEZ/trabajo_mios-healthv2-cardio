@@ -34,6 +34,6 @@ class FormProcessAndSendServinteDataController extends Controller
                     'message' => 'Invalid stage',
                 ], Response::HTTP_BAD_REQUEST);
         }
-        return $response;
+        return response()->json($response, $response["status_code"]);
     }
 }

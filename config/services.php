@@ -34,4 +34,12 @@ return [
         'base_uri' => env('CIU_SERVICES_BASE_URI'),
     ],
 
+    'servinte' => [
+        'base_uri' => env('SERVINTE_SERVICES_BASE_URI'),
+        'credentials' => [
+            'login' => env('SERVINTE_LOGIN'),
+            'password' => env('SERVINTE_PASSWORD')
+        ]
+    ]
+
 ];
