@@ -44,9 +44,9 @@ class AppointmentConfirmation extends Mailable
      */
     public function build()
     {
-        $view = $this->view('emails.appointment.confirmation.normal');
+        $view = $this->view('emails.appointment.confirmation.on-site');
         if ($this->procedure_id == GlobalVariableUtil::TELECONSULTA) {
-            $view = $this->view('emails.appointment.confirmation.teleconsulta');
+            $view = $this->view('emails.appointment.confirmation.teleconsult');
         }
         return $view->with([
             'dataClient' => $this->dataClient,
