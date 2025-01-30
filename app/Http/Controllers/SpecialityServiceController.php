@@ -221,7 +221,7 @@ class SpecialityServiceController extends Controller
      */
     public function specialityByCampaign($campaign, Request $request)
     {
-        // try {
+        try {
             $validator = Validator::make($request->all(), [
                 'company' => 'numeric|exists:companies,id',
                 'age_group' => 'string'
@@ -259,10 +259,10 @@ class SpecialityServiceController extends Controller
                 "speciality_services.code"
             ]);
             return $this->successResponse($specialties);
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
     }
 
     public function specialityByCodeCampaign($code_campaign)
