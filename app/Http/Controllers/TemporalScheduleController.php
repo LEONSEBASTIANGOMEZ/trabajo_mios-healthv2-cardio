@@ -287,13 +287,13 @@ class TemporalScheduleController extends Controller
                 $programming_type_id = $request->programming_type_id;
                 $client_id = $request->client_id;
 
-                $state = $this->statusRequired('Cancelada');
+                $state = TemporalScheduleManager::statusRequired('Cancelada');
                 // Verificamos si hay citas disponibles en el rango de tiempo seleccionado
                 $verification = TemporalSchedule::getTemporalSchedule($doctor_id, $consulting_room_id, $start_date, $programming_type_id, $client_id, $state['id']);
 
                 if ($verification) {
                     $end_date = TemporalSchedule::calculateEndDate($start_date, $request->programming_type_id);
-                    $newState = $this->statusRequired('Sin agendar');
+                    $newState = TemporalScheduleManager::statusRequired('Sin agendar');
 
                     $procedure_id = $request->procedure_id;
                     $speciality_id = $request->speciality_id;

@@ -23,7 +23,6 @@ class TemporalScheduleManager
     {
         //Lista de estados (confirmando que estado se esta utilizando)
         $state_list =  Parameter::parameterTypeFilter([2,3])->get();
-        $state_list = $state_list->original;
         $state_selected  = current($state_list->where($filter,$state)->toArray());
 
         return $state_selected;
