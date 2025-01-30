@@ -8,6 +8,7 @@ use App\Services\NotificationService;
 use App\Services\ServinteService;
 use App\utils\Helpers;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -100,7 +101,7 @@ class ProcessServinteDataManager
             "nombreresponsable" => $request->nombreresponsable,
             "celularresponsable" => $request->celularresponsable,
             "codigoespecialidad" => $request->codigoespecialidad,
-            "fechasolicitudcita" => $request->fechasolicitudcita,
+            "fechasolicitudcita" => self::formatDate($request->fechasolicitudcita),
             "nivelsocioeconomico" => $request->nivelsocioeconomico,
             "paisexpidedocumento" => $request->paisexpidedocumento,
             "telefonoresponsable" => $request->telefonoresponsable,
@@ -108,13 +109,13 @@ class ProcessServinteDataManager
             "observacionesrecurso" => $request->observacionesrecurso,
             "pacientesolicitacita" => $request->pacientesolicitacita,
             "citageneralespecifica" => $request->citageneralespecifica,
-            "fechaofrecimientocita" => $request->fechaofrecimientocita,
+            "fechaofrecimientocita" => self::formatDate($request->fechaofrecimientocita),
             "parentescoresponsable" => $request->parentescoresponsable,
             "parentescosolicitante" => $request->parentescosolicitante,
             "codigoproductoservicio" => $request->codigoproductoservicio,
             "codigoubicacionrecurso" => $request->codigoubicacionrecurso,
             "entidadexpidedocumento" => $request->entidadexpidedocumento,
-            "fechasolicitaasignarcita" => $request->fechasolicitaasignarcita,
+            "fechasolicitaasignarcita" => self::formatDate($request->fechasolicitaasignarcita),
             "identificacionresponsable" => $request->identificacionresponsable,
             "primerapellidoresponsable" => $request->primerapellidoresponsable,
             "segundoapellidoresponsable" => $request->segundoapellidoresponsable,
@@ -151,5 +152,11 @@ class ProcessServinteDataManager
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
         }
+    }
+
+    public static function formatDate(string $date)
+    {
+        $date = Carbon::createFromFormat($date, "d/m/Y");
+        return $date->format("Y-m-d");
     }
 }
