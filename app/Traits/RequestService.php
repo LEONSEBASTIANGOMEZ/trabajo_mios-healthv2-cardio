@@ -11,25 +11,28 @@ trait RequestService
 
     public function request($method, $requestUrl, $formParams = [], $headers = [])
     {
-
             $client = new Client([
                 'verify' => false,
                 'base_uri' => $this->baseUri
             ]);
 
-            $headers['api_service'] = 'health';
             if (isset($this->secret)) {
                 $headers['Authorization'] = 'Bearer '.$this->secret;
             }
 
-            $response = $client->request($method,  $requestUrl,
-                [
-                    'form_params' => $formParams,
-                    'headers' => $headers,
-                    'timeout' => 10,
-                    'connect_timeout' => 10
-                ]
-            );
+            $options = [
+                'headers' => $headers,
+                'timeout' => 10,
+                'connect_timeout' => 100
+            ];
+
+            if (isset($headers['Content-Type']) && $headers['Content-Type'] == 'application/json') {
+                $options["json"] = $formParams;
+            } else {
+                $options["form_params"] = $formParams;
+            }
+
+            $response = $client->request($method,  $requestUrl, $options);
 
             $arr = json_decode($response->getBody()->getContents(),true);
 

@@ -8,6 +8,7 @@ use App\Services\NotificationService;
 use App\Services\ServinteService;
 use App\utils\Helpers;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -20,9 +21,12 @@ class ProcessServinteDataManager
 
         self::setAndSendToServinte($request, $request->duracioncita);
 
-        if($request->specialty_id != 10){
+        if($registerResponse["status_code"] == Response::HTTP_OK) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
+            unset($$registerResponse["data"]);
         }
+
+        return $registerResponse;
     }
 
     public static function segmentStage(Request $request)
@@ -53,7 +57,7 @@ class ProcessServinteDataManager
         }
     }
 
-    private function setAndSendToServinte(Request $request, string $totalDuration)
+    private static function setAndSendToServinte(Request $request, string $totalDuration)
     {
         $data = [
             "sede" => $request->sede,
@@ -127,7 +131,7 @@ class ProcessServinteDataManager
         $response = (new ServinteService)->createAppointment($data);
     }
 
-    private function setAndSendEmail(string $email, array $data)
+    private static function setAndSendEmail(string $email, array $data)
     {
         $to = [$email];
         $cc = [];
@@ -156,7 +160,7 @@ class ProcessServinteDataManager
 
     public static function formatDate(string $date)
     {
-        $date = Carbon::createFromFormat($date, "d/m/Y");
+        $date = Carbon::createFromFormat("d/m/Y", $date);
         return $date->format("Y-m-d");
     }
 }
