@@ -33,33 +33,30 @@ class ServinteService
      */
     private function login(string $login, string $password) : string
     {
-        try {
-            $response = $this->request(
-                "POST",
-                "/api/v1/Security/authenticate",
-                ["login" => $login, "password" => $password],
-                ["Content-Type" => "application/json"]
-            );
-            if (isset($response->info)) {
-                return $response->info["token"];
-            } else {
-                Log::error($response);
-                throw new Exception("Error al enviar datos a servinte", Response::HTTP_FAILED_DEPENDENCY);
-            }
-        } catch (ClientException $ce) {
-            dd($ce->getResponse()->getBody()->getContents());
+        $response = $this->request(
+            "POST",
+            "/api/v1/Security/authenticate",
+            ["login" => $login, "password" => $password],
+            ["Content-Type" => "application/json"]
+        );
+        if (isset($response->info)) {
+            return $response->info["token"];
+        } else {
+            Log::error($response);
+            throw new Exception("Error al enviar datos a servinte", Response::HTTP_FAILED_DEPENDENCY);
         }
     }
 
     /**
-     * Undocumented function
+     * Crea una cita en Servinte
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
      * @param array $data
-     * @return void
+     * @return array|object
      */
     public function createAppointment(array $data)
     {
-        $this->request("POST", "/api/v1/His/SaveAppointment", $data, [
+        return $this->request("POST", "/api/v1/His/SaveAppointment", $data, [
             "Authorization" => "Bearer $this->token",
             "Content-Type" => "application/json"
         ]);

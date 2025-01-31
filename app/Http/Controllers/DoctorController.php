@@ -433,7 +433,6 @@ class DoctorController extends Controller
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
-                    dd("xd");
                     $info->code = $info->doctor['code'] ?? NULL;
                     $info->full_name = $info->doctor['full_name'] ?? NULL;
                     $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
