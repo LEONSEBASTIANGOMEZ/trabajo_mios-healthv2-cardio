@@ -322,7 +322,7 @@ class DoctorController extends Controller
                 return $this->errorResponse(implode(", ", $validator->errors()->all()), 400);
             }
             $doctor = Doctor::select(
-                'doctors.id',
+                'doctor_procedures.id',
                 'doctors.code',
                 'doctors.full_name',
                 'doctor_procedures.valor_cita'
