@@ -603,61 +603,71 @@ class DoctorScheduleController extends Controller
                     "status_code" => Response::HTTP_BAD_REQUEST
                 ], Response::HTTP_BAD_REQUEST);
             }
-            $doctorProcedure = DoctorProcedure::find($doctor_procedure_id);
+            $doctorProcedure = DoctorProcedure::whereIn($doctor_procedure_id)->get();
             if (!$doctorProcedure) {
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
             $doctorSchedule = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
-                ->where('doctor_id', $doctorProcedure->doctor_id)
-                // ******************************************************************************************
-                // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
-                ->where(function ($query) use ($doctorProcedure) {
-                    return $query->where('speciality_id', $doctorProcedure->id)
-                    ->orWhereNull('speciality_id');
-                })
-                // ******************************************************************************************
-                ->whereDate('date', '>=', Carbon::today())
-                ->orderBy('date')
-                ->get()
-                ->filter(function ($schedule) use ($doctorProcedure) {
-                    $acceptedProcedures = $schedule->acceptedProcedures()
-                    ->pluck('doctor_procedures.id')->toArray();
-                    if (is_null($schedule->speciality_id)) {
-                        if (count($acceptedProcedures) && in_array($doctorProcedure->id, $acceptedProcedures)) {
+            ->where('doctor_id', $doctorProcedure->pluck('doctor_id')->toArray())
+            // ******************************************************************************************
+            // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
+            ->where(function ($query) use ($doctorProcedure) {
+                return $query->where('speciality_id', $doctorProcedure->pluck('id')->toArray())
+                ->orWhereNull('speciality_id');
+            })
+            // ******************************************************************************************
+            ->whereDate('date', '>=', Carbon::today())
+            ->orderBy('date')
+            ->get()
+            ->filter(function ($schedule) use ($doctorProcedure) {
+                $acceptedProcedures = $schedule->acceptedProcedures()
+                ->pluck('doctor_procedures.id')->toArray();
+                if (is_null($schedule->speciality_id)) {
+                    $ids = $doctorProcedure->pluck('id')->toArray();
+                    $matches = 0;
+                    if (count($acceptedProcedures)) {
+                        foreach ($ids as $id) {
+                            if (in_array($id, $acceptedProcedures)) {
+                                $matches++;
+                            }
+                        }
+                        if ($matches) {
                             return true;
                         }
                         return false;
-                    } else {
-                        return true;
-                    }
-                })
-                ->filter(function ($schedule) use ($input) {
-                    $agreementTypes = $schedule->agreementTypes()->pluck("resources.id")->toArray();
-                    $exist = in_array($input["agreement_type"], $agreementTypes);
-                    if (!count($agreementTypes) || $exist) {
-                        return true;
                     }
                     return false;
-                })->filter(function ($schedule) use ($input) {
-                    $typeModes = $schedule->typeModes()->pluck("resources.id")->toArray();
-                    $exist = in_array($input["type_mode"], $typeModes);
-                    if (!count($typeModes) || $exist) {
-                        return true;
-                    }
-                    return false;
-                })
-                ->map(function ($schedule) {
-                    return [
-                        'id' => $schedule->id,
-                        'consulting_room_id' => $schedule->consulting_room->id,
-                        'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
-                        'consulting_room_date' => "{$schedule->date}",
-                        'consulting_room_code' => $schedule->consulting_room->code,
-                        'type_programming_id' => $schedule->typeProgramming->id,
-                        'type_programming_name' => $schedule->typeProgramming->name
-                    ];
-                })->values();
+                } else {
+                    return true;
+                }
+            })
+            ->filter(function ($schedule) use ($input) {
+                $agreementTypes = $schedule->agreementTypes()->pluck("resources.id")->toArray();
+                $exist = in_array($input["agreement_type"], $agreementTypes);
+                if (!count($agreementTypes) || $exist) {
+                    return true;
+                }
+                return false;
+            })->filter(function ($schedule) use ($input) {
+                $typeModes = $schedule->typeModes()->pluck("resources.id")->toArray();
+                $exist = in_array($input["type_mode"], $typeModes);
+                if (!count($typeModes) || $exist) {
+                    return true;
+                }
+                return false;
+            })
+            ->map(function ($schedule) {
+                return [
+                    'id' => $schedule->id,
+                    'consulting_room_id' => $schedule->consulting_room->id,
+                    'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
+                    'consulting_room_date' => "{$schedule->date}",
+                    'consulting_room_code' => $schedule->consulting_room->code,
+                    'type_programming_id' => $schedule->typeProgramming->id,
+                    'type_programming_name' => $schedule->typeProgramming->name
+                ];
+            })->values();
 
             return $this->successResponse($doctorSchedule);
 

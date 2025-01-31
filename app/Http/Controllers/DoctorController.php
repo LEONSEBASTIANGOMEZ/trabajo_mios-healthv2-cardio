@@ -332,8 +332,10 @@ class DoctorController extends Controller
             ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
             ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
             ->where('doctor_resourse.agreement_type', $agreement)
-            ->where('doctor_procedures.speciality_id', $specialty)
-            ->whereIn('procedure_id', $input['procedure']);
+            ->where('doctor_procedures.speciality_id', $specialty);
+            foreach ($input['procedure'] as $procedure) {
+                $doctor = $doctor->where('doctor_procedures.procedure_id', $procedure);
+            }
             if ($request->company) {
                 $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
                 ->where("company_doctor.id_company", $input['company']);
