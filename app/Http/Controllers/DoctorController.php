@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
 use App\Models\SpecialityService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -322,10 +323,11 @@ class DoctorController extends Controller
                 return $this->errorResponse(implode(", ", $validator->errors()->all()), 400);
             }
             $doctor = Doctor::select(
-                'doctor_procedures.id',
+                'doctors.id',
+                DB::raw('GROUP_CONCAT(doctor_procedures.id) as ids'),
                 'doctors.code',
                 'doctors.full_name',
-                'doctor_procedures.valor_cita'
+                DB::raw('SUM(doctor_procedures.valor_cita) as valor_cita')
             )->distinct()
             ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
             ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
@@ -336,7 +338,7 @@ class DoctorController extends Controller
                 $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
                 ->where("company_doctor.id_company", $input['company']);
             }
-            $doctor = $doctor->orderBy("doctors.full_name")->get();
+            $doctor = $doctor->groupBy("doctors.id")->orderBy("doctors.full_name")->get();
             return $this->successResponse($doctor);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
