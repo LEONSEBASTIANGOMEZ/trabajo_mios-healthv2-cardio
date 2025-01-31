@@ -587,6 +587,7 @@ class DoctorScheduleController extends Controller
     public function getDoctorScheduleDatesByConsultingRoom($doctor_procedure_id, Request $request)
     {
         try {
+            $doctor_procedure_id = explode(',', $doctor_procedure_id);
             $input = $request->all();
             $input["agreement_type"] = !isset($input["agreement_type"]) ? null : $input["agreement_type"];
             $input["type_mode"] = !isset($input["type_mode"]) ? null : $input["type_mode"];
