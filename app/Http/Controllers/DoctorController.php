@@ -313,7 +313,7 @@ class DoctorController extends Controller
         try {
             $input = $request->all();
             $input['procedure'] = json_decode($input['procedure']);
-            $validator = Validator::make($request->all(), [
+            $validator = Validator::make($input, [
                 'procedure' => 'required|array',
                 'procedure.*' => 'numeric|exists:procedures,id',
             ]);
@@ -321,17 +321,29 @@ class DoctorController extends Controller
             if ($validator->fails()) {
                 return $this->errorResponse(implode(", ", $validator->errors()->all()), 400);
             }
-            $doctor = Doctor::select('doctors.*')->distict()
+            $doctor = Doctor::select(
+                'doctors.id',
+                'doctors.code',
+                'doctors.full_name',
+                'procedures.path_file_name',
+                'procedures.observation',
+                'procedures.path_preparation'
+            )->distinct()
             ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
+            ->join('procedures', 'doctor_procedures.procedure_id', 'procedures.id')
             ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
             ->where('doctor_resourse.agreement_type', $agreement)
             ->where('doctor_procedures.speciality_id', $specialty)
-            ->whereIn('procedure_id', $request->procedure);
+            ->whereIn('procedure_id', $input['procedure']);
             if ($request->company) {
                 $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
-                ->where("company_doctor.id_company", $request->company);
+                ->where("company_doctor.id_company", $input['company']);
             }
-            $doctor = $doctor->get();
+            $doctor = $doctor->get()
+            ->map(function ($doctor) {
+                $doctor->path_preparation  = $doctor->path_preparation != null  ? env('APP_URL').Storage::url($doctor->procedure['path_preparation']) : NULL;
+                return $doctor;
+            });
             return $this->successResponse($doctor);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
