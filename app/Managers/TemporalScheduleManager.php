@@ -28,7 +28,14 @@ class TemporalScheduleManager
         return $state_selected;
     }
 
-    public static function agendaRegistration(array $request)
+    /**
+     * Undocumented function
+     *
+     * @param array $request
+     * @param int|string $appointmentDocument
+     * @return void
+     */
+    public static function agendaRegistration(array $request, $appointment_code)
     {
         try {
             DB::beginTransaction();
@@ -76,6 +83,7 @@ class TemporalScheduleManager
             /** Registra la cita */
             $Schedule = new Schedule();
             $Schedule->doctor_id = $doctor_id;
+            $Schedule->appointment_code = $appointment_code;
             $Schedule->start = $start_date;
             $Schedule->end = $end_date;
             $Schedule->state = $it_is_scheduled['id'];
@@ -110,22 +118,7 @@ class TemporalScheduleManager
                 'state_id'          => $it_is_scheduled['id']
             ]);
 
-            $procedureId = $request["procedure_id"];
-
-
-            $room_name = $Schedule->consulting_room->name;
-            $campaign_name = $Schedule->consulting_room->campaign->name;
-            $procedure_name = $Schedule->procedure->name;
-            $path_preparation = $Procedure->path_preparation;
-            $path_file_name = $Procedure->path_file_name;
-            $dataClient = [
-                'first_name' => $request["first_name"],
-                'last_name' => $request["last_name"]
-            ];
-
-
             /**Email Notification Begin Code */
-
 
             /**Sms Notification Begin Code*/
             // switch ($campaign_id) {
@@ -175,19 +168,24 @@ class TemporalScheduleManager
             // } catch (\Throwable $th) {
             //     Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
             // }
+
             return [
                 "message" => 'La agenda se registro correctamente.',
                 "status_code" => 200,
                 "data" => [
-                    'dataClient' => $dataClient,
+                    'dataClient' => [
+                        'first_name' => $request["first_name"],
+                        'last_name' => $request["last_name"]
+                    ],
                     'campaign_id' => $campaign_id,
-                    'campaign_name' => $campaign_name,
-                    'room_name' => $room_name,
+                    'campaign_name' => $Schedule->consulting_room->campaign->name,
+                    'room_name' => $Schedule->consulting_room->name,
                     'start_date' => $start_date,
-                    'procedure_name' => $procedure_name,
-                    'path_preparation' => $path_preparation,
-                    'procedureId' => $procedureId,
-                    'path_file_name' => $path_file_name
+                    'procedure_name' => $Schedule->procedure->name,
+                    'path_preparation' => $Procedure->path_preparation,
+                    'procedureId' => $request["procedure_id"],
+                    'path_file_name' => $Procedure->path_file_name,
+                    'appointment_code' => $appointment_code
                 ]
             ];
         } catch (\Throwable $th) {

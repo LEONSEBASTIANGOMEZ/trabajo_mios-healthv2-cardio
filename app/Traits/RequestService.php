@@ -9,6 +9,15 @@ use GuzzleHttp\Exception\RequestException;
 trait RequestService
 {
 
+    /**
+     * Undocumented function
+     *
+     * @param string $method
+     * @param string $requestUrl
+     * @param array $formParams
+     * @param array $headers
+     * @return array|object
+     */
     public function request($method, $requestUrl, $formParams = [], $headers = [])
     {
             $client = new Client([
@@ -44,7 +53,6 @@ trait RequestService
                 return $object;
             }
             return $response->getBody()->getContents();
-
     }
     /**
      * json en el cuerpo de la peticion

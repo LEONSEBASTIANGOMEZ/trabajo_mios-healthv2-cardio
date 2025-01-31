@@ -13,6 +13,7 @@ class Schedule extends Model
 
     protected $fillable= [
         'doctor_id',
+        'appointment_code',
         'start',
         'end',
         'state',

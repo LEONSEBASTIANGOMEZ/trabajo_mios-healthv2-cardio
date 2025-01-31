@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
 use App\Models\SpecialityService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -308,32 +309,37 @@ class DoctorController extends Controller
      * Fecha creación:  2021/12/16
      * @return \Illuminate\Http\Response
      */
-    public function doctorByProcedure($specialty, $procedure, $agreement, Request $request)
+    public function doctorByProcedure($specialty, $agreement, Request $request)
     {
         try {
-            $procedure = DoctorProcedure::leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
-            ->where("speciality_id", $specialty)
-            ->where('procedure_id', $procedure)
-            ->where('doctor_resourse.agreement_type', $agreement);
-            if ($request->company) {
-                $procedure = $procedure->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
-                ->where("company_doctor.id_company", $request->company);
-            }
-            $procedure = $procedure->select('doctor_procedures.*')
-            ->get();
-            $resp = [];
-            foreach ($procedure as $key => $info) {
-                if ($info->doctor != null) {
-                    $info->code = $info->doctor['code'] ?? NULL;
-                    $info->full_name = $info->doctor['full_name'] ?? NULL;
-                    $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
-                    $info->observation = $info->procedure['observation'] ?? NULL;
-                    $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
-                    array_push($resp,  $info);
-                }
-            }
-            return $this->successResponse($resp);
+            $input = $request->all();
+            $input['procedure'] = json_decode($input['procedure']);
+            $validator = Validator::make($input, [
+                'procedure' => 'required|array',
+                'procedure.*' => 'numeric|exists:procedures,id',
+            ]);
 
+            if ($validator->fails()) {
+                return $this->errorResponse(implode(", ", $validator->errors()->all()), 400);
+            }
+            $doctor = Doctor::select(
+                'doctors.id',
+                DB::raw('GROUP_CONCAT(doctor_procedures.id) as ids'),
+                'doctors.code',
+                'doctors.full_name',
+                DB::raw('SUM(doctor_procedures.valor_cita) as valor_cita')
+            )->distinct()
+            ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
+            ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
+            ->where('doctor_resourse.agreement_type', $agreement)
+            ->where('doctor_procedures.speciality_id', $specialty)
+            ->whereIn('procedure_id', $input['procedure']);
+            if ($request->company) {
+                $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
+                ->where("company_doctor.id_company", $input['company']);
+            }
+            $doctor = $doctor->groupBy("doctors.id")->orderBy("doctors.full_name")->get();
+            return $this->successResponse($doctor);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
@@ -433,7 +439,6 @@ class DoctorController extends Controller
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
-                    dd("xd");
                     $info->code = $info->doctor['code'] ?? NULL;
                     $info->full_name = $info->doctor['full_name'] ?? NULL;
                     $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;

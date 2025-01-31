@@ -7,6 +7,7 @@ use App\Models\DoctorSchedule;
 use App\Services\NotificationService;
 use App\Services\ServinteService;
 use App\utils\Helpers;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
@@ -17,9 +18,13 @@ class ProcessServinteDataManager
 {
     public static function normalStage(Request $request)
     {
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all());
+        $response = self::setAndSendToServinte($request, $request->duracioncita);
 
-        self::setAndSendToServinte($request, $request->duracioncita);
+        if (!$response->appointmentDocument) {
+            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+        }
+
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
 
         if($registerResponse["status_code"] == Response::HTTP_OK) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
@@ -31,9 +36,20 @@ class ProcessServinteDataManager
 
     public static function segmentStage(Request $request)
     {
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all());
+        $response = self::setAndSendToServinte($request, $request->duracioncita);
 
-        self::setAndSendToServinte($request, $request->duracioncita);
+        if (!$response->appointmentDocument) {
+            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+        }
+
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
+
+        if($registerResponse["status_code"] == Response::HTTP_OK) {
+            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
+            unset($$registerResponse["data"]);
+        }
+
+        return $registerResponse;
     }
 
     public static function multiProceduresStage(Request $request)
@@ -48,13 +64,20 @@ class ProcessServinteDataManager
         ->pluck("typeProgramming.duration");
         $totalDuration = Helpers::SumDurations($durations);
 
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all());
+        $response = self::setAndSendToServinte($request, $totalDuration);
 
-        self::setAndSendToServinte($request, $totalDuration);
-
-        if($request->specialty_id != 10){
-            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
+        if (!$response->appointmentDocument) {
+            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
+
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
+
+        if($registerResponse["status_code"] == Response::HTTP_OK) {
+            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
+            unset($$registerResponse["data"]);
+        }
+
+        return $registerResponse;
     }
 
     private static function setAndSendToServinte(Request $request, string $totalDuration)
@@ -128,7 +151,7 @@ class ProcessServinteDataManager
             "tipoidentificacionresponsable" =>$request->tipoidentificacionresponsable
         ];
 
-        $response = (new ServinteService)->createAppointment($data);
+        return (new ServinteService)->createAppointment($data);
     }
 
     private static function setAndSendEmail(string $email, array $data)

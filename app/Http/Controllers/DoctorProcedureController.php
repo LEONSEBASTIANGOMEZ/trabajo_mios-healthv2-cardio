@@ -109,7 +109,6 @@ class DoctorProcedureController extends Controller
                     'procedure' => $datos->procedure,
                     'valor_cita' => $datos->valor_cita,
                 ];
-                // dd($response);
                 return $this->successResponse($response, $id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
