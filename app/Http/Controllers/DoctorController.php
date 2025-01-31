@@ -324,7 +324,8 @@ class DoctorController extends Controller
             $doctor = Doctor::select(
                 'doctors.id',
                 'doctors.code',
-                'doctors.full_name'
+                'doctors.full_name',
+                'doctor_procedures.valor_cita'
             )->distinct()
             ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
             ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
