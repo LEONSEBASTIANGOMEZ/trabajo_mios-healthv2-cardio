@@ -311,6 +311,8 @@ class DoctorController extends Controller
     public function doctorByProcedure($specialty, $agreement, Request $request)
     {
         try {
+            $input = $request->all();
+            $input['procedure'] = json_decode($input['procedure']);
             $validator = Validator::make($request->all(), [
                 'procedure' => 'required|array',
                 'procedure.*' => 'numeric|exists:procedures,id',
