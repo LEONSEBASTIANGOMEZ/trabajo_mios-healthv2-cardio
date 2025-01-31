@@ -324,13 +324,9 @@ class DoctorController extends Controller
             $doctor = Doctor::select(
                 'doctors.id',
                 'doctors.code',
-                'doctors.full_name',
-                'procedures.path_file_name',
-                'procedures.observation',
-                'procedures.path_preparation'
+                'doctors.full_name'
             )->distinct()
             ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
-            ->join('procedures', 'doctor_procedures.procedure_id', 'procedures.id')
             ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
             ->where('doctor_resourse.agreement_type', $agreement)
             ->where('doctor_procedures.speciality_id', $specialty)
@@ -339,11 +335,7 @@ class DoctorController extends Controller
                 $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
                 ->where("company_doctor.id_company", $input['company']);
             }
-            $doctor = $doctor->get()
-            ->map(function ($doctor) {
-                $doctor->path_preparation  = $doctor->path_preparation != null  ? env('APP_URL').Storage::url($doctor->procedure['path_preparation']) : NULL;
-                return $doctor;
-            });
+            $doctor = $doctor->orderBy("doctors.full_name")->get();
             return $this->successResponse($doctor);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
