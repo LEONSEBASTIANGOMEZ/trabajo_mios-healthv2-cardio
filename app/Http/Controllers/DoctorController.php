@@ -308,32 +308,29 @@ class DoctorController extends Controller
      * Fecha creación:  2021/12/16
      * @return \Illuminate\Http\Response
      */
-    public function doctorByProcedure($specialty, $procedure, $agreement, Request $request)
+    public function doctorByProcedure($specialty, $agreement, Request $request)
     {
         try {
-            $procedure = DoctorProcedure::leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
-            ->where("speciality_id", $specialty)
-            ->where('procedure_id', $procedure)
-            ->where('doctor_resourse.agreement_type', $agreement);
+            $validator = Validator::make($request->all(), [
+                'procedure' => 'required|array',
+                'procedure.*' => 'numeric|exists:procedures,id',
+            ]);
+
+            if ($validator->fails()) {
+                return $this->errorResponse(implode(", ", $validator->errors()->all()), 400);
+            }
+            $doctor = Doctor::select('doctors.*')->distict()
+            ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
+            ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
+            ->where('doctor_resourse.agreement_type', $agreement)
+            ->where('doctor_procedures.speciality_id', $specialty)
+            ->whereIn('procedure_id', $request->procedure);
             if ($request->company) {
-                $procedure = $procedure->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
+                $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
                 ->where("company_doctor.id_company", $request->company);
             }
-            $procedure = $procedure->select('doctor_procedures.*')
-            ->get();
-            $resp = [];
-            foreach ($procedure as $key => $info) {
-                if ($info->doctor != null) {
-                    $info->code = $info->doctor['code'] ?? NULL;
-                    $info->full_name = $info->doctor['full_name'] ?? NULL;
-                    $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
-                    $info->observation = $info->procedure['observation'] ?? NULL;
-                    $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
-                    array_push($resp,  $info);
-                }
-            }
-            return $this->successResponse($resp);
-
+            $doctor = $doctor->get();
+            return $this->successResponse($doctor);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
