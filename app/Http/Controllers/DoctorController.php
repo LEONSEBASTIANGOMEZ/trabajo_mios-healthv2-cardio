@@ -313,7 +313,7 @@ class DoctorController extends Controller
     {
         try {
             $input = $request->all();
-            $input['procedure'] = gettype($input['procedure'] == "string") ? json_decode($input['procedure']) :  $input['procedure'];
+            $input['procedure'] = gettype($input['procedure']) == "string" ? json_decode($input['procedure']) :  $input['procedure'];
             $validator = Validator::make($input, [
                 'procedure' => 'required|array',
                 'procedure.*' => 'numeric|exists:procedures,id',
