@@ -28,7 +28,7 @@ class ProcessServinteDataManager
 
         if($registerResponse["status_code"] == Response::HTTP_OK) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
-            unset($$registerResponse["data"]);
+            unset($registerResponse["data"]);
         }
 
         return $registerResponse;
@@ -112,7 +112,7 @@ class ProcessServinteDataManager
             "nacionalidad" => $request->nacionalidad,
             "noprogramada" => $request->noprogramada,
             "codigorecurso" => $request->codigorecurso,
-            "indicadorcita" => $request->indicadorcita,
+            "indicadorcita" => $request->indicadorcita[0],
             "observaciones" => $request->observaciones,
             "identificacion" => $request->identificacion,
             "paisresidencia" => $request->paisresidencia,
@@ -139,14 +139,14 @@ class ProcessServinteDataManager
             "fechaofrecimientocita" => self::formatDate($request->fechaofrecimientocita),
             "parentescoresponsable" => $request->parentescoresponsable,
             "parentescosolicitante" => $request->parentescosolicitante,
-            "codigoproductoservicio" => $request->codigoproductoservicio,
+            "codigoproductoservicio" => $request->codigoproductoservicio[0],
             "codigoubicacionrecurso" => $request->codigoubicacionrecurso,
             "entidadexpidedocumento" => $request->entidadexpidedocumento,
             "fechasolicitaasignarcita" => self::formatDate($request->fechasolicitaasignarcita),
             "identificacionresponsable" => $request->identificacionresponsable,
             "primerapellidoresponsable" => $request->primerapellidoresponsable,
             "segundoapellidoresponsable" => $request->segundoapellidoresponsable,
-            "conceptofacturacionservicio" => $request->conceptofacturacionservicio,
+            "conceptofacturacionservicio" => $request->conceptofacturacionservicio[0],
             "nombresapellidossolicitante" => $request->nombresapellidossolicitante,
             "tipoidentificacionresponsable" =>$request->tipoidentificacionresponsable
         ];

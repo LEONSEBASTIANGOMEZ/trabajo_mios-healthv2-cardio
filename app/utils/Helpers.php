@@ -25,4 +25,22 @@ class Helpers
 
         return $total->format("H:i");
     }
+
+    /**
+     * Multiplica la duración de los exámenes
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param string $duration
+     * @param integer $quantity
+     * @return string
+     */
+    public static function multiplyDuration(string $duration, int $quantity): string
+    {
+        $duration = explode(":", $duration);
+        $total = Carbon::now()->hour(0)->minute(0);
+        $total->addHours($duration[0] * $quantity);
+        $total->addMinutes($duration[1] * $quantity);
+
+        return $total->format("H:i");
+    }
 }

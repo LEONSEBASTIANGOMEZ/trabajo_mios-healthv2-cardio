@@ -3,6 +3,8 @@
 namespace App\Managers;
 
 use App\Mail\AppointmentConfirmation;
+use App\Models\Campaign;
+use App\Models\ConsultingRoom;
 use App\Models\History;
 use App\Models\Parameter;
 use App\Models\Procedure;
@@ -37,22 +39,21 @@ class TemporalScheduleManager
      */
     public static function agendaRegistration(array $request, $appointment_code)
     {
+        DB::beginTransaction();
         try {
-            DB::beginTransaction();
             date_default_timezone_set("America/Bogota");
-            $doctor_id = $request["doctor_id"];
-            $consulting_room_id = $request["consulting_room_id"];
-            $start_date = $request["start_date"];
-            $programming_type_id = $request["programming_type_id"];
-            $specialty_id = $request["specialty_id"];
-            $client_id = $request["client_id"];
             $rrhh_id = session('rrhh_id') ?? 1;
-            $procedure_id = $request["procedure_id"];
 
             $state_cancelada  =  self::statusRequired('Cancelada');
             $it_is_scheduled =  self::statusRequired('Agendado');
-            $validateSchedule = TemporalSchedule::getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada['id']);
-            $end_date = TemporalSchedule::calculateEndDate($start_date,$programming_type_id);
+            $validateSchedule = TemporalSchedule::getTemporalSchedule(
+                $request["doctor_id"],
+                $request["consulting_room_id"],
+                $request["start_date"],
+                $request["programming_type_id"],
+                $request["client_id"],
+                $state_cancelada['id']
+            );
 
             if($validateSchedule == false){
                 return [
@@ -61,113 +62,82 @@ class TemporalScheduleManager
                 ];
             }
 
-            $Procedure = Procedure::where('id',$procedure_id)->first();
-            $campaign_id = $Procedure->speciality_service->campaign_id;
-
-            /**Registra en la tabla temporal */
-            TemporalSchedule::saveOrUpdateSchedule($doctor_id, $start_date, $end_date, $it_is_scheduled, $procedure_id,$specialty_id,$campaign_id,$consulting_room_id, $client_id, $rrhh_id);
-
-
-            $exist_schedule = Schedule::where('doctor_id',$doctor_id)
-            ->where('start',$start_date)
-            ->where('procedure_id',$procedure_id)
-            ->where('consulting_room_id',$consulting_room_id)
+            $exist_schedule = Schedule::where('doctor_id',$request["doctor_id"])
+            ->where('start',$request["start_date"])
+            ->whereIn('procedure_id',$request["procedure_id"])
+            ->where('consulting_room_id',$request["consulting_room_id"])
             ->first();
 
             if(isset($exist_schedule)){
                 return [
-                    "message" => 'Ya tiene una cita asignada con el mismo doctor y mismo horario.', "status_code" => 400
+                    "message" => 'Ya tiene una cita asignada con el mismo doctor y mismo horario.',
+                    "status_code" => 400
                 ];
             }
 
-            /** Registra la cita */
-            $Schedule = new Schedule();
-            $Schedule->doctor_id = $doctor_id;
-            $Schedule->appointment_code = $appointment_code;
-            $Schedule->start = $start_date;
-            $Schedule->end = $end_date;
-            $Schedule->state = $it_is_scheduled['id'];
-            $Schedule->campaign_id = $campaign_id;
-            $Schedule->client_id = $client_id;
-            $Schedule->procedure_id = $procedure_id;
-            $Schedule->speciality_id = $specialty_id;
-            $Schedule->consulting_room_id = $consulting_room_id;
-            $Schedule->entity = $request["entity"] ?? "";
-            $Schedule->date_client = $request["date_client"] ? date('Y-m-d H:i:s', strtotime("{$request["date_client"]}")) : null;
-            $Schedule->first_date = $request["first_date"] ? date('Y-m-d H:i:s', strtotime("{$request["first_date"]}")) : null;
-            $Schedule->mode_id = $request["mode_id"] ?? null;
-            $Schedule->meeting_type_id = $request["meeting_type_id"] ?? null;
-            $Schedule->procedure_type_id = $request["procedure_type_id"] ?? null;
-            $Schedule->programming_type_id = $request["programming_type_id"] ?? null;
-            $Schedule->meeting_sub_type_id = $request["meeting_sub_type_id"] ?? null;
-            $Schedule->observations = $request["observations"] ?? null;
-            $Schedule->other_information = $request["other_information"] ?? null;
-            $Schedule->rrhh_id = $rrhh_id;
-            $Schedule->save();
+            $Procedures = Procedure::whereIn('id', $request["procedure_id"]);
+            $Procedures2 = clone $Procedures;
+            $Procedures->get()
+            ->each(function($procedure) use ($rrhh_id, $request, $it_is_scheduled, $appointment_code) {
+                $campaign_id = $procedure->speciality_service->campaign_id;
+                $end_date = TemporalSchedule::calculateEndDate($request["start_date"], $request["programming_type_id"]);
 
+                /**Registra en la tabla temporal */
+                TemporalSchedule::saveOrUpdateSchedule(
+                    $request["doctor_id"],
+                    $request["start_date"],
+                    $end_date,
+                    $it_is_scheduled,
+                    $procedure->id,
+                    $request["specialty_id"],
+                    $campaign_id,
+                    $request["consulting_room_id"],
+                    $request["client_id"],
+                    $rrhh_id
+                );
 
-            /**Crea un historico de la cita guardada */
-            $History = History::create([
-                // 'client_id'         => $request->client_id,
-                'procedure_id'      => $procedure_id,
-                'doctor_id'         => $doctor_id,
-                'data'              => $Schedule,
-                'tipification_id'   => $request["motivo"] ?? 3,
-                'observation'       => $request["observations"],
-                'user_id'           => $rrhh_id,
-                'state_id'          => $it_is_scheduled['id']
-            ]);
+                /** Registra la cita */
+                $Schedule = new Schedule();
+                $Schedule->doctor_id = $request["doctor_id"];
+                $Schedule->appointment_code = $appointment_code;
+                $Schedule->start = $request["start_date"];
+                $Schedule->end = $end_date;
+                $Schedule->state = $it_is_scheduled['id'];
+                $Schedule->campaign_id = $campaign_id;
+                $Schedule->client_id = $request["client_id"];
+                $Schedule->procedure_id = $procedure->id;
+                $Schedule->speciality_id = $request["specialty_id"];
+                $Schedule->consulting_room_id = $request["consulting_room_id"];
+                $Schedule->entity = $request["entity"] ?? "";
+                $Schedule->date_client = $request["date_client"] ? date('Y-m-d H:i:s', strtotime("{$request["date_client"]}")) : null;
+                $Schedule->first_date = $request["first_date"] ? date('Y-m-d H:i:s', strtotime("{$request["first_date"]}")) : null;
+                $Schedule->mode_id = $request["mode_id"] ?? null;
+                $Schedule->meeting_type_id = $request["meeting_type_id"] ?? null;
+                $Schedule->procedure_type_id = $request["procedure_type_id"] ?? null;
+                $Schedule->programming_type_id = $request["programming_type_id"] ?? null;
+                $Schedule->meeting_sub_type_id = $request["meeting_sub_type_id"] ?? null;
+                $Schedule->observations = $request["observations"] ?? null;
+                $Schedule->other_information = $request["other_information"] ?? null;
+                $Schedule->rrhh_id = $rrhh_id;
+                $Schedule->fechasolicitaasignarcita = $request['fechasolicitaasignarcita'];
+                $Schedule->fechaofrecimientocita = $request['fechaofrecimientocita'];
+                $Schedule->fechasolicitudcita = $request['fechasolicitudcita'];
+                $Schedule->save();
 
-            /**Email Notification Begin Code */
+                /**Crea un historico de la cita guardada */
+                $History = History::create([
+                    'procedure_id'      => $procedure->id,
+                    'doctor_id'         => $request["doctor_id"],
+                    'data'              => $Schedule,
+                    'tipification_id'   => $request["motivo"] ?? 3,
+                    'observation'       => $request["observations"],
+                    'user_id'           => $rrhh_id,
+                    'state_id'          => $it_is_scheduled['id']
+                ]);
+            });
 
-            /**Sms Notification Begin Code*/
-            // switch ($campaign_id) {
-            //     case 1:
-            //         if($temporalScheduleMail->speciality_service->id == 10){
-            //             break;
-            //         }
-            //         if($temporalScheduleMail->consulting_room->location == null){
-            //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-            //         }else{
-            //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica del Country sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-            //         }
-            //         break;
-            //     case 2:
-            //         if($temporalScheduleMail->procedure_id == GlobalVariableUtil::TELECONSULTA){
-            //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina se Programo por Teleconsulta '. $temporalScheduleMail->start;
-            //         }else if($temporalScheduleMail->consulting_room->location == null){
-            //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 30 minutos antes de la hora';
-            //         }else{
-            //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en Clinica la Colina sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 30 minutos antes de la hora';
-            //         }
-            //         break;
-            //     case 3:
-            //         if($temporalScheduleMail->consulting_room->location == null){
-            //         $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-            //         }else{
-            //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en consultorios Office Park sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-            //         }
-            //         break;
-            //     default:
-            //         if($temporalScheduleMail->consulting_room->location == null){
-            //         $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-            //         }else{
-            //             $bodySms = 'Sr(a) ' . $dataClient['last_name'] . ' su cita en sede '.$temporalScheduleMail->consulting_room->location.' '.$temporalScheduleMail->consulting_room->address.' se programo el ' . $temporalScheduleMail->start . '.Favor llegar 20 minutos antes';
-            //         }
-            //         break;
-            // }
-
-            // $toSms = [];
-            // array_push($toSms, $dataClient['mobile1']);
-            // array_push($toSms, $dataClient['mobile2']);
-
-            // try {
-            //     if($temporalScheduleMail->speciality_service->id != 10){
-            //         $this->notificationServices->sendSms($toSms, $bodySms, 1);
-            //     }
-            // } catch (\Throwable $th) {
-            //     Log::error('Ocurrio un error al intentar enviar el sms: ' . $th);
-            // }
+            $campaign = Campaign::find($request["sede"]);
+            $consultingRoom = ConsultingRoom::find($request["consulting_room_id"]);
 
             return [
                 "message" => 'La agenda se registro correctamente.',
@@ -177,14 +147,14 @@ class TemporalScheduleManager
                         'first_name' => $request["first_name"],
                         'last_name' => $request["last_name"]
                     ],
-                    'campaign_id' => $campaign_id,
-                    'campaign_name' => $Schedule->consulting_room->campaign->name,
-                    'room_name' => $Schedule->consulting_room->name,
-                    'start_date' => $start_date,
-                    'procedure_name' => $Schedule->procedure->name,
-                    'path_preparation' => $Procedure->path_preparation,
+                    'campaign_id' => $campaign->id,
+                    'campaign_name' => $campaign->name,
+                    'room_name' => $consultingRoom->name,
+                    'start_date' => $request["start_date"],
+                    'procedure_name' => $Procedures2->pluck("name")->join(", "),
+                    'path_preparation' => $Procedures2->pluck("path_preparation")->toArray(),
                     'procedureId' => $request["procedure_id"],
-                    'path_file_name' => $Procedure->path_file_name,
+                    'path_file_name' => $Procedures2->pluck("path_file_name")->toArray(),
                     'appointment_code' => $appointment_code
                 ]
             ];

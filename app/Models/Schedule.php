@@ -33,6 +33,9 @@ class Schedule extends Model
         'observations',
         'other_information',
         'rrhh_id',
+        'fechasolicitaasignarcita',
+        'fechaofrecimientocita',
+        'fechasolicitudcita'
     ];
 
     protected $hidden= [
