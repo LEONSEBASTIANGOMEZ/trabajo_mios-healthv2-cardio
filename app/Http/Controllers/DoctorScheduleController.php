@@ -703,7 +703,7 @@ class DoctorScheduleController extends Controller
         Request $request
     )
     {
-        // try {
+        try {
             $doctorSchedule = DoctorSchedule::with("acceptedProcedures")->find($doctor_procedure_id);
 
             if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
@@ -821,15 +821,15 @@ class DoctorScheduleController extends Controller
             }
 
             return $this->successResponse($availableIntervals);
-        // } catch (\Throwable $e) {
-        //     Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
-        //         'doctor_procedure_id' => $doctor_procedure_id,
-        //         'type_programming_id' => $type_programming_id,
-        //         'trace' => $e->getTraceAsString(),
-        //     ]);
+        } catch (\Throwable $e) {
+            Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
+                'doctor_procedure_id' => $doctor_procedure_id,
+                'type_programming_id' => $type_programming_id,
+                'trace' => $e->getTraceAsString(),
+            ]);
 
-        //     return $this->errorResponse('Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.', 500);
-        // }
+            return $this->errorResponse('Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.', 500);
+        }
     }
 
 
