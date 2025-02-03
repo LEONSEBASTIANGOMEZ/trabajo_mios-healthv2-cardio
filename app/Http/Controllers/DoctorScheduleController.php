@@ -604,7 +604,7 @@ class DoctorScheduleController extends Controller
                     "status_code" => Response::HTTP_BAD_REQUEST
                 ], Response::HTTP_BAD_REQUEST);
             }
-            $doctorProcedure = DoctorProcedure::whereIn("procedure_id", $doctor_procedure_id)->get();
+            $doctorProcedure = DoctorProcedure::whereIn("id", $doctor_procedure_id)->get();
             if (!$doctorProcedure) {
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
