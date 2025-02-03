@@ -325,6 +325,7 @@ class DoctorController extends Controller
             $doctor = Doctor::select(
                 'doctors.id',
                 DB::raw('GROUP_CONCAT(doctor_procedures.id) as ids'),
+                DB::raw('GROUP_CONCAT(doctor_procedures.procedure_id) as procedure_ids'),
                 'doctors.code',
                 'doctors.full_name',
                 DB::raw('SUM(doctor_procedures.valor_cita) as valor_cita')
@@ -333,12 +334,18 @@ class DoctorController extends Controller
             ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
             ->where('doctor_resourse.agreement_type', $agreement)
             ->where('doctor_procedures.speciality_id', $specialty)
-            ->whereIn('procedure_id', $input['procedure']);
+            ->whereIn('doctor_procedures.procedure_id', $input['procedure']);
             if ($request->company) {
                 $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
                 ->where("company_doctor.id_company", $input['company']);
             }
-            $doctor = $doctor->groupBy("doctors.id")->orderBy("doctors.full_name")->get();
+            $doctor = $doctor->groupBy("doctors.id")->orderBy("doctors.full_name")
+            ->get()->filter(function ($doctor) use ($input) {
+                $procedures = explode(",", $doctor->procedure_ids);
+                unset($doctor->procedure_ids);
+                $diff = array_diff($procedures, $input['procedure']);
+                return !$diff;
+            });
             return $this->successResponse($doctor);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
