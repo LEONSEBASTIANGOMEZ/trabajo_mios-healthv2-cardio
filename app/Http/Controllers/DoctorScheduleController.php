@@ -15,6 +15,7 @@ use App\Models\HistoryCancelSchedule;
 use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\TypeProgramming;
+use App\utils\Helpers;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Response;
@@ -696,9 +697,13 @@ class DoctorScheduleController extends Controller
      * @author Neyder Martinez
      * @date 07/01/2025
     */
-    public function getDoctorScheduleAvailableAgendas($doctor_procedure_id, $type_programming_id)
+    public function getDoctorScheduleAvailableAgendas(
+        $doctor_procedure_id,
+        $type_programming_id,
+        Request $request
+    )
     {
-        try {
+        // try {
             $doctorSchedule = DoctorSchedule::with("acceptedProcedures")->find($doctor_procedure_id);
 
             if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
@@ -723,7 +728,10 @@ class DoctorScheduleController extends Controller
             }
 
             // Convertir horas a minutos
+            $proceduresToCount = gettype($request->procedures) === 'string' ? json_decode($request->procedures) : $request->procedures;
+            $proceduresToCount = count($proceduresToCount);
             $durationInMinutes = $this->timeToMinutes($typeProgramming->duration);
+            $durationInMinutes  = $durationInMinutes * $proceduresToCount;
             $startMinutes = $this->timeToMinutes($hourStart);
             $endMinutes = $this->timeToMinutes($hourEnd);
 
@@ -800,7 +808,7 @@ class DoctorScheduleController extends Controller
                         'schedule_date_time' => "{$date} {$this->minutesToTime($currentTime)}",
                         'start' => date('H:i', strtotime($this->minutesToTime($currentTime))),
                         'type_programming_code' => $typeProgramming->code,
-                        'type_programming_duration' => $typeProgramming->duration
+                        'type_programming_duration' => Helpers::multiplyDuration($typeProgramming->duration, $proceduresToCount)
                     ];
                     $currentTime += $durationInMinutes;
                 }  else {
@@ -813,15 +821,15 @@ class DoctorScheduleController extends Controller
             }
 
             return $this->successResponse($availableIntervals);
-        } catch (\Throwable $e) {
-            Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
-                'doctor_procedure_id' => $doctor_procedure_id,
-                'type_programming_id' => $type_programming_id,
-                'trace' => $e->getTraceAsString(),
-            ]);
+        // } catch (\Throwable $e) {
+        //     Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
+        //         'doctor_procedure_id' => $doctor_procedure_id,
+        //         'type_programming_id' => $type_programming_id,
+        //         'trace' => $e->getTraceAsString(),
+        //     ]);
 
-            return $this->errorResponse('Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.', 500);
-        }
+        //     return $this->errorResponse('Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.', 500);
+        // }
     }
 
 
