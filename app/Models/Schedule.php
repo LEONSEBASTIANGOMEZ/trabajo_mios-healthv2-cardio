@@ -8,8 +8,9 @@ use App\Models\Tipification;
 
 class Schedule extends Model
 {
-    //
     use SoftDeletes;
+
+    protected $table = 'schedules';
 
     protected $fillable= [
         'doctor_id',
