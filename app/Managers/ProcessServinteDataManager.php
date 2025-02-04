@@ -26,7 +26,6 @@ class ProcessServinteDataManager
         }
 
         $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), "45345345");
 
         if($registerResponse["status_code"] == Response::HTTP_OK) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
