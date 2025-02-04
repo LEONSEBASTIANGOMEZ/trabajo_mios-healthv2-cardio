@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
@@ -18,13 +19,14 @@ class ProcessServinteDataManager
 {
     public static function normalStage(Request $request)
     {
-        $response = self::setAndSendToServinte($request, $request->duracioncita);
+        // $response = self::setAndSendToServinte($request, $request->duracioncita);
 
-        if (!$response->appointmentDocument) {
-            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
-        }
+        // if (!$response->appointmentDocument) {
+        //     throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+        // }
 
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
+        // $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), "45345345");
 
         if($registerResponse["status_code"] == Response::HTTP_OK) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
@@ -104,7 +106,7 @@ class ProcessServinteDataManager
             "municipio" => $request->municipio,
             "ocupacion" => $request->ocupacion,
             "sedenueva" => $request->sedenueva,
-            "valorcita" => $request->valorcita,
+            "valorcita" => "$request->valorcita",
             "tipousuario" => $request->tipousuario,
             "codigomedico" => $request->codigomedico,
             "codigopostal" => $request->codigopostal,
@@ -171,8 +173,15 @@ class ProcessServinteDataManager
             $data['procedureId']
         ))->render();
         $document = [];
-        if ($data['path_preparation'] != null)
-            $document[] = ['file' => Storage::get($data['path_preparation']), 'name' => $data['path_file_name']];
+        if ($data['path_preparation'] != null) {
+            foreach ($data['path_preparation'] as $key => $path) {
+                $exists = Storage::exists($path);
+                if (!$exists) {
+                    continue;
+                }
+                $document[] = ['file' => Storage::get($path), 'name' => $data['path_file_name'][$key]];
+            }
+        }
 
         try {
             (new NotificationService)->sendEmail($body, $subject, $to, $cc, $cco, $document);

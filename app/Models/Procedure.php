@@ -58,6 +58,10 @@ class Procedure extends Model
         return $this->hasMany(DoctorProcedure::class);
     }
 
+    public function procedureType() {
+        return $this->belongsTo(Resource::class, 'procedure_type');
+    }
+
     public function scopeProcedure($query,$id){
 		if(!empty($id) && !is_null($id)){
 			return $query->where('id',$id);

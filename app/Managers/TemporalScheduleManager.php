@@ -109,11 +109,11 @@ class TemporalScheduleManager
                 $Schedule->speciality_id = $request["specialty_id"];
                 $Schedule->consulting_room_id = $request["consulting_room_id"];
                 $Schedule->entity = $request["entity"] ?? "";
-                $Schedule->date_client = $request["date_client"] ? date('Y-m-d H:i:s', strtotime("{$request["date_client"]}")) : null;
-                $Schedule->first_date = $request["first_date"] ? date('Y-m-d H:i:s', strtotime("{$request["first_date"]}")) : null;
+                $Schedule->date_client = null;
+                $Schedule->first_date = null;
                 $Schedule->mode_id = $request["mode_id"] ?? null;
                 $Schedule->meeting_type_id = $request["meeting_type_id"] ?? null;
-                $Schedule->procedure_type_id = $request["procedure_type_id"] ?? null;
+                $Schedule->procedure_type_id = $procedure->procedure_type ?? null;
                 $Schedule->programming_type_id = $request["programming_type_id"] ?? null;
                 $Schedule->meeting_sub_type_id = $request["meeting_sub_type_id"] ?? null;
                 $Schedule->observations = $request["observations"] ?? null;
