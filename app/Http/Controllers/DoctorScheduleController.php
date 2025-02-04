@@ -15,11 +15,9 @@ use App\Models\HistoryCancelSchedule;
 use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\TypeProgramming;
-use App\utils\Helpers;
+use App\Utils\Helpers;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Http\Response;
-use Symfony\Component\VarDumper\Caster\DoctrineCaster;
 
 class DoctorScheduleController extends Controller
 {

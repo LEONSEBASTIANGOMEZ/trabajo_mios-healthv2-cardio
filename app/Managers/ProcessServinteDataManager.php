@@ -6,7 +6,7 @@ use App\Mail\AppointmentConfirmation;
 use App\Models\DoctorSchedule;
 use App\Services\NotificationService;
 use App\Services\ServinteService;
-use App\utils\Helpers;
+use App\Utils\Helpers;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
