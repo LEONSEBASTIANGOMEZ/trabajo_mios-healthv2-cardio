@@ -2,7 +2,6 @@
 
 namespace App\Managers;
 
-use App\Mail\AppointmentConfirmation;
 use App\Models\Campaign;
 use App\Models\ConsultingRoom;
 use App\Models\History;
@@ -10,11 +9,8 @@ use App\Models\Parameter;
 use App\Models\Procedure;
 use App\Models\Schedule;
 use App\Models\TemporalSchedule;
-use App\Services\NotificationService;
-use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 
 class TemporalScheduleManager
 {
@@ -138,26 +134,6 @@ class TemporalScheduleManager
 
             $campaign = Campaign::find($request["sede"]);
             $consultingRoom = ConsultingRoom::find($request["consulting_room_id"]);
-
-            return [
-                "message" => 'La agenda se registro correctamente.',
-                "status_code" => 200,
-                "data" => [
-                    'dataClient' => [
-                        'first_name' => $request["first_name"],
-                        'last_name' => $request["last_name"]
-                    ],
-                    'campaign_id' => $campaign->id,
-                    'campaign_name' => $campaign->name,
-                    'room_name' => $consultingRoom->name,
-                    'start_date' => $request["start_date"],
-                    'procedure_name' => $Procedures2->pluck("name")->join(", "),
-                    'path_preparation' => $Procedures2->pluck("path_preparation")->toArray(),
-                    'procedureId' => $request["procedure_id"],
-                    'path_file_name' => $Procedures2->pluck("path_file_name")->toArray(),
-                    'appointment_code' => $appointment_code
-                ]
-            ];
         } catch (\Throwable $th) {
             DB::rollBack();
             Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
@@ -168,5 +144,24 @@ class TemporalScheduleManager
             ];
         }
         DB::commit();
+        return [
+            "message" => 'La agenda se registro correctamente.',
+            "status_code" => 200,
+            "data" => [
+                'dataClient' => [
+                    'first_name' => $request["first_name"],
+                    'last_name' => $request["last_name"]
+                ],
+                'campaign_id' => $campaign->id,
+                'campaign_name' => $campaign->name,
+                'room_name' => $consultingRoom->name,
+                'start_date' => $request["start_date"],
+                'procedure_name' => $Procedures2->pluck("name")->join(", "),
+                'path_preparation' => $Procedures2->pluck("path_preparation")->toArray(),
+                'procedureId' => $request["procedure_id"],
+                'path_file_name' => $Procedures2->pluck("path_file_name")->toArray(),
+                'appointment_code' => $appointment_code
+            ]
+        ];
     }
 }
