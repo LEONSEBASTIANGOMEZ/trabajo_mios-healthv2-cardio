@@ -25,9 +25,6 @@ class FormProcessAndSendServinteDataController extends Controller
                 case "SEGMENT":
                     $response = ProcessServinteDataManager::segmentStage($request);
                     break;
-                case "MULTI_PROCEDURES":
-                    $response = ProcessServinteDataManager::multiProceduresStage($request);
-                    break;
                 case "CANCEL":
                     $response = ProcessServinteDataManager::cancelStage($request);
                     break;
