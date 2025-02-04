@@ -19,14 +19,13 @@ class ProcessServinteDataManager
 {
     public static function normalStage(Request $request)
     {
-        // $response = self::setAndSendToServinte($request, $request->duracioncita);
+        $response = self::setAndSendToServinte($request, $request->duracioncita);
 
-        // if (!$response->appointmentDocument) {
-        //     throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
-        // }
+        if (!$response->appointmentDocument) {
+            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+        }
 
-        // $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), "5481118");
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
 
         if($registerResponse["status_code"] == Response::HTTP_OK) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
