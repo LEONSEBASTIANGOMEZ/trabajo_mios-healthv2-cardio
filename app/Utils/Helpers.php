@@ -1,6 +1,6 @@
 <?php
 
-namespace App\utils;
+namespace App\Utils;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;

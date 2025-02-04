@@ -72,7 +72,6 @@ class CreateDoctorProcedureRelationCommand extends Command
             DB::table("company_procedure")->insert($dataF);
         } catch (\Exception $e) {
             DB::rollBack();
-            dd("{$e->getMessage()}\n{$e->getTraceAsString()}");
         }
         DB::commit();
     }

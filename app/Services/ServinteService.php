@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Traits\RequestService;
 use Exception;
 use GuzzleHttp\Exception\ClientException;
+use GuzzleHttp\Exception\RequestException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
@@ -56,9 +57,13 @@ class ServinteService
      */
     public function createAppointment(array $data)
     {
-        return $this->request("POST", "/api/v1/His/SaveAppointment", $data, [
-            "Authorization" => "Bearer $this->token",
-            "Content-Type" => "application/json"
-        ]);
+        try {
+            return $this->request("POST", "/api/v1/His/SaveAppointment", $data, [
+                "Authorization" => "Bearer $this->token",
+                "Content-Type" => "application/json"
+            ]);
+        } catch (RequestException $re) {
+            dd($re->getResponse()->getBody()->getContents());
+        }
     }
 }
