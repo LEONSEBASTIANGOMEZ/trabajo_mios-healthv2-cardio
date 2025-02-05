@@ -704,15 +704,19 @@ class DoctorScheduleController extends Controller
     )
     {
         try {
-            $doctorSchedule = DoctorSchedule::with("acceptedProcedures")->find($doctor_schedule_id);
+            $doctorSchedule = DoctorSchedule::with("acceptedProcedures")
+            ->where("id", $doctor_schedule_id)
+            ->limit(1)
+            ->get();
             $availableIntervals = DoctorSchedulesManager::getAvailableAgendas(
                 $doctorSchedule,
                 $type_programming_id,
                 $request->procedures
             );
 
-            return $this->successResponse($availableIntervals);
+            return $this->successResponse($availableIntervals->first());
         } catch (Exception $e) {
+            dd($e->getMessage());
             if ($e->getCode()) {
                 return $this->errorResponse($e->getMessage(), $e->getCode());
             }

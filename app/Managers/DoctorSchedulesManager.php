@@ -11,109 +11,75 @@ use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class DoctorSchedulesManager
 {
-    public static function getAvailableAgendas(DoctorSchedule $doctorSchedule, int $type_programming_id, $procedures): array
-    {
-        if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
-            throw new Exception('La fecha del horario del doctor es: '. $doctorSchedule->date .', esta no puede ser anterior a la fecha actual: '.  Carbon::today()->toDateString(), Response::HTTP_BAD_REQUEST);
-        }
+    const NO_SCHEDULING_STATE = 11;
+    const SCHEDULED_STATE = 12;
+    const CONFIRMED_STATE = 13;
 
-        if (!$doctorSchedule) {
-            throw new Exception('Horario del doctor no encontrado', Response::HTTP_NOT_FOUND);
-        }
+    public static function getAvailableAgendas(Collection $doctorSchedules, int $type_programming_id, $procedures): Collection
+    {
+        $doctorSchedules = self::mapDoctorSchedules($doctorSchedules);
+
+        $doctorSchedules->each(function ($doctorSchedule) {
+            self::validateDoctorSchedule($doctorSchedule);
+        });
 
         $typeProgramming = TypeProgramming::find($type_programming_id);
         if (!$typeProgramming) {
             throw new Exception('Tipo de programación no encontrado', Response::HTTP_NOT_FOUND);
         }
 
-        $hourStart = $doctorSchedule->data['start'] ?? null;
-        $hourEnd = $doctorSchedule->data['end'] ?? null;
-        $date = $doctorSchedule->date;
+        $procedures = gettype($procedures) === 'string' ? json_decode($procedures) : $procedures;
+        $procedures = count($procedures);
 
-        if (!$hourStart || !$hourEnd) {
-            throw new Exception('Datos de inicio o fin del horario no encontrados', Response::HTTP_BAD_REQUEST);
-        }
-
-        // Convertir horas a minutos
-        $proceduresToCount = gettype($procedures) === 'string' ? json_decode($procedures) : $procedures;
-        $proceduresToCount = count($proceduresToCount);
-        $durationInMinutes = Helpers::timeToMinutes($typeProgramming->duration);
-        $durationInMinutes  = $durationInMinutes * $proceduresToCount;
-        $startMinutes = Helpers::timeToMinutes($hourStart);
-        $endMinutes = Helpers::timeToMinutes($hourEnd);
-
-        if ($startMinutes >= $endMinutes) {
-            throw new Exception('El horario de inicio es mayor o igual al de fin', Response::HTTP_BAD_REQUEST);
-        }
+        $doctorSchedules->map(function ($doctorSchedule) use ($typeProgramming, $procedures) {
+            $initTime = self::getInitTime($doctorSchedule, $typeProgramming, $procedures);
+            $doctorSchedule->initTime = $initTime;
+            return $doctorSchedule;
+        });
 
         // Obtener horarios ocupados
-        $occupiedSchedules = Schedule::where('doctor_id', $doctorSchedule->doctor_id);
-        // *****************************************************************
-        // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-        if (isset($doctorSchedule->speciality_service->speciality_id)) {
-            $occupiedSchedules = $occupiedSchedules->where('speciality_id', $doctorSchedule->speciality_service->speciality_id);
-        }
-        // *****************************************************************
-        $occupiedSchedules = $occupiedSchedules->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-        ->whereIn('state', [12, 13]) // Estados ocupados
-        ->whereDate('start', $date)
-        ->orderBy('start')
-        ->get(['start', 'end', 'speciality_id', 'procedure_id'])
-        ->filter(function ($schedule) use ($doctorSchedule) {
-            if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
-            $acceptedProcedures = $doctorSchedule->acceptedProcedures()
-            ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
-            ->pluck("doctor_procedures.procedure_id")->toArray();
-            if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
-            return false;
-        });
+        $occupiedSchedules = self::getOccupiedSchedules($doctorSchedules);
 
         // Obtener horarios reservados
-        $reservedSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id);
-        // *****************************************************************
-        // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-        if (isset($doctorSchedule->speciality_service->speciality_id)) {
-            $reservedSchedules = $reservedSchedules->where('speciality_id', $doctorSchedule->speciality_service->speciality_id);
-        }
-        // *****************************************************************
-        $reservedSchedules = $reservedSchedules->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-        ->whereIn('state', [11, 12])
-        ->whereDate('start', '=', $date)
-        ->orderBy('start')
-        ->get(['start', 'end', 'speciality_id', 'procedure_id'])
-        ->filter(function ($schedule) use ($doctorSchedule) {
-            if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
-            $acceptedProcedures = $doctorSchedule->acceptedProcedures()
-            ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
-            ->pluck("doctor_procedures.procedure_id")->toArray();
-            if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
-            return false;
+        $reservedSchedules = self::getReservedSchedules($doctorSchedules);
+
+
+        $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
+            return $reservedSchedules[$key] ? array_merge($item, $reservedSchedules[$key]) : $item;
         });
 
-        $allSchedules = $occupiedSchedules->concat($reservedSchedules);
-
         // Convertir los horarios ocupados y reservados a intervalos en minutos
-        $occupiedIntervals = collect($allSchedules->map(function ($schedule) {
-            return [
-                'start' => Helpers::timeToMinutes(date('H:i', strtotime($schedule->start))),
-                'end' => Helpers::timeToMinutes(date('H:i', strtotime($schedule->end))),
-            ];
+        $occupiedIntervals = collect($allSchedules->map(function ($schedules) {
+            return array_map(function ($schedule) {
+                return [
+                    'start' => Helpers::timeToMinutes(date('H:i', strtotime($schedule->start))),
+                    'end' => Helpers::timeToMinutes(date('H:i', strtotime($schedule->end))),
+                ];
+            }, $schedules);
         }));
 
-        $currentTime = $startMinutes;
-
-        $availableIntervalsData = [
-            'schedule_date_time' => "$date",
-            'type_programming_code' => $typeProgramming->code,
-            'type_programming_duration' => Helpers::multiplyDuration($typeProgramming->duration, $proceduresToCount)
-        ];
-
-        $initTime = [$currentTime, $durationInMinutes, $endMinutes];
-
-        return self::getAvailableIntervals($initTime, $occupiedIntervals, $availableIntervalsData);
+        return $doctorSchedules->mapWithKeys(function ($doctorSchedule) use (
+            $typeProgramming,
+            $procedures,
+            $occupiedIntervals
+        ) {
+            $availableIntervalsData = [
+                'schedule_date_time' => "$doctorSchedule->date",
+                'type_programming_code' => $typeProgramming->code,
+                'type_programming_duration' => Helpers::multiplyDuration($typeProgramming->duration, $procedures)
+            ];
+            return [
+                $doctorSchedule->doctor_id => self::getAvailableIntervals(
+                    $doctorSchedule->initTime,
+                    collect($occupiedIntervals[$doctorSchedule->doctor_id]),
+                    $availableIntervalsData
+                )
+            ];
+        });
     }
 
     private static function getAvailableIntervals(array $initTime, Collection $occupiedIntervals, array $availableIntervalsData): array
@@ -145,5 +111,133 @@ class DoctorSchedulesManager
             }
         }
         return $availableIntervals;
+    }
+
+    private static function getReservedSchedules(Collection $doctorSchedules)
+    {
+        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [self::NO_SCHEDULING_STATE, self::SCHEDULED_STATE]);
+        $reservedSchedules = $reservedSchedules->where(function ($query) use ($doctorSchedules) {
+            foreach ($doctorSchedules as $doctorSchedule) {
+                $query = $query->orWhere(function ($query) use ($doctorSchedule) {
+                    $query->where('temporal_schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
+                    ->whereDate('temporal_schedules.start', '=', $doctorSchedule->date)
+                    ->where('temporal_schedules.doctor_id', $doctorSchedule->doctor_id);
+                    // *****************************************************************
+                    // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
+                    if (isset($doctorSchedule->speciality_service->speciality_id)) {
+                        $query = $query->where('temporal_schedules.speciality_id', $doctorSchedule->speciality_service->speciality_id);
+                    }
+                    // *****************************************************************
+                    return $query;
+                });
+            }
+            return $query;
+        });
+        return $reservedSchedules->select(
+            "temporal_schedules.doctor_id",
+            DB::raw("JSON_ARRAYAGG(
+                JSON_OBJECT(
+                    'start', temporal_schedules.start,
+                    'end', temporal_schedules.end,
+                    'speciality_id', temporal_schedules.speciality_id,
+                    'procedure_id', temporal_schedules.procedure_id
+                )
+            ) as data")
+        )->groupBy("temporal_schedules.doctor_id")->pluck("data", "doctor_id")
+        ->map(function ($schedules, $doctor_id) use ($doctorSchedules) {
+            if (isset($doctorSchedules[$doctor_id]->speciality_service->speciality_id)) return true;
+            $schedules = json_decode($schedules);
+            return array_filter($schedules, function ($schedule) use ($doctorSchedules, $doctor_id) {
+                $acceptedProcedures = $doctorSchedules[$doctor_id]->acceptedProcedures()
+                ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
+                ->pluck("doctor_procedures.procedure_id")->toArray();
+                if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
+                return false;
+            });
+        });
+    }
+
+    private static function getOccupiedSchedules(Collection $doctorSchedules): Collection
+    {
+        $occupiedSchedules = Schedule::whereIn('schedules.state', [self::SCHEDULED_STATE, self::CONFIRMED_STATE]);
+        $occupiedSchedules = $occupiedSchedules->where(function ($query) use ($doctorSchedules) {
+            foreach ($doctorSchedules as $doctorSchedule) {
+                $query = $query->orWhere(function ($query) use ($doctorSchedule) {
+                    $query->where('schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
+                    ->where('schedules.doctor_id', $doctorSchedule->doctor_id)
+                    ->whereDate('schedules.start', $doctorSchedule->date);
+                    // *****************************************************************
+                    // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
+                    if (isset($doctorSchedule->speciality_service->speciality_id)) {
+                        $query = $query->where('schedules.speciality_id', $doctorSchedule->speciality_service->speciality_id);
+                    }
+                    // *****************************************************************
+                    return $query;
+                });
+            }
+            return $query;
+        });
+        return $occupiedSchedules->select(
+            "schedules.doctor_id",
+            DB::raw("JSON_ARRAYAGG(
+                JSON_OBJECT(
+                    'start', schedules.start,
+                    'end', schedules.end,
+                    'speciality_id', schedules.speciality_id,
+                    'procedure_id', schedules.procedure_id
+                )
+            ) as data")
+        )->groupBy("schedules.doctor_id")->pluck("data", "doctor_id")
+        ->map(function ($schedules, $doctor_id) use ($doctorSchedules) {
+            if (isset($doctorSchedules[$doctor_id]->speciality_service->speciality_id)) return true;
+            $schedules = json_decode($schedules);
+            return array_filter($schedules, function ($schedule) use ($doctorSchedules, $doctor_id) {
+                $acceptedProcedures = $doctorSchedules[$doctor_id]->acceptedProcedures()
+                ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
+                ->pluck("doctor_procedures.procedure_id")->toArray();
+                if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
+                return false;
+            });
+        });
+    }
+
+    private static function validateDoctorSchedule(DoctorSchedule $doctorSchedule)
+    {
+        if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
+            throw new Exception('La fecha del horario del doctor es: '. $doctorSchedule->date .', esta no puede ser anterior a la fecha actual: '.  Carbon::today()->toDateString(), Response::HTTP_BAD_REQUEST);
+        }
+
+        if (!$doctorSchedule) {
+            throw new Exception('Horario del doctor no encontrado', Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    private static function getInitTime(DoctorSchedule $doctorSchedule, TypeProgramming $typeProgramming, $procedures)
+    {
+        $hourStart = $doctorSchedule->data['start'] ?? null;
+        $hourEnd = $doctorSchedule->data['end'] ?? null;
+
+        if (!$hourStart || !$hourEnd) {
+            throw new Exception('Datos de inicio o fin del horario no encontrados', Response::HTTP_BAD_REQUEST);
+        }
+
+        // Convertir horas a minutos
+        $durationInMinutes = Helpers::timeToMinutes($typeProgramming->duration);
+        $durationInMinutes  = $durationInMinutes * $procedures;
+        $startMinutes = Helpers::timeToMinutes($hourStart);
+        $endMinutes = Helpers::timeToMinutes($hourEnd);
+
+        if ($startMinutes >= $endMinutes) {
+            throw new Exception('El horario de inicio es mayor o igual al de fin', Response::HTTP_BAD_REQUEST);
+        }
+
+        return [$startMinutes, $durationInMinutes, $endMinutes];
+    }
+
+    private static function mapDoctorSchedules(Collection $doctorSchedules): Collection
+    {
+        return $doctorSchedules->mapWithKeys(function ($doctorSchedule) {
+            return [$doctorSchedule->doctor_id => $doctorSchedule];
+        });
     }
 }
