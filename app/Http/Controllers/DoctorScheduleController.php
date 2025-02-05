@@ -716,7 +716,6 @@ class DoctorScheduleController extends Controller
 
             return $this->successResponse($availableIntervals->first());
         } catch (Exception $e) {
-            dd($e->getMessage());
             if ($e->getCode()) {
                 return $this->errorResponse($e->getMessage(), $e->getCode());
             }
