@@ -15,10 +15,33 @@ use Illuminate\Support\Facades\DB;
 
 class DoctorSchedulesManager
 {
+    /**
+     * Estado de agenda sin programar
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     */
     const NO_SCHEDULING_STATE = 11;
+
+    /**
+     * Estado de agenda programada
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     */
     const SCHEDULED_STATE = 12;
+
+    /**
+     * Estado de agenda confirmada
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     */
     const CONFIRMED_STATE = 13;
 
+    /**
+     * Retorna las agendas disponibles
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @param integer $type_programming_id
+     * @param string|object|array $procedures
+     * @return Collection
+     */
     public static function getAvailableAgendas(Collection $doctorSchedules, int $type_programming_id, $procedures): Collection
     {
         $doctorSchedules = self::mapDoctorSchedules($doctorSchedules);
@@ -82,6 +105,15 @@ class DoctorSchedulesManager
         });
     }
 
+    /**
+     * Retorna los intervalos disponibles para programar una cita
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param array $initTime
+     * @param Collection $occupiedIntervals
+     * @param array $availableIntervalsData
+     * @return array
+     */
     private static function getAvailableIntervals(array $initTime, Collection $occupiedIntervals, array $availableIntervalsData): array
     {
         $availableIntervals = [];
@@ -113,7 +145,14 @@ class DoctorSchedulesManager
         return $availableIntervals;
     }
 
-    private static function getReservedSchedules(Collection $doctorSchedules)
+    /**
+     * Retorna los horarios reservados de los doctores
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @return Collection
+     */
+    private static function getReservedSchedules(Collection $doctorSchedules): Collection
     {
         $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [self::NO_SCHEDULING_STATE, self::SCHEDULED_STATE]);
         $reservedSchedules = $reservedSchedules->where(function ($query) use ($doctorSchedules) {
@@ -157,6 +196,13 @@ class DoctorSchedulesManager
         });
     }
 
+    /**
+     * Retorna los horarios ocupados de los doctores
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @return Collection
+     */
     private static function getOccupiedSchedules(Collection $doctorSchedules): Collection
     {
         $occupiedSchedules = Schedule::whereIn('schedules.state', [self::SCHEDULED_STATE, self::CONFIRMED_STATE]);
@@ -201,6 +247,13 @@ class DoctorSchedulesManager
         });
     }
 
+    /**
+     * Valida si el horario del doctor es correcto
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param DoctorSchedule $doctorSchedule
+     * @throws Exception
+     */
     private static function validateDoctorSchedule(DoctorSchedule $doctorSchedule)
     {
         if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
@@ -212,7 +265,16 @@ class DoctorSchedulesManager
         }
     }
 
-    private static function getInitTime(DoctorSchedule $doctorSchedule, TypeProgramming $typeProgramming, $procedures)
+    /**
+     * Retorna el tiempo de inicio de la programación de la cita
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param DoctorSchedule $doctorSchedule
+     * @param TypeProgramming $typeProgramming
+     * @param int $procedures
+     * @return void
+     */
+    private static function getInitTime(DoctorSchedule $doctorSchedule, TypeProgramming $typeProgramming, int $procedures)
     {
         $hourStart = $doctorSchedule->data['start'] ?? null;
         $hourEnd = $doctorSchedule->data['end'] ?? null;
@@ -234,6 +296,13 @@ class DoctorSchedulesManager
         return [$startMinutes, $durationInMinutes, $endMinutes];
     }
 
+    /**
+     * Mapea la programación del doctor con el id del mismo
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @return Collection
+     */
     private static function mapDoctorSchedules(Collection $doctorSchedules): Collection
     {
         return $doctorSchedules->mapWithKeys(function ($doctorSchedule) {
