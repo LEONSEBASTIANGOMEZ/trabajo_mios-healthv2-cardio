@@ -696,13 +696,13 @@ class DoctorScheduleController extends Controller
      * @date 07/01/2025
     */
     public function getDoctorScheduleAvailableAgendas(
-        $doctor_procedure_id,
+        $doctor_schedule_id,
         $type_programming_id,
         Request $request
     )
     {
         try {
-            $doctorSchedule = DoctorSchedule::with("acceptedProcedures")->find($doctor_procedure_id);
+            $doctorSchedule = DoctorSchedule::with("acceptedProcedures")->find($doctor_schedule_id);
 
             if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
                 return $this->errorResponse('La fecha del horario del doctor es: '. $doctorSchedule->date .', esta no puede ser anterior a la fecha actual: '.  Carbon::today()->toDateString(), 400);
@@ -749,12 +749,13 @@ class DoctorScheduleController extends Controller
             ->whereIn('state', [12, 13]) // Estados ocupados
             ->whereDate('start', $date)
             ->orderBy('start')
-            ->get(['start', 'end'])
+            ->get(['start', 'end', 'speciality_id', 'procedure_id'])
             ->filter(function ($schedule) use ($doctorSchedule) {
                 if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
                 $acceptedProcedures = $doctorSchedule->acceptedProcedures()
-                ->pluck("doctor_procedures.id")->toArray();
-                if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
+                ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
+                ->pluck("doctor_procedures.procedure_id")->toArray();
+                if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
                 return false;
             });
 
@@ -770,12 +771,13 @@ class DoctorScheduleController extends Controller
             ->whereIn('state', [11, 12])
             ->whereDate('start', '=', $date)
             ->orderBy('start')
-            ->get(['start', 'end'])
+            ->get(['start', 'end', 'speciality_id', 'procedure_id'])
             ->filter(function ($schedule) use ($doctorSchedule) {
                 if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
                 $acceptedProcedures = $doctorSchedule->acceptedProcedures()
-                ->pluck("doctor_procedures.id")->toArray();
-                if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
+                ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
+                ->pluck("doctor_procedures.procedure_id")->toArray();
+                if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
                 return false;
             });
 
@@ -821,7 +823,7 @@ class DoctorScheduleController extends Controller
             return $this->successResponse($availableIntervals);
         } catch (\Throwable $e) {
             Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
-                'doctor_procedure_id' => $doctor_procedure_id,
+                'doctor_procedure_id' => $doctor_schedule_id,
                 'type_programming_id' => $type_programming_id,
                 'trace' => $e->getTraceAsString(),
             ]);
