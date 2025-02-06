@@ -4,11 +4,14 @@ namespace App\Managers;
 
 use App\Models\Campaign;
 use App\Models\ConsultingRoom;
+use App\Models\Doctor;
 use App\Models\History;
 use App\Models\Parameter;
 use App\Models\Procedure;
 use App\Models\Schedule;
+use App\Models\SpecialityService;
 use App\Models\TemporalSchedule;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -70,10 +73,12 @@ class TemporalScheduleManager
                     "status_code" => 400
                 ];
             }
-
+            $dateTime = Carbon::parse($request["start_date"]);
+            $doctor = Doctor::find($request["doctor_id"]);
+            $specialty = SpecialityService::find($request["specialty_id"]);
             $Procedures = Procedure::whereIn('id', $request["procedure_id"]);
-            $Procedures2 = clone $Procedures;
-            $Procedures->get()
+
+            $appointments = $Procedures->get()
             ->each(function($procedure) use ($rrhh_id, $request, $it_is_scheduled, $appointment_code) {
                 $campaign_id = $procedure->speciality_service->campaign_id;
                 $end_date = TemporalSchedule::calculateEndDate($request["start_date"], $request["programming_type_id"]);
@@ -130,9 +135,17 @@ class TemporalScheduleManager
                     'user_id'           => $rrhh_id,
                     'state_id'          => $it_is_scheduled['id']
                 ]);
+            })->map(function ($procedure) use ($appointment_code, $specialty, $doctor, $dateTime) {
+                return [
+                    "appointmentCode" => $appointment_code,
+                    "date" => $dateTime->format('Y-m-d'),
+                    "hour" => $dateTime->format('H:i'),
+                    "specialty" => $specialty->name,
+                    "procedure" => $procedure->name,
+                    "doctor" => $doctor->full_name,
+                ];
             });
 
-            $campaign = Campaign::find($request["sede"]);
             $consultingRoom = ConsultingRoom::find($request["consulting_room_id"]);
         } catch (\Throwable $th) {
             DB::rollBack();
@@ -148,19 +161,12 @@ class TemporalScheduleManager
             "message" => 'La agenda se registro correctamente.',
             "status_code" => 200,
             "data" => [
-                'dataClient' => [
-                    'first_name' => $request["first_name"],
-                    'last_name' => $request["last_name"]
-                ],
-                'campaign_id' => $campaign->id,
-                'campaign_name' => $campaign->name,
-                'room_name' => $consultingRoom->name,
-                'start_date' => $request["start_date"],
-                'procedure_name' => $Procedures2->pluck("name")->join(", "),
-                'path_preparation' => $Procedures2->pluck("path_preparation")->toArray(),
-                'procedureId' => $request["procedure_id"],
-                'path_file_name' => $Procedures2->pluck("path_file_name")->toArray(),
-                'appointment_code' => $appointment_code
+                'client' => "{$request['first_name']} {$request['last_name']}}",
+                'consultingRoom' => $consultingRoom->name,
+                'appointments' => $appointments,
+                'procedureId' => $request["procedure_id"]
+                // 'path_preparation' => $Procedures2->pluck("path_preparation")->toArray(),
+                // 'path_file_name' => $Procedures2->pluck("path_file_name")->toArray(),
             ]
         ];
     }
