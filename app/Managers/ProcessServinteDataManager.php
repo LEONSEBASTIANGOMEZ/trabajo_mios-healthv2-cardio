@@ -160,27 +160,23 @@ class ProcessServinteDataManager
         $to = [$email];
         $cc = [];
         $cco = [];
-        $subject = 'Confirmación de la cita';
+        $subject = 'Confirmación de cita';
         $body = (new AppointmentConfirmation(
-            $data['dataClient'],
-            $data['campaign_id'],
-            $data['campaign_name'],
-            $data['room_name'],
-            $data['start_date'],
-            $data['procedure_name'],
-            $data['path_preparation'],
+            $data['client'],
+            $data['consultingRoom'],
+            $data['appointments'],
             $data['procedureId']
         ))->render();
         $document = [];
-        if ($data['path_preparation'] != null) {
-            foreach ($data['path_preparation'] as $key => $path) {
-                $exists = Storage::exists($path);
-                if (!$exists) {
-                    continue;
-                }
-                $document[] = ['file' => Storage::get($path), 'name' => $data['path_file_name'][$key]];
-            }
-        }
+        // if ($data['path_preparation'] != null) {
+        //     foreach ($data['path_preparation'] as $key => $path) {
+        //         $exists = Storage::exists($path);
+        //         if (!$exists) {
+        //             continue;
+        //         }
+        //         $document[] = ['file' => Storage::get($path), 'name' => $data['path_file_name'][$key]];
+        //     }
+        // }
 
         try {
             (new NotificationService)->sendEmail($body, $subject, $to, $cc, $cco, $document);
