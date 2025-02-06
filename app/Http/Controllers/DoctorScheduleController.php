@@ -610,7 +610,7 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
-            $doctorSchedule = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
+            $doctorSchedules = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
             ->where('doctor_id', $doctorProcedure->pluck('doctor_id')->toArray())
             // ******************************************************************************************
             // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
@@ -658,7 +658,13 @@ class DoctorScheduleController extends Controller
                     return true;
                 }
                 return false;
-            })
+            });
+
+            $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
+                $doctorSchedules,
+                $doctorSchedules[0]->type_programming_id,
+                $doctor_procedure_id
+            )->getAvailableDates()
             ->map(function ($schedule) {
                 return [
                     'id' => $schedule->id,
@@ -671,8 +677,7 @@ class DoctorScheduleController extends Controller
                 ];
             })->values();
 
-            return $this->successResponse($doctorSchedule);
-
+            return $this->successResponse($doctorSchedules);
         } catch (\Throwable $e) {
             Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
                 'doctor_procedure_id' => $doctor_procedure_id,
