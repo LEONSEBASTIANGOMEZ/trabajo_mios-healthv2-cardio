@@ -63,7 +63,8 @@ class ServinteService
                 "Content-Type" => "application/json"
             ]);
         } catch (RequestException $re) {
-            dd($re->getResponse()->getBody()->getContents());
+            Log::error($re->getResponse()->getBody()->getContents());
+            throw new Exception("Error al enviar datos a servinte", Response::HTTP_FAILED_DEPENDENCY);
         }
     }
 }

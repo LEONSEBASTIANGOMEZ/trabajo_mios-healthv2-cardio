@@ -78,7 +78,7 @@ class NotificationService
      */
     public function sendSmsMasive($to, $body, $parts)
     {
-        $request = new \stdClass();
+        $request = new stdClass();
         $request->to = $to; //para quien "son arreglos"
         $request->body = $body;
         $request->parts = $parts;

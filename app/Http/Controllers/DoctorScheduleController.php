@@ -10,6 +10,7 @@ use App\Models\TemporalSchedule;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use  App\Http\Controllers\Controller;
+use App\Managers\DoctorSchedulesManager;
 use App\Models\DoctorProcedure;
 use App\Models\HistoryCancelSchedule;
 use App\Models\Resource;
@@ -17,6 +18,7 @@ use App\Models\Schedule;
 use App\Models\TypeProgramming;
 use App\Utils\Helpers;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Http\Response;
 
 class DoctorScheduleController extends Controller
@@ -608,7 +610,7 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
-            $doctorSchedule = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
+            $doctorSchedules = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
             ->where('doctor_id', $doctorProcedure->pluck('doctor_id')->toArray())
             // ******************************************************************************************
             // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
@@ -656,7 +658,13 @@ class DoctorScheduleController extends Controller
                     return true;
                 }
                 return false;
-            })
+            });
+
+            $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
+                $doctorSchedules,
+                $doctorSchedules[0]->type_programming_id,
+                $doctor_procedure_id
+            )->getAvailableDates()
             ->map(function ($schedule) {
                 return [
                     'id' => $schedule->id,
@@ -669,8 +677,7 @@ class DoctorScheduleController extends Controller
                 ];
             })->values();
 
-            return $this->successResponse($doctorSchedule);
-
+            return $this->successResponse($doctorSchedules);
         } catch (\Throwable $e) {
             Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
                 'doctor_procedure_id' => $doctor_procedure_id,
@@ -696,157 +703,38 @@ class DoctorScheduleController extends Controller
      * @date 07/01/2025
     */
     public function getDoctorScheduleAvailableAgendas(
-        $doctor_procedure_id,
+        $doctor_schedule_id,
         $type_programming_id,
         Request $request
     )
     {
         try {
-            $doctorSchedule = DoctorSchedule::with("acceptedProcedures")->find($doctor_procedure_id);
+            $doctorSchedule = DoctorSchedule::with("acceptedProcedures")
+            ->where("id", $doctor_schedule_id)
+            ->limit(1)
+            ->get();
+            $availableIntervals = DoctorSchedulesManager::searchOccupiedAgendas(
+                $doctorSchedule,
+                $type_programming_id,
+                $request->procedures
+            )->getAvailableAgendas();
 
-            if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
-                return $this->errorResponse('La fecha del horario del doctor es: '. $doctorSchedule->date .', esta no puede ser anterior a la fecha actual: '.  Carbon::today()->toDateString(), 400);
+            return $this->successResponse($availableIntervals->first());
+        } catch (Exception $e) {
+            if ($e->getCode()) {
+                return $this->errorResponse($e->getMessage(), $e->getCode());
             }
-
-            if (!$doctorSchedule) {
-                return $this->errorResponse('Horario del doctor no encontrado', 404);
-            }
-
-            $typeProgramming = TypeProgramming::find($type_programming_id);
-            if (!$typeProgramming) {
-                return $this->errorResponse('Recurso no encontrado', 404);
-            }
-
-            $hourStart = $doctorSchedule->data['start'] ?? null;
-            $hourEnd = $doctorSchedule->data['end'] ?? null;
-            $date = $doctorSchedule->date;
-
-            if (!$hourStart || !$hourEnd) {
-                return $this->errorResponse('Datos de inicio o fin del horario no encontrados', 400);
-            }
-
-            // Convertir horas a minutos
-            $proceduresToCount = gettype($request->procedures) === 'string' ? json_decode($request->procedures) : $request->procedures;
-            $proceduresToCount = count($proceduresToCount);
-            $durationInMinutes = $this->timeToMinutes($typeProgramming->duration);
-            $durationInMinutes  = $durationInMinutes * $proceduresToCount;
-            $startMinutes = $this->timeToMinutes($hourStart);
-            $endMinutes = $this->timeToMinutes($hourEnd);
-
-            if ($startMinutes >= $endMinutes) {
-                return $this->errorResponse('El horario de inicio es mayor o igual al de fin', 400);
-            }
-
-            // Obtener horarios ocupados
-            $occupiedSchedules = Schedule::where('doctor_id', $doctorSchedule->doctor_id);
-            // *****************************************************************
-            // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-            if (isset($doctorSchedule->speciality_service->speciality_id)) {
-                $occupiedSchedules = $occupiedSchedules->where('speciality_id', $doctorSchedule->speciality_service->speciality_id);
-            }
-            // *****************************************************************
-            $occupiedSchedules = $occupiedSchedules->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-            ->whereIn('state', [12, 13]) // Estados ocupados
-            ->whereDate('start', $date)
-            ->orderBy('start')
-            ->get(['start', 'end'])
-            ->filter(function ($schedule) use ($doctorSchedule) {
-                if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
-                $acceptedProcedures = $doctorSchedule->acceptedProcedures()
-                ->pluck("doctor_procedures.id")->toArray();
-                if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
-                return false;
-            });
-
-            // Obtener horarios reservados
-            $reservedSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id);
-            // *****************************************************************
-            // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-            if (isset($doctorSchedule->speciality_service->speciality_id)) {
-                $reservedSchedules = $reservedSchedules->where('speciality_id', $doctorSchedule->speciality_service->speciality_id);
-            }
-            // *****************************************************************
-            $reservedSchedules = $reservedSchedules->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-            ->whereIn('state', [11, 12])
-            ->whereDate('start', '=', $date)
-            ->orderBy('start')
-            ->get(['start', 'end'])
-            ->filter(function ($schedule) use ($doctorSchedule) {
-                if (isset($doctorSchedule->speciality_service->speciality_id)) return true;
-                $acceptedProcedures = $doctorSchedule->acceptedProcedures()
-                ->pluck("doctor_procedures.id")->toArray();
-                if (in_array($schedule->speciality_id, $acceptedProcedures)) return true;
-                return false;
-            });
-
-            $allSchedules = $occupiedSchedules->concat($reservedSchedules);
-
-            // Convertir los horarios ocupados y reservados a intervalos en minutos
-            $occupiedIntervals = collect($allSchedules->map(function ($schedule) {
-                return [
-                    'start' => $this->timeToMinutes(date('H:i', strtotime($schedule->start))),
-                    'end' => $this->timeToMinutes(date('H:i', strtotime($schedule->end))),
-                ];
-            }));
-
-            $availableIntervals = [];
-            $currentTime = $startMinutes;
-
-            // Verifica los intervalos disponibles dentro del horario del doctor.
-            while ($currentTime + $durationInMinutes <= $endMinutes) {
-                // Verifica si el intervalo actual está ocupado
-                $isOccupied = $occupiedIntervals->contains(function ($interval) use ($currentTime, $durationInMinutes) {
-                    return $currentTime < $interval['end'] && ($currentTime + $durationInMinutes) > $interval['start'];
-                });
-
-                if (!$isOccupied) {
-                    // Agrega intervalo disponible
-                    $availableIntervals[] = [
-                        'schedule_time' => "{$this->minutesToTime($currentTime)} - {$this->minutesToTime($currentTime + $durationInMinutes)}",
-                        'schedule_date_time' => "{$date} {$this->minutesToTime($currentTime)}",
-                        'start' => date('H:i', strtotime($this->minutesToTime($currentTime))),
-                        'type_programming_code' => $typeProgramming->code,
-                        'type_programming_duration' => Helpers::multiplyDuration($typeProgramming->duration, $proceduresToCount)
-                    ];
-                    $currentTime += $durationInMinutes;
-                }  else {
-                    $occupiedIntervalEnd = $occupiedIntervals->filter(function ($interval) use ($currentTime, $durationInMinutes) {
-                        return $currentTime < $interval['end'] && ($currentTime + $durationInMinutes) > $interval['start'];
-                    })->first()['end'];
-
-                    $currentTime = $occupiedIntervalEnd;
-                }
-            }
-
-            return $this->successResponse($availableIntervals);
-        } catch (\Throwable $e) {
             Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
-                'doctor_procedure_id' => $doctor_procedure_id,
+                'doctor_procedure_id' => $doctor_schedule_id,
                 'type_programming_id' => $type_programming_id,
                 'trace' => $e->getTraceAsString(),
             ]);
-
-            return $this->errorResponse('Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.', 500);
+            return $this->errorResponse(
+                'Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.',
+                Response::HTTP_INTERNAL_SERVER_ERROR
+            );
         }
     }
-
-
-    // Convertir tiempo en formato "HH:MM" a minutos
-    private function timeToMinutes($time)
-    {
-        list($hours, $minutes) = explode(':', $time);
-        return ($hours * 60) + $minutes;
-    }
-
-    // Convertir minutos a formato "HH:MM:SS"
-    private function minutesToTime($minutes)
-    {
-        $hours = floor($minutes / 60);
-        $minutes = $minutes % 60;
-        return sprintf('%02d:%02d:00', $hours, $minutes);
-    }
-
-
 
     public function doctorScheduleByCodeDoctor($code_doctor)
     {
@@ -1008,8 +896,8 @@ class DoctorScheduleController extends Controller
 
             return $this->successResponse($response);
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN seeSchedulesByDoctor  DEL CONTROLADOR  DoctorScheduleController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN seeSchedulesByDoctor  DEL CONTROLADOR  DoctorScheduleController:' . $th->getMessage());
+            Log::error($th);
             return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DSC0002',$th->getMessage(),400);
 
 

@@ -1,0 +1,379 @@
+<?php
+
+namespace App\Managers;
+
+use App\Models\DoctorSchedule;
+use App\Models\Schedule;
+use App\Models\TemporalSchedule;
+use App\Models\TypeProgramming;
+use App\Utils\Helpers;
+use Exception;
+use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+class DoctorSchedulesManager
+{
+    /**
+     * Estado de agenda sin programar
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     */
+    const NO_SCHEDULING_STATE = 11;
+
+    /**
+     * Estado de agenda programada
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     */
+    const SCHEDULED_STATE = 12;
+
+    /**
+     * Estado de agenda confirmada
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     */
+    const CONFIRMED_STATE = 13;
+
+    /**
+     * Agendas ocupadas de los doctores
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @var Collection
+     */
+    private static $occupiedIntervals;
+
+    /**
+     * Horarios de los doctores
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @var Collection
+     */
+    private static $doctorSchedules;
+
+    /**
+     * Tipo de programación de la cita
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @var TypeProgramming
+     */
+    private static $typeProgramming;
+
+    /**
+     * Procedimientos a programar en la cita
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @var mixed
+     */
+    private static $procedures;
+
+    /**
+     * Busca las agendas ocupadas
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @param integer $type_programming_id
+     * @param string|object|array $procedures
+     * @return self
+     */
+    public static function searchOccupiedAgendas(Collection $doctorSchedules, int $type_programming_id, $procedures): self
+    {
+        self::$doctorSchedules = self::mapDoctorSchedules($doctorSchedules);
+
+        self::$doctorSchedules->each(function ($doctorSchedule) {
+            self::validateDoctorSchedule($doctorSchedule);
+        });
+
+        self::$typeProgramming = TypeProgramming::find($type_programming_id);
+        if (!self::$typeProgramming) {
+            throw new Exception('Tipo de programación no encontrado', Response::HTTP_NOT_FOUND);
+        }
+
+        self::$procedures = gettype($procedures) === 'string' ? json_decode($procedures) : $procedures;
+        self::$procedures = count(self::$procedures);
+
+        self::$doctorSchedules->map(function ($doctorSchedule) {
+            $initTime = self::getInitTime($doctorSchedule, self::$typeProgramming, self::$procedures);
+            $doctorSchedule->initTime = $initTime;
+            return $doctorSchedule;
+        });
+
+        // Obtener horarios ocupados
+        $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
+
+        // Obtener horarios reservados
+        $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules);
+
+        $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
+            return $reservedSchedules[$key] ? array_merge($item, $reservedSchedules[$key]) : $item;
+        });
+
+        // Convertir los horarios ocupados y reservados a intervalos en minutos
+        self::$occupiedIntervals = collect($allSchedules->map(function ($schedules) {
+            return array_map(function ($schedule) {
+                return [
+                    'start' => Helpers::timeToMinutes(date('H:i', strtotime($schedule->start))),
+                    'end' => Helpers::timeToMinutes(date('H:i', strtotime($schedule->end))),
+                ];
+            }, $schedules);
+        }));
+
+        return new self();
+    }
+
+    /**
+     * Retorna las fechas disponibles para programar una cita
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @return Collection
+     */
+    public function getAvailableDates(): Collection
+    {
+        return self::$doctorSchedules->filter(function ($doctorSchedule) {
+            $availableIntervalsData = [
+                'schedule_date_time' => "$doctorSchedule->date",
+                'type_programming_code' => self::$typeProgramming->code,
+                'type_programming_duration' => Helpers::multiplyDuration(self::$typeProgramming->duration, self::$procedures)
+            ];
+            $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date";
+            $intervals = self::getAvailableIntervals(
+                $doctorSchedule->initTime,
+                collect(self::$occupiedIntervals[$key] ?? []),
+                $availableIntervalsData
+            );
+            if (count($intervals)) {
+                return true;
+            }
+            return false;
+        })->values();
+    }
+
+    /**
+     * Retorna los intervalos disponibles para programar una cita en una fecha específica
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @return Collection
+     */
+    public function getAvailableAgendas(): Collection
+    {
+        return self::$doctorSchedules->mapWithKeys(function ($doctorSchedule) {
+            $availableIntervalsData = [
+                'schedule_date_time' => "$doctorSchedule->date",
+                'type_programming_code' => self::$typeProgramming->code,
+                'type_programming_duration' => Helpers::multiplyDuration(self::$typeProgramming->duration, self::$procedures)
+            ];
+            $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date";
+            return [
+                $key => self::getAvailableIntervals(
+                    $doctorSchedule->initTime,
+                    collect(self::$occupiedIntervals[$key] ?? []),
+                    $availableIntervalsData
+                )
+            ];
+        });
+    }
+
+    /**
+     * Retorna los intervalos disponibles para programar una cita
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param array $initTime
+     * @param Collection $occupiedIntervals
+     * @param array $availableIntervalsData
+     * @return array
+     */
+    private static function getAvailableIntervals(array $initTime, Collection $occupiedIntervals, array $availableIntervalsData): array
+    {
+        $availableIntervals = [];
+        [$currentTime, $durationInMinutes, $endMinutes] = $initTime;
+        while ($currentTime + $durationInMinutes <= $endMinutes) {
+            // Verifica si el intervalo actual está ocupado
+            $isOccupied = $occupiedIntervals->contains(function ($interval) use ($currentTime, $durationInMinutes) {
+                return $currentTime < $interval['end'] && ($currentTime + $durationInMinutes) > $interval['start'];
+            });
+
+            if (!$isOccupied) {
+                // Agrega intervalo disponible
+                $availableIntervals[] = [
+                    'schedule_time' => Helpers::minutesToTime($currentTime)." - ".Helpers::minutesToTime($currentTime + $durationInMinutes),
+                    'schedule_date_time' => "{$availableIntervalsData["schedule_date_time"]} ".Helpers::minutesToTime($currentTime),
+                    'start' => date('H:i', strtotime(Helpers::minutesToTime($currentTime))),
+                    'type_programming_code' => $availableIntervalsData["type_programming_code"],
+                    'type_programming_duration' => $availableIntervalsData["type_programming_duration"]
+                ];
+                $currentTime += $durationInMinutes;
+            }  else {
+                $occupiedIntervalEnd = $occupiedIntervals->filter(function ($interval) use ($currentTime, $durationInMinutes) {
+                    return $currentTime < $interval['end'] && ($currentTime + $durationInMinutes) > $interval['start'];
+                })->first()['end'];
+
+                $currentTime = $occupiedIntervalEnd;
+            }
+        }
+        return $availableIntervals;
+    }
+
+    /**
+     * Retorna los horarios reservados de los doctores
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @return Collection
+     */
+    private static function getReservedSchedules(Collection $doctorSchedules): Collection
+    {
+        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [self::NO_SCHEDULING_STATE, self::SCHEDULED_STATE]);
+        $reservedSchedules = $reservedSchedules->where(function ($query) use ($doctorSchedules) {
+            foreach ($doctorSchedules as $doctorSchedule) {
+                $query = $query->orWhere(function ($query) use ($doctorSchedule) {
+                    $query->where('temporal_schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
+                    ->whereDate('temporal_schedules.start', '=', $doctorSchedule->date)
+                    ->where('temporal_schedules.doctor_id', $doctorSchedule->doctor_id);
+                    // *****************************************************************
+                    // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
+                    if (isset($doctorSchedule->speciality_service->speciality_id)) {
+                        $query = $query->where('temporal_schedules.speciality_id', $doctorSchedule->speciality_service->speciality_id);
+                    }
+                    // *****************************************************************
+                    return $query;
+                });
+            }
+            return $query;
+        });
+        return $reservedSchedules->select(
+            DB::raw("CONCAT(temporal_schedules.doctor_id, temporal_schedules.consulting_room_id, DATE(temporal_schedules.start)) AS key_id"),
+            DB::raw("JSON_ARRAYAGG(
+                JSON_OBJECT(
+                    'start', temporal_schedules.start,
+                    'end', temporal_schedules.end,
+                    'speciality_id', temporal_schedules.speciality_id,
+                    'procedure_id', temporal_schedules.procedure_id
+                )
+            ) as data")
+        )->groupBy("key_id")->pluck("data", "key_id")
+        ->map(function ($schedules, $key_id) use ($doctorSchedules) {
+            if (isset($doctorSchedules[$key_id]->speciality_service->speciality_id)) return true;
+            $schedules = json_decode($schedules);
+            return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
+                $acceptedProcedures = $doctorSchedules[$key_id]->acceptedProcedures()
+                ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
+                ->pluck("doctor_procedures.procedure_id")->toArray();
+                if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
+                return false;
+            });
+        });
+    }
+
+    /**
+     * Retorna los horarios ocupados de los doctores
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @return Collection
+     */
+    private static function getOccupiedSchedules(Collection $doctorSchedules): Collection
+    {
+        $occupiedSchedules = Schedule::whereIn('schedules.state', [self::SCHEDULED_STATE, self::CONFIRMED_STATE]);
+        $occupiedSchedules = $occupiedSchedules->where(function ($query) use ($doctorSchedules) {
+            foreach ($doctorSchedules as $doctorSchedule) {
+                $query = $query->orWhere(function ($query) use ($doctorSchedule) {
+                    $query->where('schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
+                    ->where('schedules.doctor_id', $doctorSchedule->doctor_id)
+                    ->whereDate('schedules.start', $doctorSchedule->date);
+                    // *****************************************************************
+                    // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
+                    if (isset($doctorSchedule->speciality_service->speciality_id)) {
+                        $query = $query->where('schedules.speciality_id', $doctorSchedule->speciality_service->speciality_id);
+                    }
+                    // *****************************************************************
+                    return $query;
+                });
+            }
+            return $query;
+        });
+        return $occupiedSchedules->select(
+            DB::raw("CONCAT(schedules.doctor_id, schedules.consulting_room_id, DATE(schedules.start)) AS key_id"),
+            DB::raw("JSON_ARRAYAGG(
+                JSON_OBJECT(
+                    'start', schedules.start,
+                    'end', schedules.end,
+                    'speciality_id', schedules.speciality_id,
+                    'procedure_id', schedules.procedure_id
+                )
+            ) as data")
+        )->groupBy("key_id")->pluck("data", "key_id")
+        ->map(function ($schedules, $key_id) use ($doctorSchedules) {
+            if (isset($doctorSchedules[$key_id]->speciality_service->speciality_id)) return true;
+            $schedules = json_decode($schedules);
+            return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
+                $acceptedProcedures = $doctorSchedules[$key_id]->acceptedProcedures()
+                ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
+                ->pluck("doctor_procedures.procedure_id")->toArray();
+                if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
+                return false;
+            });
+        });
+    }
+
+    /**
+     * Valida si el horario del doctor es correcto
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param DoctorSchedule $doctorSchedule
+     * @throws Exception
+     */
+    private static function validateDoctorSchedule(DoctorSchedule $doctorSchedule)
+    {
+        if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
+            throw new Exception('La fecha del horario del doctor es: '. $doctorSchedule->date .', esta no puede ser anterior a la fecha actual: '.  Carbon::today()->toDateString(), Response::HTTP_BAD_REQUEST);
+        }
+
+        if (!$doctorSchedule) {
+            throw new Exception('Horario del doctor no encontrado', Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * Retorna el tiempo de inicio de la programación de la cita
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param DoctorSchedule $doctorSchedule
+     * @param TypeProgramming $typeProgramming
+     * @param int $procedures
+     * @return void
+     */
+    private static function getInitTime(DoctorSchedule $doctorSchedule, TypeProgramming $typeProgramming, int $procedures)
+    {
+        $hourStart = $doctorSchedule->data['start'] ?? null;
+        $hourEnd = $doctorSchedule->data['end'] ?? null;
+
+        if (!$hourStart || !$hourEnd) {
+            throw new Exception('Datos de inicio o fin del horario no encontrados', Response::HTTP_BAD_REQUEST);
+        }
+
+        // Convertir horas a minutos
+        $durationInMinutes = Helpers::timeToMinutes($typeProgramming->duration);
+        $durationInMinutes  = $durationInMinutes * $procedures;
+        $startMinutes = Helpers::timeToMinutes($hourStart);
+        $endMinutes = Helpers::timeToMinutes($hourEnd);
+
+        if ($startMinutes >= $endMinutes) {
+            throw new Exception('El horario de inicio es mayor o igual al de fin', Response::HTTP_BAD_REQUEST);
+        }
+
+        return [$startMinutes, $durationInMinutes, $endMinutes];
+    }
+
+    /**
+     * Mapea la programación del doctor con el id del mismo
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection $doctorSchedules
+     * @return Collection
+     */
+    private static function mapDoctorSchedules(Collection $doctorSchedules): Collection
+    {
+        return $doctorSchedules->mapWithKeys(function ($doctorSchedule) {
+            $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date";
+            return [$key => $doctorSchedule];
+        });
+    }
+}

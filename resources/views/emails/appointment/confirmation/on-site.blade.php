@@ -13,7 +13,7 @@
     <br>
     <br>
     <p>
-        Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . {{$procedure_name}} agendada para el día {{$start}}, procedimiento que se efectuará en la dirección La cardio - Cl. 163a #13B-60, Bogotá {{$room_name}}.
+        Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de {{$procedure_name}} agendada para el día {{$start}}, procedimiento que se efectuará en la dirección La cardio - Cl. 163a #13B-60, Bogotá {{$room_name}}.
     </p>
     <br>
     <br>

@@ -43,4 +43,19 @@ class Helpers
 
         return $total->format("H:i");
     }
+
+    // Convertir tiempo en formato "HH:MM" a minutos
+    public static function timeToMinutes($time)
+    {
+        list($hours, $minutes) = explode(':', $time);
+        return ($hours * 60) + $minutes;
+    }
+
+    // Convertir minutos a formato "HH:MM:SS"
+    public static function minutesToTime($minutes)
+    {
+        $hours = floor($minutes / 60);
+        $minutes = $minutes % 60;
+        return sprintf('%02d:%02d:00', $hours, $minutes);
+    }
 }
