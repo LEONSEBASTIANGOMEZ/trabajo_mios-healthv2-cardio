@@ -610,55 +610,14 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
-            $doctorSchedules = DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
-            ->where('doctor_id', $doctorProcedure->pluck('doctor_id')->toArray())
-            // ******************************************************************************************
-            // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
-            ->where(function ($query) use ($doctorProcedure) {
-                return $query->where('speciality_id', $doctorProcedure->pluck('id')->toArray())
-                ->orWhereNull('speciality_id');
-            })
-            // ******************************************************************************************
+            $doctorSchedules = DoctorSchedulesManager::queryDoctorSchedulesByProcedures($doctorProcedure)
             ->whereDate('date', '>=', Carbon::today())
-            ->orderBy('date')
-            ->get()
-            ->filter(function ($schedule) use ($doctorProcedure) {
-                $acceptedProcedures = $schedule->acceptedProcedures()
-                ->pluck('doctor_procedures.id')->toArray();
-                if (is_null($schedule->speciality_id)) {
-                    $ids = $doctorProcedure->pluck('id')->toArray();
-                    $matches = 0;
-                    if (count($acceptedProcedures)) {
-                        foreach ($ids as $id) {
-                            if (in_array($id, $acceptedProcedures)) {
-                                $matches++;
-                            }
-                        }
-                        if ($matches) {
-                            return true;
-                        }
-                        return false;
-                    }
-                    return false;
-                } else {
-                    return true;
-                }
-            })
-            ->filter(function ($schedule) use ($input) {
-                $agreementTypes = $schedule->agreementTypes()->pluck("resources.id")->toArray();
-                $exist = in_array($input["agreement_type"], $agreementTypes);
-                if (!count($agreementTypes) || $exist) {
-                    return true;
-                }
-                return false;
-            })->filter(function ($schedule) use ($input) {
-                $typeModes = $schedule->typeModes()->pluck("resources.id")->toArray();
-                $exist = in_array($input["type_mode"], $typeModes);
-                if (!count($typeModes) || $exist) {
-                    return true;
-                }
-                return false;
-            });
+            ->get();
+            $doctorSchedules = DoctorSchedulesManager::setDoctorSchedules($doctorSchedules)
+            ->byProcedures($doctorProcedure)
+            ->byAgreementType($input["agreement_type"])
+            ->byTypeMode($input["type_mode"])
+            ->getDoctorSchedule();
 
             $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
                 $doctorSchedules,
