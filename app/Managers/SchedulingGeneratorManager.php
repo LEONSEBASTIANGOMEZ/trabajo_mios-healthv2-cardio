@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Managers;
+
+use App\Enums\TimeFrequencies;
+use App\Models\DoctorSchedule;
+use App\Models\Schedule;
+use App\Models\TemporalSchedule;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+class SchedulingGeneratorManager
+{
+    private $data;
+
+    private $requiredDateTimeList;
+
+    public function __construct(array $data)
+    {
+        $this->data = $data;
+        $this->requiredDateTimeList = [];
+    }
+
+    public function getRequiredDateTimeList(): array
+    {
+        return $this->requiredDateTimeList;
+    }
+
+    public function validateReservation(): bool
+    {
+        return TemporalSchedule::getTemporalSchedule(
+            $this->data["doctor_id"],
+            $this->data["consulting_room_id"],
+            $this->data["start_date"],
+            $this->data["programming_type_id"],
+            $this->data["client_id"],
+            TemporalScheduleManager::statusRequired('Cancelada')
+        );
+    }
+
+    public function validateSchedule(): bool
+    {
+        $exist_schedule = Schedule::where('doctor_id',$this->data["doctor_id"])
+        ->where('start',$this->data["start_date"])
+        ->whereIn('procedure_id',$this->data["procedure_id"])
+        ->where('consulting_room_id',$this->data["consulting_room_id"])
+        ->first();
+
+        return isset($exist_schedule);
+    }
+
+    public function searchProceduresForSegmented(): Collection
+    {
+        $doctorSchedules = DoctorSchedule::with('acceptedProcedures')
+        ->where(function ($query) {
+            $query->where('speciality_id', $this->data['specialty_id'])
+            ->orWhereNull('speciality_id');
+        })->where('consulting_room_id', $this->data['consulting_room_id'])
+        ->where('doctor_id', $this->data['doctor_id'])
+        ->whereDate('date', '>', $this->data['start_date']);
+
+        if ($this->data['time_frequency'] == TimeFrequencies::WEEKLY) {
+            $doctorSchedules = $doctorSchedules->whereIn(
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.day\"))"),
+                $this->data['weekdays']
+            )->limit($this->data['number_days']);
+        } else {
+            $startTime = null;
+            $doctorSchedules = $doctorSchedules->where(function ($query) use (&$startTime) {
+                $startDateTime = Carbon::parse($this->data["start_date"]);
+                $startTime = $startDateTime->format("H:i");
+                for ($i=0; $i < $this->data['number_days']; $i++) {
+                    if ($this->data['time_frequency'] == TimeFrequencies::DIARY) {
+                        $startDateTime = $startDateTime->addDay();
+                    } else if ($this->data['time_frequency'] == TimeFrequencies::FORTNIGHTLY) {
+                        $startDateTime = $startDateTime->addDays(14);
+                    } else {
+                        $startDateTime = $startDateTime->addMonth();
+                    }
+                    $this->requiredDateTimeList[] = $startDateTime->format("Y-m-d H:i:s");
+                    $query = $query->orWhere(function ($query) use ($startDateTime, $startTime) {
+                        $query->whereDate('date', $startDateTime->toDateString())
+                        ->whereTime(
+                            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.start\"))"),
+                            "<=", $startTime
+                        )->whereTime(
+                            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.end\"))"),
+                            ">=", $startTime
+                        );
+                    });
+                }
+            });
+        }
+
+        return $doctorSchedules->get();
+    }
+}

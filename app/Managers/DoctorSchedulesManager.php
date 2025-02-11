@@ -2,12 +2,14 @@
 
 namespace App\Managers;
 
+use App\Models\DoctorProcedure;
 use App\Models\DoctorSchedule;
 use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Models\TypeProgramming;
 use App\Utils\Helpers;
 use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -64,6 +66,30 @@ class DoctorSchedulesManager
      * @var mixed
      */
     private static $procedures;
+
+    /**
+     * Establece el valor de la variable doctorSchedules
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Collection|null $doctorSchedules
+     * @return self
+     */
+    public static function setDoctorSchedules(Collection $doctorSchedules): self
+    {
+        self::$doctorSchedules = $doctorSchedules ?? self::$doctorSchedules;
+        return new self();
+    }
+
+    /**
+     * Retorna el valor de la variable doctorSchedules
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @return Collection
+     */
+    public static function getDoctorSchedule(): Collection
+    {
+        return self::$doctorSchedules;
+    }
 
     /**
      * Busca las agendas ocupadas
@@ -303,6 +329,7 @@ class DoctorSchedulesManager
         ->map(function ($schedules, $key_id) use ($doctorSchedules) {
             if (isset($doctorSchedules[$key_id]->speciality_service->speciality_id)) return true;
             $schedules = json_decode($schedules);
+            dd($doctorSchedules, $key_id);
             return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
                 $acceptedProcedures = $doctorSchedules[$key_id]->acceptedProcedures()
                 ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
@@ -340,7 +367,7 @@ class DoctorSchedulesManager
      * @param int $procedures
      * @return void
      */
-    private static function getInitTime(DoctorSchedule $doctorSchedule, TypeProgramming $typeProgramming, int $procedures)
+    private static function getInitTime(DoctorSchedule $doctorSchedule, TypeProgramming $typeProgramming, int $procedures): array
     {
         $hourStart = $doctorSchedule->data['start'] ?? null;
         $hourEnd = $doctorSchedule->data['end'] ?? null;
@@ -375,5 +402,91 @@ class DoctorSchedulesManager
             $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date";
             return [$key => $doctorSchedule];
         });
+    }
+
+    public function searchDoctorSchedulesByTimeFrequencies(array $input)
+    {
+        $doctorProcedureIds = gettype($input["doctorProcedureIds"]) == "string" ? json_decode($input["doctorProcedureIds"]): $input["doctorProcedureIds"];
+        $doctorProcedure = DoctorProcedure::whereIn("id", $doctorProcedureIds)->get();
+        if (!$doctorProcedure) {
+            throw new Exception('El código del doctor-especialidad no existe', Response::HTTP_NOT_FOUND);
+        }
+        // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
+        self::$doctorSchedules = self::queryDoctorSchedulesByProcedures($doctorProcedure)
+        ->whereDate('date', '>=', Carbon::today())
+        ->limit($input["amount_days"] * 2)
+        ->get();
+        return self::byProcedures($doctorProcedure)
+        ->byAgreementType($input["agreement_type"])
+        ->byTypeMode($input["type_mode"])
+        ->getDoctorSchedule();
+    }
+
+    public static function queryDoctorSchedulesByProcedures(Collection $procedures): Builder
+    {
+        // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
+        return DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
+        ->whereIn('doctor_id', $procedures->pluck('doctor_id')->toArray())
+        // ******************************************************************************************
+        // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
+        ->where(function ($query) use ($procedures) {
+            return $query->whereIn('speciality_id', $procedures->pluck('id')->toArray())
+            ->orWhereNull('speciality_id');
+        })
+        // ******************************************************************************************
+        ->orderBy('date');
+    }
+
+    public static function byProcedures(Collection $procedures): self
+    {
+        self::$doctorSchedules = self::$doctorSchedules->filter(function ($schedule) use ($procedures) {
+            $acceptedProcedures = $schedule->acceptedProcedures()
+            ->pluck('doctor_procedures.id')->toArray();
+            if (is_null($schedule->speciality_id)) {
+                $ids = $procedures->pluck('id')->toArray();
+                $matches = 0;
+                if (count($acceptedProcedures)) {
+                    foreach ($ids as $id) {
+                        if (in_array($id, $acceptedProcedures)) {
+                            $matches++;
+                        }
+                    }
+                    if ($matches) {
+                        return true;
+                    }
+                    return false;
+                }
+                return false;
+            } else {
+                return true;
+            }
+        });
+        return new self();
+    }
+
+    public static function byAgreementType(int $agreementType): self
+    {
+        self::$doctorSchedules = self::$doctorSchedules->filter(function ($schedule) use ($agreementType) {
+            $agreementTypes = $schedule->agreementTypes()->pluck("resources.id")->toArray();
+            $exist = in_array($agreementType, $agreementTypes);
+            if (!count($agreementTypes) || $exist) {
+                return true;
+            }
+            return false;
+        });
+        return new self();
+    }
+
+    public static function byTypeMode(int $typeMode): self
+    {
+        self::$doctorSchedules = self::$doctorSchedules->filter(function ($schedule) use ($typeMode) {
+            $typeModes = $schedule->typeModes()->pluck("resources.id")->toArray();
+            $exist = in_array($typeMode, $typeModes);
+            if (!count($typeModes) || $exist) {
+                return true;
+            }
+            return false;
+        });
+        return new self();
     }
 }

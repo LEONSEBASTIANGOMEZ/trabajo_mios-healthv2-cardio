@@ -6,6 +6,8 @@ use App\Managers\ProcessServinteDataManager;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
+use IntlChar;
 
 class FormProcessAndSendServinteDataController extends Controller
 {
@@ -35,10 +37,17 @@ class FormProcessAndSendServinteDataController extends Controller
             }
             return response()->json($response, $response["status_code"]);
         } catch (Exception $e) {
-            $status_code = $e->getCode() ? $e->getCode() : Response::HTTP_INTERNAL_SERVER_ERROR;
+            $message = json_decode($e->getMessage());
+            $statusCode = $e->getCode();
+            $statusCode = $statusCode && strlen((string) $statusCode) == 3
+            ? $statusCode : Response::HTTP_INTERNAL_SERVER_ERROR;
+
+            if ($statusCode == Response::HTTP_INTERNAL_SERVER_ERROR) {
+                Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            }
             return response()->json([
-                'message' => $e->getMessage(),
-            ], $status_code);
+                'message' => $message ?? $e->getMessage(),
+            ], $statusCode);
         }
     }
 }

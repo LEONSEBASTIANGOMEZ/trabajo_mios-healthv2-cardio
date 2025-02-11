@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\ModalitiesOfCare;
 use App\Utils\GlobalVariableUtil;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
@@ -14,19 +15,23 @@ class AppointmentConfirmation extends Mailable
     private $client;
     private $consultingRoom;
     private $appointments;
-    private $procedure_id;
+    private $mode;
 
     /**
      * Create a new message instance.
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
-     * @return void
+     * @param string $client
+     * @param string $consultingRoom
+     * @param array $appointments
+     * @param string $mode
      */
-    public function __construct($client,$consultingRoom,$appointments,$procedure_id)
+    public function __construct(string $client, string $consultingRoom, array $appointments, string $mode)
     {
         $this->client = $client;
         $this->consultingRoom = $consultingRoom;
         $this->appointments = $appointments;
-        $this->procedure_id = $procedure_id;
+        $this->mode = $mode;
     }
 
     /**
@@ -37,7 +42,7 @@ class AppointmentConfirmation extends Mailable
     public function build()
     {
         $view = $this->view('emails.appointment.confirmation.on-site');
-        if ($this->procedure_id == GlobalVariableUtil::TELECONSULTA) {
+        if ($this->mode == ModalitiesOfCare::WEB) {
             $view = $this->view('emails.appointment.confirmation.teleconsult');
         }
         return $view->with([
