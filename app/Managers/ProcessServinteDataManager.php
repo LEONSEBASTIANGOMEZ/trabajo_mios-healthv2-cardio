@@ -16,6 +16,10 @@ class ProcessServinteDataManager
 {
     public static function normalStage(Request $request)
     {
+        if (count($errors = ValidatorManager::scheduleRegistry($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+
         $response = self::setAndSendToServinte($request->all(), $request->duracioncita);
 
         if (!$response->appointmentDocument) {
@@ -114,6 +118,11 @@ class ProcessServinteDataManager
         ];
     }
 
+    public static function extraStage(Request $request)
+    {
+
+    }
+
     private static function setAndSendToServinte(array $request, string $totalDuration)
     {
         $data = [
@@ -197,7 +206,7 @@ class ProcessServinteDataManager
         $body = (new AppointmentConfirmation(
             $data['client'],
             $data['consultingRoom'],
-            $data['appointments'],
+            $data['appointments']->toArray(),
             $data['mode']
         ))->render();
         $document = [];

@@ -58,7 +58,10 @@ class TemporalScheduleManager
         $appointment_code
     )
     {
-        $campaign_id = $procedure->speciality_service->campaign_id;
+        $specialty = $procedure->procedure_speciality_services()
+        ->where("speciality_services.id", $request["specialty_id"])
+        ->first();
+        $campaign_id = $specialty->campaign_id;
         $end_date = TemporalSchedule::calculateEndDate($request["start_date"], $request["programming_type_id"]);
 
         /**Registra en la tabla temporal */
