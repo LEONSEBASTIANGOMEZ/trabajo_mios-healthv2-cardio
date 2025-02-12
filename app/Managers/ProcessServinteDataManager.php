@@ -150,7 +150,7 @@ class ProcessServinteDataManager
             "valorcita" => "{$request['valorcita']}",
             "tipousuario" => $request["tipousuario"],
             "codigomedico" => $request["codigomedico"],
-            "codigopostal" => $request["codigopostal"],
+            "codigopostal" => $request["codigopostal"] ?? null,
             "duracioncita" => $totalDuration,
             "nacionalidad" => $request["nacionalidad"],
             "noprogramada" => $request["noprogramada"] ?? null, // TODO para las citas extras
