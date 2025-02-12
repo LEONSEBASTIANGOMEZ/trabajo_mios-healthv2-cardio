@@ -184,13 +184,13 @@ class ProcessServinteDataManager
             "parentescosolicitante" => $request["parentescosolicitante"] ?? null,
             "codigoproductoservicio" => $request["codigoproductoservicio"][0],
             "codigoubicacionrecurso" => $request["codigoubicacionrecurso"] ?? null,
-            "entidadexpidedocumento" => $request["entidadexpidedocumento"],
+            "entidadexpidedocumento" => $request["entidadexpidedocumento"] ?? null,
             "fechasolicitaasignarcita" => self::formatDate($request["fechasolicitaasignarcita"]),
             "identificacionresponsable" => $request["identificacionresponsable"] ?? null,
             "primerapellidoresponsable" => $request["primerapellidoresponsable"] ?? null,
             "segundoapellidoresponsable" => $request["segundoapellidoresponsable"] ?? null,
             "conceptofacturacionservicio" => $request["conceptofacturacionservicio"][0],
-            "nombresapellidossolicitante" => $request["nombresapellidossolicitante"],
+            "nombresapellidossolicitante" => $request["nombresapellidossolicitante"] ?? null,
             "tipoidentificacionresponsable" =>$request["tipoidentificacionresponsable"] ?? null
         ];
 
