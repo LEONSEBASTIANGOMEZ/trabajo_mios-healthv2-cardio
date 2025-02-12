@@ -329,7 +329,6 @@ class DoctorSchedulesManager
         ->map(function ($schedules, $key_id) use ($doctorSchedules) {
             if (isset($doctorSchedules[$key_id]->speciality_service->speciality_id)) return true;
             $schedules = json_decode($schedules);
-            dd($doctorSchedules, $key_id);
             return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
                 $acceptedProcedures = $doctorSchedules[$key_id]->acceptedProcedures()
                 ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
