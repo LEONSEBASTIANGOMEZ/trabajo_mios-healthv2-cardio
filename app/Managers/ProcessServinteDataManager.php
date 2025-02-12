@@ -175,7 +175,7 @@ class ProcessServinteDataManager
             "nivelsocioeconomico" => $request["nivelsocioeconomico"],
             "paisexpidedocumento" => $request["paisexpidedocumento"] ?? null,
             "telefonoresponsable" => $request["telefonoresponsable"] ?? null,
-            "telefonosolicitante" => $request["telefonosolicitante"],
+            "telefonosolicitante" => $request["telefonosolicitante"] ?? null,
             "observacionesrecurso" => $request["observacionesrecurso"] ?? null,
             "pacientesolicitacita" => $request["pacientesolicitacita"],
             "citageneralespecifica" => $request["citageneralespecifica"],
