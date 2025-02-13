@@ -128,7 +128,13 @@ class DoctorProcedureController extends Controller
     public function doctorProcedureByUser($user)
     {
         try {
-            return $this->successResponse(DoctorProcedure::where('doctor_id', $user)->get());
+            $doctorProcedure = DoctorProcedure::select(
+                "doctor_procedures.*",
+                "procedures.code"
+            )->join("procedure_speciality_services", "procedure_speciality_services.id", "doctor_procedures.speciality_id")
+            ->join("procedures", "procedures.id", "procedure_speciality_services.procedure_id")
+            ->where('doctor_id', $user)->get();
+            return $this->successResponse($doctorProcedure);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
