@@ -52,4 +52,17 @@ class ValidatorManager
         }
         return [];
     }
+
+    public static function extraSchedule(Request $request): array
+    {
+        $validator = Validator::make($request->all(), [
+            'start_date' => 'required',
+            'start_time' => 'required',
+            'noprogramada' => 'required|boolean'
+        ]);
+        if ($validator->fails()) {
+            return $validator->errors()->all();
+        }
+        return [];
+    }
 }

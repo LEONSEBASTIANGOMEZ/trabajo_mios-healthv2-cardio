@@ -120,7 +120,28 @@ class ProcessServinteDataManager
 
     public static function extraStage(Request $request)
     {
+        if (count($errors = ValidatorManager::scheduleRegistry($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
 
+        if (count($errors = ValidatorManager::extraSchedule($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+
+        $response = self::setAndSendToServinte($request->all(), $request->duracioncita);
+
+        if (!$response->appointmentDocument) {
+            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+        }
+
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
+
+        if($registerResponse["status_code"] == Response::HTTP_CREATED) {
+            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
+            unset($registerResponse["data"]);
+        }
+
+        return $registerResponse;
     }
 
     private static function setAndSendToServinte(array $request, string $totalDuration)

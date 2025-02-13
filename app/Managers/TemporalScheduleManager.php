@@ -2,7 +2,6 @@
 
 namespace App\Managers;
 
-use App\Models\Campaign;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\History;
@@ -75,7 +74,8 @@ class TemporalScheduleManager
             $campaign_id,
             $request["consulting_room_id"],
             $request["client_id"],
-            $rrhh_id
+            $rrhh_id,
+            $request["noprogramada"] ?? false
         );
 
         /** Registra la cita */
@@ -104,6 +104,7 @@ class TemporalScheduleManager
         $Schedule->fechasolicitaasignarcita = $request['fechasolicitaasignarcita'];
         $Schedule->fechaofrecimientocita = $request['fechaofrecimientocita'];
         $Schedule->fechasolicitudcita = $request['fechasolicitudcita'];
+        $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
         $Schedule->save();
 
         /**Crea un historico de la cita guardada */

@@ -107,7 +107,8 @@ class Procedure extends Model
                     'speciality_service_id'=> $info->procedure_speciality_services->pluck('id')->toArray()?? '',
                     'observation'=> $info->observation?? '',
                     'path_file_name'=> $info->path_file_name ?? null,
-                    'fullPath'=> $info->path_preparation != null ? env('APP_URL').Storage::url($info->path_preparation) : null
+                    'fullPath'=> $info->path_preparation != null ? env('APP_URL').Storage::url($info->path_preparation) : null,
+                    'procedure_type' => $info->procedure_type
                 ];
 
                 });
