@@ -131,9 +131,8 @@ class DoctorProcedureController extends Controller
             $doctorProcedure = DoctorProcedure::select(
                 "doctor_procedures.*",
                 "procedures.code"
-            )->join("procedure_speciality_services", "procedure_speciality_services.id", "doctor_procedures.speciality_id")
-            ->join("procedures", "procedures.id", "procedure_speciality_services.procedure_id")
-            ->where('doctor_id', $user)->get();
+            )->join("procedures", "procedures.id", "doctor_procedures.procedure_id")
+            ->where('doctor_procedures.doctor_id', $user)->get();
             return $this->successResponse($doctorProcedure);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
@@ -222,8 +221,7 @@ class DoctorProcedureController extends Controller
             $doctorProcedure = DoctorProcedure::select(
                 'doctor_procedures.speciality_id',
                 "speciality_services.code"
-            )->join("procedure_speciality_services", "procedure_speciality_services.id", "doctor_procedures.speciality_id")
-            ->join("speciality_services", "speciality_services.id", "procedure_speciality_services.speciality_service_id")
+            )->join("speciality_services", "speciality_services.id", "doctor_procedures.speciality_id")
             ->where('doctor_id', $user)
             ->groupBy('speciality_id')->get();
             return $this->successResponse($doctorProcedure);
