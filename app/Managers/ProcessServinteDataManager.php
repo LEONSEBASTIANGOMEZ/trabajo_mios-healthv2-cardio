@@ -128,7 +128,11 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-        $response = self::setAndSendToServinte($request->all(), $request->duracioncita);
+        $input = $request->all();
+        $startDate = self::formatDate($input["start_date"]);
+        $input["start_date"] = "$startDate {$input["start_time"]}";
+
+        $response = self::setAndSendToServinte($input, $request->duracioncita);
 
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
@@ -142,6 +146,11 @@ class ProcessServinteDataManager
         }
 
         return $registerResponse;
+    }
+
+    public function cancelStage(Request $request)
+    {
+
     }
 
     private static function setAndSendToServinte(array $request, string $totalDuration)

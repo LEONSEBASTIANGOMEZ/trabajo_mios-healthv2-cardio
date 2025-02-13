@@ -63,21 +63,6 @@ class TemporalScheduleManager
         $campaign_id = $specialty->campaign_id;
         $end_date = TemporalSchedule::calculateEndDate($request["start_date"], $request["programming_type_id"]);
 
-        /**Registra en la tabla temporal */
-        TemporalSchedule::saveOrUpdateSchedule(
-            $request["doctor_id"],
-            $request["start_date"],
-            $end_date,
-            $it_is_scheduled,
-            $procedure->id,
-            $request["specialty_id"],
-            $campaign_id,
-            $request["consulting_room_id"],
-            $request["client_id"],
-            $rrhh_id,
-            $request["noprogramada"] ?? false
-        );
-
         /** Registra la cita */
         $Schedule = new Schedule();
         $Schedule->doctor_id = $request["doctor_id"];
@@ -106,6 +91,22 @@ class TemporalScheduleManager
         $Schedule->fechasolicitudcita = $request['fechasolicitudcita'];
         $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
         $Schedule->save();
+
+        /**Registra en la tabla temporal */
+        TemporalSchedule::saveOrUpdateSchedule(
+            $request["doctor_id"],
+            $request["start_date"],
+            $end_date,
+            $it_is_scheduled,
+            $procedure->id,
+            $request["specialty_id"],
+            $campaign_id,
+            $request["consulting_room_id"],
+            $request["client_id"],
+            $rrhh_id,
+            $request["noprogramada"] ?? false,
+            $Schedule->id
+        );
 
         /**Crea un historico de la cita guardada */
         $History = History::create([

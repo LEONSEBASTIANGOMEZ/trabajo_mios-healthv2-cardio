@@ -146,7 +146,8 @@ class TemporalSchedule extends Model
         $consulting_room_id,
         $client_id,
         $rrhh_id,
-        $is_extra_schedule
+        $is_extra_schedule,
+        $schedule_id
     )
     {
 
@@ -171,7 +172,8 @@ class TemporalSchedule extends Model
                     "consulting_room_id" => $consulting_room_id,
                     "client_id" => $client_id,
                     "rrhh_id" => $rrhh_id,
-                    'is_extra_schedule' => $is_extra_schedule
+                    'is_extra_schedule' => $is_extra_schedule,
+                    "schedule_id" => $schedule_id
                 ]
             );
             DB::commit();

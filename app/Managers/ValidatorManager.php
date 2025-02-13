@@ -56,9 +56,20 @@ class ValidatorManager
     public static function extraSchedule(Request $request): array
     {
         $validator = Validator::make($request->all(), [
-            'start_date' => 'required',
-            'start_time' => 'required',
+            'startDate' => 'required',
+            'startTime' => 'required',
             'noprogramada' => 'required|boolean'
+        ]);
+        if ($validator->fails()) {
+            return $validator->errors()->all();
+        }
+        return [];
+    }
+
+    public static function cancelSchedule(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'appointment_code' => 'required'
         ]);
         if ($validator->fails()) {
             return $validator->errors()->all();
