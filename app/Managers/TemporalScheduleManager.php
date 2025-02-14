@@ -153,7 +153,7 @@ class TemporalScheduleManager
             "message" => 'La agenda se registro correctamente.',
             "status_code" => Response::HTTP_CREATED,
             "data" => [
-                'client' => "{$request['first_name']} {$request['last_name']}}",
+                'client' => "{$request['first_name']} {$request['last_name']}",
                 'consultingRoom' => $consultingRoom->name,
                 'appointments' => $appointments,
                 'mode' => $mode->code

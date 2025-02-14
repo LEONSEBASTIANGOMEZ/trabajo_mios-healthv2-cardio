@@ -109,7 +109,8 @@ class DoctorSchedulesManager
         $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
 
         // Obtener horarios reservados
-        $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules);
+        $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules)
+        ->toArray();
 
         $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
             return $reservedSchedules[$key] ? array_merge($item, $reservedSchedules[$key]) : $item;
