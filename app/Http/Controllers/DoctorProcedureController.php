@@ -128,7 +128,12 @@ class DoctorProcedureController extends Controller
     public function doctorProcedureByUser($user)
     {
         try {
-            return $this->successResponse(DoctorProcedure::where('doctor_id', $user)->get());
+            $doctorProcedure = DoctorProcedure::select(
+                "doctor_procedures.*",
+                "procedures.code"
+            )->join("procedures", "procedures.id", "doctor_procedures.procedure_id")
+            ->where('doctor_procedures.doctor_id', $user)->get();
+            return $this->successResponse($doctorProcedure);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
@@ -213,7 +218,13 @@ class DoctorProcedureController extends Controller
     public function doctorProcedureByUserGroupBySpeciality($user)
     {
         try {
-            return $this->successResponse(DoctorProcedure::select('speciality_id')->where('doctor_id', $user)->groupBy('speciality_id')->get());
+            $doctorProcedure = DoctorProcedure::select(
+                'doctor_procedures.speciality_id',
+                "speciality_services.code"
+            )->join("speciality_services", "speciality_services.id", "doctor_procedures.speciality_id")
+            ->where('doctor_id', $user)
+            ->groupBy('speciality_id')->get();
+            return $this->successResponse($doctorProcedure);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);

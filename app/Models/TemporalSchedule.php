@@ -135,7 +135,20 @@ class TemporalSchedule extends Model
     /* Método que realiza la creación o actualización del registro en TemporalSchedule,
     ** los campos que se toman para actualizar el registro son doctor_id, start_date, client_id y consulting_room_id
     */
-    public static function saveOrUpdateSchedule($doctor_id, $start_date, $end_date, $newState, $procedure_id, $speciality_id, $campaign_id, $consulting_room_id, $client_id, $rrhh_id)
+    public static function saveOrUpdateSchedule(
+        $doctor_id,
+        $start_date,
+        $end_date,
+        $newState,
+        $procedure_id,
+        $speciality_id,
+        $campaign_id,
+        $consulting_room_id,
+        $client_id,
+        $rrhh_id,
+        $is_extra_schedule,
+        $schedule_id
+    )
     {
 
         DB::beginTransaction();
@@ -145,7 +158,8 @@ class TemporalSchedule extends Model
                     "doctor_id" => $doctor_id,
                     "start" => $start_date,
                     "client_id" => $client_id,
-                    "consulting_room_id" => $consulting_room_id
+                    "consulting_room_id" => $consulting_room_id,
+                    "is_extra_schedule" => $is_extra_schedule
                 ],
                 [
                     "doctor_id" => $doctor_id,
@@ -157,7 +171,9 @@ class TemporalSchedule extends Model
                     "campaign_id" => $campaign_id,
                     "consulting_room_id" => $consulting_room_id,
                     "client_id" => $client_id,
-                    "rrhh_id" => $rrhh_id
+                    "rrhh_id" => $rrhh_id,
+                    'is_extra_schedule' => $is_extra_schedule,
+                    "schedule_id" => $schedule_id
                 ]
             );
             DB::commit();

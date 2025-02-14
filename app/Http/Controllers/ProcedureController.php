@@ -266,7 +266,6 @@ class ProcedureController extends Controller
             'name' => 'required',
             'code' => 'required|unique:procedures,code,' . $request->id,
             'cups' => 'required',
-            'concepto_facturacion' => 'nullable',
             'observation' => 'nullable',
         ];
 
@@ -298,7 +297,6 @@ class ProcedureController extends Controller
                 $confirm_procedure->name = $request->name ?? $confirm_procedure->name;
                 $confirm_procedure->code = $request->code ?? $confirm_procedure->code;
                 $confirm_procedure->cups = $request->cups ?? $confirm_procedure->cups;
-                $confirm_procedure->concepto_facturacion = $request->concepto_facturacion ?? $confirm_procedure->concepto_facturacion;
 
                 // Sincronizar las especialidades con el procedimiento
                 if ($request->has('specialities')) {

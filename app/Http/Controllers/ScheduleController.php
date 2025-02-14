@@ -322,7 +322,6 @@ class ScheduleController extends Controller
                 'user_id'            => auth()->user()->rrhh_id ?? 1,
                 'state_id'            => $state_cancel['id'],
                 'observation'       => $request->observation,
-
             ]);
 
             $Schedule         = Schedule::where('id', $request->schedule_id)->update(['state' => $state_cancel['id']]);

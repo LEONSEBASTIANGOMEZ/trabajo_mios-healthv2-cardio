@@ -2,6 +2,7 @@
 
 namespace App\Managers;
 
+use App\Enums\ScheduleStates;
 use App\Models\DoctorProcedure;
 use App\Models\DoctorSchedule;
 use App\Models\Schedule;
@@ -17,24 +18,6 @@ use Illuminate\Support\Facades\DB;
 
 class DoctorSchedulesManager
 {
-    /**
-     * Estado de agenda sin programar
-     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
-     */
-    const NO_SCHEDULING_STATE = 11;
-
-    /**
-     * Estado de agenda programada
-     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
-     */
-    const SCHEDULED_STATE = 12;
-
-    /**
-     * Estado de agenda confirmada
-     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
-     */
-    const CONFIRMED_STATE = 13;
-
     /**
      * Agendas ocupadas de los doctores
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
@@ -246,7 +229,7 @@ class DoctorSchedulesManager
      */
     private static function getReservedSchedules(Collection $doctorSchedules): Collection
     {
-        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [self::NO_SCHEDULING_STATE, self::SCHEDULED_STATE]);
+        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [ScheduleStates::NO_SCHEDULING_STATE, ScheduleStates::SCHEDULED_STATE]);
         $reservedSchedules = $reservedSchedules->where(function ($query) use ($doctorSchedules) {
             foreach ($doctorSchedules as $doctorSchedule) {
                 $query = $query->orWhere(function ($query) use ($doctorSchedule) {
@@ -297,7 +280,7 @@ class DoctorSchedulesManager
      */
     private static function getOccupiedSchedules(Collection $doctorSchedules): Collection
     {
-        $occupiedSchedules = Schedule::whereIn('schedules.state', [self::SCHEDULED_STATE, self::CONFIRMED_STATE]);
+        $occupiedSchedules = Schedule::whereIn('schedules.state', [ScheduleStates::SCHEDULED_STATE, ScheduleStates::CONFIRMED_STATE]);
         $occupiedSchedules = $occupiedSchedules->where(function ($query) use ($doctorSchedules) {
             foreach ($doctorSchedules as $doctorSchedule) {
                 $query = $query->orWhere(function ($query) use ($doctorSchedule) {
