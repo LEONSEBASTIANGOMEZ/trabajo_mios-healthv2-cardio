@@ -91,7 +91,7 @@ class ProcessServinteDataManager
         });
 
         $input = $request->all();
-        $input["procedure_id"] = $request->procedure_id[0];
+        $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];
         $statusCode = 0;
         $scheduleDates->values()->prepend($request->start_date)
