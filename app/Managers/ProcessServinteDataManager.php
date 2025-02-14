@@ -103,8 +103,8 @@ class ProcessServinteDataManager
                 throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
             }
 
-            // $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
-            $registerResponse = TemporalScheduleManager::agendaRegistration($input, "234234235");
+            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
+
             if (!$index) {
                 $data = $registerResponse["data"];
             } else {
