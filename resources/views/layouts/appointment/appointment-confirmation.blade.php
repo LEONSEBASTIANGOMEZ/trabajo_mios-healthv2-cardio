@@ -9,7 +9,7 @@
     <br>
     <p>Citas.</p>
     <br>
-    <table>
+    <table style="border-collapse: collapse;">
         <thead>
             <tr>
                 <th>Reserva</th>
@@ -35,9 +35,6 @@
     </table>
     <br>
     @yield('appointment-modality')
-    <p>Modalidad: Presencial</p>
-    <p>Ubicación: La cardio - Cl. 163a #13B-60 [torre] [piso] {{$consultingRoom}}</p>
-    <p>Recomendaciones: Presentarse con 40 minutos de anticipación para facturación con el documento, orden médica y autorización.</p>
     <br>
     <br>
     <br>
