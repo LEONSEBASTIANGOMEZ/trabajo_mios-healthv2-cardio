@@ -91,19 +91,20 @@ class ProcessServinteDataManager
         });
 
         $input = $request->all();
-        $input["procedure_id"] = $request->procedure_id[0];
+        $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];
         $statusCode = 0;
         $scheduleDates->values()->prepend($request->start_date)
         ->each(function ($startDate, $index) use ($input, &$data, &$statusCode) {
             $input["start_date"] = $startDate;
-            $response = self::setAndSendToServinte($input, $input["duracioncita"]);
+            // $response = self::setAndSendToServinte($input, $input["duracioncita"]);
 
-            if (!$response->appointmentDocument) {
-                throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
-            }
+            // if (!$response->appointmentDocument) {
+            //     throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+            // }
 
-            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
+            // $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
+            $registerResponse = TemporalScheduleManager::agendaRegistration($input, "asdasdad");
 
             if (!$index) {
                 $data = $registerResponse["data"];

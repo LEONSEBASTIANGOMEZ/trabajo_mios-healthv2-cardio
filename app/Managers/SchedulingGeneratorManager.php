@@ -20,7 +20,6 @@ class SchedulingGeneratorManager
     public function __construct(array $data)
     {
         $this->data = $data;
-        $this->requiredDateTimeList = [];
         $this->startTime = "";
     }
 
