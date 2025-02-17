@@ -270,31 +270,54 @@ class DoctorProcedureController extends Controller
             $page = $request->page == null ? 1 : $request->page;
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
-            //información de acuerdo a los filtros
-            $valid_info = DoctorProcedure::get_info_filter($request);
-            $response =$valid_info->toArray()  ;
+            $doctorProcedures = DoctorProcedure::doctorCodeFilter($request->number_id)
+            ->specialtyFilter($request->speciality)
+            ->join('doctors AS d', 'dc.doctor_id', 'd.id')
+            ->join('procedures AS p', 'dc.procedure_id', 'p.id')
+            ->join('speciality_services AS ss', 'dc.speciality_id', 'ss.id')
+            ->join('campaigns AS ca', 'ss.campaign_id', 'ca.id')
+            ->where("speciality_services.campaign_id", 1);
 
-            //doctor_id=&medical_center_id=&speciality=&number_id=&procedure=&page=1&per_page=5
-            if (isset($request->number_id) && $request->number_id != 'todos' || $request->number_id == 'todos' && $request->name == '') {
-                //Agregando a los medicos nuevos que no tengan procedimientos asignados
-                $add_new_doctors = DoctorProcedure::get_new_doctors($request);
-                foreach ($add_new_doctors as $key => $doctor) {
-                    if (isset($request->number_id) && $request->number_id != 'todos') {
-                        if ($doctor['id_number'] == $request->number_id) {
-                            array_unshift($response,$doctor);
-                        }
-                    }elseif ($request->number_id == 'todos' && empty($request->medical_center_id) && empty($request->speciality) && empty($request->procedure)) {
-                        array_unshift($response,$doctor);
-                    }
-                }
+            if ($request->number_id) {
+                $doctorProcedures = $doctorProcedures->where("doctors.code", $request->number_id);
             }
-            //return $data;
-            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
-            $data = $this->controller->paginateTwo($response, $per_page, $page);
+
+            if ($request->name) {
+                $doctorProcedures = $doctorProcedures->where("doctors.name", "LIKE", "%$request->name%");
+            }
+
+            $doctorProcedures = $doctorProcedures->select(
+                'doctor_id AS doc',
+                'd.code',
+                'd.full_name as doctor_name',
+                DB::raw('GROUP_CONCAT(p.name) as doctor_tests'),
+                DB::raw('GROUP_CONCAT( DISTINCT  ss.name)
+                from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
+                DB::raw('COUNT(procedure_id) as total_test'),
+                DB::raw('(select DISTINCT COUNT( DISTINCT  dc.speciality_id)
+                from doctor_procedures  where doctor_id = doc ) as total_speciality '),
+                'ss.campaign_id as campaign_id',
+                'ca.name as campaign_name'
+            )->groupBy('doc')->map(function ($data) {
+                return [
+                    'doctor_name'=> $data->doctor_name,
+                    'doctor_id'=> $data->doc,
+                    'code'=>$data->code,
+                    'id_number'=>$data->code,
+                    'medical_center' => $data->campaign_name ?? 'Sin asignar',
+                    'medical_center_id' =>$data->campaign_id ?? 'Sin asignar',
+                    'total_speciality' => $data->total_speciality,
+                    'doctor_speciality' => explode(",",$data->doctor_speciality),
+                    'total_test' => $data->total_test,
+                    'doctor_tests' =>  explode(",",$data->doctor_tests),
+                ];
+            });
+
+            $data = $this->controller->paginateTwo($doctorProcedures, $per_page, $page);
             return $this->successResponse($data);
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN manageDoctors  DEL CONTROLADOR  DoctorProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN manageDoctors  DEL CONTROLADOR  DoctorProcedureController:' . $th->getMessage());
+            Log::error($th);
             return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DPC0001',$th->getMessage(),400);
 
 

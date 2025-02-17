@@ -58,13 +58,116 @@ class ServinteService
     public function createAppointment(array $data)
     {
         try {
-            return $this->request("POST", "/api/v1/His/SaveAppointment", $data, [
+            $payload = [
+                "sede" => $data["sede"],
+                "sexo" => $data["sexo"],
+                "tipo" => $data["tipo"],
+                "barrio" => $data["barrio"],
+                "idcita" => $data["idcita"] ?? null,
+                "celular" => $data["celular"],
+                "empresa" => $data["empresa"],
+                "nombre1" => $data["nombre1"],
+                "nombre2" => $data["nombre2"] ?? null,
+                "urgente" => $data["urgente"] ?? null,
+                "horacita" => $data["horacita"],
+                "telefono" => $data["telefono"],
+                "tipocita" => $data["tipocita"],
+                "apellido1" => $data["apellido1"],
+                "apellido2" => $data["apellido2"] ?? null,
+                "direccion" => $data["direccion"],
+                "fechacita" => $data["fechacita"],
+                "localidad" => $data["localidad"],
+                "municipio" => $data["municipio"],
+                "ocupacion" => $data["ocupacion"],
+                "sedenueva" => $data["sedenueva"] ?? null,
+                "valorcita" => (string) $data['valorcita'] ?? null,
+                "tipousuario" => $data["tipousuario"],
+                "codigomedico" => $data["codigomedico"],
+                "codigopostal" => $data["codigopostal"] ?? null,
+                "duracioncita" => $data["totalDuration"],
+                "nacionalidad" => $data["nacionalidad"],
+                "noprogramada" => $data["noprogramada"] ?? null, // TODO para las citas extras
+                "codigorecurso" => $data["codigorecurso"] ?? null,
+                "indicadorcita" => $data["indicadorcita"][0],
+                "observaciones" => $data["observaciones"],
+                "identificacion" => $data["identificacion"],
+                "paisresidencia" => $data["paisresidencia"],
+                "zonaresidencia" => $data["zonaresidencia"],
+                "citaasignadapor" => $data["citaasignadapor"],
+                "fechanacimiento" => $data["fechanacimiento"],
+                "tiporesponsable" => $data["tiporesponsable"],
+                "usuarioregistro" => $data["usuarioregistro"] ?? null,
+                "citasolorecursos" => $data["citasolorecursos"] ?? null,
+                "tipoprogramacion" => $data["tipoprogramacion"],
+                "consultoriomedico" => $data["consultoriomedico"],
+                "correoelectronico" => $data["correoelectronico"],
+                "nombreresponsable" => $data["nombreresponsable"] ?? null,
+                "celularresponsable" => $data["celularresponsable"] ?? null,
+                "codigoespecialidad" => $data["codigoespecialidad"],
+                "fechasolicitudcita" => $data["fechasolicitudcita"],
+                "nivelsocioeconomico" => $data["nivelsocioeconomico"],
+                "paisexpidedocumento" => $data["paisexpidedocumento"] ?? null,
+                "telefonoresponsable" => $data["telefonoresponsable"] ?? null,
+                "telefonosolicitante" => $data["telefonosolicitante"] ?? null,
+                "observacionesrecurso" => $data["observacionesrecurso"] ?? null,
+                "pacientesolicitacita" => $data["pacientesolicitacita"],
+                "citageneralespecifica" => $data["citageneralespecifica"],
+                "fechaofrecimientocita" => $data["fechaofrecimientocita"],
+                "parentescoresponsable" => $data["parentescoresponsable"] ?? null,
+                "parentescosolicitante" => $data["parentescosolicitante"] ?? null,
+                "codigoproductoservicio" => $data["codigoproductoservicio"][0],
+                "codigoubicacionrecurso" => $data["codigoubicacionrecurso"] ?? null,
+                "entidadexpidedocumento" => $data["entidadexpidedocumento"] ?? null,
+                "fechasolicitaasignarcita" => $data["fechasolicitaasignarcita"],
+                "identificacionresponsable" => $data["identificacionresponsable"] ?? null,
+                "primerapellidoresponsable" => $data["primerapellidoresponsable"] ?? null,
+                "segundoapellidoresponsable" => $data["segundoapellidoresponsable"] ?? null,
+                "conceptofacturacionservicio" => $data["conceptofacturacionservicio"][0],
+                "nombresapellidossolicitante" => $data["nombresapellidossolicitante"] ?? null,
+                "tipoidentificacionresponsable" =>$data["tipoidentificacionresponsable"] ?? null
+            ];
+            return $this->request("POST", "/api/v1/His/SaveAppointment", $payload, [
                 "Authorization" => "Bearer $this->token",
                 "Content-Type" => "application/json"
             ]);
         } catch (RequestException $re) {
             Log::error($re->getResponse()->getBody()->getContents());
-            throw new Exception("Error al enviar datos a servinte", Response::HTTP_FAILED_DEPENDENCY);
+            throw new Exception(
+                json_encode([
+                    "message" => "Error al enviar datos a servinte",
+                    "error" => $re->getResponse()->getBody()->getContents()
+                ]),
+                Response::HTTP_FAILED_DEPENDENCY
+            );
+        }
+    }
+
+    public function cancelAppointment(array $data)
+    {
+        try{
+            $payload = [
+                "appointmentDocument" => $data["appointmentDocument"],
+                "cancellationReason" => $data["cancellationReason"],
+                "cancellationPersonName" => $data["cancellationPersonName"],
+                "cancellationObservation" => $data["cancellationObservation"],
+                "location" => $data["location"],
+                "appointment_type" => $data["appointment_type"],
+                "userCancel" => $data["userCancel"]
+            ];
+
+            return $this->request("POST", "/api/v1/His/CancelAppointment", $payload, [
+                "Authorization" => "Bearer $this->token",
+                "Content-Type" => "application/json"
+            ]);
+        } catch (RequestException $re) {
+            Log::error($re->getResponse()->getBody()->getContents());
+            throw new Exception(
+                json_encode([
+                    "message" => "Error al enviar datos a servinte",
+                    "error" => $re->getResponse()->getBody()->getContents()
+                ]),
+                Response::HTTP_FAILED_DEPENDENCY
+            );
         }
     }
 }

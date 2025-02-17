@@ -165,6 +165,8 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
+        (new ServinteService)->cancelAppointment($request->all());
+
         $stateCancel = TemporalScheduleManager::statusRequired('Cancelada');
         Schedule::where("appointment_code", $request->appointment_code)
         ->get()->each(function ($schedule) use ($stateCancel, $request) {
@@ -198,76 +200,12 @@ class ProcessServinteDataManager
 
     private static function setAndSendToServinte(array $request, string $totalDuration)
     {
-        $data = [
-            "sede" => $request["sede"],
-            "sexo" => $request["sexo"],
-            "tipo" => $request["tipo"],
-            "barrio" => $request["barrio"],
-            "idcita" => $request["idcita"] ?? null,
-            "celular" => $request["celular"],
-            "empresa" => $request["empresa"],
-            "nombre1" => $request["nombre1"],
-            "nombre2" => $request["nombre2"] ?? null,
-            "urgente" => $request["urgente"] ?? null,
-            "horacita" => $request["horacita"],
-            "telefono" => $request["telefono"],
-            "tipocita" => $request["tipocita"],
-            "apellido1" => $request["apellido1"],
-            "apellido2" => $request["apellido2"] ?? null,
-            "direccion" => $request["direccion"],
-            "fechacita" => $request["fechacita"],
-            "localidad" => $request["localidad"],
-            "municipio" => $request["municipio"],
-            "ocupacion" => $request["ocupacion"],
-            "sedenueva" => $request["sedenueva"] ?? null,
-            "valorcita" => (string) $request['valorcita'] ?? null,
-            "tipousuario" => $request["tipousuario"],
-            "codigomedico" => $request["codigomedico"],
-            "codigopostal" => $request["codigopostal"] ?? null,
-            "duracioncita" => $totalDuration,
-            "nacionalidad" => $request["nacionalidad"],
-            "noprogramada" => $request["noprogramada"] ?? null, // TODO para las citas extras
-            "codigorecurso" => $request["codigorecurso"] ?? null,
-            "indicadorcita" => $request["indicadorcita"][0],
-            "observaciones" => $request["observaciones"],
-            "identificacion" => $request["identificacion"],
-            "paisresidencia" => $request["paisresidencia"],
-            "zonaresidencia" => $request["zonaresidencia"],
-            "citaasignadapor" => $request["citaasignadapor"],
-            "fechanacimiento" => $request["fechanacimiento"],
-            "tiporesponsable" => $request["tiporesponsable"],
-            "usuarioregistro" => $request["usuarioregistro"] ?? null,
-            "citasolorecursos" => $request["citasolorecursos"] ?? null,
-            "tipoprogramacion" => $request["tipoprogramacion"],
-            "consultoriomedico" => $request["consultoriomedico"],
-            "correoelectronico" => $request["correoelectronico"],
-            "nombreresponsable" => $request["nombreresponsable"] ?? null,
-            "celularresponsable" => $request["celularresponsable"] ?? null,
-            "codigoespecialidad" => $request["codigoespecialidad"],
-            "fechasolicitudcita" => self::formatDate($request["fechasolicitudcita"]),
-            "nivelsocioeconomico" => $request["nivelsocioeconomico"],
-            "paisexpidedocumento" => $request["paisexpidedocumento"] ?? null,
-            "telefonoresponsable" => $request["telefonoresponsable"] ?? null,
-            "telefonosolicitante" => $request["telefonosolicitante"] ?? null,
-            "observacionesrecurso" => $request["observacionesrecurso"] ?? null,
-            "pacientesolicitacita" => $request["pacientesolicitacita"],
-            "citageneralespecifica" => $request["citageneralespecifica"],
-            "fechaofrecimientocita" => self::formatDate($request["fechaofrecimientocita"]),
-            "parentescoresponsable" => $request["parentescoresponsable"] ?? null,
-            "parentescosolicitante" => $request["parentescosolicitante"] ?? null,
-            "codigoproductoservicio" => $request["codigoproductoservicio"][0],
-            "codigoubicacionrecurso" => $request["codigoubicacionrecurso"] ?? null,
-            "entidadexpidedocumento" => $request["entidadexpidedocumento"] ?? null,
-            "fechasolicitaasignarcita" => self::formatDate($request["fechasolicitaasignarcita"]),
-            "identificacionresponsable" => $request["identificacionresponsable"] ?? null,
-            "primerapellidoresponsable" => $request["primerapellidoresponsable"] ?? null,
-            "segundoapellidoresponsable" => $request["segundoapellidoresponsable"] ?? null,
-            "conceptofacturacionservicio" => $request["conceptofacturacionservicio"][0],
-            "nombresapellidossolicitante" => $request["nombresapellidossolicitante"] ?? null,
-            "tipoidentificacionresponsable" =>$request["tipoidentificacionresponsable"] ?? null
-        ];
+        $request["totalDuration"] = $totalDuration;
+        $request["fechasolicitudcita"] = self::formatDate($request["fechasolicitudcita"]);
+        $request["fechaofrecimientocita"] = self::formatDate($request["fechaofrecimientocita"]);
+        $request["fechasolicitaasignarcita"] = self::formatDate($request["fechasolicitaasignarcita"]);
 
-        return (new ServinteService)->createAppointment($data);
+        return (new ServinteService)->createAppointment($request);
     }
 
     private static function setAndSendEmail(string $email, array $data)
