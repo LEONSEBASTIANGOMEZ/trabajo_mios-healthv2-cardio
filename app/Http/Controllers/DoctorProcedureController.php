@@ -271,9 +271,9 @@ class DoctorProcedureController extends Controller
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
             $doctorProcedures = DoctorProcedure::specialtyFilter($request->speciality)
-            ->join('doctors AS d', 'dc.doctor_id', 'd.id')
-            ->join('procedures AS p', 'dc.procedure_id', 'p.id')
-            ->join('speciality_services AS ss', 'dc.speciality_id', 'ss.id')
+            ->join('doctors AS d', 'doctor_procedures.doctor_id', 'd.id')
+            ->join('procedures AS p', 'doctor_procedures.procedure_id', 'p.id')
+            ->join('speciality_services AS ss', 'doctor_procedures.speciality_id', 'ss.id')
             ->join('campaigns AS ca', 'ss.campaign_id', 'ca.id')
             ->where("speciality_services.campaign_id", 1);
 
@@ -293,7 +293,7 @@ class DoctorProcedureController extends Controller
                 DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.name)
                 from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
                 DB::raw('COUNT(procedure_id) as total_test'),
-                DB::raw('(select DISTINCT COUNT( DISTINCT  dc.speciality_id)
+                DB::raw('(select DISTINCT COUNT( DISTINCT  doctor_procedures.speciality_id)
                 from doctor_procedures  where doctor_id = doc ) as total_speciality '),
                 'ss.campaign_id as campaign_id',
                 'ca.name as campaign_name'
