@@ -92,7 +92,7 @@ class SchedulingGeneratorManager
                         $query->whereDate('date', $startDateTime->toDateString())
                         ->whereTime(
                             DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.start\"))"),
-                            "<=", $this->startTime
+                            "<=", "$this->startTime:00.000000"
                         )->whereTime(
                             DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.end\"))"),
                             ">=", $this->startTime
