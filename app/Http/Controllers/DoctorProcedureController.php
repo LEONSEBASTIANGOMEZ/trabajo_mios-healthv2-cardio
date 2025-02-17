@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
+use App\Models\Campaign;
 use App\Models\Doctor;
 use App\Models\Procedure;
 
@@ -270,49 +271,45 @@ class DoctorProcedureController extends Controller
             $page = $request->page == null ? 1 : $request->page;
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
-            $doctorProcedures = DoctorProcedure::specialtyFilter($request->speciality)
-            ->join('doctors AS d', 'doctor_procedures.doctor_id', 'd.id')
-            ->join('procedures AS p', 'doctor_procedures.procedure_id', 'p.id')
-            ->join('speciality_services AS ss', 'doctor_procedures.speciality_id', 'ss.id')
-            ->join('campaigns AS ca', 'ss.campaign_id', 'ca.id')
-            ->where("ss.campaign_id", 1);
+            $campaign = Campaign::find(1);
+            $doctors = Doctor::with(["procedures", "specialties"])
+            ->select("doctors.*")
+            ->leftJoin('doctor_procedures AS dp', 'dp.doctor_id', 'doctors.id')
+            ->leftJoin('procedures AS p', 'dp.procedure_id', 'p.id')
+            ->leftJoin('speciality_services AS ss', 'dp.speciality_id', 'ss.id')
+            ->leftJoin('campaigns AS ca', 'ss.campaign_id', 'ca.id');
 
             if ($request->number_id) {
-                $doctorProcedures = $doctorProcedures->where("d.code", $request->number_id);
+                $doctors = $doctors->where("doctors.code", $request->number_id);
             }
 
             if ($request->name) {
-                $doctorProcedures = $doctorProcedures->where("d.name", "LIKE", "%$request->name%");
+                $doctors = $doctors->where("doctors.name", "LIKE", "%$request->name%");
             }
 
-            $doctorProcedures = $doctorProcedures->select(
-                'doctor_id AS doc',
-                'd.code',
-                'd.full_name as doctor_name',
-                DB::raw('GROUP_CONCAT(p.name) as doctor_tests'),
-                DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.name)
-                from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
-                DB::raw('COUNT(procedure_id) as total_test'),
-                DB::raw('(select DISTINCT COUNT( DISTINCT  doctor_procedures.speciality_id)
-                from doctor_procedures  where doctor_id = doc ) as total_speciality '),
-                'ss.campaign_id as campaign_id',
-                'ca.name as campaign_name'
-            )->groupBy('doc')->get()->map(function ($data) {
+            if ($request->speciality) {
+                $doctors = $doctors->where("ss.id", $request->speciality);
+            }
+
+            $doctors = $doctors->distinct()->get()
+            ->map(function ($doctor) use ($campaign) {
+                $specialties = $doctor->specialties()->distinct();
+                $procedures = $doctor->procedures()->distinct();
                 return [
-                    'doctor_name'=> $data->doctor_name,
-                    'doctor_id'=> $data->doc,
-                    'code'=>$data->code,
-                    'id_number'=>$data->code,
-                    'medical_center' => $data->campaign_name ?? 'Sin asignar',
-                    'medical_center_id' =>$data->campaign_id ?? 'Sin asignar',
-                    'total_speciality' => $data->total_speciality,
-                    'doctor_speciality' => explode(",",$data->doctor_speciality),
-                    'total_test' => $data->total_test,
-                    'doctor_tests' =>  explode(",",$data->doctor_tests),
+                    'doctor_name'=> $doctor->full_name,
+                    'doctor_id'=> $doctor->id,
+                    'code'=>$doctor->code,
+                    'id_number'=>$doctor->code,
+                    'medical_center' => $campaign->name ?? 'Sin asignar',
+                    'medical_center_id' => $campaign->id,
+                    'total_speciality' => $specialties->count(),
+                    'doctor_speciality' => $specialties->pluck("name")->toArray(),
+                    'total_test' => $procedures->count(),
+                    'doctor_tests' =>  $procedures->pluck("name")->toArray(),
                 ];
             });
 
-            $data = $this->controller->paginateTwo($doctorProcedures, $per_page, $page);
+            $data = $this->controller->paginateTwo($doctors, $per_page, $page);
             return $this->successResponse($data);
         } catch (\Throwable $th) {
             Log::error('FALLA EN LA FUNCIÓN manageDoctors  DEL CONTROLADOR  DoctorProcedureController:' . $th->getMessage());
