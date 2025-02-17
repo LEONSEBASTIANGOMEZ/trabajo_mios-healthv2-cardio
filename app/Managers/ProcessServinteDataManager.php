@@ -220,7 +220,7 @@ class ProcessServinteDataManager
             "municipio" => $request["municipio"],
             "ocupacion" => $request["ocupacion"],
             "sedenueva" => $request["sedenueva"] ?? null,
-            "valorcita" => "{$request['valorcita']}",
+            "valorcita" => (string) $request['valorcita'] ?? null,
             "tipousuario" => $request["tipousuario"],
             "codigomedico" => $request["codigomedico"],
             "codigopostal" => $request["codigopostal"] ?? null,
