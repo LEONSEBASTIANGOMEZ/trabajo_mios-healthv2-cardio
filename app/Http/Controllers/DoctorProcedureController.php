@@ -284,7 +284,7 @@ class DoctorProcedureController extends Controller
             }
 
             if ($request->name) {
-                $doctors = $doctors->where("doctors.name", "LIKE", "%$request->name%");
+                $doctors = $doctors->where("doctors.full_name", "LIKE", "%$request->name%");
             }
 
             if ($request->speciality) {
