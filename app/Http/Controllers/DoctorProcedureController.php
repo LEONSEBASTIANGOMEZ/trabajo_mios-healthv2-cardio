@@ -297,7 +297,7 @@ class DoctorProcedureController extends Controller
                 from doctor_procedures  where doctor_id = doc ) as total_speciality '),
                 'ss.campaign_id as campaign_id',
                 'ca.name as campaign_name'
-            )->groupBy('doc')->map(function ($data) {
+            )->groupBy('doc')->get()->map(function ($data) {
                 return [
                     'doctor_name'=> $data->doctor_name,
                     'doctor_id'=> $data->doc,
