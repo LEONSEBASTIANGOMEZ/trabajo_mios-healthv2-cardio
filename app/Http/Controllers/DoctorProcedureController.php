@@ -270,8 +270,7 @@ class DoctorProcedureController extends Controller
             $page = $request->page == null ? 1 : $request->page;
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
-            $doctorProcedures = DoctorProcedure::doctorCodeFilter($request->number_id)
-            ->specialtyFilter($request->speciality)
+            $doctorProcedures = DoctorProcedure::specialtyFilter($request->speciality)
             ->join('doctors AS d', 'dc.doctor_id', 'd.id')
             ->join('procedures AS p', 'dc.procedure_id', 'p.id')
             ->join('speciality_services AS ss', 'dc.speciality_id', 'ss.id')
