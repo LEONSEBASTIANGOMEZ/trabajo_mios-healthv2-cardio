@@ -290,7 +290,7 @@ class DoctorProcedureController extends Controller
                 'd.code',
                 'd.full_name as doctor_name',
                 DB::raw('GROUP_CONCAT(p.name) as doctor_tests'),
-                DB::raw('GROUP_CONCAT( DISTINCT  ss.name)
+                DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.name)
                 from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
                 DB::raw('COUNT(procedure_id) as total_test'),
                 DB::raw('(select DISTINCT COUNT( DISTINCT  dc.speciality_id)
