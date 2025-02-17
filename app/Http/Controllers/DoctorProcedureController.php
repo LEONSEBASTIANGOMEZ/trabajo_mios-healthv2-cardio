@@ -275,7 +275,7 @@ class DoctorProcedureController extends Controller
             ->join('procedures AS p', 'doctor_procedures.procedure_id', 'p.id')
             ->join('speciality_services AS ss', 'doctor_procedures.speciality_id', 'ss.id')
             ->join('campaigns AS ca', 'ss.campaign_id', 'ca.id')
-            ->where("speciality_services.campaign_id", 1);
+            ->where("ss.campaign_id", 1);
 
             if ($request->number_id) {
                 $doctorProcedures = $doctorProcedures->where("doctors.code", $request->number_id);
