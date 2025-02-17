@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Query\Builder;
 
 class DoctorProcedure extends Model
 {
@@ -62,7 +61,7 @@ class DoctorProcedure extends Model
      * Filtrado por especialidad
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
-     * @param \Illuminate\Database\Query\Builder $query
+     * @param \Illuminate\Database\Eloquent\Builder $query
      * @param null|int $specialtyId
      * @return Builder|void
      */
