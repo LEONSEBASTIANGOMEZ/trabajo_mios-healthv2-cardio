@@ -278,11 +278,11 @@ class DoctorProcedureController extends Controller
             ->where("ss.campaign_id", 1);
 
             if ($request->number_id) {
-                $doctorProcedures = $doctorProcedures->where("doctors.code", $request->number_id);
+                $doctorProcedures = $doctorProcedures->where("d.code", $request->number_id);
             }
 
             if ($request->name) {
-                $doctorProcedures = $doctorProcedures->where("doctors.name", "LIKE", "%$request->name%");
+                $doctorProcedures = $doctorProcedures->where("d.name", "LIKE", "%$request->name%");
             }
 
             $doctorProcedures = $doctorProcedures->select(
