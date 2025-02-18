@@ -179,7 +179,7 @@ Route::get('specialties/config', 'SpecialityServiceController@configureDoctorSpe
  * Fecha creación:  2021/11/26
  * Servicios CRUD consulting-room
  */
-Route::get('consulting-room', 'ConsultingRoomController@index')->name('consulting-room.index');
+
 Route::post('consulting-room', 'ConsultingRoomController@store')->name('consulting-room.store');
 Route::get('consulting-room/{id}', 'ConsultingRoomController@show')->name('consulting-room.show');
 Route::put('consulting-room', 'ConsultingRoomController@update')->name('consulting-room.update');
@@ -410,4 +410,6 @@ Route::get('admin/manageProcedures', 'ProcedureController@listAdminProcedure')->
  */
 Route::get('companies/agreement/{type_id}' ,'CompanyController@agreement')->name('company.agreement');
 Route::post('process-data/servinte/{stage}', 'FormProcessAndSendServinteDataController');
+
+Route::get('consulting-room', 'ConsultingRoomController@index')->name('consulting-room.index');
 
