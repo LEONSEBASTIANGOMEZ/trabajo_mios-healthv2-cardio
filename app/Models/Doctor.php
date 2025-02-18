@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Doctor extends Model
@@ -12,19 +13,11 @@ class Doctor extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        // 'email',
-        // 'first_name',
-        // 'last_name',
-        // 'identification',
-        // 'password',
-        // 'preference',
-        // 'remitter',
         'code',
         'full_name',
     ];
 
     protected $hidden = [
-        // 'password',
         'created_at',
         'updated_at',
         'deleted_at'
@@ -52,6 +45,38 @@ class Doctor extends Model
     }
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
+    }
+
+    /**
+     * Summary of procedures
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function procedures(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Procedure::class,
+            "doctor_procedures",
+            "doctor_id",
+            "procedure_id",
+            "id",
+            "id"
+        );
+    }
+
+    /**
+     * Summary of specialties
+     * @return BelongsToMany
+     */
+    public function specialties()
+    {
+        return $this->belongsToMany(
+            SpecialityService::class,
+            "doctor_procedures",
+            "doctor_id",
+            "speciality_id",
+            "id",
+            "id",
+        );
     }
 
      /**
