@@ -80,7 +80,7 @@ class ServinteService
                 "municipio" => $data["municipio"],
                 "ocupacion" => $data["ocupacion"],
                 "sedenueva" => $data["sedenueva"] ?? null,
-                "valorcita" => (string) $data['valorcita'] ?? null,
+                "valorcita" => (string) ($data['valorcita'] ?? null),
                 "tipousuario" => $data["tipousuario"],
                 "codigomedico" => $data["codigomedico"],
                 "codigopostal" => $data["codigopostal"] ?? null,
