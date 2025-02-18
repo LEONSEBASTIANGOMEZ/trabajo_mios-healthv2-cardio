@@ -12,7 +12,7 @@ class ValidatorManager
     {
         $validator = Validator::make($request->all(), [
             'doctor_id' => 'required|exists:doctors,id',
-            'start_date' => 'required|date',
+            'start_date' => 'required',
             'specialty_id' => 'required|exists:speciality_services,id',
             'consulting_room_id' => 'required|exists:consulting_rooms,id',
             'procedure_id' => 'required|array',
