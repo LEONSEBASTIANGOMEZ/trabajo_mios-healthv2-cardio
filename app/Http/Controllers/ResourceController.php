@@ -37,11 +37,7 @@ class ResourceController extends Controller
     {
         try {
             $resource = Resource::categoryFilter($request->category);
-            if ($request->category == 26) {
-                $resources = $resource->get(["name", "code", "id", "duration"])->toArray();
-            } else {
-                $resources = $resource->get(["name", "code", "id"])->toArray();
-            }
+            $resources = $resource->get(["name", "code", "id"])->toArray();
             return response()->json([
                 "data" => $resources,
                 "status_code" => Response::HTTP_OK
