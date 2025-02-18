@@ -53,7 +53,9 @@ class SchedulingGeneratorManager
 
     public function searchProceduresForSegmented(): Collection
     {
-        $this->data['number_days'] *= 2;
+        if (in_array($this->data['time_frequency'], [TimeFrequencies::WEEKLY,TimeFrequencies::DIARY])) {
+            $this->data['number_days'] *= 2;
+        }
         $startDateTime = Carbon::parse($this->data["start_date"]);
         $this->startTime = $startDateTime->format("H:i");
         $doctorSchedules = DoctorSchedule::with('acceptedProcedures')
@@ -75,9 +77,6 @@ class SchedulingGeneratorManager
                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.end\"))"),
                 ">=", $this->startTime
             )->limit($this->data['number_days']);
-            for ($i=0; $i < $this->data['number_days']; $i++) {
-
-            }
         } else {
             $doctorSchedules = $doctorSchedules->where(function ($query) use ($startDateTime) {
                 for ($i=0; $i < $this->data['number_days']; $i++) {

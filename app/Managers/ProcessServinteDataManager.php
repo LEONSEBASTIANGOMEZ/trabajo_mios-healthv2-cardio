@@ -140,8 +140,8 @@ class ProcessServinteDataManager
         }
 
         $input = $request->all();
-        $startDate = self::formatDate($input["start_date"]);
-        $input["start_date"] = "$startDate {$input["start_time"]}";
+        $startDate = self::formatDate($input["startDate"]);
+        $input["start_date"] = "$startDate {$input["startTime"]}";
 
         $response = self::setAndSendToServinte($input, $request->duracioncita);
 
@@ -159,7 +159,7 @@ class ProcessServinteDataManager
         return $registerResponse;
     }
 
-    public function cancelStage(Request $request)
+    public static function cancelStage(Request $request)
     {
         if (count($errors = ValidatorManager::cancelSchedule($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
