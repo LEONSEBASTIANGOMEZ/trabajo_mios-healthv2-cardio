@@ -6,6 +6,7 @@ use App\Traits\RequestService;
 use Exception;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\ServerException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
@@ -57,7 +58,7 @@ class ServinteService
      */
     public function createAppointment(array $data)
     {
-        try {
+        // try {
             $payload = [
                 "sede" => $data["sede"],
                 "sexo" => $data["sexo"],
@@ -130,16 +131,25 @@ class ServinteService
                 "Authorization" => "Bearer $this->token",
                 "Content-Type" => "application/json"
             ]);
-        } catch (RequestException $re) {
-            Log::error($re->getResponse()->getBody()->getContents());
-            throw new Exception(
-                json_encode([
-                    "message" => "Error al enviar datos a servinte",
-                    "error" => $re->getResponse()->getBody()->getContents()
-                ]),
-                Response::HTTP_FAILED_DEPENDENCY
-            );
-        }
+        // } catch (RequestException $re) {
+        //     Log::error($re->getResponse()->getBody()->getContents());
+        //     throw new Exception(
+        //         json_encode([
+        //             "message" => "Error al enviar datos a servinte",
+        //             "error" => $re->getResponse()->getBody()->getContents()
+        //         ]),
+        //         Response::HTTP_FAILED_DEPENDENCY
+        //     );
+        // } catch (ServerException $se) {
+        //     Log::error($se->getResponse()->getBody()->getContents());
+        //     throw new Exception(
+        //         json_encode([
+        //             "message" => "Error al enviar datos a servinte",
+        //             "error" => $se->getResponse()->getBody()->getContents()
+        //         ]),
+        //         Response::HTTP_FAILED_DEPENDENCY
+        //     );
+        // }
     }
 
     public function cancelAppointment(array $data)

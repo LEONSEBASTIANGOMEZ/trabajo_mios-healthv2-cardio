@@ -93,9 +93,10 @@ class ProcessServinteDataManager
         $input = $request->all();
         $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];
+        $errors = [];
         $statusCode = 0;
         $scheduleDates->values()->prepend($request->start_date)
-        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode) {
+        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];
             $response = self::setAndSendToServinte($input, $input["duracioncita"]);
@@ -115,9 +116,17 @@ class ProcessServinteDataManager
                     $statusCode = $registerResponse["status_code"];
                 }
             } else {
-                dd($registerResponse);
+                $errors[] = $registerResponse;
             }
         });
+
+        if (count($errors)) {
+            return [
+                "message" => 'El agendamiento tuvo errores.',
+                "errors" => $errors,
+                "status_code" => Response::HTTP_PARTIAL_CONTENT
+            ];
+        }
 
         if($statusCode == Response::HTTP_CREATED) {
             self::setAndSendEmail($request->correoelectronico, $data);
@@ -142,6 +151,7 @@ class ProcessServinteDataManager
         $input = $request->all();
         $startDate = self::formatDate($input["startDate"]);
         $input["start_date"] = "$startDate {$input["startTime"]}";
+        $input["fechacita"] = self::formatDate($input["fechacita"]);
 
         $response = self::setAndSendToServinte($input, $request->duracioncita);
 
@@ -149,7 +159,7 @@ class ProcessServinteDataManager
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
 
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
+        $registerResponse = TemporalScheduleManager::agendaRegistration($input, "345345345");
 
         if($registerResponse["status_code"] == Response::HTTP_CREATED) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);

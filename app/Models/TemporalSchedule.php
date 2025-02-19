@@ -67,7 +67,7 @@ class TemporalSchedule extends Model
     /**
      * Método que calcula la fecha y hora final de la cita     *
      */
-    public static function calculateEndDate($start_date,$programming_type_id){
+    public static function calculateEndDate($start_date, $programming_type_id){
         try {
             $start_date = new DateTime($start_date);
             // Obtenemos la duración de la cita en formato H:i
