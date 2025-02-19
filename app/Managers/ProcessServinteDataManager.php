@@ -159,7 +159,7 @@ class ProcessServinteDataManager
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
 
-        $registerResponse = TemporalScheduleManager::agendaRegistration($input, "345345345");
+        $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
 
         if($registerResponse["status_code"] == Response::HTTP_CREATED) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
