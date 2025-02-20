@@ -1,14 +1,4 @@
-@extends('layouts.appointment.appointment')
-
-@section('content')
 <div>
-    <p>Buen día, el motivo por el cual nos contactamos es para llevar a cabo la notificación de la confirmación de sus citas.</p>
-    <br>
-    <br>
-    <p>Paciente: {{$client}}</p>
-    <br>
-    <p>Citas.</p>
-    <br>
     <table style="border-collapse: collapse;">
         <thead>
             <tr>
@@ -33,20 +23,4 @@
             @endforeach
         </tbody>
     </table>
-    <br>
-    @yield('appointment-modality')
-    <br>
-    <br>
-    <br>
-    <p>
-        Queremos que califiques tu  experiencia de atención y  servicio de este canal de comunicación, te invitamos a responder una breve encuesta:
-    </p>
-    <a
-        class="btn btn-blue border-rounded"
-        href="https://www.xcustomer360app.com/lacardio/enc-gestorcorreo/gestordecorreoelectronico?e=xt"
-        target="_blank"
-    >
-        Click aqui!!
-    </a>
 </div>
-@endsection

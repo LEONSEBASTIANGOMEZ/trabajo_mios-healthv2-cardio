@@ -26,12 +26,21 @@ class AppointmentConfirmation extends Mailable
      * @param array $appointments
      * @param string $mode
      */
-    public function __construct(string $client, string $consultingRoom, array $appointments, string $mode)
+    public function __construct(array $data)
     {
-        $this->client = $client;
-        $this->consultingRoom = $consultingRoom;
-        $this->appointments = $appointments;
-        $this->mode = $mode;
+        $this->client = $data['client'];
+        $this->consultingRoom = $data['consultingRoom'];
+        $this->appointments = $data['appointments']->toArray();
+        $this->mode = $data['mode'];
+        // if ($data['path_preparation'] != null) {
+        //     foreach ($data['path_preparation'] as $key => $path) {
+        //         $exists = Storage::exists($path);
+        //         if (!$exists) {
+        //             continue;
+        //         }
+        //         $document[] = ['file' => Storage::get($path), 'name' => $data['path_file_name'][$key]];
+        //     }
+        // }
     }
 
     /**
@@ -41,14 +50,16 @@ class AppointmentConfirmation extends Mailable
      */
     public function build()
     {
-        $view = $this->view('emails.appointment.confirmation.on-site');
+        $modality = "Presencial";
         if ($this->mode == ModalitiesOfCare::WEB) {
-            $view = $this->view('emails.appointment.confirmation.teleconsult');
+            $modality = "Teleconsulta";
         }
-        return $view->with([
+        return $this->view('emails.appointment.confirmation')
+        ->with([
             'client' => $this->client,
             'consultingRoom' => $this->consultingRoom,
             'appointments' => $this->appointments,
+            'modality' => $modality
         ]);
     }
 }

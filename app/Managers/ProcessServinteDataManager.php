@@ -3,6 +3,7 @@
 namespace App\Managers;
 
 use App\Enums\ScheduleStates;
+use App\Mail\AppointmentCancellation;
 use App\Mail\AppointmentConfirmation;
 use App\Models\DoctorProcedure;
 use App\Models\History;
@@ -156,7 +157,10 @@ class ProcessServinteDataManager
         $response = self::setAndSendToServinte($input, $request->duracioncita);
 
         if (!$response->appointmentDocument) {
-            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+            throw new Exception(json_encode([
+                "message" => "Error en el servidor de proveedor.",
+                "error" => $response
+            ]), Response::HTTP_FAILED_DEPENDENCY);
         }
 
         $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
@@ -174,11 +178,11 @@ class ProcessServinteDataManager
         if (count($errors = ValidatorManager::cancelSchedule($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
-
-        (new ServinteService)->cancelAppointment($request->all());
+        $servinteService = new ServinteService;
+        $servinteService->cancelAppointment($request->all());
 
         $stateCancel = TemporalScheduleManager::statusRequired('Cancelada');
-        Schedule::where("appointment_code", $request->appointment_code)
+        $schedules = Schedule::where("appointment_code", $request->appointment_code)
         ->get()->each(function ($schedule) use ($stateCancel, $request) {
             TemporalSchedule::where('schedule_id', $schedule->id)
             ->where('state','<>',ScheduleStates::CANCEL_STATE)
@@ -202,6 +206,49 @@ class ProcessServinteDataManager
             $schedule->update(['state' => $stateCancel['id']]);
         });
 
+        if ($schedules->count()) {
+            $appointments = $schedules->map(function ($schedule) {
+                $dateTime = Carbon::parse($schedule->start);
+                return [
+                    "appointmentCode" => $schedule->appointment_code,
+                    "date" => $dateTime->format('Y-m-d'),
+                    "hour" => $dateTime->format('H:i'),
+                    "specialty" => $schedule->speciality_service->name,
+                    "procedure" => $schedule->procedure->name,
+                    "doctor" => $schedule->doctor->full_name,
+                ];
+            });
+            $schedule = $schedules->first();
+            $dataToSend = [
+                'client' => "$request->first_name $request->last_name",
+                'consultingRoom' => $schedule->consulting_room->name,
+                'appointments' => $appointments,
+                'mode' => $schedule->mode->code
+            ];
+        } else {
+            $response = $servinteService->history($request->only(["identificacion", "idcita"]));
+            $email = $response->correoelectronico;
+            $appointments = [];
+            foreach ($response->appointmentHistory as $appointment) {
+                $appointments[] = [
+                    "appointmentCode" => $appointment['idcita'],
+                    "date" => $appointment['fechacita'],
+                    "hour" => $appointment['horacita'],
+                    "specialty" => $appointment['especialidad'],
+                    "procedure" => "--",
+                    "doctor" => $appointment['medico'],
+                ];
+            }
+            $dataToSend = [
+                'client' => "$response->nombre1 $response->apellido1",
+                'consultingRoom' => "",
+                'appointments' => $appointments,
+                'mode' => "P"
+            ];
+        }
+
+        self::setAndSendEmail($request->email ?? $email, $dataToSend, "CANCELLATION");
+
         return [
             "message" => 'La agenda se cancelo correctamente.',
             "status_code" => Response::HTTP_OK
@@ -218,19 +265,15 @@ class ProcessServinteDataManager
         return (new ServinteService)->createAppointment($request);
     }
 
-    private static function setAndSendEmail(string $email, array $data)
+    private static function setAndSendEmail(string $email, array $data, string $type = "CONFIRMATION")
     {
-        $to = [$email];
-        $cc = [];
-        $cco = [];
-        $subject = 'Confirmación de cita';
-        $body = (new AppointmentConfirmation(
-            $data['client'],
-            $data['consultingRoom'],
-            $data['appointments']->toArray(),
-            $data['mode']
-        ))->render();
-        $document = [];
+        if ($type == "CANCELLATION") {
+            $subject = 'Confirmación de cita';
+            $body = (new AppointmentCancellation($data))->render();
+        } else {
+            $subject = 'Confirmación de cita';
+            $body = (new AppointmentConfirmation($data))->render();
+        }
         // if ($data['path_preparation'] != null) {
         //     foreach ($data['path_preparation'] as $key => $path) {
         //         $exists = Storage::exists($path);
@@ -240,9 +283,8 @@ class ProcessServinteDataManager
         //         $document[] = ['file' => Storage::get($path), 'name' => $data['path_file_name'][$key]];
         //     }
         // }
-
         try {
-            (new NotificationService)->sendEmail($body, $subject, $to, $cc, $cco, $document);
+            (new NotificationService)->sendEmail($body, $subject, [$email], [], [], []);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
         }
