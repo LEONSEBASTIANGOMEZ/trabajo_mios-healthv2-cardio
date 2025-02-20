@@ -193,7 +193,6 @@ class ProcessServinteDataManager
             ]);
 
             $History = History::create([
-                'client_id'          => $schedule->client_id,
                 'procedure_id'       => $schedule->procedure_id,
                 'doctor_id'          => $schedule->doctor_id,
                 'data'               => $schedule,
