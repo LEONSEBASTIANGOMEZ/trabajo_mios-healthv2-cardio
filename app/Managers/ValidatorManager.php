@@ -30,7 +30,8 @@ class ValidatorManager
             'motivo' => 'numeric',
             'first_name' => 'required',
             'last_name' => 'required',
-            'client_id' => 'required|string'
+            'client_id' => 'required|string',
+            'add_minutes' => 'numeric|nullable'
         ]);
         if ($validator->fails()) {
             return $validator->errors()->all();

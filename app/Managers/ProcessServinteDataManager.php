@@ -11,6 +11,7 @@ use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Services\NotificationService;
 use App\Services\ServinteService;
+use App\Utils\Helpers;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,7 +26,10 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-        $response = self::setAndSendToServinte($request->all(), $request->duracioncita);
+        $duracioncita = Helpers::timeToMinutes($request->duracioncita);
+        $duracioncita += ($request->add_minutes ?? 0);
+        $duracioncita = Helpers::minutesToTime($duracioncita);
+        $response = self::setAndSendToServinte($request->all(), $duracioncita);
 
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
