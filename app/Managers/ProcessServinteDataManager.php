@@ -29,6 +29,9 @@ class ProcessServinteDataManager
         $duracioncita = Helpers::timeToMinutes($request->duracioncita);
         $duracioncita += ($request->add_minutes ?? 0);
         $duracioncita = Helpers::minutesToTime($duracioncita);
+        $duracioncita = explode(":", $duracioncita);
+        array_pop($duracioncita);
+        $duracioncita = implode(":", $duracioncita);
         $response = self::setAndSendToServinte($request->all(), $duracioncita);
 
         if (!$response->appointmentDocument) {
