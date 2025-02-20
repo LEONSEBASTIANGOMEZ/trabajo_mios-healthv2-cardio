@@ -180,4 +180,16 @@ class ServinteService
             );
         }
     }
+
+    public function history(array $data)
+    {
+        $payload = [
+            "identificacion" => $data["identificacion"] ?? null,
+            "idcita" => $data["idcita"] ?? null
+        ];
+        return $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
+            "Authorization" => "Bearer $this->token",
+            "Content-Type" => "application/json"
+        ]);
+    }
 }

@@ -70,6 +70,11 @@ class Schedule extends Model
         return $this->belongsTo(ConsultingRoom::class);
     }
 
+    public function mode()
+    {
+        return $this->belongsTo(Resource::class, "mode_id");
+    }
+
 
     public function doctor_sender(){
         return $this->belongsTo(Doctor::class, 'sender');

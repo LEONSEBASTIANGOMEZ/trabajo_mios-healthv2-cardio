@@ -30,5 +30,18 @@
 </head>
 <body>
     @yield('content')
+    <br>
+    <br>
+    <br>
+    <p>
+        Queremos que califiques tu  experiencia de atención y  servicio de este canal de comunicación, te invitamos a responder una breve encuesta:
+    </p>
+    <a
+        class="btn btn-blue border-rounded"
+        href="https://www.xcustomer360app.com/lacardio/enc-gestorcorreo/gestordecorreoelectronico?e=xt"
+        target="_blank"
+    >
+        Click aquí!!
+    </a>
 </body>
 </html>

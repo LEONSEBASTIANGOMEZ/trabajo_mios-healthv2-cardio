@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Enums\ModalitiesOfCare;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -11,26 +12,22 @@ class AppointmentCancellation extends Mailable
 {
     use Queueable, SerializesModels;
 
-    private $specialty_name;
-    private $doctor_name;
-    private $date;
-    private $time;
-    private $room;
-    private $appointment_code;
+    private $client;
+    private $consultingRoom;
+    private $appointments;
+    private $mode;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($specialty_name, $doctor_name, $date, $time, $room, $appointment_code)
+    public function __construct(array $data)
     {
-        $this->specialty_name = $specialty_name;
-        $this->doctor_name = $doctor_name;
-        $this->date = $date;
-        $this->time = $time;
-        $this->room = $room;
-        $this->appointment_code = $appointment_code;
+        $this->client = $data['client'];
+        $this->consultingRoom = $data['consultingRoom'];
+        $this->appointments = $data['appointments']->toArray();
+        $this->mode = $data['mode'];
     }
 
     /**
@@ -40,14 +37,16 @@ class AppointmentCancellation extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.appointment.cancellation')
+        $modality = "Presencial";
+        if ($this->mode == ModalitiesOfCare::WEB) {
+            $modality = "Teleconsulta";
+        }
+        return $this->view('email.appointment.cancellation')
         ->with([
-            'specialty_name' => $this->specialty_name,
-            'doctor_name' => $this->doctor_name,
-            'date' => $this->date,
-            'time' => $this->time,
-            'room' => $this->room,
-            'appointment_code' => $this->appointment_code
+            'client' => $this->client,
+            'consultingRoom' => $this->consultingRoom,
+            'appointments' => $this->appointments,
+            'modality' => $modality
         ]);
     }
 }
