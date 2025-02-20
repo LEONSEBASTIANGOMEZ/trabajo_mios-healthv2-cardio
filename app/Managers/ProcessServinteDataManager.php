@@ -27,7 +27,7 @@ class ProcessServinteDataManager
         }
 
         $duracioncita = Helpers::timeToMinutes($request->duracioncita);
-        $duracioncita += ($request->add_minnutes ?? 0);
+        $duracioncita += ($request->add_minutes ?? 0);
         $duracioncita = Helpers::minutesToTime($duracioncita);
         $response = self::setAndSendToServinte($request->all(), $duracioncita);
 
