@@ -69,7 +69,7 @@ class ValidatorManager
     public static function cancelSchedule(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'appointment_code' => 'required'
+            'idcita' => 'required'
         ]);
         if ($validator->fails()) {
             return $validator->errors()->all();
