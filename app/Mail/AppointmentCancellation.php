@@ -41,7 +41,7 @@ class AppointmentCancellation extends Mailable
         if ($this->mode == ModalitiesOfCare::WEB) {
             $modality = "Teleconsulta";
         }
-        return $this->view('email.appointment.cancellation')
+        return $this->view('emails.appointment.cancellation')
         ->with([
             'client' => $this->client,
             'consultingRoom' => $this->consultingRoom,
