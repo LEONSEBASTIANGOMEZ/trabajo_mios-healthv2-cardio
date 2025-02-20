@@ -182,7 +182,7 @@ class ProcessServinteDataManager
         $servinteService->cancelAppointment($request->all());
 
         $stateCancel = TemporalScheduleManager::statusRequired('Cancelada');
-        $schedules = Schedule::where("appointment_code", $request->appointment_code)
+        $schedules = Schedule::where("appointment_code", $request->idcita)
         ->get()->each(function ($schedule) use ($stateCancel, $request) {
             TemporalSchedule::where('schedule_id', $schedule->id)
             ->where('state','<>',ScheduleStates::CANCEL_STATE)
@@ -197,7 +197,7 @@ class ProcessServinteDataManager
                 'procedure_id'       => $schedule->procedure_id,
                 'doctor_id'          => $schedule->doctor_id,
                 'data'               => $schedule,
-                'tipification_id'    => $request->tipification_id ?? 1,
+                'tipification_id'    => 26,
                 'user_id'            => auth()->user()->rrhh_id ?? 1,
                 'state_id'           => $stateCancel['id'],
                 'observation'        => $request->observation,
