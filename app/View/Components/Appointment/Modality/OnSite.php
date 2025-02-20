@@ -6,16 +6,14 @@ use Illuminate\View\Component;
 
 class OnSite extends Component
 {
-    public $consultingRoom;
-
     /**
      * Create a new component instance.
      *
      * @return void
      */
-    public function __construct($consultingRoom)
+    public function __construct()
     {
-        $this->consultingRoom = $consultingRoom;
+        //
     }
 
     /**
