@@ -613,6 +613,11 @@ class DoctorScheduleController extends Controller
             $doctorSchedules = DoctorSchedulesManager::queryDoctorSchedulesByProcedures($doctorProcedure)
             ->whereDate('date', '>=', Carbon::today())
             ->get();
+            if (!$doctorSchedules->count()) {
+                throw new Exception(json_encode([
+                    "message" => "No se encontraron agendas disponibles."
+                ]) ,Response::HTTP_NOT_FOUND);
+            }
             $doctorSchedules = DoctorSchedulesManager::setDoctorSchedules($doctorSchedules)
             ->byProcedures($doctorProcedure)
             ->byAgreementType($input["agreement_type"])
@@ -637,13 +642,13 @@ class DoctorScheduleController extends Controller
             })->values();
 
             return $this->successResponse($doctorSchedules);
-        } catch (\Throwable $e) {
+        } catch (Exception $e) {
             Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
                 'doctor_procedure_id' => $doctor_procedure_id,
                 'trace' => $e->getTraceAsString()
             ]);
 
-            return $this->errorResponse('Ocurrió un error al obtener las agendas. Intente de nuevo más tarde.', 500);
+            return response()->json(json_decode($e->getMessage()), $e->getCode());
         }
     }
 
