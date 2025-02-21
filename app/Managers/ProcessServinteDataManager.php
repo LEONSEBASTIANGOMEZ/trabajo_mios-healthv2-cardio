@@ -275,14 +275,13 @@ class ProcessServinteDataManager
 
     private static function setAndSendEmail(string $email, array $data, string $type = "CONFIRMATION")
     {
-        try {
-            if ($type == "CANCELLATION") {
-                $subject = 'Confirmación de cita';
-                $body = (new AppointmentCancellation($data))->render();
-            } else {
-                $subject = 'Confirmación de cita';
-                $body = (new AppointmentConfirmation($data))->render();
-            }
+        if ($type == "CANCELLATION") {
+            $subject = 'Confirmación de cita';
+            $body = (new AppointmentCancellation($data))->render();
+        } else {
+            $subject = 'Confirmación de cita';
+            $body = (new AppointmentConfirmation($data))->render();
+        }
         // if ($data['path_preparation'] != null) {
         //     foreach ($data['path_preparation'] as $key => $path) {
         //         $exists = Storage::exists($path);
@@ -292,11 +291,14 @@ class ProcessServinteDataManager
         //         $document[] = ['file' => Storage::get($path), 'name' => $data['path_file_name'][$key]];
         //     }
         // }
+        try {
             (new NotificationService)->sendEmail($body, $subject, [$email], [], [], []);
         } catch (Exception $e) {
-            dd($e);
-            Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
-            throw new Exception ();
+            Log::error('Ocurrio un error al intentar enviar el email: ' . $e);
+            throw new Exception(json_encode([
+                "message" => "Ocurrió un error al intentar enviar el email",
+                "error" => $e->getMessage()
+            ]), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 
