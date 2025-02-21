@@ -236,14 +236,16 @@ class ProcessServinteDataManager
             $email = $response->correoelectronico;
             $appointments = [];
             foreach ($response->appointmentHistory as $appointment) {
-                $appointments[] = [
-                    "appointmentCode" => $appointment['idcita'],
-                    "date" => $appointment['fechacita'],
-                    "hour" => $appointment['horacita'],
-                    "specialty" => $appointment['especialidad'],
-                    "procedure" => "--",
-                    "doctor" => $appointment['medico'],
-                ];
+                if ($appointment['idcita'] == $request->idcita || $appointment['idcita'] == $request->appointmentDocument) {
+                    $appointments[] = [
+                        "appointmentCode" => $appointment['idcita'],
+                        "date" => $appointment['fechacita'],
+                        "hour" => $appointment['horacita'],
+                        "specialty" => $appointment['especialidad'],
+                        "procedure" => "--",
+                        "doctor" => $appointment['medico'],
+                    ];
+                }
             }
             $dataToSend = [
                 'client' => "$response->nombre1 $response->apellido1",
@@ -291,8 +293,12 @@ class ProcessServinteDataManager
         // }
         try {
             (new NotificationService)->sendEmail($body, $subject, [$email], [], [], []);
-        } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
+        } catch (Exception $e) {
+            Log::error('Ocurrio un error al intentar enviar el email: ' . $e);
+            throw new Exception(json_encode([
+                "message" => "Ocurrió un error al intentar enviar el email",
+                "error" => $e->getMessage()
+            ]), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 

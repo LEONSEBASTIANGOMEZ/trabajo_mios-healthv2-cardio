@@ -30,7 +30,7 @@ class AppointmentConfirmation extends Mailable
     {
         $this->client = $data['client'];
         $this->consultingRoom = $data['consultingRoom'];
-        $this->appointments = $data['appointments']->toArray();
+        $this->appointments = is_array($data['appointments']) ? $data['appointments'] : $data['appointments']->toArray();
         $this->mode = $data['mode'];
         // if ($data['path_preparation'] != null) {
         //     foreach ($data['path_preparation'] as $key => $path) {

@@ -71,6 +71,8 @@ class ValidatorManager
     {
         $validator = Validator::make($request->all(), [
             'idcita' => 'required'
+        ], [
+            'idcita.required' => 'El código de reserva es requerido.'
         ]);
         if ($validator->fails()) {
             return $validator->errors()->all();
