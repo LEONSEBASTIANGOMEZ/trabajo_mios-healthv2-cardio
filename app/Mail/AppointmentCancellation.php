@@ -26,7 +26,7 @@ class AppointmentCancellation extends Mailable
     {
         $this->client = $data['client'];
         $this->consultingRoom = $data['consultingRoom'];
-        $this->appointments = $data['appointments']->toArray();
+        $this->appointments = is_array($data['appointments']) ? $data['appointments'] : $data['appointments']->toArray();
         $this->mode = $data['mode'];
     }
 

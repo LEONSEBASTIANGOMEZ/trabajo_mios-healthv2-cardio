@@ -225,6 +225,10 @@ class SpecialityServiceController extends Controller
             $validator = Validator::make($request->all(), [
                 'company' => 'numeric|exists:companies,id',
                 'age_group' => 'string'
+            ], [
+                'company.numeric' => 'El company debe ser numérico.',
+                'company.exists' => 'El company no existe.',
+                'age_group.string' => 'age_group debe ser tipo texto.',
             ]);
             if ($validator->fails()) {
                 return response()->json([

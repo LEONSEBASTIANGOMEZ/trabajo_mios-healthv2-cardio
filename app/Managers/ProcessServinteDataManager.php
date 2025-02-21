@@ -236,14 +236,16 @@ class ProcessServinteDataManager
             $email = $response->correoelectronico;
             $appointments = [];
             foreach ($response->appointmentHistory as $appointment) {
-                $appointments[] = [
-                    "appointmentCode" => $appointment['idcita'],
-                    "date" => $appointment['fechacita'],
-                    "hour" => $appointment['horacita'],
-                    "specialty" => $appointment['especialidad'],
-                    "procedure" => "--",
-                    "doctor" => $appointment['medico'],
-                ];
+                if ($appointment['idcita'] == $request->idcita || $appointment['idcita'] == $request->appointmentDocument) {
+                    $appointments[] = [
+                        "appointmentCode" => $appointment['idcita'],
+                        "date" => $appointment['fechacita'],
+                        "hour" => $appointment['horacita'],
+                        "specialty" => $appointment['especialidad'],
+                        "procedure" => "--",
+                        "doctor" => $appointment['medico'],
+                    ];
+                }
             }
             $dataToSend = [
                 'client' => "$response->nombre1 $response->apellido1",
@@ -273,13 +275,14 @@ class ProcessServinteDataManager
 
     private static function setAndSendEmail(string $email, array $data, string $type = "CONFIRMATION")
     {
-        if ($type == "CANCELLATION") {
-            $subject = 'Confirmación de cita';
-            $body = (new AppointmentCancellation($data))->render();
-        } else {
-            $subject = 'Confirmación de cita';
-            $body = (new AppointmentConfirmation($data))->render();
-        }
+        try {
+            if ($type == "CANCELLATION") {
+                $subject = 'Confirmación de cita';
+                $body = (new AppointmentCancellation($data))->render();
+            } else {
+                $subject = 'Confirmación de cita';
+                $body = (new AppointmentConfirmation($data))->render();
+            }
         // if ($data['path_preparation'] != null) {
         //     foreach ($data['path_preparation'] as $key => $path) {
         //         $exists = Storage::exists($path);
@@ -289,10 +292,11 @@ class ProcessServinteDataManager
         //         $document[] = ['file' => Storage::get($path), 'name' => $data['path_file_name'][$key]];
         //     }
         // }
-        try {
             (new NotificationService)->sendEmail($body, $subject, [$email], [], [], []);
-        } catch (\Throwable $th) {
+        } catch (Exception $e) {
+            dd($e);
             Log::error('Ocurrio un error al intentar enviar el email: ' . $th);
+            throw new Exception ();
         }
     }
 
