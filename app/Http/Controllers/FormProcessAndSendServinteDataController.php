@@ -24,10 +24,10 @@ class FormProcessAndSendServinteDataController extends Controller
                 case "NORMAL":
                     $response = ProcessServinteDataManager::normalStage($request);
                     break;
-                case "SEGMENT-RESERVE":
-                    $response = ProcessServinteDataManager::segmentReserveStage($request);
+                case "RESERVE":
+                    $response = ProcessServinteDataManager::reserveStage($request);
                     break;
-                case "SEGMENT-SCHEDULE":
+                case "SEGMENT":
                     $response = ProcessServinteDataManager::segmentScheduleStage($request);
                     break;
                 case "EXTRA":

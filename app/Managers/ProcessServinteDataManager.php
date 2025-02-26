@@ -21,6 +21,20 @@ use Illuminate\Support\Facades\Log;
 
 class ProcessServinteDataManager
 {
+    public function reserveStage(Request $request)
+    {
+        switch ($request->stage) {
+            case 'NORMAL':
+                self::normalReserve($request);
+                break;
+            case 'SEGMENT':
+                self::segmentReserve($request);
+                break;
+            default:
+                throw new Exception("No existe el caso de reserva seleccionado.", Response::HTTP_NOT_FOUND);
+        }
+    }
+
     public static function normalStage(Request $request)
     {
         if (count($errors = ValidatorManager::scheduleRegistry($request))) {
