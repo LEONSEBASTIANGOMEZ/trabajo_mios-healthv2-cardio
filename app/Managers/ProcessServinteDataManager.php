@@ -49,7 +49,35 @@ class ProcessServinteDataManager
         return $registerResponse;
     }
 
-    public static function segmentReserveStage(Request $request)
+    public function normalReserve(Request $request)
+    {
+        if (count($errors = ValidatorManager::scheduleRegistry($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+
+        $reservedSchedules = [];
+        foreach ($request->procedure_id as $procedureId) {
+            $created = TemporalSchedule::saveOrUpdateSchedule(
+                $request->doctor_id,
+                $request->start_date,
+                TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
+                ["id" => ScheduleStates::SCHEDULED_STATE],
+                $procedureId,
+                $request->specialty_id,
+                1,
+                $request->consulting_room_id,
+                $request->client_id,
+                1,
+                $request->noprogramada ?? false,
+                null
+            );
+        }
+        return response()->json([
+            "reserved_schedules" => $reservedSchedules
+        ], Response::HTTP_CREATED);
+    }
+
+    public static function segmentReserve(Request $request)
     {
         date_default_timezone_set("America/Bogota");
 
