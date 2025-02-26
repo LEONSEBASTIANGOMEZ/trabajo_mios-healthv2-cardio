@@ -39,7 +39,7 @@ class ValidatorManager
         return [];
     }
 
-    public static function schedulesSegmented(Request $request): array
+    public static function segmentedReserve(Request $request): array
     {
         $validator = Validator::make($request->all(), [
             'agreement_type' => 'required|numeric|exists:resources,id',
@@ -78,5 +78,19 @@ class ValidatorManager
             return $validator->errors()->all();
         }
         return [];
+    }
+
+    public function reserve(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'doctor_id' => 'required|exists:doctors,id',
+            'start_date' => 'required|date_format:Y-m-d H:i',
+            'programming_type_id' => 'exists:resources,id',
+            'procedure_id' => 'required|array',
+            'procedure_id.*' => 'required|numeric|exists:procedures,id',
+            'specialty_id' => 'required|exists:speciality_services,id',
+            'consulting_room_id' => 'required|exists:consulting_rooms,id',
+            'client_id' => 'required|string',
+        ]);
     }
 }
