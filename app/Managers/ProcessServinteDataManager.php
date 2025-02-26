@@ -11,6 +11,7 @@ use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Services\NotificationService;
 use App\Services\ServinteService;
+use App\Utils\DateTimeMap;
 use App\Utils\Helpers;
 use Exception;
 use Illuminate\Http\Request;
@@ -48,7 +49,7 @@ class ProcessServinteDataManager
         return $registerResponse;
     }
 
-    public static function segmentStage(Request $request)
+    public static function segmentReserveStage(Request $request)
     {
         date_default_timezone_set("America/Bogota");
 
@@ -64,7 +65,10 @@ class ProcessServinteDataManager
         ->specialityId([$request->specialty_id])->procedureId($request->procedure_id[0])
         ->limit(1)->get();
 
-        $scheduleGeneratorManager = new SchedulingGeneratorManager($request->all());
+        $dateTimeMap = (new DateTimeMap($request->start_date, $request->number_days, $request->time_frequency,$request->weekdays))
+        ->generateMap();
+
+        $scheduleGeneratorManager = new SchedulingGeneratorManager($request->all(), $dateTimeMap->getList());
 
         $doctorSchedules = $scheduleGeneratorManager->searchProceduresForSegmented();
         if (!$doctorSchedules->count()) {
@@ -84,20 +88,57 @@ class ProcessServinteDataManager
         )->getAvailableAgendas()
         ->map(function ($schedule) {
             return array_column($schedule, "schedule_date_time");
-        })->collapse();
-
-        $countFounds = 0;
-        $startTime = $scheduleGeneratorManager->getStartTime();
-        $scheduleDates = $scheduleDates->filter(function ($scheduleDate) use ($startTime, $request, &$countFounds) {
-            if ($countFounds < $request->number_days) {
-                if (strpos($scheduleDate, $startTime) !== false){
-                    $countFounds++;
-                    return true;
-                }
-            }
-            return false;
+        })->collapse()->map(function ($schedule) {
+            $schedule = explode(":", $schedule);
+            array_pop($schedule);
+            return implode(":", $schedule);
         });
 
+        $schedulesSelected = [];
+        foreach ($dateTimeMap->getMap() as $dateTimeBase => $alternativeDateTimes) {
+            if ($scheduleDates->search($dateTimeBase) !== false) {
+                $schedulesSelected[] = $dateTimeBase;
+                continue;
+            }
+            $found = false;
+            foreach ($alternativeDateTimes as $dateTime) {
+                if ($scheduleDates->search($dateTime) !== false) {
+                    $schedulesSelected[] = $dateTime;
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) throw new Exception("No se encontraron horarios disponibles para agendar.", Response::HTTP_NOT_FOUND);
+        }
+
+        $reservedSchedules = [];
+        foreach ($schedulesSelected as $scheduleSelected) {
+            foreach ($request->procedure_id as $procedureId) {
+                $created = TemporalSchedule::saveOrUpdateSchedule(
+                    $request->doctor_id,
+                    $scheduleSelected,
+                    TemporalSchedule::calculateEndDate($scheduleSelected, $request->programming_type_id),
+                    ["id" => ScheduleStates::SCHEDULED_STATE],
+                    $procedureId,
+                    $request->specialty_id,
+                    1,
+                    $request->consulting_room_id,
+                    $request->client_id,
+                    1,
+                    $request->noprogramada ?? false,
+                    null
+                );
+                $reservedSchedules[] = $created->id;
+            }
+        }
+        return response()->json([
+            "reserved_schedules" => $reservedSchedules,
+            "schedules_selected" => $schedulesSelected
+        ], Response::HTTP_CREATED);
+    }
+
+    public function segmentScheduleStage(Request $request)
+    {
         $input = $request->all();
         $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];

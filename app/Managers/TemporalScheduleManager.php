@@ -166,7 +166,7 @@ class TemporalScheduleManager
     private static function getRrhhAndScheduledStatus(): array
     {
         $rrhh_id = session('rrhh_id') ?? 1;
-        $it_is_scheduled = self::statusRequired('Agendado');
+        $it_is_scheduled = self::statusRequired('Confirmado');
         return [$rrhh_id, $it_is_scheduled];
     }
 
