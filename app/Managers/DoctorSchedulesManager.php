@@ -113,7 +113,7 @@ class DoctorSchedulesManager
         ->toArray();
 
         $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
-            return $reservedSchedules[$key] ? array_merge($item, $reservedSchedules[$key]) : $item;
+            return isset($reservedSchedules[$key]) ? array_merge($item, $reservedSchedules[$key]) : $item;
         });
 
         // Convertir los horarios ocupados y reservados a intervalos en minutos

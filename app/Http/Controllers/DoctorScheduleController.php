@@ -648,7 +648,9 @@ class DoctorScheduleController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
 
-            return response()->json(json_decode($e->getMessage()), $e->getCode());
+            $statusCode = $e->getCode() ?: Response::HTTP_INTERNAL_SERVER_ERROR;
+
+            return response()->json(json_decode($e->getMessage()), $statusCode);
         }
     }
 
