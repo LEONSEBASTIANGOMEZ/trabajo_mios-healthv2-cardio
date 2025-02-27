@@ -29,7 +29,7 @@ class ProcessServinteDataManager
      * @throws \Exception
      * @return array
      */
-    public function reserveStage(Request $request)
+    public static function reserveStage(Request $request)
     {
         $response = null;
         switch ($request->stage) {
@@ -91,9 +91,9 @@ class ProcessServinteDataManager
      * @throws \Exception
      * @return array
      */
-    public function normalReserve(Request $request)
+    public static function normalReserve(Request $request)
     {
-        if (count($errors = ValidatorManager::scheduleRegistry($request))) {
+        if (count($errors = ValidatorManager::reserve($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
@@ -113,6 +113,7 @@ class ProcessServinteDataManager
                 $request->noprogramada ?? false,
                 null
             );
+            $reservedSchedules[$created->id] = $request->start_date;
         }
 
         if ($request->reserved_schedules) {
@@ -138,6 +139,10 @@ class ProcessServinteDataManager
         date_default_timezone_set("America/Bogota");
 
         if (count($errors = ValidatorManager::segmentedReserve($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+
+        if (count($errors = ValidatorManager::reserve($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
@@ -208,7 +213,7 @@ class ProcessServinteDataManager
                     $request->noprogramada ?? false,
                     null
                 );
-                $reservedSchedules[] = $created->id;
+                $reservedSchedules[$created->id] = $scheduleSelected;
             }
         }
 
@@ -232,6 +237,10 @@ class ProcessServinteDataManager
      */
     public static function unreserve(Request $request)
     {
+        if (count($errors = ValidatorManager::unreserve($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+
         foreach ($request->reserved_schedules as $reservedSchedule) {
             $reservedSchedule = TemporalSchedule::find($reservedSchedule);
             $reservedSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
