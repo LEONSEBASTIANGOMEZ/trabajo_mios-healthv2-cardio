@@ -2,6 +2,7 @@
 
 namespace App\Managers;
 
+use App\Enums\ScheduleStates;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\History;
@@ -52,9 +53,9 @@ class TemporalScheduleManager
     public static function saveSchedule(
         Procedure $procedure,
         array $request,
-        $it_is_scheduled,
         $rrhh_id,
-        $appointment_code
+        $appointment_code,
+        $temporalSchedules
     )
     {
         $specialty = $procedure->procedure_speciality_services()
@@ -69,7 +70,7 @@ class TemporalScheduleManager
         $Schedule->appointment_code = $appointment_code;
         $Schedule->start = $request["start_date"];
         $Schedule->end = $end_date;
-        $Schedule->state = $it_is_scheduled['id'];
+        $Schedule->state = ScheduleStates::CONFIRMED_STATE;
         $Schedule->campaign_id = $campaign_id;
         $Schedule->client_id = $request["client_id"];
         $Schedule->procedure_id = $procedure->id;
@@ -92,12 +93,15 @@ class TemporalScheduleManager
         $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
         $Schedule->save();
 
+        $temporalSchedule = $temporalSchedules->where('procedure_id', $procedure->id)
+        ->where('start', "{$request["start_date"]}:00.000")->first();
+
         /**Registra en la tabla temporal */
-        TemporalSchedule::saveOrUpdateSchedule(
+        $temporalSchedule->update([
             $request["doctor_id"],
             $request["start_date"],
             $end_date,
-            $it_is_scheduled,
+            ScheduleStates::CONFIRMED_STATE,
             $procedure->id,
             $request["specialty_id"],
             $campaign_id,
@@ -106,7 +110,7 @@ class TemporalScheduleManager
             $rrhh_id,
             $request["noprogramada"] ?? false,
             $Schedule->id
-        );
+        ]);
 
         /**Crea un historico de la cita guardada */
         $History = History::create([
@@ -116,7 +120,7 @@ class TemporalScheduleManager
             'tipification_id'   => $request["motivo"] ?? 3,
             'observation'       => $request["observations"],
             'user_id'           => $rrhh_id,
-            'state_id'          => $it_is_scheduled['id']
+            'state_id'          => ScheduleStates::CONFIRMED_STATE
         ]);
     }
 
@@ -187,22 +191,24 @@ class TemporalScheduleManager
      */
     private static function byProcedure(array $request, $appointment_code)
     {
-        [$rrhh_id, $it_is_scheduled] = self::getRrhhAndScheduledStatus();
+        [$rrhh_id, $_] = self::getRrhhAndScheduledStatus();
         [$doctor, $specialty] = self::getDoctorAndSpecialty($request);
         $dateTime = Carbon::parse($request["start_date"]);
+        $temporalSchedules = TemporalSchedule::whereIn('id', array_keys($request["reserved_schedules"]))
+        ->get();
         return Procedure::whereIn('id', $request["procedure_id"])
         ->get()->each(function($procedure) use (
             $rrhh_id,
             $request,
-            $it_is_scheduled,
-            $appointment_code
+            $appointment_code,
+            $temporalSchedules
         ) {
             self::saveSchedule(
                 $procedure,
                 $request,
-                $it_is_scheduled,
                 $rrhh_id,
-                $appointment_code
+                $appointment_code,
+                $temporalSchedules
             );
         })->map(function ($procedure) use ($appointment_code, $specialty, $doctor, $dateTime) {
             return [

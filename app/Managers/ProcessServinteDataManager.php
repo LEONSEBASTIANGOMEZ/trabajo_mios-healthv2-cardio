@@ -253,14 +253,15 @@ class ProcessServinteDataManager
         ];
     }
 
-    public function segmentScheduleStage(Request $request)
+    public static function segmentScheduleStage(Request $request)
     {
         $input = $request->all();
         $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];
         $errors = [];
         $statusCode = 0;
-        $scheduleDates->values()->prepend($request->start_date)
+        collect(array_values($request->reserved_schedules))
+        ->values()->prepend($request->start_date)
         ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];

@@ -65,7 +65,7 @@ class DateTimeMap
     {
         $this->startDateTime = Carbon::parse($startDateTime);
         $this->maxAppointments = $maxAppointments;
-        $this->map = [];
+        $this->map[$this->startDateTime->format(self::DATE_FORMAT)] = [];
         $this->list = [$this->startDateTime->format(self::DATE_FORMAT)];
         $this->weekdays = $weekdays;
         $this->timeFrequency = $timeFrequency;
