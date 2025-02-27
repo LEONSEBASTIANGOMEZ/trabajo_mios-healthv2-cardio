@@ -241,8 +241,8 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-        foreach ($request->reserved_schedules as $reservedSchedule) {
-            $reservedSchedule = TemporalSchedule::find($reservedSchedule);
+        foreach ($request->reserved_schedules as $key => $reservedSchedule) {
+            $reservedSchedule = TemporalSchedule::find($key);
             $reservedSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
             $reservedSchedule->save();
         }
