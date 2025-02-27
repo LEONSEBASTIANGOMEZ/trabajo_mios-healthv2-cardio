@@ -177,6 +177,7 @@ class TemporalSchedule extends Model
                 ]
             );
             DB::commit();
+            return $update;
         } catch (\Throwable $th){
             DB::rollBack();
             throw $th;

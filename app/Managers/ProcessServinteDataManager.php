@@ -11,6 +11,7 @@ use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Services\NotificationService;
 use App\Services\ServinteService;
+use App\Utils\DateTimeMap;
 use App\Utils\Helpers;
 use Exception;
 use Illuminate\Http\Request;
@@ -20,6 +21,40 @@ use Illuminate\Support\Facades\Log;
 
 class ProcessServinteDataManager
 {
+    /**
+     * Escenario para las reservas
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param \Illuminate\Http\Request $request
+     * @throws \Exception
+     * @return array
+     */
+    public static function reserveStage(Request $request)
+    {
+        $response = null;
+        switch ($request->stage) {
+            case 'NORMAL':
+                $response = self::normalReserve($request);
+                break;
+            case 'SEGMENT':
+                $response = self::segmentReserve($request);
+                break;
+            default:
+                throw new Exception("No existe el caso de reserva seleccionado.", Response::HTTP_NOT_FOUND);
+        }
+        return $response;
+    }
+
+
+    // ! MODIFICAR
+    /**
+     * Agenda los escenarios normales y de exámenes multiples
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param \Illuminate\Http\Request $request
+     * @throws \Exception
+     * @return array
+     */
     public static function normalStage(Request $request)
     {
         if (count($errors = ValidatorManager::scheduleRegistry($request))) {
@@ -48,15 +83,66 @@ class ProcessServinteDataManager
         return $registerResponse;
     }
 
-    public static function segmentStage(Request $request)
+    /**
+     * Reserva la agenda para los escenarios normales y los de exámenes multiples
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param \Illuminate\Http\Request $request
+     * @throws \Exception
+     * @return array
+     */
+    public static function normalReserve(Request $request)
     {
-        date_default_timezone_set("America/Bogota");
-
-        if (count($errors = ValidatorManager::scheduleRegistry($request))) {
+        if (count($errors = ValidatorManager::reserve($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-        if (count($errors = ValidatorManager::schedulesSegmented($request))) {
+        $reservedSchedules = [];
+        foreach ($request->procedure_id as $procedureId) {
+            $created = TemporalSchedule::saveOrUpdateSchedule(
+                $request->doctor_id,
+                $request->start_date,
+                TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
+                ["id" => ScheduleStates::SCHEDULED_STATE],
+                $procedureId,
+                $request->specialty_id,
+                1,
+                $request->consulting_room_id,
+                $request->client_id,
+                1,
+                $request->noprogramada ?? false,
+                null
+            );
+            $reservedSchedules[$created->id] = $request->start_date;
+        }
+
+        if ($request->reserved_schedules) {
+            self::unreserve($request);
+        }
+
+        return [
+            "reserved_schedules" => $reservedSchedules,
+            "status_code" => Response::HTTP_CREATED
+        ];
+    }
+
+    /**
+     * Reserva para el escenario de los segmentados (en serie)
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param \Illuminate\Http\Request $request
+     * @throws \Exception
+     * @return array
+     */
+    public static function segmentReserve(Request $request)
+    {
+        date_default_timezone_set("America/Bogota");
+
+        if (count($errors = ValidatorManager::segmentedReserve($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+
+        if (count($errors = ValidatorManager::reserve($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
@@ -64,7 +150,10 @@ class ProcessServinteDataManager
         ->specialityId([$request->specialty_id])->procedureId($request->procedure_id[0])
         ->limit(1)->get();
 
-        $scheduleGeneratorManager = new SchedulingGeneratorManager($request->all());
+        $dateTimeMap = (new DateTimeMap($request->start_date, $request->number_days, $request->time_frequency,$request->weekdays))
+        ->generateMap();
+
+        $scheduleGeneratorManager = new SchedulingGeneratorManager($request->all(), $dateTimeMap->getList());
 
         $doctorSchedules = $scheduleGeneratorManager->searchProceduresForSegmented();
         if (!$doctorSchedules->count()) {
@@ -84,26 +173,95 @@ class ProcessServinteDataManager
         )->getAvailableAgendas()
         ->map(function ($schedule) {
             return array_column($schedule, "schedule_date_time");
-        })->collapse();
-
-        $countFounds = 0;
-        $startTime = $scheduleGeneratorManager->getStartTime();
-        $scheduleDates = $scheduleDates->filter(function ($scheduleDate) use ($startTime, $request, &$countFounds) {
-            if ($countFounds < $request->number_days) {
-                if (strpos($scheduleDate, $startTime) !== false){
-                    $countFounds++;
-                    return true;
-                }
-            }
-            return false;
+        })->collapse()->map(function ($schedule) {
+            $schedule = explode(":", $schedule);
+            array_pop($schedule);
+            return implode(":", $schedule);
         });
 
+        $schedulesSelected = [];
+        foreach ($dateTimeMap->getMap() as $dateTimeBase => $alternativeDateTimes) {
+            if ($scheduleDates->search($dateTimeBase) !== false) {
+                $schedulesSelected[] = $dateTimeBase;
+                continue;
+            }
+            $found = false;
+            foreach ($alternativeDateTimes as $dateTime) {
+                if ($scheduleDates->search($dateTime) !== false) {
+                    $schedulesSelected[] = $dateTime;
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) throw new Exception("No se encontraron horarios disponibles para agendar.", Response::HTTP_NOT_FOUND);
+        }
+
+        $reservedSchedules = [];
+        foreach ($schedulesSelected as $scheduleSelected) {
+            foreach ($request->procedure_id as $procedureId) {
+                $created = TemporalSchedule::saveOrUpdateSchedule(
+                    $request->doctor_id,
+                    $scheduleSelected,
+                    TemporalSchedule::calculateEndDate($scheduleSelected, $request->programming_type_id),
+                    ["id" => ScheduleStates::SCHEDULED_STATE],
+                    $procedureId,
+                    $request->specialty_id,
+                    1,
+                    $request->consulting_room_id,
+                    $request->client_id,
+                    1,
+                    $request->noprogramada ?? false,
+                    null
+                );
+                $reservedSchedules[$created->id] = $scheduleSelected;
+            }
+        }
+
+        if ($request->reserved_schedules) {
+            self::unreserve($request);
+        }
+
+        return [
+            "reserved_schedules" => $reservedSchedules,
+            "schedules_selected" => $schedulesSelected,
+            "status_code" => Response::HTTP_CREATED
+        ];
+    }
+
+    /**
+     * Modifica el estado de las reservas a disponible
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return array{message: string, status_code: int}
+     */
+    public static function unreserve(Request $request)
+    {
+        if (count($errors = ValidatorManager::unreserve($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+
+        foreach ($request->reserved_schedules as $reservedSchedule) {
+            $reservedSchedule = TemporalSchedule::find($reservedSchedule);
+            $reservedSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
+            $reservedSchedule->save();
+        }
+
+        return [
+            "message" => "Las reservas quedaron disponibles",
+            "status_code" => Response::HTTP_OK
+        ];
+    }
+
+    public static function segmentScheduleStage(Request $request)
+    {
         $input = $request->all();
         $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];
         $errors = [];
         $statusCode = 0;
-        $scheduleDates->values()->prepend($request->start_date)
+        collect(array_values($request->reserved_schedules))
+        ->values()->prepend($request->start_date)
         ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];

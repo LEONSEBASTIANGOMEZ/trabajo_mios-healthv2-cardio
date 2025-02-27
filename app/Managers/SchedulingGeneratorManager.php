@@ -16,11 +16,13 @@ class SchedulingGeneratorManager
     private $data;
 
     private $startTime;
+    private $dateTimeList;
 
-    public function __construct(array $data)
+    public function __construct(array $data, array $dateTimeList = [])
     {
         $this->data = $data;
         $this->startTime = "";
+        $this->dateTimeList = $dateTimeList;
     }
 
     public function getStartTime(): string
@@ -53,9 +55,6 @@ class SchedulingGeneratorManager
 
     public function searchProceduresForSegmented(): Collection
     {
-        if (in_array($this->data['time_frequency'], [TimeFrequencies::WEEKLY,TimeFrequencies::DIARY])) {
-            $this->data['number_days'] *= 2;
-        }
         $startDateTime = Carbon::parse($this->data["start_date"]);
         $this->startTime = $startDateTime->format("H:i");
         $doctorSchedules = DoctorSchedule::with('acceptedProcedures')
@@ -66,40 +65,21 @@ class SchedulingGeneratorManager
         ->where('doctor_id', $this->data['doctor_id'])
         ->whereDate('date', '>', $this->data['start_date']);
 
-        if ($this->data['time_frequency'] == TimeFrequencies::WEEKLY) {
-            $doctorSchedules = $doctorSchedules->whereIn(
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.day\"))"),
-                $this->data['weekdays']
-            )->whereTime(
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.start\"))"),
-                            "<=", "$this->startTime:00.000000"
-            )->whereTime(
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.end\"))"),
-                ">=", $this->startTime
-            )->limit($this->data['number_days']);
-        } else {
-            $doctorSchedules = $doctorSchedules->where(function ($query) use ($startDateTime) {
-                for ($i=0; $i < $this->data['number_days']; $i++) {
-                    if ($this->data['time_frequency'] == TimeFrequencies::DIARY) {
-                        $startDateTime = $startDateTime->addDay();
-                    } else if ($this->data['time_frequency'] == TimeFrequencies::FORTNIGHTLY) {
-                        $startDateTime = $startDateTime->addDays(14);
-                    } else {
-                        $startDateTime = $startDateTime->addMonth();
-                    }
-                    $query = $query->orWhere(function ($query) use ($startDateTime) {
-                        $query->whereDate('date', $startDateTime->toDateString())
-                        ->whereTime(
-                            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.start\"))"),
-                            "<=", "$this->startTime:00.000000"
-                        )->whereTime(
-                            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.end\"))"),
-                            ">=", $this->startTime
-                        );
-                    });
-                }
-            });
-        }
+        $doctorSchedules = $doctorSchedules->where(function ($query) {
+            foreach ($this->dateTimeList as $dateTime) {
+                [$date, $time] = explode(" ", $dateTime);
+                $query = $query->orWhere(function ($query) use ($date, $time) {
+                    $query->whereDate('date', $date)
+                    ->whereTime(
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.start\"))"),
+                        "<=", "$time:00.000000"
+                    )->whereTime(
+                        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(`data`, \"$.end\"))"),
+                        ">=", $time
+                    );
+                });
+            }
+        });
 
         return $doctorSchedules->get();
     }

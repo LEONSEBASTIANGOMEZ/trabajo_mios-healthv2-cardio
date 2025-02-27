@@ -8,6 +8,75 @@ use Illuminate\Support\Facades\Validator;
 
 class ValidatorManager
 {
+    const SERVINTE_RULES = [
+        "sede" => 'required|string',
+        "sexo" => 'required|string',
+        "tipo" => 'required|string',
+        "barrio" => 'required|string',
+        "idcita" => 'string|nullable',
+        "celular" => 'required|string',
+        "empresa" => 'required|string',
+        "nombre1" => 'required|string',
+        "nombre2" => 'string|nullable',
+        "urgente" => 'nullable|string',
+        "horacita" => 'required|string',
+        "telefono" => 'required|string',
+        "tipocita" => 'required|string',
+        "apellido1" => 'required|string',
+        "apellido2" => 'nullable|string',
+        "direccion" => 'required|string',
+        "fechacita" => 'required|string',
+        "localidad" => 'required|string',
+        "municipio" => 'required|string',
+        "ocupacion" => 'required|string',
+        "sedenueva" => 'nullable|string',
+        "valorcita" => 'nullable',
+        "tipousuario" => 'required|string',
+        "codigomedico" => 'required|string',
+        "codigopostal" => 'nullable|string',
+        "duracioncita" => 'required|string',
+        "nacionalidad" => 'required|string',
+        "noprogramada" => 'nullable|string', // TODO para las citas extras
+        "codigorecurso" => 'nullable|string',
+        "indicadorcita" => 'array',
+        "observaciones" => 'required|string',
+        "identificacion" => 'required|string',
+        "paisresidencia" => 'required|string',
+        "zonaresidencia" => 'required|string',
+        "citaasignadapor" => 'required|string',
+        "fechanacimiento" => 'required|string',
+        "tiporesponsable" => 'required|string',
+        "usuarioregistro" => 'nullable|string',
+        "citasolorecursos" => 'nullable|string',
+        "tipoprogramacion" => 'required|string',
+        "consultoriomedico" => 'required|string',
+        "correoelectronico" => 'required|string',
+        "nombreresponsable" => 'nullable|string',
+        "celularresponsable" => 'nullable|string',
+        "codigoespecialidad" => 'required|string',
+        "fechasolicitudcita" => 'required|string',
+        "nivelsocioeconomico" => 'required|string',
+        "paisexpidedocumento" => 'nullable|string',
+        "telefonoresponsable" => 'nullable|string',
+        "telefonosolicitante" => 'nullable|string',
+        "observacionesrecurso" => 'nullable|string',
+        "pacientesolicitacita" => 'required|string',
+        "citageneralespecifica" => 'required|string',
+        "fechaofrecimientocita" => 'required|string',
+        "parentescoresponsable" => 'nullable|string',
+        "parentescosolicitante" => 'nullable|string',
+        "codigoproductoservicio" => 'required|array',
+        "codigoubicacionrecurso" => 'nullable|string',
+        "entidadexpidedocumento" => 'nullable|string',
+        "fechasolicitaasignarcita" => 'required|string',
+        "identificacionresponsable" => 'nullable|string',
+        "primerapellidoresponsable" => 'nullable|string',
+        "segundoapellidoresponsable" => 'nullable|string',
+        "conceptofacturacionservicio" => 'required|array',
+        "nombresapellidossolicitante" => 'nullable|string',
+        "tipoidentificacionresponsable" => 'nullable|string'
+    ];
+
     public static function scheduleRegistry(Request $request): array
     {
         $validator = Validator::make($request->all(), [
@@ -39,7 +108,7 @@ class ValidatorManager
         return [];
     }
 
-    public static function schedulesSegmented(Request $request): array
+    public static function segmentedReserve(Request $request): array
     {
         $validator = Validator::make($request->all(), [
             'agreement_type' => 'required|numeric|exists:resources,id',
@@ -74,6 +143,38 @@ class ValidatorManager
         ], [
             'idcita.required' => 'El código de reserva es requerido.'
         ]);
+        if ($validator->fails()) {
+            return $validator->errors()->all();
+        }
+        return [];
+    }
+
+    public static function reserve(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'doctor_id' => 'required|exists:doctors,id',
+            'start_date' => 'required|date_format:Y-m-d H:i:s',
+            'programming_type_id' => 'exists:resources,id',
+            'procedure_id' => 'required|array',
+            'procedure_id.*' => 'required|numeric|exists:procedures,id',
+            'specialty_id' => 'required|exists:speciality_services,id',
+            'consulting_room_id' => 'required|exists:consulting_rooms,id',
+            'client_id' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return $validator->errors()->all();
+        }
+        return [];
+    }
+
+    public static function unreserve(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'reserved_schedules' => 'required|array',
+            'reserved_schedules.*' => 'required|numeric|exists:temporal_schedules,id',
+        ]);
+
         if ($validator->fails()) {
             return $validator->errors()->all();
         }
