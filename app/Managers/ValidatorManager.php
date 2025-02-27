@@ -172,7 +172,7 @@ class ValidatorManager
     {
         $validator = Validator::make($request->all(), [
             'reserved_schedules' => 'required|array',
-            'reserved_schedules.*' => 'required|numeric|exists:temporal_schedules,id',
+            'reserved_schedules.*' => 'required|date',
         ]);
 
         if ($validator->fails()) {
