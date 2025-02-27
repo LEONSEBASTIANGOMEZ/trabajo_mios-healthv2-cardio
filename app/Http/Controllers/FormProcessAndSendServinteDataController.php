@@ -19,7 +19,7 @@ class FormProcessAndSendServinteDataController extends Controller
      */
     public function __invoke(string $stage, Request $request)
     {
-        // try {
+        try {
             switch ($stage) {
                 case "NORMAL":
                     $response = ProcessServinteDataManager::normalStage($request);
@@ -42,18 +42,18 @@ class FormProcessAndSendServinteDataController extends Controller
                     ], Response::HTTP_BAD_REQUEST);
             }
             return response()->json($response, $response["status_code"]);
-        // } catch (Exception $e) {
-        //     $message = json_decode($e->getMessage());
-        //     $statusCode = $e->getCode();
-        //     $statusCode = $statusCode && strlen((string) $statusCode) == 3
-        //     ? $statusCode : Response::HTTP_INTERNAL_SERVER_ERROR;
+        } catch (Exception $e) {
+            $message = json_decode($e->getMessage());
+            $statusCode = $e->getCode();
+            $statusCode = $statusCode && strlen((string) $statusCode) == 3
+            ? $statusCode : Response::HTTP_INTERNAL_SERVER_ERROR;
 
-        //     if ($statusCode == Response::HTTP_INTERNAL_SERVER_ERROR) {
-        //         Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
-        //     }
-        //     return response()->json([
-        //         'message' => $message ?? $e->getMessage(),
-        //     ], $statusCode);
-        // }
+            if ($statusCode == Response::HTTP_INTERNAL_SERVER_ERROR) {
+                Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
+            }
+            return response()->json([
+                'message' => $message ?? $e->getMessage(),
+            ], $statusCode);
+        }
     }
 }
