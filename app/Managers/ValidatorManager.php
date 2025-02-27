@@ -153,7 +153,7 @@ class ValidatorManager
     {
         $validator = Validator::make($request->all(), [
             'doctor_id' => 'required|exists:doctors,id',
-            'start_date' => 'required|date_format:Y-m-d H:i',
+            'start_date' => 'required|date_format:Y-m-d H:i:s',
             'programming_type_id' => 'exists:resources,id',
             'procedure_id' => 'required|array',
             'procedure_id.*' => 'required|numeric|exists:procedures,id',
