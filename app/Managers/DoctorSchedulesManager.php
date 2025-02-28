@@ -230,8 +230,8 @@ class DoctorSchedulesManager
      */
     private static function getReservedSchedules(Collection $doctorSchedules): Collection
     {
-        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [ScheduleStates::NO_SCHEDULING_STATE, ScheduleStates::CANCEL_STATE]);
-        $reservedSchedules = $reservedSchedules->where(function ($query) use ($doctorSchedules) {
+        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [ScheduleStates::SCHEDULED_STATE, ScheduleStates::CONFIRMED_STATE])
+        ->where(function ($query) use ($doctorSchedules) {
             foreach ($doctorSchedules as $doctorSchedule) {
                 $query = $query->orWhere(function ($query) use ($doctorSchedule) {
                     $query->where('temporal_schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
