@@ -94,8 +94,11 @@ class TemporalScheduleManager
         $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
         $Schedule->save();
 
-        $temporalSchedule = $temporalSchedules->filter(function ($temporalSchedule) use ($procedure) {
-            return $temporalSchedule->procedure_id == $procedure->id ? True : False;
+        $temporalSchedule = $temporalSchedules->filter(function ($temporalSchedule) use ($procedure, $Schedule) {
+            if ($temporalSchedule->procedure_id == $procedure->id && $temporalSchedule->start == $Schedule->start) {
+                return True;
+            }
+            return False;
         })->first();
 
         /**Registra en la tabla temporal */
