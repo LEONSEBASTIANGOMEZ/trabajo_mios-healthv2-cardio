@@ -99,20 +99,19 @@ class ProcessServinteDataManager
 
         $reservedSchedules = [];
         foreach ($request->procedure_id as $procedureId) {
-            $created = TemporalSchedule::saveOrUpdateSchedule(
-                $request->doctor_id,
-                $request->start_date,
-                TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
-                ["id" => ScheduleStates::SCHEDULED_STATE],
-                $procedureId,
-                $request->specialty_id,
-                1,
-                $request->consulting_room_id,
-                $request->client_id,
-                1,
-                $request->noprogramada ?? false,
-                null
-            );
+            $created = TemporalSchedule::create([
+                "doctor_id" => $request->doctor_id,
+                "start" => $request->start_date,
+                "end" => TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
+                "state" => ScheduleStates::SCHEDULED_STATE,
+                "procedure_id" => $procedureId,
+                "speciality_id" => $request->specialty_id,
+                "consulting_room_id" => $request->consulting_room_id,
+                "client_id" => $request->client_id,
+                "rrhh_id" => 1,
+                "campaign_id" => 1,
+                "is_extra_schedule" => $request->noprogramada ?? false
+            ]);
             $reservedSchedules[$created->id] = $request->start_date;
         }
 
