@@ -263,14 +263,13 @@ class ProcessServinteDataManager
         ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];
-            // $response = self::setAndSendToServinte($input, $input["duracioncita"]);
+            $response = self::setAndSendToServinte($input, $input["duracioncita"]);
 
-            // if (!$response->appointmentDocument) {
-            //     throw new Exception("Error en el servidor de proveedor. \n". json_encode($input) , Response::HTTP_FAILED_DEPENDENCY);
-            // }
+            if (!$response->appointmentDocument) {
+                throw new Exception("Error en el servidor de proveedor. \n". json_encode($input) , Response::HTTP_FAILED_DEPENDENCY);
+            }
 
-            // $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
-            $registerResponse = TemporalScheduleManager::agendaRegistration($input, "234234--23424");
+            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
 
             if (isset($registerResponse["data"])) {
                 if (!$index) {
