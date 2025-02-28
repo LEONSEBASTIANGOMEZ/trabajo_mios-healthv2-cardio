@@ -95,7 +95,10 @@ class TemporalScheduleManager
         $Schedule->save();
 
         $temporalSchedule = $temporalSchedules->filter(function ($temporalSchedule) use ($procedure, $request) {
-            if ($temporalSchedule->procedure_id == $procedure->id && $temporalSchedule->start == $request["start_date"]) {
+            if (
+                $temporalSchedule->procedure_id == $procedure->id
+                && $temporalSchedule->start == "{$request["start_date"]}:00"
+            ) {
                 return True;
             }
             return False;
