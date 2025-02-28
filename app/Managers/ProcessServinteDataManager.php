@@ -344,16 +344,14 @@ class ProcessServinteDataManager
         $servinteService = new ServinteService;
         $servinteService->cancelAppointment($request->all());
 
-        $stateCancel = TemporalScheduleManager::statusRequired('Cancelada');
         $schedules = Schedule::where("appointment_code", $request->idcita)
-        ->get()->each(function ($schedule) use ($stateCancel, $request) {
-            TemporalSchedule::where('schedule_id', $schedule->id)
-            ->where('state','<>',ScheduleStates::CANCEL_STATE)
-            ->update([
-                'state' => ScheduleStates::NO_SCHEDULING_STATE,
-                'client_id' => null,
-                'schedule_id' => null
-            ]);
+        ->get()->each(function ($schedule) use ($request) {
+            $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
+            ->where('state','<>',ScheduleStates::CANCEL_STATE)->first();
+            $temporalSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
+            $temporalSchedule->client_id = null;
+            $temporalSchedule->schedule_id = null;
+            $temporalSchedule->save();
 
             $History = History::create([
                 'procedure_id'       => $schedule->procedure_id,
@@ -361,11 +359,12 @@ class ProcessServinteDataManager
                 'data'               => $schedule,
                 'tipification_id'    => 26,
                 'user_id'            => auth()->user()->rrhh_id ?? 1,
-                'state_id'           => $stateCancel['id'],
+                'state_id'           => ScheduleStates::CANCEL_STATE,
                 'observation'        => $request->observation,
             ]);
 
-            $schedule->update(['state' => $stateCancel['id']]);
+            $schedule->state = ScheduleStates::CANCEL_STATE;
+            $schedule->save();
         });
 
         if ($schedules->count()) {
