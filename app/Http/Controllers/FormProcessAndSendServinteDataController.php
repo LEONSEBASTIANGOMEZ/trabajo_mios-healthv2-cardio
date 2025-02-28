@@ -44,7 +44,6 @@ class FormProcessAndSendServinteDataController extends Controller
             return response()->json($response, $response["status_code"]);
         } catch (Exception $e) {
             $message = json_decode($e->getMessage());
-            dd($e->getMessage());
             $statusCode = $e->getCode();
             $statusCode = $statusCode && strlen((string) $statusCode) == 3
             ? $statusCode : Response::HTTP_INTERNAL_SERVER_ERROR;
