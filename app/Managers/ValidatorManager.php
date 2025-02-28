@@ -115,7 +115,8 @@ class ValidatorManager
             'time_frequency' => 'required',
             'weekdays' => "exclude_unless:time_frequency,".TimeFrequencies::WEEKLY."|array",
             'weekdays.*' => 'required|numeric',
-            'number_days' => 'required|numeric'
+            'number_days' => 'required|numeric',
+            'mode_id' => 'required|exists:resources,id'
         ]);
         if ($validator->fails()) {
             return $validator->errors()->all();
@@ -172,7 +173,7 @@ class ValidatorManager
     {
         $validator = Validator::make($request->all(), [
             'reserved_schedules' => 'required|array',
-            'reserved_schedules.*' => 'required|numeric|exists:temporal_schedules,id',
+            'reserved_schedules.*' => 'required|date',
         ]);
 
         if ($validator->fails()) {

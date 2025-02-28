@@ -109,12 +109,18 @@ class DoctorSchedulesManager
         $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
 
         // Obtener horarios reservados
-        $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules)
-        ->toArray();
+        $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules);
 
-        $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
-            return $reservedSchedules[$key] ? array_merge($item, $reservedSchedules[$key]) : $item;
-        });
+        if (!$occupiedSchedules->count()) {
+            $allSchedules = $reservedSchedules;
+        } else if (!$reservedSchedules->count()) {
+            $allSchedules = $occupiedSchedules;
+        } else {
+            $reservedSchedules = $reservedSchedules->toArray();
+            $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
+                return isset($reservedSchedules[$key]) ? array_merge($item, $reservedSchedules[$key]) : $item;
+            });
+        }
 
         // Convertir los horarios ocupados y reservados a intervalos en minutos
         self::$occupiedIntervals = collect($allSchedules->map(function ($schedules) {
@@ -230,8 +236,8 @@ class DoctorSchedulesManager
      */
     private static function getReservedSchedules(Collection $doctorSchedules): Collection
     {
-        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [ScheduleStates::NO_SCHEDULING_STATE, ScheduleStates::CANCEL_STATE]);
-        $reservedSchedules = $reservedSchedules->where(function ($query) use ($doctorSchedules) {
+        $reservedSchedules = TemporalSchedule::whereIn('temporal_schedules.state', [ScheduleStates::SCHEDULED_STATE, ScheduleStates::CONFIRMED_STATE])
+        ->where(function ($query) use ($doctorSchedules) {
             foreach ($doctorSchedules as $doctorSchedule) {
                 $query = $query->orWhere(function ($query) use ($doctorSchedule) {
                     $query->where('temporal_schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
