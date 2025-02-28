@@ -59,7 +59,7 @@ class DateTimeMap
      * @param string $startDateTime
      * @param int $maxRows
      * @param string $timeFrequency
-     * @param array $weekdays
+     * @param null|array $weekdays
      */
     public function __construct(string $startDateTime, int $maxAppointments, string $timeFrequency, ?array $weekdays = [])
     {
