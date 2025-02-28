@@ -12,6 +12,7 @@ use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\SpecialityService;
 use App\Models\TemporalSchedule;
+use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -103,7 +104,7 @@ class TemporalScheduleManager
         $temporalSchedule->end = $end_date;
         $temporalSchedule->state = ScheduleStates::CONFIRMED_STATE;
         $temporalSchedule->procedure_id = $procedure->id;
-        $temporalSchedule->specialty_id = $request["specialty_id"];
+        $temporalSchedule->speciality_id = $request["specialty_id"];
         $temporalSchedule->consulting_room_id = $request["consulting_room_id"];
         $temporalSchedule->client_id = $request["client_id"];
         $temporalSchedule->campaign_id = $campaign_id;
@@ -143,12 +144,12 @@ class TemporalScheduleManager
             $appointments = self::byProcedure($request, $appointment_code);
             $mode = Resource::find($request["mode_id"]);
             $consultingRoom = ConsultingRoom::find($request["consulting_room_id"]);
-        } catch (\Throwable $th) {
+        } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Ocurrió un error al intentar crear el recurso. Detalle: ' . $th);
+            Log::error('Ocurrió un error al intentar crear el recurso. Detalle: ' . $e);
             return [
                 "message" => "Ocurrio un error al intentar crear el recurso. ",
-                "error" => $th,
+                "error" => $e,
                 "status_code" => 500
             ];
         }
