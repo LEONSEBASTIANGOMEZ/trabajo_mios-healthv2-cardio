@@ -108,7 +108,7 @@ class TemporalScheduleManager
         $temporalSchedule->client_id = $request["client_id"];
         $temporalSchedule->campaign_id = $campaign_id;
         $temporalSchedule->rrhh_id = $rrhh_id;
-        $temporalSchedule->Schedule->id = $Schedule->id;
+        $temporalSchedule->schedule_id = $Schedule->id;
         $temporalSchedule->is_extra_schedule = $request["noprogramada"] ?? false;
         $temporalSchedule->save();
 
