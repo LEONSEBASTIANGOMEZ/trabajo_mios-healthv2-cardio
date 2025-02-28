@@ -100,7 +100,9 @@ class ValidatorManager
             'first_name' => 'required',
             'last_name' => 'required',
             'client_id' => 'required|string',
-            'add_minutes' => 'numeric|nullable'
+            'add_minutes' => 'numeric|nullable',
+            'reserved_schedules' => 'required|array',
+            'reserved_schedules.*' => 'required|date',
         ]);
         if ($validator->fails()) {
             return $validator->errors()->all();

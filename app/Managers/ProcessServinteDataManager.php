@@ -99,20 +99,19 @@ class ProcessServinteDataManager
 
         $reservedSchedules = [];
         foreach ($request->procedure_id as $procedureId) {
-            $created = TemporalSchedule::saveOrUpdateSchedule(
-                $request->doctor_id,
-                $request->start_date,
-                TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
-                ["id" => ScheduleStates::SCHEDULED_STATE],
-                $procedureId,
-                $request->specialty_id,
-                1,
-                $request->consulting_room_id,
-                $request->client_id,
-                1,
-                $request->noprogramada ?? false,
-                null
-            );
+            $created = TemporalSchedule::create([
+                "doctor_id" => $request->doctor_id,
+                "start" => $request->start_date,
+                "end" => TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
+                "state" => ScheduleStates::SCHEDULED_STATE,
+                "procedure_id" => $procedureId,
+                "speciality_id" => $request->specialty_id,
+                "consulting_room_id" => $request->consulting_room_id,
+                "client_id" => $request->client_id,
+                "rrhh_id" => 1,
+                "campaign_id" => 1,
+                "is_extra_schedule" => $request->noprogramada ?? false
+            ]);
             $reservedSchedules[$created->id] = $request->start_date;
         }
 
@@ -261,14 +260,14 @@ class ProcessServinteDataManager
         $errors = [];
         $statusCode = 0;
         collect(array_values($request->reserved_schedules))
-        ->values()->prepend($request->start_date)
         ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];
             $response = self::setAndSendToServinte($input, $input["duracioncita"]);
 
             if (!$response->appointmentDocument) {
-                throw new Exception("Error en el servidor de proveedor. \n". json_encode($input) , Response::HTTP_FAILED_DEPENDENCY);
+                throw new Exception("Error en el servidor de proveedor.",
+                Response::HTTP_FAILED_DEPENDENCY);
             }
 
             $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
@@ -346,16 +345,14 @@ class ProcessServinteDataManager
         $servinteService = new ServinteService;
         $servinteService->cancelAppointment($request->all());
 
-        $stateCancel = TemporalScheduleManager::statusRequired('Cancelada');
         $schedules = Schedule::where("appointment_code", $request->idcita)
-        ->get()->each(function ($schedule) use ($stateCancel, $request) {
-            TemporalSchedule::where('schedule_id', $schedule->id)
-            ->where('state','<>',ScheduleStates::CANCEL_STATE)
-            ->update([
-                'state' => ScheduleStates::NO_SCHEDULING_STATE,
-                'client_id' => null,
-                'schedule_id' => null
-            ]);
+        ->get()->each(function ($schedule) use ($request) {
+            $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
+            ->where('state','<>',ScheduleStates::CANCEL_STATE)->first();
+            $temporalSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
+            $temporalSchedule->client_id = null;
+            $temporalSchedule->schedule_id = null;
+            $temporalSchedule->save();
 
             $History = History::create([
                 'procedure_id'       => $schedule->procedure_id,
@@ -363,11 +360,12 @@ class ProcessServinteDataManager
                 'data'               => $schedule,
                 'tipification_id'    => 26,
                 'user_id'            => auth()->user()->rrhh_id ?? 1,
-                'state_id'           => $stateCancel['id'],
+                'state_id'           => ScheduleStates::CANCEL_STATE,
                 'observation'        => $request->observation,
             ]);
 
-            $schedule->update(['state' => $stateCancel['id']]);
+            $schedule->state = ScheduleStates::CANCEL_STATE;
+            $schedule->save();
         });
 
         if ($schedules->count()) {
