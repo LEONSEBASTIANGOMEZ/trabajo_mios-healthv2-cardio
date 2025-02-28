@@ -63,7 +63,7 @@ class SchedulingGeneratorManager
             ->orWhereNull('speciality_id');
         })->where('consulting_room_id', $this->data['consulting_room_id'])
         ->where('doctor_id', $this->data['doctor_id'])
-        ->whereDate('date', '>', $this->data['start_date']);
+        ->whereDate('date', '>=', $startDateTime->format("Y-m-d"));
 
         $doctorSchedules = $doctorSchedules->where(function ($query) {
             foreach ($this->dateTimeList as $dateTime) {
