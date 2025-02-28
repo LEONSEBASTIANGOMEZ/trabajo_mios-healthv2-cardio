@@ -61,13 +61,13 @@ class DateTimeMap
      * @param string $timeFrequency
      * @param array $weekdays
      */
-    public function __construct(string $startDateTime, int $maxAppointments, string $timeFrequency, array $weekdays = [])
+    public function __construct(string $startDateTime, int $maxAppointments, string $timeFrequency, ?array $weekdays = [])
     {
         $this->startDateTime = Carbon::parse($startDateTime);
         $this->maxAppointments = $maxAppointments;
         $this->map[$this->startDateTime->format(self::DATE_FORMAT)] = [];
         $this->list = [$this->startDateTime->format(self::DATE_FORMAT)];
-        $this->weekdays = $weekdays;
+        $this->weekdays = is_null($weekdays) ? [] : $weekdays;
         $this->timeFrequency = $timeFrequency;
     }
 
