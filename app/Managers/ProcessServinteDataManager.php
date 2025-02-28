@@ -61,20 +61,19 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-        // $duracioncita = Helpers::timeToMinutes($request->duracioncita);
-        // $duracioncita += ($request->add_minutes ?? 0);
-        // $duracioncita = Helpers::minutesToTime($duracioncita);
-        // $duracioncita = explode(":", $duracioncita);
-        // array_pop($duracioncita);
-        // $duracioncita = implode(":", $duracioncita);
-        // $response = self::setAndSendToServinte($request->all(), $duracioncita);
+        $duracioncita = Helpers::timeToMinutes($request->duracioncita);
+        $duracioncita += ($request->add_minutes ?? 0);
+        $duracioncita = Helpers::minutesToTime($duracioncita);
+        $duracioncita = explode(":", $duracioncita);
+        array_pop($duracioncita);
+        $duracioncita = implode(":", $duracioncita);
+        $response = self::setAndSendToServinte($request->all(), $duracioncita);
 
-        // if (!$response->appointmentDocument) {
-        //     throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
-        // }
+        if (!$response->appointmentDocument) {
+            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+        }
 
-        // $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), "546542--");
+        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
 
         if($registerResponse["status_code"] == Response::HTTP_CREATED) {
             self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
