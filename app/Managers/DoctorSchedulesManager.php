@@ -109,12 +109,18 @@ class DoctorSchedulesManager
         $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
 
         // Obtener horarios reservados
-        $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules)
-        ->toArray();
+        $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules);
 
-        $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
-            return isset($reservedSchedules[$key]) ? array_merge($item, $reservedSchedules[$key]) : $item;
-        });
+        if (!$occupiedSchedules->count()) {
+            $allSchedules = $reservedSchedules;
+        } else if (!$reservedSchedules->count()) {
+            $allSchedules = $occupiedSchedules;
+        } else {
+            $reservedSchedules = $reservedSchedules->toArray();
+            $allSchedules = $occupiedSchedules->map(function ($item, $key) use ($reservedSchedules) {
+                return isset($reservedSchedules[$key]) ? array_merge($item, $reservedSchedules[$key]) : $item;
+            });
+        }
 
         // Convertir los horarios ocupados y reservados a intervalos en minutos
         self::$occupiedIntervals = collect($allSchedules->map(function ($schedules) {
