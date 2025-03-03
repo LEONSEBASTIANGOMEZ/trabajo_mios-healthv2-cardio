@@ -67,15 +67,14 @@ class ProcessServinteDataManager
         $duracioncita = explode(":", $duracioncita);
         array_pop($duracioncita);
         $duracioncita = implode(":", $duracioncita);
-        // $response = self::setAndSendToServinte($request->all(), $duracioncita);
+        $response = self::setAndSendToServinte($request->all(), $duracioncita);
 
-        // if (!$response->appointmentDocument) {
-        //     Log::error($response);
-        //     throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
-        // }
+        if (!$response->appointmentDocument) {
+            Log::error($response);
+            throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
+        }
 
-        // $appointmentDocument = $response->appointmentDocument;
-        $appointmentDocument = "242--154";
+        $appointmentDocument = $response->appointmentDocument;
         $input = $request->all();
         $data = [];
         $errors = [];
