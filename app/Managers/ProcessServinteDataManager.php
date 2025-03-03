@@ -75,6 +75,10 @@ class ProcessServinteDataManager
 
         $appointmentDocument = $response->appointmentDocument;
         $input = $request->all();
+        $data = [];
+        $errors = [];
+        $statusCode = 0;
+        $counter = 0;
         collect($request->reserved_schedules)
         ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, $appointmentDocument) {
             $input["start_date"] = $startDate;
@@ -287,7 +291,6 @@ class ProcessServinteDataManager
     public static function segmentScheduleStage(Request $request)
     {
         $input = $request->all();
-        $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];
         $errors = [];
         $statusCode = 0;
