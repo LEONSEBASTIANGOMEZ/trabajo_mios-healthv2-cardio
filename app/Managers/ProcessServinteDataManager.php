@@ -73,14 +73,50 @@ class ProcessServinteDataManager
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
 
-        $registerResponse = TemporalScheduleManager::agendaRegistration($request->all(), $response->appointmentDocument);
+        $appointmentDocument = $response->appointmentDocument;
+        $input = $request->all();
+        $data = [];
+        $errors = [];
+        $statusCode = 0;
+        $counter = 0;
+        collect($request->reserved_schedules)
+        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, $appointmentDocument) {
+            $input["start_date"] = $startDate;
+            $input["fechacita"] = explode(" ", $startDate)[0];
+            $input['temporalSchedule'] = TemporalSchedule::find($index);
 
-        if($registerResponse["status_code"] == Response::HTTP_CREATED) {
-            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
-            unset($registerResponse["data"]);
+            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $appointmentDocument);
+
+            if (isset($registerResponse["data"])) {
+                if (!$counter) {
+                    $data = $registerResponse["data"];
+                } else {
+                    $data["appointments"] = $data["appointments"]
+                    ->push($registerResponse["data"]["appointments"]);
+                    $statusCode = $registerResponse["status_code"];
+                }
+            } else {
+                $errors[] = $registerResponse;
+            }
+            $counter++;
+        });
+
+        if (count($errors)) {
+            return [
+                "message" => 'El agendamiento tuvo errores.',
+                "errors" => $errors,
+                "status_code" => Response::HTTP_PARTIAL_CONTENT
+            ];
         }
 
-        return $registerResponse;
+        if($statusCode == Response::HTTP_CREATED) {
+            self::setAndSendEmail($request->correoelectronico, $data);
+        }
+
+        return [
+            "message" => 'La agenda se registro correctamente.',
+            "status_code" => Response::HTTP_CREATED
+        ];
     }
 
     /**
@@ -255,14 +291,15 @@ class ProcessServinteDataManager
     public static function segmentScheduleStage(Request $request)
     {
         $input = $request->all();
-        $input["procedure_id"] = [$request->procedure_id[0]];
         $data = [];
         $errors = [];
         $statusCode = 0;
-        collect(array_values($request->reserved_schedules))
-        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors) {
+        $counter = 0;
+        collect($request->reserved_schedules)
+        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];
+            $input['temporalSchedule'] = TemporalSchedule::find($index);
             $response = self::setAndSendToServinte($input, $input["duracioncita"]);
 
             if (!$response->appointmentDocument) {
@@ -273,16 +310,17 @@ class ProcessServinteDataManager
             $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
 
             if (isset($registerResponse["data"])) {
-                if (!$index) {
+                if (!$counter) {
                     $data = $registerResponse["data"];
                 } else {
                     $data["appointments"] = $data["appointments"]
-                    ->push($registerResponse["data"]["appointments"]->toArray()[0]);
+                    ->push($registerResponse["data"]["appointments"]);
                     $statusCode = $registerResponse["status_code"];
                 }
             } else {
                 $errors[] = $registerResponse;
             }
+            $counter++;
         });
 
         if (count($errors)) {

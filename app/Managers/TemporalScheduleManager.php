@@ -56,7 +56,7 @@ class TemporalScheduleManager
         array $request,
         $rrhh_id,
         $appointment_code,
-        $temporalSchedules
+        $temporalSchedule
     )
     {
         $specialty = $procedure->procedure_speciality_services()
@@ -94,16 +94,6 @@ class TemporalScheduleManager
         $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
         $Schedule->save();
 
-        $temporalSchedule = $temporalSchedules->filter(function ($temporalSchedule) use ($procedure, $request) {
-            if (
-                $temporalSchedule->procedure_id == $procedure->id
-                && $temporalSchedule->start == "{$request["start_date"]}:00"
-            ) {
-                return True;
-            }
-            return False;
-        })->first();
-
         /**Registra en la tabla temporal */
         $temporalSchedule->doctor_id = $request["doctor_id"];
         $temporalSchedule->start = $request["start_date"];
@@ -136,7 +126,7 @@ class TemporalScheduleManager
      *
      * @param array $request
      * @param int|string $appointmentDocument
-     * @return void
+     * @return array
      */
     public static function agendaRegistration(array $request, $appointment_code): array
     {
@@ -194,38 +184,29 @@ class TemporalScheduleManager
      *
      * @param array $request
      * @param mixed $appointment_code
-     * @return \Illuminate\Database\Eloquent\Collection|\Illuminate\Support\Collection
+     * @return array
      */
-    private static function byProcedure(array $request, $appointment_code)
+    private static function byProcedure(array $request, $appointment_code): array
     {
         [$rrhh_id, $_] = self::getRrhhAndScheduledStatus();
         [$doctor, $specialty] = self::getDoctorAndSpecialty($request);
         $dateTime = Carbon::parse($request["start_date"]);
-        $temporalSchedules = TemporalSchedule::whereIn('id', array_keys($request["reserved_schedules"]))
-        ->get();
-        return Procedure::whereIn('id', $request["procedure_id"])
-        ->get()->each(function($procedure) use (
-            $rrhh_id,
+        $temporalSchedule = $request["temporalSchedule"];
+        $procedure = $temporalSchedule->procedure;
+        self::saveSchedule(
+            $procedure,
             $request,
+            $rrhh_id,
             $appointment_code,
-            $temporalSchedules
-        ) {
-            self::saveSchedule(
-                $procedure,
-                $request,
-                $rrhh_id,
-                $appointment_code,
-                $temporalSchedules
-            );
-        })->map(function ($procedure) use ($appointment_code, $specialty, $doctor, $dateTime) {
-            return [
-                "appointmentCode" => $appointment_code,
-                "date" => $dateTime->format('Y-m-d'),
-                "hour" => $dateTime->format('H:i'),
-                "specialty" => $specialty->name,
-                "procedure" => $procedure->name,
-                "doctor" => $doctor->full_name,
-            ];
-        });
+            $temporalSchedule
+        );
+        return [
+            "appointmentCode" => $appointment_code,
+            "date" => $dateTime->format('Y-m-d'),
+            "hour" => $dateTime->format('H:i'),
+            "specialty" => $specialty->name,
+            "procedure" => $procedure->name,
+            "doctor" => $doctor->full_name,
+        ];
     }
 }
