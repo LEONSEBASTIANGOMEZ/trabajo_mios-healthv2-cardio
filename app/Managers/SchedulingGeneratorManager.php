@@ -46,7 +46,7 @@ class SchedulingGeneratorManager
     {
         $exist_schedule = Schedule::where('doctor_id',$this->data["doctor_id"])
         ->where('start',$this->data["start_date"])
-        ->whereIn('procedure_id',$this->data["procedure_id"])
+        ->where('procedure_id',$this->data["procedure_id"])
         ->where('consulting_room_id',$this->data["consulting_room_id"])
         ->first();
 
