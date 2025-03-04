@@ -412,3 +412,4 @@ Route::post('process-data/servinte/{stage}', 'FormProcessAndSendServinteDataCont
 
 Route::get('consulting-room', 'ConsultingRoomController@index')->name('consulting-room.index');
 
+Route::get('servinte/appointment/consult', 'ConsultAppointmentController');

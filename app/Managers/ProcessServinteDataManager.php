@@ -70,7 +70,7 @@ class ProcessServinteDataManager
         $response = self::setAndSendToServinte($request->all(), $duracioncita);
 
         if (!$response->appointmentDocument) {
-            Log::error($response);
+            Log::error(json_encode($response));
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
 
@@ -304,6 +304,7 @@ class ProcessServinteDataManager
             $response = self::setAndSendToServinte($input, $input["duracioncita"]);
 
             if (!$response->appointmentDocument) {
+                Log::error(json_encode($response));
                 throw new Exception("Error en el servidor de proveedor.",
                 Response::HTTP_FAILED_DEPENDENCY);
             }

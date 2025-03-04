@@ -36,6 +36,11 @@ class FormProcessAndSendServinteDataController extends Controller
                 case "CANCEL":
                     $response = ProcessServinteDataManager::cancelStage($request);
                     break;
+                case "REPROGRAMMING":
+                    $scheduleResponse = ProcessServinteDataManager::normalStage($request);
+                    $cancelResponse = ProcessServinteDataManager::cancelStage($request);
+                    $response = compact('scheduleResponse', 'cancelResponse');
+                    break;
                 default:
                     return response()->json([
                         'message' => 'Invalid stage',
@@ -51,6 +56,8 @@ class FormProcessAndSendServinteDataController extends Controller
             if ($statusCode == Response::HTTP_INTERNAL_SERVER_ERROR) {
                 Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
             }
+            $message = $message ?: $e->getMessage();
+            $message = !is_array($message) ?: implode(', ', $message);
             return response()->json([
                 'message' => $message ?? $e->getMessage(),
             ], $statusCode);
