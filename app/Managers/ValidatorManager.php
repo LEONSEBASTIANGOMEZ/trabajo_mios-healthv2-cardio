@@ -143,9 +143,10 @@ class ValidatorManager
     {
         $validator = Validator::make($request->all(), [
             'idcita' => 'required',
-            'email' => 'email'
+            'email' => 'required|email'
         ], [
             'idcita.required' => 'El código de reserva es requerido.',
+            'email.required' => 'El correo electrónico es requerido.',
             'email.email' => 'El correo no es valido.'
         ]);
         if ($validator->fails()) {
