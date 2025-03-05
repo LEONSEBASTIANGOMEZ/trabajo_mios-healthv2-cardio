@@ -1,0 +1,52 @@
+@Library('az-jenkins-ansible')_
+pipeline {
+    agent {
+        kubernetes {
+            label 'kubeagent'
+            defaultContainer 'jnlp'
+        }
+    }
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Clone Shared Library') {
+            steps {
+                script {
+                    cloneRepository(
+                        repoUrl: 'https://MontecheloCloud@dev.azure.com/MontecheloCloud/Devops_cloud/_git/shareLibrary',
+                        targetDir: '/home/jenkins/agent/shared-library',
+                        credentialsId: 'jenkinstokencloud'
+                    )
+                }
+            }
+        }
+
+        stage('List files') {
+            steps {
+                sh 'ls -R /home/jenkins/agent/shared-library'
+            }
+        }
+        
+        stage('Build') {
+            steps {
+                script {
+                    def ubicacion = "/var/www/mios/mios-backend/mios-healthv2-cardio"
+                    def servidores = [
+                        "172.17.8.12",
+                    ]
+                    def extraVars = [
+                        "ipsToExecute": servidores,
+                        "location": ubicacion
+                    ]
+                    echo "This code gonna execute into ${servidores}"
+                    executeAnsible('deploys.jenkins.pem', 'playbook.yml', 'inventory.yml', extraVars)
+                }
+            }
+        }
+    }
+}
+
