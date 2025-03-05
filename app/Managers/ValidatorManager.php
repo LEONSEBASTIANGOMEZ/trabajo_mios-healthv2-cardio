@@ -143,7 +143,14 @@ class ValidatorManager
     {
         $validator = Validator::make($request->all(), [
             'idcita' => 'required',
-            'email' => 'required|email'
+            'email' => 'required|email',
+            "appointmentDocument" => 'required|string',
+            "cancellationReason" => 'required|string',
+            "cancellationPersonName" => 'required|string',
+            "cancellationObservation" => 'required|string',
+            "location" => 'required|string',
+            "appointment_type" => 'required|string',
+            "userCancel" => 'required|string'
         ], [
             'idcita.required' => 'El código de reserva es requerido.',
             'email.required' => 'El correo electrónico es requerido.',
