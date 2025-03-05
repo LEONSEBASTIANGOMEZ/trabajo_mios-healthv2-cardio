@@ -142,9 +142,11 @@ class ValidatorManager
     public static function cancelSchedule(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'idcita' => 'required'
+            'idcita' => 'required',
+            'email' => 'email'
         ], [
-            'idcita.required' => 'El código de reserva es requerido.'
+            'idcita.required' => 'El código de reserva es requerido.',
+            'email.email' => 'El correo no es valido.'
         ]);
         if ($validator->fails()) {
             return $validator->errors()->all();

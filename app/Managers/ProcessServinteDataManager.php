@@ -382,6 +382,18 @@ class ProcessServinteDataManager
         if (count($errors = ValidatorManager::cancelSchedule($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
+
+        $schedules = Schedule::where("appointment_code", $request->idcita)
+        ->where('state', ScheduleStates::CANCEL_STATE)
+        ->get();
+
+        if ($schedules->count()) {
+            return [
+                "message" => 'La agenda ya se encuentra cancelada.',
+                "status_code" => Response::HTTP_OK
+            ];
+        }
+
         $servinteService = new ServinteService;
         $servinteService->cancelAppointment($request->all());
 
