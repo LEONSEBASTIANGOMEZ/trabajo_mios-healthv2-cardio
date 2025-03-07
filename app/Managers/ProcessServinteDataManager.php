@@ -5,8 +5,12 @@ namespace App\Managers;
 use App\Enums\ScheduleStates;
 use App\Mail\AppointmentCancellation;
 use App\Mail\AppointmentConfirmation;
+use App\Models\ConsultingRoom;
+use App\Models\Doctor;
 use App\Models\DoctorProcedure;
 use App\Models\History;
+use App\Models\Procedure;
+use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Services\NotificationService;
@@ -367,14 +371,72 @@ class ProcessServinteDataManager
             ]), Response::HTTP_FAILED_DEPENDENCY);
         }
 
-        $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
+        $dateTime = Carbon::parse($request["start_date"]);
+        $mode = Resource::find($request["mode_id"]);
+        $consultingRoom = ConsultingRoom::find($request["consulting_room_id"]);
+        $doctor = Doctor::find($request["doctor_id"]);
+        $procedures = Procedure::whereIn("id", $request->procedure_id)->get();
 
-        if($registerResponse["status_code"] == Response::HTTP_CREATED) {
-            self::setAndSendEmail($request->correoelectronico, $registerResponse["data"]);
-            unset($registerResponse["data"]);
+        $data = [
+            'client' => "{$request['first_name']} {$request['last_name']}",
+            'consultingRoom' => $consultingRoom->name,
+            'appointments' => [],
+            'mode' => $mode->code
+            // 'path_preparation' => $Procedures2->pluck("path_preparation")->toArray(),
+            // 'path_file_name' => $Procedures2->pluck("path_file_name")->toArray(),
+        ];
+
+        foreach ($procedures as $procedure) {
+            $specialty = $procedure->procedure_speciality_services()
+                ->where("speciality_services.id", $request["specialty_id"])
+                ->first();
+            $campaign_id = $specialty->campaign_id;
+            $end_date = TemporalSchedule::calculateEndDate($request["start_date"], $request["programming_type_id"]);
+
+            $Schedule = new Schedule();
+            $Schedule->doctor_id = $request["doctor_id"];
+            $Schedule->appointment_code = $response->appointmentDocument;
+            $Schedule->start = $request["start_date"];
+            $Schedule->end = $end_date;
+            $Schedule->state = ScheduleStates::CONFIRMED_STATE;
+            $Schedule->campaign_id = $campaign_id;
+            $Schedule->client_id = $request["client_id"];
+            $Schedule->procedure_id = $procedure->id;
+            $Schedule->speciality_id = $request["specialty_id"];
+            $Schedule->consulting_room_id = $request["consulting_room_id"];
+            $Schedule->entity = $request["entity"] ?? "";
+            $Schedule->date_client = null;
+            $Schedule->first_date = null;
+            $Schedule->mode_id = $request["mode_id"] ?? null;
+            $Schedule->meeting_type_id = $request["meeting_type_id"] ?? null;
+            $Schedule->procedure_type_id = $procedure->procedure_type ?? null;
+            $Schedule->programming_type_id = $request["programming_type_id"] ?? null;
+            $Schedule->meeting_sub_type_id = $request["meeting_sub_type_id"] ?? null;
+            $Schedule->observations = $request["observations"] ?? null;
+            $Schedule->other_information = $request["other_information"] ?? null;
+            $Schedule->rrhh_id = 1;
+            $Schedule->fechasolicitaasignarcita = $request['fechasolicitaasignarcita'];
+            $Schedule->fechaofrecimientocita = $request['fechaofrecimientocita'];
+            $Schedule->fechasolicitudcita = $request['fechasolicitudcita'];
+            $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
+            $Schedule->save();
+
+            $data['appointments'][] = [
+                "appointmentCode" => $response->appointmentDocument,
+                "date" => $dateTime->format('Y-m-d'),
+                "hour" => $dateTime->format('H:i'),
+                "specialty" => $specialty->name,
+                "procedure" => $procedure->name,
+                "doctor" => $doctor->full_name,
+            ];
         }
 
-        return $registerResponse;
+        self::setAndSendEmail($request->correoelectronico, $data);
+
+        return [
+            "message" => 'La agenda se registro correctamente.',
+            "status_code" => Response::HTTP_CREATED,
+        ];
     }
 
     public static function cancelStage(Request $request)
