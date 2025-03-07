@@ -69,17 +69,15 @@ class ConsultAppointmentController extends Controller
                         $key == 'identificacionresponsable'
                         && $appointmentHistory['tiporesponsable'] == 'P'
                     ) {
-                        $newKey = 'agreement_type_id';
                         $mapping = $mappings[$key];
-                        $response->$newKey = $mapping['model']['TCPA'];
+                        $newKey = $mapping['key'];
+                        $response->$newKey = 19713;
                         continue;
                     }
 
                     $mapping = $mappings[$key];
                     $newKey = $mapping['key'];
-                    if (isset($mapping['model'][$value])) {
-                        $response->$newKey = $mapping['model'][$value];
-                    }
+                    $response->$newKey = $mapping['model'][$value] ?? null;
                 }
             }
         }

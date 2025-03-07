@@ -49,8 +49,6 @@ class ProcessServinteDataManager
         return $response;
     }
 
-
-    // ! MODIFICAR
     /**
      * Agenda los escenarios normales y de exámenes multiples
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
@@ -293,6 +291,13 @@ class ProcessServinteDataManager
         ];
     }
 
+    /**
+     * Registra una agenda en serie
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Request $request
+     * @return array
+     */
     public static function segmentScheduleStage(Request $request)
     {
         $input = $request->all();
@@ -347,6 +352,13 @@ class ProcessServinteDataManager
         ];
     }
 
+    /**
+     * Registra una agenda extra
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Request $request
+     * @return array
+     */
     public static function extraStage(Request $request)
     {
         if (count($errors = ValidatorManager::scheduleRegistry($request))) {
@@ -439,6 +451,13 @@ class ProcessServinteDataManager
         ];
     }
 
+    /**
+     * Cancelación de una agenda
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param Request $request
+     * @return array
+     */
     public static function cancelStage(Request $request)
     {
         if (count($errors = ValidatorManager::cancelSchedule($request))) {
@@ -533,6 +552,14 @@ class ProcessServinteDataManager
         ];
     }
 
+    /**
+     * Envía datos para agendar e servinte
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param array $request
+     * @param string $totalDuration
+     * @return mixed
+     */
     private static function setAndSendToServinte(array $request, string $totalDuration)
     {
         $request["totalDuration"] = $totalDuration;
@@ -543,6 +570,15 @@ class ProcessServinteDataManager
         return (new ServinteService)->createAppointment($request);
     }
 
+    /**
+     * Verifica si es un correo de cancelación o de confirmación
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param string $email
+     * @param array $data
+     * @param string $type
+     * @return void
+     */
     private static function setAndSendEmail(string $email, array $data, string $type = "CONFIRMATION")
     {
         if ($type == "CANCELLATION") {
@@ -572,6 +608,13 @@ class ProcessServinteDataManager
         }
     }
 
+    /**
+     * Cambia el formato de la fecha
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param string $date
+     * @return string
+     */
     public static function formatDate(string $date)
     {
         $date = Carbon::createFromFormat("d/m/Y", $date);
