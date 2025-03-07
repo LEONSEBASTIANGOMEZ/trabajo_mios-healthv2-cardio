@@ -14,15 +14,14 @@ use App\Managers\DoctorSchedulesManager;
 use App\Models\DoctorProcedure;
 use App\Models\HistoryCancelSchedule;
 use App\Models\Resource;
-use App\Models\Schedule;
-use App\Models\TypeProgramming;
-use App\Utils\Helpers;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Response;
 
 class DoctorScheduleController extends Controller
 {
+    private $controller;
+
     public function __construct(Controller $controller)
     {
         $this->controller = $controller; //funciones generales
@@ -622,7 +621,7 @@ class DoctorScheduleController extends Controller
             ->byProcedures($doctorProcedure)
             ->byAgreementType($input["agreement_type"])
             ->byTypeMode($input["type_mode"])
-            ->getDoctorSchedule();
+            ->getDoctorSchedule()->values();
 
             $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
                 $doctorSchedules,
