@@ -291,6 +291,34 @@ class ProcessServinteDataManager
         ];
     }
 
+    public function reprogrammingReserve(Request $request)
+    {
+        $schedules = Schedule::where('appointment_code', $request->appointment_code)
+        ->pluck('id')->toArray();
+
+        $temporalScheduleIds = TemporalSchedule::whereIn('schedule_id', $schedules)
+        ->pluck('request->reserved_schedules', 'id')->toArray();
+
+        $created = TemporalSchedule::create([
+            "doctor_id" => $request->doctor_id,
+            "start" => $request->start_date,
+            "end" => TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
+            "state" => ScheduleStates::SCHEDULED_STATE,
+            "procedure_id" => $procedureId,
+            "speciality_id" => $request->specialty_id,
+            "consulting_room_id" => $request->consulting_room_id,
+            "client_id" => $request->client_id,
+            "rrhh_id" => 1,
+            "campaign_id" => 1,
+            "is_extra_schedule" => $request->noprogramada ?? false
+        ]);
+
+        $request->reserved_schedules = $temporalScheduleIds;
+
+        self::unreserve($request);
+
+    }
+
     /**
      * Registra una agenda en serie
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
@@ -383,7 +411,7 @@ class ProcessServinteDataManager
             ]), Response::HTTP_FAILED_DEPENDENCY);
         }
 
-        $dateTime = Carbon::parse($request["start_date"]);
+        $dateTime = Carbon::parse($input["start_date"]);
         $mode = Resource::find($request["mode_id"]);
         $consultingRoom = ConsultingRoom::find($request["consulting_room_id"]);
         $doctor = Doctor::find($request["doctor_id"]);
@@ -403,12 +431,12 @@ class ProcessServinteDataManager
                 ->where("speciality_services.id", $request["specialty_id"])
                 ->first();
             $campaign_id = $specialty->campaign_id;
-            $end_date = TemporalSchedule::calculateEndDate($request["start_date"], $request["programming_type_id"]);
+            $end_date = TemporalSchedule::calculateEndDate($input["start_date"], $request["programming_type_id"]);
 
             $Schedule = new Schedule();
             $Schedule->doctor_id = $request["doctor_id"];
             $Schedule->appointment_code = $response->appointmentDocument;
-            $Schedule->start = $request["start_date"];
+            $Schedule->start = $input["start_date"];
             $Schedule->end = $end_date;
             $Schedule->state = ScheduleStates::CONFIRMED_STATE;
             $Schedule->campaign_id = $campaign_id;
@@ -550,6 +578,14 @@ class ProcessServinteDataManager
             "message" => 'La agenda se cancelo correctamente.',
             "status_code" => Response::HTTP_OK
         ];
+    }
+
+    public static function reprogrammingState(Request $request)
+    {
+        $schedules = Schedule::where('appointment_code', $request->appointment_code)
+        ->get();
+
+
     }
 
     /**
