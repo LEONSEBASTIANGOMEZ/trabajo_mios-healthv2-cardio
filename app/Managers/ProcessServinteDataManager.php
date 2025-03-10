@@ -43,6 +43,9 @@ class ProcessServinteDataManager
             case 'SEGMENT':
                 $response = self::segmentReserve($request);
                 break;
+            case 'REPROGRAMMING':
+                $response = self::reprogrammingReserve($request);
+                break;
             default:
                 throw new Exception("No existe el caso de reserva seleccionado.", Response::HTTP_NOT_FOUND);
         }
@@ -296,27 +299,35 @@ class ProcessServinteDataManager
         $schedules = Schedule::where('appointment_code', $request->appointment_code)
         ->pluck('id')->toArray();
 
-        $temporalScheduleIds = TemporalSchedule::whereIn('schedule_id', $schedules)
-        ->pluck('request->reserved_schedules', 'id')->toArray();
+        $reservedSchedules = [];
+        TemporalSchedule::whereIn('schedule_id', $schedules)
+        ->get()->each(function ($temporalSchedule) use ($request, &$reservedSchedules) {
+            $created = TemporalSchedule::create([
+                "doctor_id" => $request->doctor_id,
+                "start" => $request->start_date,
+                "end" => TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
+                "state" => ScheduleStates::SCHEDULED_STATE,
+                "procedure_id" => $temporalSchedule->procedure_id,
+                "speciality_id" => $temporalSchedule->speciality_id,
+                "consulting_room_id" => $temporalSchedule->consulting_room_id,
+                "client_id" => $temporalSchedule->client_id,
+                "rrhh_id" => 1,
+                "campaign_id" => 1,
+                "is_extra_schedule" => $temporalSchedule->is_extra_schedule
+            ]);
+            $reservedSchedules[$created->id] = $request->start_date;
+        });
 
-        $created = TemporalSchedule::create([
-            "doctor_id" => $request->doctor_id,
-            "start" => $request->start_date,
-            "end" => TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
-            "state" => ScheduleStates::SCHEDULED_STATE,
-            "procedure_id" => $procedureId,
-            "speciality_id" => $request->specialty_id,
-            "consulting_room_id" => $request->consulting_room_id,
-            "client_id" => $request->client_id,
-            "rrhh_id" => 1,
-            "campaign_id" => 1,
-            "is_extra_schedule" => $request->noprogramada ?? false
+        $request->request->add([
+            'reserved_schedules' => $reservedSchedules
         ]);
-
-        $request->reserved_schedules = $temporalScheduleIds;
 
         self::unreserve($request);
 
+        return [
+            "reserved_schedules" => $reservedSchedules,
+            "status_code" => Response::HTTP_CREATED
+        ];
     }
 
     /**
@@ -580,12 +591,14 @@ class ProcessServinteDataManager
         ];
     }
 
-    public static function reprogrammingState(Request $request)
+    public static function reprogrammingStage(Request $request)
     {
-        $schedules = Schedule::where('appointment_code', $request->appointment_code)
-        ->get();
-
-
+        $scheduleResponse = self::normalStage($request);
+        $cancelResponse = self::cancelStage($request);
+        return [
+            "message" => 'La agenda se re-programo correctamente.',
+            "status_code" => Response::HTTP_OK
+        ];
     }
 
     /**

@@ -37,9 +37,7 @@ class FormProcessAndSendServinteDataController extends Controller
                     $response = ProcessServinteDataManager::cancelStage($request);
                     break;
                 case "REPROGRAMMING":
-                    $scheduleResponse = ProcessServinteDataManager::normalStage($request);
-                    $cancelResponse = ProcessServinteDataManager::cancelStage($request);
-                    $response = compact('scheduleResponse', 'cancelResponse');
+                    $response = ProcessServinteDataManager::reprogrammingStage($request);
                     break;
                 default:
                     return response()->json([
