@@ -74,6 +74,12 @@ class ConsultAppointmentController extends Controller
                         $response->$newKey = 19713;
                         continue;
                     }
+                    if ($key == 'codigoproductoservicio') {
+                        $mapping = $mappings[$key];
+                        $newKey = $mapping['key'];
+                        $response->$newKey = [$mapping['model'][$value]];
+                        continue;
+                    }
 
                     $mapping = $mappings[$key];
                     $newKey = $mapping['key'];
