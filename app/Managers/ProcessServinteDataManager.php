@@ -519,12 +519,14 @@ class ProcessServinteDataManager
 
         $schedules = Schedule::where("appointment_code", $request->idcita)
         ->get()->each(function ($schedule) use ($request) {
-            $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
-            ->where('state','<>',ScheduleStates::CANCEL_STATE)->first();
-            $temporalSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
-            $temporalSchedule->client_id = null;
-            $temporalSchedule->schedule_id = null;
-            $temporalSchedule->save();
+            if (! $schedule->is_extra_schedule) {
+                $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
+                ->where('state','<>',ScheduleStates::CANCEL_STATE)->first();
+                $temporalSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
+                $temporalSchedule->client_id = null;
+                $temporalSchedule->schedule_id = null;
+                $temporalSchedule->save();
+            }
 
             $History = History::create([
                 'procedure_id'       => $schedule->procedure_id,
