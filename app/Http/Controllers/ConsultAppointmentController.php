@@ -7,6 +7,7 @@ use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\Procedure;
 use App\Models\Resource;
+use App\Models\Schedule;
 use App\Models\SpecialityService;
 use App\Models\TypeProgramming;
 use App\Services\ServinteService;
@@ -26,6 +27,9 @@ class ConsultAppointmentController extends Controller
         $request->validate([
             'idcita' => 'required|string',
         ]);
+
+        $schedule = Schedule::where('appointment_code', $request->idcita)
+        ->first();
 
         $response = (new ServinteService)->history($request->all());
 
@@ -65,15 +69,6 @@ class ConsultAppointmentController extends Controller
             foreach ($appointmentHistory as $key => $value) {
                 $response->$key = $value;
                 if (isset($mappings[$key])) {
-                    if (
-                        $key == 'identificacionresponsable'
-                        && $appointmentHistory['tiporesponsable'] == 'P'
-                    ) {
-                        $mapping = $mappings[$key];
-                        $newKey = $mapping['key'];
-                        $response->$newKey = 19713;
-                        continue;
-                    }
                     if ($key == 'codigoproductoservicio') {
                         $mapping = $mappings[$key];
                         $newKey = $mapping['key'];
@@ -83,12 +78,17 @@ class ConsultAppointmentController extends Controller
 
                     $mapping = $mappings[$key];
                     $newKey = $mapping['key'];
-                    $response->$newKey = $mapping['model'][$value] ?? null;
+                    $isIdentificacionresponsable = $key == 'identificacionresponsable';
+                    $response->$newKey = $mapping['model'][$value] 
+                    ?? ($isIdentificacionresponsable ? 19713 : null);
                 }
             }
         }
 
         unset($response->appointmentHistory);
+
+        $newKey = 'mode_id';
+        $response->$newKey = $schedule->mode_id;
 
         return response()->json($response);
     }
