@@ -79,8 +79,8 @@ class ConsultAppointmentController extends Controller
                     $mapping = $mappings[$key];
                     $newKey = $mapping['key'];
                     $isIdentificacionresponsable = $key == 'identificacionresponsable';
-                    $response->$newKey = $mapping['model'][$value] 
-                    ?? ($isIdentificacionresponsable ? 19713 : null);
+                    $response->$newKey = $mapping['model'][$value]
+                    ?? ($isIdentificacionresponsable ? 17913 : null);
                 }
             }
         }
