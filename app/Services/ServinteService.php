@@ -66,7 +66,7 @@ class ServinteService
                 "barrio" => $data["barrio"],
                 "idcita" => $data["idcita"] ?? null,
                 "celular" => $data["celular"],
-                "empresa" => $data["empresa"],
+                "empresa" => $data["empresa"] ?? $data["identificacionresponsable"],
                 "nombre1" => $data["nombre1"],
                 "nombre2" => $data["nombre2"] ?? null,
                 "urgente" => $data["urgente"] ?? null,
