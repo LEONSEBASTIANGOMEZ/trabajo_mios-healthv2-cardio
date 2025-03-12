@@ -86,8 +86,13 @@ class ConsultAppointmentController extends Controller
 
         unset($response->appointmentHistory);
 
-        $newKey = 'mode_id';
-        $response->$newKey = $schedule->mode_id;
+        $response->mode_id = $schedule->mode_id;
+        $response->fechasolicitudcita = $schedule->fechasolicitudcita;
+        $response->fechaofrecimientocita = $schedule->fechaofrecimientocita;
+        $response->fechasolicitaasignarcita = $schedule->fechasolicitaasignarcita;
+        $response->meeting_type_id = $schedule->meeting_type_id;
+        $response->procedure_type_id = $schedule->procedure_type_id;
+        $response->codigoindicadorcita = [$response->codigoindicadorcita];
 
         return response()->json($response);
     }
