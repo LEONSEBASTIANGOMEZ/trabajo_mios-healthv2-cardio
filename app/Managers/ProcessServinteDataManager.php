@@ -318,11 +318,9 @@ class ProcessServinteDataManager
             $reservedSchedules[$created->id] = $request->start_date;
         });
 
-        $request->request->add([
-            'reserved_schedules' => $reservedSchedules
-        ]);
-
-        self::unreserve($request);
+        if ($request->reserved_schedules != "") {
+            self::unreserve($request);
+        }
 
         return [
             "reserved_schedules" => $reservedSchedules,
