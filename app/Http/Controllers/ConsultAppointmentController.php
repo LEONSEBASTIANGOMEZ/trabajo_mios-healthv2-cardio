@@ -92,6 +92,7 @@ class ConsultAppointmentController extends Controller
         $response->fechasolicitaasignarcita = $schedule->fechasolicitaasignarcita;
         $response->meeting_type_id = $schedule->meeting_type_id;
         $response->procedure_type_id = $schedule->procedure_type_id;
+        $response->codigoindicadorcita = [$response->codigoindicadorcita];
 
         return response()->json($response);
     }
