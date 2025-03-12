@@ -6,7 +6,6 @@ use App\Models\Company;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\Procedure;
-use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\SpecialityService;
 use App\Models\TypeProgramming;
