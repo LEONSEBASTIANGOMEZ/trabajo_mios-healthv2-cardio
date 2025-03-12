@@ -294,7 +294,7 @@ class ProcessServinteDataManager
         ];
     }
 
-    public function reprogrammingReserve(Request $request)
+    public static function reprogrammingReserve(Request $request)
     {
         $schedules = Schedule::where('appointment_code', $request->appointment_code)
         ->pluck('id')->toArray();
