@@ -13,7 +13,6 @@ pipeline {
                 checkout scm
             }
         }
-
         stage('Clone Shared Library') {
             steps {
                 script {
@@ -25,6 +24,12 @@ pipeline {
                 }
             }
         }
+        stage('List files') {
+            steps {
+                sh 'ls -R /home/jenkins/agent/shared-library'
+            }
+        }
+        
 
         stage('Build') {
             steps {
