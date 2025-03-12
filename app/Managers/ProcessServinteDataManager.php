@@ -299,21 +299,26 @@ class ProcessServinteDataManager
         $schedules = Schedule::where('appointment_code', $request->appointment_code)
         ->pluck('id')->toArray();
 
+        $temporalSchedules = TemporalSchedule::whereIn('schedule_id', $schedules)
+        ->get();
+
+        $collection = $temporalSchedules->count() ? $temporalSchedules : collect($request->procedure_id);
+
+
         $reservedSchedules = [];
-        TemporalSchedule::whereIn('schedule_id', $schedules)
-        ->get()->each(function ($temporalSchedule) use ($request, &$reservedSchedules) {
+        $collection->each(function ($item) use ($request, &$reservedSchedules) {
             $created = TemporalSchedule::create([
                 "doctor_id" => $request->doctor_id,
                 "start" => $request->start_date,
                 "end" => TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
                 "state" => ScheduleStates::SCHEDULED_STATE,
-                "procedure_id" => $temporalSchedule->procedure_id,
-                "speciality_id" => $temporalSchedule->speciality_id,
-                "consulting_room_id" => $temporalSchedule->consulting_room_id,
-                "client_id" => $temporalSchedule->client_id,
+                "procedure_id" => $item,
+                "speciality_id" => $item->speciality_id ?? $request->specialty_id,
+                "consulting_room_id" => $item->consulting_room_id ?? $request->consulting_room_id,
+                "client_id" => $item->client_id ?? $request->client_id,
                 "rrhh_id" => 1,
                 "campaign_id" => 1,
-                "is_extra_schedule" => $temporalSchedule->is_extra_schedule
+                "is_extra_schedule" => $item->is_extra_schedule ?? $request->is_extra_schedule ?? 0
             ]);
             $reservedSchedules[$created->id] = $request->start_date;
         });
