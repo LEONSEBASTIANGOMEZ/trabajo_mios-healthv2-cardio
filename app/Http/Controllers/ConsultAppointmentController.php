@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\Procedure;
+use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\SpecialityService;
 use App\Models\TypeProgramming;
@@ -61,6 +62,14 @@ class ConsultAppointmentController extends Controller
                 'model' => Procedure::pluck('id', 'code')->toArray(),
                 'key' => 'procedure_id'
             ],
+            'codigotipocita' => [
+                'model' => Resource::pluck('id', 'code')->toArray(),
+                'key' => 'meeting_type_id'
+            ],
+            'codigoindicadorcita' => [
+                'model' => Resource::pluck('id', 'code')->toArray(),
+                'key' => 'procedure_type_id'
+            ],
         ];
 
         if (count($response->appointmentHistory)) {
@@ -90,8 +99,7 @@ class ConsultAppointmentController extends Controller
         $response->fechasolicitudcita = $schedule->fechasolicitudcita;
         $response->fechaofrecimientocita = $schedule->fechaofrecimientocita;
         $response->fechasolicitaasignarcita = $schedule->fechasolicitaasignarcita;
-        $response->meeting_type_id = $schedule->meeting_type_id;
-        $response->procedure_type_id = [$schedule->procedure_type_id];
+        $response->procedure_type_id = [$response->procedure_type_id];
         $response->codigoindicadorcita = [$response->codigoindicadorcita];
         $response->codigoproductoservicio = [$response->codigoproductoservicio];
         $response->codigoconceptofacturacion = [$response->codigoconceptofacturacion];

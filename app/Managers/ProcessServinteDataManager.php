@@ -312,7 +312,7 @@ class ProcessServinteDataManager
                 "start" => $request->start_date,
                 "end" => TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
                 "state" => ScheduleStates::SCHEDULED_STATE,
-                "procedure_id" => $item,
+                "procedure_id" => $item->procedure_id ?? $item,
                 "speciality_id" => $item->speciality_id ?? $request->specialty_id,
                 "consulting_room_id" => $item->consulting_room_id ?? $request->consulting_room_id,
                 "client_id" => $item->client_id ?? $request->client_id,
