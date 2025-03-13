@@ -54,8 +54,8 @@ class FormProcessAndSendServinteDataController extends Controller
             if ($statusCode == Response::HTTP_INTERNAL_SERVER_ERROR) {
                 Log::error("{$e->getMessage()}\n{$e->getTraceAsString()}");
             }
-            $message = $message ?: $e->getMessage();
-            $message = !is_array($message) ?: implode(', ', $message);
+            $message = is_string($message) ? $message : $e->getMessage();
+            $message = !is_array($message) ? $message : implode(', ', $message);
             return response()->json([
                 'message' => $message ?? $e->getMessage(),
             ], $statusCode);
