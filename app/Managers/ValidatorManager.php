@@ -77,9 +77,15 @@ class ValidatorManager
         "tipoidentificacionresponsable" => 'nullable|string'
     ];
 
-    public static function scheduleRegistry(Request $request): array
+    /**
+     * Validación de registro de una cita
+     * @param \Illuminate\Http\Request|array $request
+     * @return array
+     */
+    public static function scheduleRegistry($request): array
     {
-        $validator = Validator::make($request->all(), [
+        $request = is_array($request) ? $request : $request->all();
+        $validator = Validator::make($request, [
             'doctor_id' => 'required|exists:doctors,id',
             'start_date' => 'required',
             'specialty_id' => 'required|exists:speciality_services,id',

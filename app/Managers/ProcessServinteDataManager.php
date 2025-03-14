@@ -56,23 +56,24 @@ class ProcessServinteDataManager
      * Agenda los escenarios normales y de exámenes multiples
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
      *
-     * @param \Illuminate\Http\Request $request
+     * @param \Illuminate\Http\Request|array $request
      * @throws \Exception
      * @return array
      */
-    public static function normalStage(Request $request)
+    public static function normalStage($request)
     {
-        if (count($errors = ValidatorManager::scheduleRegistry($request))) {
+        $input = is_array($request) ? $request : $request->all();
+        if (count($errors = ValidatorManager::scheduleRegistry($input))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-        $duracioncita = Helpers::timeToMinutes($request->duracioncita);
-        $duracioncita += ($request->add_minutes ?? 0);
+        $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
+        $duracioncita += ($input['add_minutes'] ?? 0);
         $duracioncita = Helpers::minutesToTime($duracioncita);
         $duracioncita = explode(":", $duracioncita);
         array_pop($duracioncita);
         $duracioncita = implode(":", $duracioncita);
-        $response = self::setAndSendToServinte($request->all(), $duracioncita);
+        $response = self::setAndSendToServinte($input, $duracioncita);
 
         if (!$response->appointmentDocument) {
             Log::error(json_encode($response));
@@ -80,12 +81,11 @@ class ProcessServinteDataManager
         }
 
         $appointmentDocument = $response->appointmentDocument;
-        $input = $request->all();
         $data = [];
         $errors = [];
         $statusCode = 0;
         $counter = 0;
-        collect($request->reserved_schedules)
+        collect($input['reserved_schedules'])
         ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, $appointmentDocument) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];
@@ -116,7 +116,7 @@ class ProcessServinteDataManager
         }
 
         if($statusCode == Response::HTTP_CREATED) {
-            self::setAndSendEmail($request->correoelectronico, $data);
+            self::setAndSendEmail($input['correoelectronico'], $data);
         }
 
         return [
@@ -598,10 +598,8 @@ class ProcessServinteDataManager
 
     public static function reprogrammingStage(Request $request)
     {
-        $cancelRequest = clone $request;
-        unset($request->idcita);
-        $scheduleResponse = self::normalStage($request);
-        $cancelResponse = self::cancelStage($cancelRequest);
+        $scheduleResponse = self::normalStage($request->except('idcita'));
+        $cancelResponse = self::cancelStage($request);
         return [
             "message" => 'La agenda se re-programo correctamente.',
             "status_code" => Response::HTTP_OK
