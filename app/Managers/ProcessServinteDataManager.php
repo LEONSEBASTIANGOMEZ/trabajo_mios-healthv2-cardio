@@ -598,8 +598,10 @@ class ProcessServinteDataManager
 
     public static function reprogrammingStage(Request $request)
     {
+        $cancelRequest = clone $request;
+        unset($request->idcita);
         $scheduleResponse = self::normalStage($request);
-        $cancelResponse = self::cancelStage($request);
+        $cancelResponse = self::cancelStage($cancelRequest);
         return [
             "message" => 'La agenda se re-programo correctamente.',
             "status_code" => Response::HTTP_OK
