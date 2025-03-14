@@ -63,11 +63,13 @@ class ConsultAppointmentController extends Controller
                 'key' => 'procedure_id'
             ],
             'codigotipocita' => [
-                'model' => Resource::pluck('id', 'code')->toArray(),
+                'model' => Resource::where('resource_category_id', 9)
+                ->pluck('id', 'code')->toArray(),
                 'key' => 'meeting_type_id'
             ],
             'codigoindicadorcita' => [
-                'model' => Resource::pluck('id', 'code')->toArray(),
+                'model' => Resource::where('resource_category_id', 7)
+                ->pluck('id', 'code')->toArray(),
                 'key' => 'procedure_type_id'
             ],
         ];
