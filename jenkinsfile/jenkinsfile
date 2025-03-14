@@ -7,12 +7,17 @@ pipeline {
         }
     }
 
+    environment {
+        prnm = "${env.JOB_NAME}"
+    }
+
     stages {
         stage('Checkout Code') {
             steps {
                 checkout scm
             }
         }
+
         stage('Clone Shared Library') {
             steps {
                 script {
@@ -24,18 +29,12 @@ pipeline {
                 }
             }
         }
-        stage('List files') {
-            steps {
-                sh 'ls -R /home/jenkins/agent/shared-library'
-            }
-        }
-        
 
         stage('Build') {
             steps {
                 script {
                     def ubicacion = [
-                        "/var/www/mios/mios-backend/mios-healthv2-cardio"
+                        "mios-healthv2-cardio"
                     ]
                     def servidores = [
                         "172.17.8.12",
@@ -44,9 +43,7 @@ pipeline {
                         "ipsToExecute": servidores,
                         "location": ubicacion
                     ]
-
-                    echo "This code gonna execute into ${servidores}"
-                    executeAnsibletst('deploys.jenkins.pem', 'playbook.yml', 'inventory.yml', extraVars)
+                    executeAnsible('deploys.jenkins.pem', 'playbook.yml', 'inventory.yml', prnm, extraVars)
                 }
             }
         }
@@ -61,13 +58,12 @@ pipeline {
                     )
                 ]) {
                     script {
-                        def nombreProyecto = env.JOB_NAME
                         def buildNumber = env.BUILD_NUMBER
                         sh """
                         python3 /home/jenkins/agent/shared-library/resources/playbooks/enviar_correo.py \
                             "${SMTP_USER}" \
                             "${SMTP_PASSWORD}" \
-                            "${nombreProyecto}" \
+                            "${prnm}" \
                             "${buildNumber}"
                         """
                     }
