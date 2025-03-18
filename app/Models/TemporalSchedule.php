@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ScheduleStates;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use DateInterval;
@@ -108,24 +109,35 @@ class TemporalSchedule extends Model
             })
             ->get();
 
+            $available = $temporalScheduleRegister->filter(function ($temporalSchedule) {
+                return $temporalSchedule->state == ScheduleStates::NO_SCHEDULING_STATE;
+            });
 
-            if(empty($temporalScheduleRegister->toArray())){ // si esta vacio es decir la agenda esta disponible
+            $scheduled = $temporalScheduleRegister->filter(function ($temporalSchedule) {
+                return $temporalSchedule->state == ScheduleStates::SCHEDULED_STATE;
+            });
+
+            if ($available->count() || $temporalScheduleRegister->isEmpty()) {
                 return true;
-            }else{
-               // Filtrar las citas que corresponden al cliente
-                $to_client = $temporalScheduleRegister->filter(function ($schedule) use ($client_id) {
-                    return $schedule->client_id != $client_id;
-                });
-
-                if ($to_client->isNotEmpty()) {
-                    // Hay citas para este cliente
-                    return false;
-                }else{
-                   return  true;
-                }
-
-
+            } else if (!$available->count() && $scheduled->count()) {
+                return false;
             }
+
+            // if(empty($temporalScheduleRegister->toArray())){ // si esta vacio es decir la agenda esta disponible
+            //     return true;
+            // } else {
+            //    // Filtrar las citas que corresponden al cliente
+            //     $to_client = $temporalScheduleRegister->filter(function ($schedule) use ($client_id) {
+            //         return $schedule->client_id != $client_id;
+            //     });
+
+            //     if ($to_client->isNotEmpty()) {
+            //         // Hay citas para este cliente
+            //         return false;
+            //     }else{
+            //        return  true;
+            //     }
+            // }
 
         } catch (\Throwable $th) {
             throw $th;
