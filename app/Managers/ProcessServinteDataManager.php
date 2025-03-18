@@ -510,14 +510,16 @@ class ProcessServinteDataManager
         ->where('state', ScheduleStates::CANCEL_STATE)
         ->get();
 
-        if ($schedules->count()) {
+        $servinteService = new ServinteService;
+        $response = $servinteService->history($request->only(["idcita"]));
+
+        if ($schedules->count() || $response->estadocita == 'CANCELADA') {
             return [
                 "message" => 'La agenda ya se encuentra cancelada.',
                 "status_code" => Response::HTTP_OK
             ];
         }
 
-        $servinteService = new ServinteService;
         $servinteService->cancelAppointment($request->all());
 
         $schedules = Schedule::where("appointment_code", $request->idcita)
@@ -565,7 +567,7 @@ class ProcessServinteDataManager
                 'mode' => $schedule->mode->code
             ];
         } else {
-            $response = $servinteService->history($request->only(["identificacion", "idcita"]));
+            $response = $servinteService->history($request->only(["idcita"]));
             $email = $response->correoelectronico;
             $appointments = [];
             foreach ($response->appointmentHistory as $appointment) {
