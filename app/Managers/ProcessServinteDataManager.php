@@ -515,7 +515,7 @@ class ProcessServinteDataManager
 
         if ($schedules->count() || $response->estadocita == 'CANCELADA') {
             return [
-                "message" => 'La agenda ya se encuentra cancelada.',
+                "message" => 'No es posible cancelar esta cita, ya se encuentra en estado cancelado.',
                 "status_code" => Response::HTTP_OK
             ];
         }
