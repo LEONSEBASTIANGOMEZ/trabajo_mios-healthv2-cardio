@@ -36,6 +36,16 @@ class ProcessServinteDataManager
     public static function reserveStage(Request $request)
     {
         $response = null;
+
+        $schedulingGeneratorManager = new SchedulingGeneratorManager($request->all());
+
+        if(!$schedulingGeneratorManager->validateReservation()){
+            return [
+                "message" => 'La agenda fue ocupada en el tiempo de selección.',
+                "status_code" => 400
+            ];
+        }
+
         switch ($request->stage) {
             case 'NORMAL':
                 $response = self::normalReserve($request);
