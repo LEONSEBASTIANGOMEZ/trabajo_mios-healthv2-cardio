@@ -47,28 +47,5 @@ pipeline {
                 }
             }
         }
-
-        stage('Enviar correo de confirmación') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'correo',
-                        usernameVariable: 'SMTP_USER',
-                        passwordVariable: 'SMTP_PASSWORD'
-                    )
-                ]) {
-                    script {
-                        def buildNumber = env.BUILD_NUMBER
-                        sh """
-                        python3 /home/jenkins/agent/shared-library/resources/playbooks/enviar_correo.py \
-                            "${SMTP_USER}" \
-                            "${SMTP_PASSWORD}" \
-                            "${prnm}" \
-                            "${buildNumber}"
-                        """
-                    }
-                }
-            }
-        }
     }
 }
