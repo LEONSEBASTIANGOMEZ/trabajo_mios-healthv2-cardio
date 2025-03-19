@@ -38,7 +38,8 @@ class SchedulingGeneratorManager
             $this->data["start_date"],
             $this->data["programming_type_id"],
             $this->data["client_id"],
-            TemporalScheduleManager::statusRequired('Cancelada')
+            TemporalScheduleManager::statusRequired('Cancelada'),
+            $this->data["specialty_id"]
         );
     }
 

@@ -93,7 +93,15 @@ class TemporalSchedule extends Model
      * Método que retorna la disponibilidad de un doctor en cierto horario
      * en un consultorio y según la especialidad
      */
-    public static function getTemporalSchedule($doctor_id,$consulting_room_id,$start_date,$programming_type_id,$client_id,$state_cancelada){
+    public static function getTemporalSchedule(
+        $doctor_id,
+        $consulting_room_id,
+        $start_date,
+        $programming_type_id,
+        $client_id,
+        $state_cancelada,
+        $specialty_id
+    ){
         try {
 
             $end_date = self::calculateEndDate($start_date,$programming_type_id);
@@ -101,6 +109,7 @@ class TemporalSchedule extends Model
             $temporalScheduleRegister = TemporalSchedule::where('doctor_id',$doctor_id)
             ->where('state','!=', $state_cancelada)
             ->where('consulting_room_id',$consulting_room_id)
+            ->where('speciality_id',$specialty_id)
             ->where(function ($query) use ($start_date, $end_date) {
                 $query->where(function ($subQuery) use ($start_date, $end_date) {
                     $subQuery->where('start', '<', $end_date)
@@ -169,9 +178,8 @@ class TemporalSchedule extends Model
                 [
                     "doctor_id" => $doctor_id,
                     "start" => $start_date,
-                    "client_id" => $client_id,
+                    // "client_id" => $client_id,
                     "consulting_room_id" => $consulting_room_id,
-                    "is_extra_schedule" => $is_extra_schedule
                 ],
                 [
                     "doctor_id" => $doctor_id,
