@@ -106,7 +106,7 @@ class ValidatorManager
             'first_name' => 'required',
             'last_name' => 'required',
             'client_id' => 'required|string',
-            'add_minutes' => 'numeric|nullable',
+            'add_minutes' => 'string|nullable',
             'reserved_schedules' => 'array',
             'reserved_schedules.*' => 'required|date',
         ]);

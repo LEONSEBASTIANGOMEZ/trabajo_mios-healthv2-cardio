@@ -78,7 +78,7 @@ class ProcessServinteDataManager
         }
 
         $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
-        $duracioncita += ($input['add_minutes'] ?? 0);
+        $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? 0);
         $duracioncita = Helpers::minutesToTime($duracioncita);
         $duracioncita = explode(":", $duracioncita);
         array_pop($duracioncita);
