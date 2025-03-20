@@ -78,7 +78,7 @@ class ProcessServinteDataManager
         }
 
         $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
-        $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? 0);
+        $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? "00:00");
         $duracioncita = Helpers::minutesToTime($duracioncita);
         $duracioncita = explode(":", $duracioncita);
         array_pop($duracioncita);
@@ -524,7 +524,7 @@ class ProcessServinteDataManager
         $servinteService = new ServinteService;
         $response = $servinteService->history($request->only(["idcita"]));
 
-        if ($schedules->count() || $response->estadocita == 'CANCELADA') {
+        if ($schedules->count() || $response->appointmentHistory[0]['estadocita'] == 'CANCELADA') {
             return [
                 "message" => 'No es posible cancelar esta cita, ya se encuentra en estado cancelado.',
                 "status_code" => Response::HTTP_OK
