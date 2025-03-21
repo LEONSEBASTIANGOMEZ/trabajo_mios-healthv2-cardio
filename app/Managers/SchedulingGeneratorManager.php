@@ -30,7 +30,7 @@ class SchedulingGeneratorManager
         return $this->startTime;
     }
 
-    public function validateReservation(): bool
+    public function validateReservation()
     {
         return TemporalSchedule::getTemporalSchedule(
             $this->data["doctor_id"],
