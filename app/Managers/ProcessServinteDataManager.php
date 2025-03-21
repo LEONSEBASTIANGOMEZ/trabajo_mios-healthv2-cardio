@@ -109,8 +109,8 @@ class ProcessServinteDataManager
                     $data["appointments"] = [$registerResponse["data"]["appointments"]];
                 } else {
                     $data["appointments"][] = $registerResponse["data"]["appointments"];
-                    $statusCode = $registerResponse["status_code"];
                 }
+                $statusCode = $registerResponse["status_code"];
             } else {
                 $errors[] = $registerResponse;
             }
