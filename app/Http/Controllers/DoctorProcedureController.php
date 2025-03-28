@@ -529,9 +529,10 @@ class DoctorProcedureController extends Controller
     public function getPrice(Request $request)
     {
         try {
+            $procedures = json_decode($request->procedures);
             $price = DoctorProcedure::specialtyFilter($request->specialty_id)
             ->where('doctor_id', $request->doctor_id)
-            ->whereIn('procedure_id', $request->procedures)
+            ->whereIn('procedure_id', $procedures)
             ->get('valor_cita AS price')
             ->reduce(function ($totalPrice, $procedure) {
                 return $totalPrice + ($procedure->price ?? 0);
