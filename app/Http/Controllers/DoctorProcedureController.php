@@ -12,8 +12,8 @@ use  App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Doctor;
 use App\Models\Procedure;
-
-
+use Exception;
+use Illuminate\Http\Response;
 
 class DoctorProcedureController extends Controller
 {
@@ -526,4 +526,24 @@ class DoctorProcedureController extends Controller
         }
     }
 
+    public function getPrice(Request $request)
+    {
+        try {
+            $procedures = is_array($request->procedures) ? $request->procedures : json_decode($request->procedures);
+            $price = DoctorProcedure::specialtyFilter($request->specialty_id)
+            ->where('doctor_id', $request->doctor_id)
+            ->whereIn('procedure_id', $procedures)
+            ->get('valor_cita AS price')
+            ->reduce(function ($totalPrice, $procedure) {
+                return $totalPrice + (int) ($procedure->price ?? 0);
+            }, 0);
+            return response()->json(compact('price'), Response::HTTP_OK);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Ocurrió un error al consultar los precios de exámenes.',
+                'error' => $e->getMessage(),
+                'status_code' => Response::HTTP_INTERNAL_SERVER_ERROR
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }
