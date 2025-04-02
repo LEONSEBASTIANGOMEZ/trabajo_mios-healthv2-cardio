@@ -524,7 +524,7 @@ class ProcessServinteDataManager
         $servinteService = new ServinteService;
         $response = $servinteService->history($request->only(["idcita"]));
 
-        if ($schedules->count() || $response->appointmentHistory[0]['estadocita'] == 'CANCELADA') {
+        if ($schedules->count() || trim($response->appointmentHistory[0]['estadocita']) == 'CANCELADA') {
             return [
                 "message" => 'No es posible cancelar esta cita, ya se encuentra en estado cancelado.',
                 "status_code" => Response::HTTP_OK
