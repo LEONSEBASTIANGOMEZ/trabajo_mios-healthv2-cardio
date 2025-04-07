@@ -75,8 +75,13 @@ class ConsultAppointmentController extends Controller
             'modalidad' => [
                 'model' => Resource::where('resource_category_id', 6)
                 ->pluck('name', 'code')->toArray(),
-                'key' => 'mode_ame'
+                'key' => 'mode_name'
             ],
+            'pacientesolicitacita' => [
+                'model' => Resource::where('resource_category_id', 8)
+                ->pluck('name', 'code')->toArray(),
+                'key' => 'pacientesolicitacita_name'
+            ]
         ];
 
         if (count($response->appointmentHistory)) {
