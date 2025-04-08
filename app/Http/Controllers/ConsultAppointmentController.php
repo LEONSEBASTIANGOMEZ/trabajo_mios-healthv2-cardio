@@ -72,6 +72,16 @@ class ConsultAppointmentController extends Controller
                 ->pluck('id', 'code')->toArray(),
                 'key' => 'procedure_type_id'
             ],
+            'modalidad' => [
+                'model' => Resource::where('resource_category_id', 6)
+                ->pluck('name', 'code')->toArray(),
+                'key' => 'mode_name'
+            ],
+            'pacientesolicitacita' => [
+                'model' => Resource::where('resource_category_id', 8)
+                ->pluck('name', 'code')->toArray(),
+                'key' => 'pacientesolicitacita_name'
+            ]
         ];
 
         if (count($response->appointmentHistory)) {
@@ -97,10 +107,9 @@ class ConsultAppointmentController extends Controller
 
         unset($response->appointmentHistory);
 
-        $response->mode_id = $schedule->mode_id;
-        $response->fechasolicitudcita = $schedule->fechasolicitudcita;
-        $response->fechaofrecimientocita = $schedule->fechaofrecimientocita;
-        $response->fechasolicitaasignarcita = $schedule->fechasolicitaasignarcita;
+        $response->fechasolicitudcita = $schedule->fechasolicitudcita ?? null;
+        $response->fechaofrecimientocita = $schedule->fechaofrecimientocita ?? null;
+        $response->fechasolicitaasignarcita = $schedule->fechasolicitaasignarcita ?? null;
         $response->procedure_type_id = [$response->procedure_type_id];
         $response->codigoindicadorcita = [$response->codigoindicadorcita];
         $response->codigoproductoservicio = [$response->codigoproductoservicio];
