@@ -101,6 +101,9 @@ class ConsultAppointmentController extends Controller
                     $isIdentificacionresponsable = $key == 'identificacionresponsable';
                     $response->$newKey = $mapping['model'][$value]
                     ?? ($isIdentificacionresponsable ? 17913 : null);
+                    if ($isIdentificacionresponsable && !isset($mapping['model'][$value])) {
+                        $response->agreement_type_name = "PARTICULAR";
+                    }
                 }
             }
         }
