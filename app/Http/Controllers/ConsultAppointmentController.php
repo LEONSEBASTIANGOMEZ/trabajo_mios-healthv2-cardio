@@ -114,9 +114,9 @@ class ConsultAppointmentController extends Controller
         $response->fechaofrecimientocita = $schedule->fechaofrecimientocita ?? null;
         $response->fechasolicitaasignarcita = $schedule->fechasolicitaasignarcita ?? null;
         $response->procedure_type_id = [$response->procedure_type_id];
-        $response->codigoindicadorcita = [$response->codigoindicadorcita];
-        $response->codigoproductoservicio = [$response->codigoproductoservicio];
-        $response->codigoconceptofacturacion = [$response->codigoconceptofacturacion];
+        $response->codigoindicadorcita_list = [$response->codigoindicadorcita];
+        $response->codigoproductoservicio_list = [$response->codigoproductoservicio];
+        $response->codigoconceptofacturacion_list = [$response->codigoconceptofacturacion];
 
         return response()->json($response);
     }

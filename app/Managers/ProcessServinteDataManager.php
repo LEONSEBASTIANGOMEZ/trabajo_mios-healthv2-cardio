@@ -85,6 +85,7 @@ class ProcessServinteDataManager
         $duracioncita = implode(":", $duracioncita);
         $response = self::setAndSendToServinte($input, $duracioncita);
 
+        dd($response);
         if (!$response->appointmentDocument) {
             Log::error(json_encode($response));
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
