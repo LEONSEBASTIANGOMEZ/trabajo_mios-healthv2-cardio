@@ -13,6 +13,7 @@ use App\Models\TypeProgramming;
 use App\Services\ServinteService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Carbon\Carbon;
 
 class ConsultAppointmentController extends Controller
 {
@@ -131,6 +132,16 @@ class ConsultAppointmentController extends Controller
         $response->codigoindicadorcita_list = [$response->codigoindicadorcita];
         $response->codigoproductoservicio_list = [$response->codigoproductoservicio];
         $response->codigoconceptofacturacion_list = [$response->codigoconceptofacturacion];
+
+        //Cambio de formato de hora y duración de cita 00:00:00 a 00:00
+        if (isset($response->horacita)) {
+            $response->horacita = Carbon::parse($response->horacita)->format('H:i');
+        }
+
+        if (isset($response->duracioncita)) {
+            $response->duracioncita = Carbon::parse($response->duracioncita)->format('H:i');
+         }
+
 
         return response()->json($response);
     }
