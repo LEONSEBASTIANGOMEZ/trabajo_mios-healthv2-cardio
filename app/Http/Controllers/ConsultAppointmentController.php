@@ -72,10 +72,15 @@ class ConsultAppointmentController extends Controller
                 ->pluck('id', 'code')->toArray(),
                 'key' => 'procedure_type_id'
             ],
-            'modalidad' => [
+            'modalidad-1' => [
                 'model' => Resource::where('resource_category_id', 6)
                 ->pluck('name', 'code')->toArray(),
                 'key' => 'mode_name'
+            ],
+            'modalidad-2' => [
+                'model' => Resource::where('resource_category_id', 6)
+                ->pluck('id', 'code')->toArray(),
+                'key' => 'mode_id'
             ],
             'pacientesolicitacita' => [
                 'model' => Resource::where('resource_category_id', 8)
@@ -104,6 +109,15 @@ class ConsultAppointmentController extends Controller
                     if ($isIdentificacionresponsable && !isset($mapping['model'][$value])) {
                         $response->agreement_type_name = "PARTICULAR";
                     }
+                }
+
+                if ($key == 'modalidad') {
+                    $mapping = $mappings["$key-1"];
+                    $newKey = $mapping['key'];
+                    $response->$newKey = $mapping['model'][$value];
+                    $mapping = $mappings["$key-2"];
+                    $newKey = $mapping['key'];
+                    $response->$newKey = $mapping['model'][$value];
                 }
             }
         }
