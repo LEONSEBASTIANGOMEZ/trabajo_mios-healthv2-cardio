@@ -50,6 +50,8 @@ class DoctorSchedulesManager
      */
     private static $procedures;
 
+    private static $addMinutes;
+
     /**
      * Establece el valor de la variable doctorSchedules
      * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
@@ -367,7 +369,8 @@ class DoctorSchedulesManager
 
         // Convertir horas a minutos
         $durationInMinutes = Helpers::timeToMinutes($typeProgramming->duration);
-        $durationInMinutes  = $durationInMinutes * $procedures;
+        self::$addMinutes = Helpers::timeToMinutes(self::$addMinutes);
+        $durationInMinutes  = ($durationInMinutes * $procedures) + self::$addMinutes;
         $startMinutes = Helpers::timeToMinutes($hourStart);
         $endMinutes = Helpers::timeToMinutes($hourEnd);
 
@@ -476,6 +479,12 @@ class DoctorSchedulesManager
             }
             return false;
         });
+        return new self();
+    }
+
+    public static function setAddMinutes(?string $addMinutes)
+    {
+        self::$addMinutes = $addMinutes ?? "00:00";
         return new self();
     }
 }

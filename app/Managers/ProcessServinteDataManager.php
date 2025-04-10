@@ -77,13 +77,13 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-        $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
-        $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? "00:00");
-        $duracioncita = Helpers::minutesToTime($duracioncita);
-        $duracioncita = explode(":", $duracioncita);
-        array_pop($duracioncita);
-        $duracioncita = implode(":", $duracioncita);
-        $response = self::setAndSendToServinte($input, $duracioncita);
+        // $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
+        // $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? "00:00");
+        // $duracioncita = Helpers::minutesToTime($duracioncita);
+        // $duracioncita = explode(":", $duracioncita);
+        // array_pop($duracioncita);
+        // $duracioncita = implode(":", $duracioncita);
+        $response = self::setAndSendToServinte($input, $request->duracioncita);
 
         if (!$response->appointmentDocument) {
             Log::error(json_encode($response));
