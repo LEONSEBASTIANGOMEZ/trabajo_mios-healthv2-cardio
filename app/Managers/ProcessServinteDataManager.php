@@ -77,7 +77,6 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
 
-<<<<<<< HEAD
         // $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
         // $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? "00:00");
         // $duracioncita = Helpers::minutesToTime($duracioncita);
@@ -86,15 +85,6 @@ class ProcessServinteDataManager
         // $duracioncita = implode(":", $duracioncita);
         $response = self::setAndSendToServinte($input, $request->duracioncita);
 
-=======
-        $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
-        $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? "00:00");
-        $duracioncita = Helpers::minutesToTime($duracioncita);
-        $duracioncita = explode(":", $duracioncita);
-        array_pop($duracioncita);
-        $duracioncita = implode(":", $duracioncita);
-        $response = self::setAndSendToServinte($input, $duracioncita);
->>>>>>> origin/solucion-bug-cancelacion
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
@@ -110,7 +100,7 @@ class ProcessServinteDataManager
             $input["fechacita"] = explode(" ", $startDate)[0];
             $input['temporalSchedule'] = TemporalSchedule::find($index);
             $input["procedure_id"] = $input['temporalSchedule']->procedure->id;
-            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $appointmentDocument);    
+            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $appointmentDocument);
             if (isset($registerResponse["data"])) {
                 if (!$counter) {
                     $data = $registerResponse["data"];
