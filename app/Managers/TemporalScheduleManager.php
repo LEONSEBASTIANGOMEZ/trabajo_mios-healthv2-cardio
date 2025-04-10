@@ -36,12 +36,12 @@ class TemporalScheduleManager
     {
         $schedulingGeneratorManager = new SchedulingGeneratorManager($data);
 
-        if(!$schedulingGeneratorManager->validateReservation()){
-            return [
-                "message" => 'La agenda fue ocupada en el tiempo de selección.',
-                "status_code" => 400
-            ];
-        }
+        // if(!$schedulingGeneratorManager->validateReservation()){
+        //     return [
+        //         "message" => 'La agenda fue ocupada en el tiempo de selección.',
+        //         "status_code" => 400
+        //     ];
+        // }
 
         if($schedulingGeneratorManager->validateSchedule()){
             return [
