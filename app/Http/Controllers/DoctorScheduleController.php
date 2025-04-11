@@ -678,11 +678,13 @@ class DoctorScheduleController extends Controller
             ->where("id", $doctor_schedule_id)
             ->limit(1)
             ->get();
-            $availableIntervals = DoctorSchedulesManager::searchOccupiedAgendas(
+            $availableIntervals = DoctorSchedulesManager::setAddMinutes($request->add_minutes)
+            ->searchOccupiedAgendas(
                 $doctorSchedule,
                 $type_programming_id,
                 $request->procedures
-            )->getAvailableAgendas();
+            )
+            ->getAvailableAgendas();
 
             return $this->successResponse($availableIntervals->first());
         } catch (Exception $e) {

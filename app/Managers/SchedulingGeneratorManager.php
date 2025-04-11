@@ -2,6 +2,7 @@
 
 namespace App\Managers;
 
+use App\Enums\ScheduleStates;
 use App\Enums\TimeFrequencies;
 use App\Models\DoctorSchedule;
 use App\Models\Schedule;
@@ -49,7 +50,7 @@ class SchedulingGeneratorManager
         ->where('start',$this->data["start_date"])
         ->where('procedure_id',$this->data["procedure_id"])
         ->where('consulting_room_id',$this->data["consulting_room_id"])
-        ->first();
+        ->where('state', ScheduleStates::CONFIRMED_STATE)->first();
 
         return isset($exist_schedule);
     }
