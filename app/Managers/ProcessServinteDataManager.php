@@ -55,7 +55,7 @@ class ProcessServinteDataManager
                 break;
             case 'REPROGRAMMING':
                 $response = self::reprogrammingReserve($request);
-                break;
+                break; 
             default:
                 throw new Exception("No existe el caso de reserva seleccionado.", Response::HTTP_NOT_FOUND);
         }
@@ -84,6 +84,7 @@ class ProcessServinteDataManager
         array_pop($duracioncita);
         $duracioncita = implode(":", $duracioncita);
         $response = self::setAndSendToServinte($input, $duracioncita);
+
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
@@ -99,7 +100,8 @@ class ProcessServinteDataManager
             $input["fechacita"] = explode(" ", $startDate)[0];
             $input['temporalSchedule'] = TemporalSchedule::find($index);
             $input["procedure_id"] = $input['temporalSchedule']->procedure->id;
-            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $appointmentDocument);    
+
+            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $appointmentDocument);
             if (isset($registerResponse["data"])) {
                 if (!$counter) {
                     $data = $registerResponse["data"];
@@ -114,6 +116,7 @@ class ProcessServinteDataManager
             $counter++;
         });
 
+
         if (count($errors)) {
             return [
                 "message" => 'El agendamiento tuvo errores.',
@@ -121,6 +124,9 @@ class ProcessServinteDataManager
                 "status_code" => Response::HTTP_PARTIAL_CONTENT
             ];
         }
+
+        $cita = (new ServinteService)->history(["idcita" => $response->appointmentDocument]);
+        $data["ubicacion"] = $cita->appointmentHistory[0]->ubicacion;
 
         if($statusCode == Response::HTTP_CREATED) {
             self::setAndSendEmail($input['correoelectronico'], $data);
@@ -612,6 +618,19 @@ class ProcessServinteDataManager
     public static function reprogrammingStage(Request $request)
     {
         $scheduleResponse = self::normalStage($request->except('idcita'));
+
+        $schedules = Schedule::where("appointment_code", $request->idcita);
+        
+        $history = History::create([
+            'procedure_id'       => $schedule->procedure_id,
+            'doctor_id'          => $schedule->doctor_id,
+            'data'               => $schedule,
+            'tipification_id'    => 26,
+            'user_id'            => auth()->user()->rrhh_id ?? 1,
+            'state_id'           => ScheduleStates::CANCEL_STATE,
+            'observation'        => "Esta cita ha sido reprogramada",
+        ]);
+
         $cancelResponse = self::cancelStage($request);
         return [
             "message" => 'La agenda se re-programo correctamente.',
@@ -651,6 +670,9 @@ class ProcessServinteDataManager
         if ($type == "CANCELLATION") {
             $subject = 'Confirmación de cita';
             $body = (new AppointmentCancellation($data))->render();
+        }elseif("UPDATED"){
+            $subject = 'Actualización de datos de cita';
+            $body = (new AppointmentUpdated($data))->render();
         } else {
             $subject = 'Confirmación de cita';
             $body = (new AppointmentConfirmation($data))->render();
@@ -686,5 +708,43 @@ class ProcessServinteDataManager
     {
         $date = Carbon::createFromFormat("d/m/Y", $date);
         return $date->format("Y-m-d");
+    }
+
+/**
+ * Actualiza una agenda existente
+ * @author Yulisa Jiménez Ramos
+ * @date 09-04-2025
+ * @param Request $request
+ * @return array
+ */
+    public static function updateStage(Request $request)
+    {
+        $servinteService = new ServinteService;
+        $response = $servinteService->actualizarCita($request->all());        
+        $data = [
+            'client' => "{$request['first_name']} {$request['last_name']}",
+            'appointments' => [
+                [
+                    "appointmentCode" => $response->appointmentDocument,
+                    "date" => Carbon::parse($response->appointmentDate)->format('Y-m-d'),
+                    "hour" => Carbon::parse($response->appointmentTime)->format('H:i'),
+                    "doctor" => $response->appointmentDoctor,
+                    "procedure" => $response->appointmentExamProcedure,
+                ]
+            ],
+            'mode' => $request->mode_code,
+        ];
+         
+        self::setAndSendEmail($request->correoelectronico, $data, "UPDATED");
+
+        return [
+            "message" => "La agenda se actualizó correctamente.<br>".   
+                         "ID cita:   $response->appointmentDocument<br>" .
+                         "Ubicación: $response->appointmenCodeDoctorOffice<br>" .
+                         "Doctor:    $response->appointmentDoctor<br>" .
+                         "Fecha:     $response->appointmentDate<br>" .
+                         "Hora:      $response->appointmentTime",
+            "status_code" => Response::HTTP_OK
+        ];
     }
 }

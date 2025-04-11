@@ -39,6 +39,9 @@ class FormProcessAndSendServinteDataController extends Controller
                 case "REPROGRAMMING":
                     $response = ProcessServinteDataManager::reprogrammingStage($request);
                     break;
+                case "UPDATE_STAGE":
+                    $response = ProcessServinteDataManager::updateStage($request);
+                    break;
                 default:
                     return response()->json([
                         'message' => 'Invalid stage',

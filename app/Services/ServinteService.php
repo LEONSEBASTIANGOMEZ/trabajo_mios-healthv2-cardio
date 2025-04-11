@@ -193,4 +193,25 @@ class ServinteService
             "Content-Type" => "application/json"
         ]);
     }
+    /**
+     * Actualiza los datos de una cita existente.
+     * @author Yulisa Jiménez Ramos
+     * @param array $data
+     * @return array|object
+     */
+    public function actualizarCita(array $data)
+    {
+
+        try{
+            return $this->request("POST", "/api/v1/His/UpdateAppointment", $data, [
+                "Authorization" => "Bearer $this->token",
+                "Content-Type"  => "application/json"
+            ]);
+            
+        } catch (RequestException $re) {
+            
+        }
+
+       
+    }
 }

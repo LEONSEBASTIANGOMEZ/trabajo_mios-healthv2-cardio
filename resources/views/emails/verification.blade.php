@@ -20,7 +20,8 @@
             <li><b>Nombre:            </b> {{ $params["nombre"] }}</li>
             <li><b>Identificación:    </b> {{ $params["identificacion"] }}</li>
             <li><b>Correo Electrónico:</b> {{ $params["correo"] }}</li>
-            <li><b>Codigo:           </b> {{ $params["codigo"] }}</li>
+            <li><b>Codigo:            </b> {{ $params["codigo"] }}</li>
+            <li><b>Ubicación:         </b> {{ $params["location"]}}</li>             
         </ul>
     </div>
 
