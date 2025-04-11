@@ -369,8 +369,8 @@ class DoctorSchedulesManager
 
         // Convertir horas a minutos
         $durationInMinutes = Helpers::timeToMinutes($typeProgramming->duration);
-        self::$addMinutes = Helpers::timeToMinutes(self::$addMinutes);
-        $durationInMinutes  = ($durationInMinutes * $procedures) + self::$addMinutes;
+        $addMinutes = !is_null(self::$addMinutes) ? Helpers::timeToMinutes(self::$addMinutes) : 0;
+        $durationInMinutes  = ($durationInMinutes * $procedures) + $addMinutes;
         $startMinutes = Helpers::timeToMinutes($hourStart);
         $endMinutes = Helpers::timeToMinutes($hourEnd);
 
@@ -484,7 +484,7 @@ class DoctorSchedulesManager
 
     public static function setAddMinutes(?string $addMinutes)
     {
-        self::$addMinutes = $addMinutes ?? "00:00";
+        self::$addMinutes = $addMinutes;
         return new self();
     }
 }
