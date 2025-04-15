@@ -533,7 +533,7 @@ class ProcessServinteDataManager
         ->where('state', ScheduleStates::CANCEL_STATE)
         ->get();
 
-        $servinteService = new ServinteService;
+        $servinteService = new ServinteService();
         $response = $servinteService->history($request->only(["idcita"]));
         if ($schedules->count() || trim($response->appointmentHistory[0]['estadocita']) == 'CANCELADA') {
             return [
@@ -586,7 +586,8 @@ class ProcessServinteDataManager
                 'client' => "$request->first_name $request->last_name",
                 'consultingRoom' => $schedule->consulting_room->name,
                 'appointments' => $appointments,
-                'mode' => $schedule->mode->code
+                'mode' => $schedule->mode->code,
+                'ubicacion' => $response->appointmentHistory[0]["ubicacion"]
             ];
         } else {
             $response = $servinteService->history($request->only(["idcita"]));
@@ -608,7 +609,8 @@ class ProcessServinteDataManager
                 'client' => "$response->nombre1 $response->apellido1",
                 'consultingRoom' => "",
                 'appointments' => $appointments,
-                'mode' => "P"
+                'mode' => "P",
+                'ubicacion' => $response->appointmentHistory[0]["ubicacion"]
             ];
         }
 
