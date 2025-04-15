@@ -5,6 +5,7 @@ namespace App\Managers;
 use App\Enums\ScheduleStates;
 use App\Mail\AppointmentCancellation;
 use App\Mail\AppointmentConfirmation;
+use App\Mail\AppointmentUpdated;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\DoctorProcedure;
@@ -84,10 +85,8 @@ class ProcessServinteDataManager
         // $duracioncita = explode(":", $duracioncita);
         // array_pop($duracioncita);
        
-        Log::info('***********Imprimir Response *****************'); // $duracioncita = implode(":", $duracioncita);
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
-        Log::info(json_encode($response));
-        Log::info('*****************');
+   
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
@@ -126,14 +125,11 @@ class ProcessServinteDataManager
                 "status_code" => Response::HTTP_PARTIAL_CONTENT
             ];
         }
-        Log::info('***********Imprimir cita history *****************');
-        Log::info(json_encode($response));
-        //$cita = (new ServinteService)->history(["idcita" => $response->appointmentDocument]);
-        $servinteService = new ServinteService;
+
+        $servinteService = new ServinteService();
         $cita = $servinteService->history(["idcita" => $response->appointmentDocument]);
-        Log::info(json_encode($cita));
-        Log::info('*****************');
-        $data["ubicacion"] = $cita->appointmentHistory[0]->ubicacion;
+
+        $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
 
         if($statusCode == Response::HTTP_CREATED) {
             self::setAndSendEmail($input['correoelectronico'], $data);
@@ -627,13 +623,7 @@ class ProcessServinteDataManager
     public static function reprogrammingStage(Request $request)
     {
         $old_schedule = (new ServinteService)->consultAppointment($request->all());
-        Log::info('********Imprimir id cita*****************');
-        Log::info(json_encode($request->except('idcita')));
-        Log::info('*****************');
         $scheduleResponse = self::normalStage($request->except('idcita'));
-        Log::info('***********Imprimir scheduleResponse *****************');
-        Log::info($scheduleResponse);
-        Log::info('*****************');
 
         $history = History::create([
             'procedure_id'       => $old_schedule->procedure_id[0],
@@ -646,9 +636,6 @@ class ProcessServinteDataManager
         ]);
 
         $cancelResponse = self::cancelStage($request);
-        Log::info('***********Imprimir cancelResponse*****************');
-        Log::info($cancelResponse);
-        Log::info('*****************');
         return [
             "message" => 'La agenda se re-programo correctamente.',
             "status_code" => Response::HTTP_OK

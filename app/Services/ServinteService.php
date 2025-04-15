@@ -194,23 +194,15 @@ class ServinteService
     public function history(array $data)
     {
         $payload = [
-            "identificacion" => 1121881332,
-            "idcita" => $data["idcita"]
+            "identificacion" => null,
+            "idcita" => (string) $data["idcita"]
         ];
-        Log::info('************** login********');
-        Log::info(json_encode($this->token));
-        Log::info('*****************');
-        Log::info('**************payload********');
-        Log::info(json_encode($payload));
-        Log::info('*****************');
+     
          $historyreturn =  $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
             "Authorization" => "Bearer $this->token",
             "Content-Type" => "application/json"
         ]);
 
-        Log::info('**************history return********');
-        Log::info(json_encode($historyreturn));
-        Log::info('*****************');
         return $historyreturn;
     }
     /**
