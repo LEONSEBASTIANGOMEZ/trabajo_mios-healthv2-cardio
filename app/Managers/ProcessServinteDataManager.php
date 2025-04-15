@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\ConsultAppointmentController;
 
 class ProcessServinteDataManager
 {
@@ -82,9 +83,11 @@ class ProcessServinteDataManager
         // $duracioncita = Helpers::minutesToTime($duracioncita);
         // $duracioncita = explode(":", $duracioncita);
         // array_pop($duracioncita);
-        // $duracioncita = implode(":", $duracioncita);
+       
+        Log::info('***********Imprimir Response *****************'); // $duracioncita = implode(":", $duracioncita);
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
-
+        Log::info(json_encode($response));
+        Log::info('*****************');
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
@@ -123,8 +126,13 @@ class ProcessServinteDataManager
                 "status_code" => Response::HTTP_PARTIAL_CONTENT
             ];
         }
-
-        $cita = (new ServinteService)->history(["idcita" => $response->appointmentDocument]);
+        Log::info('***********Imprimir cita history *****************');
+        Log::info(json_encode($response));
+        //$cita = (new ServinteService)->history(["idcita" => $response->appointmentDocument]);
+        $servinteService = new ServinteService;
+        $cita = $servinteService->history(["idcita" => $response->appointmentDocument]);
+        Log::info(json_encode($cita));
+        Log::info('*****************');
         $data["ubicacion"] = $cita->appointmentHistory[0]->ubicacion;
 
         if($statusCode == Response::HTTP_CREATED) {
@@ -138,7 +146,9 @@ class ProcessServinteDataManager
                          "Doctor:    $response->appointmentDoctor<br>" .
                          "Fecha:     $response->appointmentDate<br>" .
                          "Hora:      $response->appointmentTime",
-            "status_code" => Response::HTTP_CREATED
+            "status_code" => Response::HTTP_CREATED,
+            "new_appointment_id" => $response->appointmentDocument
+            
         ];
     }
 
@@ -616,14 +626,19 @@ class ProcessServinteDataManager
 
     public static function reprogrammingStage(Request $request)
     {
+        $old_schedule = (new ServinteService)->consultAppointment($request->all());
+        Log::info('********Imprimir id cita*****************');
+        Log::info(json_encode($request->except('idcita')));
+        Log::info('*****************');
         $scheduleResponse = self::normalStage($request->except('idcita'));
+        Log::info('***********Imprimir scheduleResponse *****************');
+        Log::info($scheduleResponse);
+        Log::info('*****************');
 
-        $schedules = Schedule::where("appointment_code", $request->idcita);
-        
         $history = History::create([
-            'procedure_id'       => $schedule->procedure_id,
-            'doctor_id'          => $schedule->doctor_id,
-            'data'               => $schedule,
+            'procedure_id'       => $old_schedule->procedure_id[0],
+            'doctor_id'          => $old_schedule->doctor_id,
+            'data'               => $old_schedule,
             'tipification_id'    => 26,
             'user_id'            => auth()->user()->rrhh_id ?? 1,
             'state_id'           => ScheduleStates::CANCEL_STATE,
@@ -631,10 +646,15 @@ class ProcessServinteDataManager
         ]);
 
         $cancelResponse = self::cancelStage($request);
+        Log::info('***********Imprimir cancelResponse*****************');
+        Log::info($cancelResponse);
+        Log::info('*****************');
         return [
             "message" => 'La agenda se re-programo correctamente.',
             "status_code" => Response::HTTP_OK
         ];
+
+        
     }
 
     /**
@@ -719,7 +739,7 @@ class ProcessServinteDataManager
     public static function updateStage(Request $request)
     {
         $servinteService = new ServinteService;
-        $response = $servinteService->actualizarCita($request->all());        
+        $response = $servinteService->actualizarCita($request->all());     
         $data = [
             'client' => "{$request['first_name']} {$request['last_name']}",
             'appointments' => [

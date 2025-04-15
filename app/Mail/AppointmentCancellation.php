@@ -25,7 +25,7 @@ class AppointmentCancellation extends Mailable
      */
     public function __construct(array $data)
     {   
-        $this->ubicacion =$data['ubicacion'];
+        $this->ubicacion = $data['ubicacion'];
         $this->client = $data['client'];
         $this->consultingRoom = $data['consultingRoom'];
         $this->appointments = is_array($data['appointments']) ? $data['appointments'] : $data['appointments']->toArray();

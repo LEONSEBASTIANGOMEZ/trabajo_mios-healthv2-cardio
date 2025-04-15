@@ -9,6 +9,15 @@ use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\ServerException;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
+use App\Models\Schedule;
+use App\Models\SpecialityService;
+use App\Models\ConsultingRoom;
+use App\Models\Doctor;
+use App\Models\TypeProgramming;
+use App\Models\Company;
+use App\Models\Procedure;
+use App\Models\Resource;
+use Carbon\Carbon;
 
 class ServinteService
 {
@@ -185,13 +194,24 @@ class ServinteService
     public function history(array $data)
     {
         $payload = [
-            "identificacion" => null,
+            "identificacion" => 1121881332,
             "idcita" => $data["idcita"]
         ];
-        return $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
+        Log::info('************** login********');
+        Log::info(json_encode($this->token));
+        Log::info('*****************');
+        Log::info('**************payload********');
+        Log::info(json_encode($payload));
+        Log::info('*****************');
+         $historyreturn =  $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
             "Authorization" => "Bearer $this->token",
             "Content-Type" => "application/json"
         ]);
+
+        Log::info('**************history return********');
+        Log::info(json_encode($historyreturn));
+        Log::info('*****************');
+        return $historyreturn;
     }
     /**
      * Actualiza los datos de una cita existente.
@@ -213,5 +233,131 @@ class ServinteService
         }
 
        
+    }
+
+    public function consultAppointment(array $data)
+    {
+        $schedule = Schedule::where('appointment_code', $data['idcita'])
+        ->first();
+
+        $response = $this->history($data);
+        
+        if ($response->status['code'] != Response::HTTP_OK) {
+            return response()->json($response->status, $response->status['code']);
+        }
+
+        $mappings = [
+            'codigoespecialidad' => [
+                'model' => SpecialityService::pluck('id', 'code')->toArray(),
+                'key' => 'specialty_id'
+            ],
+            'codigoconsultorio' => [
+                'model' => ConsultingRoom::pluck('id', 'code')->toArray(),
+                'key' => 'consulting_room_id'
+            ],
+            'codigomedico' => [
+                'model' => Doctor::pluck('id', 'code')->toArray(),
+                'key' => 'doctor_id'
+            ],
+            'codigotipoprogramacion' => [
+                'model' => TypeProgramming::pluck('id', 'code')->toArray(),
+                'key' => 'type_programming_id'
+            ],
+            'identificacionresponsable' => [
+                'model' => Company::pluck('type_id', 'code')->toArray(),
+                'key' => 'agreement_type_id'
+            ],
+            'codigoproductoservicio' => [
+                'model' => Procedure::pluck('id', 'code')->toArray(),
+                'key' => 'procedure_id'
+            ],
+            'codigotipocita' => [
+                'model' => Resource::where('resource_category_id', 9)
+                ->pluck('id', 'code')->toArray(),
+                'key' => 'meeting_type_id'
+            ],
+            'codigoindicadorcita' => [
+                'model' => Resource::where('resource_category_id', 7)
+                ->pluck('id', 'code')->toArray(),
+                'key' => 'procedure_type_id'
+            ],
+            'modalidad-1' => [
+                'model' => Resource::where('resource_category_id', 6)
+                ->pluck('name', 'code')->toArray(),
+                'key' => 'mode_name'
+            ],
+            'modalidad-2' => [
+                'model' => Resource::where('resource_category_id', 6)
+                ->pluck('id', 'code')->toArray(),
+                'key' => 'mode_id'
+            ],
+            'pacientesolicitacita' => [
+                'model' => Resource::where('resource_category_id', 8)
+                ->pluck('name', 'code')->toArray(),
+                'key' => 'pacientesolicitacita_name'
+            ]
+        ];
+
+        if (count($response->appointmentHistory)) {
+            $appointmentHistory = $response->appointmentHistory[0];
+            foreach ($appointmentHistory as $key => $value) {
+                $response->$key = $value;
+                if (isset($mappings[$key])) {
+                    if ($key == 'codigoproductoservicio') {
+                        $mapping = $mappings[$key];
+                        $newKey = $mapping['key'];
+                        $response->$newKey = [$mapping['model'][$value]];
+                        continue;
+                    }
+
+                    $mapping = $mappings[$key];
+                    $newKey = $mapping['key'];
+                    $isIdentificacionresponsable = $key == 'identificacionresponsable';
+                    $response->$newKey = $mapping['model'][$value]
+                    ?? ($isIdentificacionresponsable ? 17913 : null);
+                    if ($isIdentificacionresponsable && !isset($mapping['model'][$value])) {
+                        $response->agreement_type_name = "PARTICULAR";
+                    }
+                }
+
+                if ($key == 'modalidad') {
+                    $mapping = $mappings["$key-1"];
+                    $newKey = $mapping['key'];
+                    $response->$newKey = $mapping['model'][$value];
+                    $mapping = $mappings["$key-2"];
+                    $newKey = $mapping['key'];
+                    $response->$newKey = $mapping['model'][$value];
+                }
+            }
+        }
+
+        unset($response->appointmentHistory);
+
+        $response->fechasolicitudcita = $schedule->fechasolicitudcita ?? null;
+        $response->fechaofrecimientocita = $schedule->fechaofrecimientocita ?? null;
+        $response->fechasolicitaasignarcita = $schedule->fechasolicitaasignarcita ?? null;
+        $response->procedure_type_id = [$response->procedure_type_id];
+        $response->codigoindicadorcita_list = [$response->codigoindicadorcita];
+        $response->codigoproductoservicio_list = [$response->codigoproductoservicio];
+        $response->codigoconceptofacturacion_list = [$response->codigoconceptofacturacion];
+
+        //Cambio de formato de hora y duración de cita 00:00:00 a 00:00
+        $response->horacita = isset($response->horacita) ? Carbon::parse($response->horacita)->format('H:i') : $response->horacita;
+        $response->duracioncita = isset($response->duracioncita) ? Carbon::parse($response->duracioncita)->format('H:i') : $response->duracioncita;
+        
+        /*if (isset($response->duracioncita)) {
+            $duracion = Carbon::parse($response->duracioncita)->format('H:i');
+            [$h, $m] = explode(':', $duracion);
+        
+            $horas = $h !== '00' ? ($h === '01' ? '1 hora' : intval($h) . ' horas') : '';
+            $minutos = $m !== '00' ? ($m === '01' ? '1 minuto' : intval($m) . ' minutos') : '';
+        
+            $espacio = ($horas && $minutos) ? ' y ' : '';
+            $response->duracioncita = "$duracion " . ($horas . $espacio . $minutos ?: 'sin duración');
+        }*/
+        
+
+        return $response;
+        
     }
 }
