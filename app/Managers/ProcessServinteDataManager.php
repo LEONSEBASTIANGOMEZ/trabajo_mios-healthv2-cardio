@@ -600,7 +600,7 @@ class ProcessServinteDataManager
                         "date" => $appointment['fechacita'],
                         "hour" => $appointment['horacita'],
                         "specialty" => $appointment['especialidad'],
-                        "procedure" => "--",
+                        "procedure" => $appointment['productoservicio'],
                         "doctor" => $appointment['medico'],
                     ];
                 }
@@ -630,7 +630,7 @@ class ProcessServinteDataManager
         $history = History::create([
             'procedure_id'       => $old_schedule->procedure_id[0],
             'doctor_id'          => $old_schedule->doctor_id,
-            'data'               => $old_schedule,
+            'data'               => json_encode($old_schedule),
             'tipification_id'    => 26,
             'user_id'            => auth()->user()->rrhh_id ?? 1,
             'state_id'           => ScheduleStates::CANCEL_STATE,
@@ -674,11 +674,11 @@ class ProcessServinteDataManager
      * @return void
      */
     private static function setAndSendEmail(string $email, array $data, string $type = "CONFIRMATION")
-    {
+    {   
         if ($type == "CANCELLATION") {
-            $subject = 'Confirmación de cita';
+            $subject = 'Cancelación de cita';
             $body = (new AppointmentCancellation($data))->render();
-        }elseif("UPDATED"){
+        }elseif( $type == "UPDATED"){
             $subject = 'Actualización de datos de cita';
             $body = (new AppointmentUpdated($data))->render();
         } else {
@@ -729,8 +729,9 @@ class ProcessServinteDataManager
     {
         $servinteService = new ServinteService;
         $response = $servinteService->actualizarCita($request->all());     
+        $historyResponse = $servinteService->history($request->only(["idcita"]));
         $data = [
-            'client' => "{$request['first_name']} {$request['last_name']}",
+            'client' => "{$request['nombre1']} {$request['nombre2']}{$request['apellido1']} {$request['apellido2']}",
             'appointments' => [
                 [
                     "appointmentCode" => $response->appointmentDocument,
@@ -738,9 +739,13 @@ class ProcessServinteDataManager
                     "hour" => Carbon::parse($response->appointmentTime)->format('H:i'),
                     "doctor" => $response->appointmentDoctor,
                     "procedure" => $response->appointmentExamProcedure,
+                    "specialty" => $response->appointmentSpecialty,
                 ]
             ],
             'mode' => $request->mode_code,
+            'ubicacion' => $historyResponse->appointmentHistory[0]["ubicacion"],
+            'consultingRoom' => $historyResponse->appointmentHistory[0]["consultorio"],
+            
         ];
          
         self::setAndSendEmail($request->correoelectronico, $data, "UPDATED");

@@ -7,6 +7,7 @@ use App\Utils\GlobalVariableUtil;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 
 class AppointmentUpdated extends Mailable
 {
@@ -56,7 +57,8 @@ class AppointmentUpdated extends Mailable
         if ($this->mode == ModalitiesOfCare::WEB) {
             $modality = "Teleconsulta";
         }
-        return $this->view('emails.appointment.confirmation')
+
+        return $this->view('emails.appointment.updated')
         ->with([
             'client' => $this->client,
             'consultingRoom' => $this->consultingRoom,
