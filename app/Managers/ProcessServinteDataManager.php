@@ -40,7 +40,6 @@ class ProcessServinteDataManager
         $response = null;
 
         $schedulingGeneratorManager = new SchedulingGeneratorManager($request->all());
-
         if(!$schedulingGeneratorManager->validateReservation()){
             return [
                 "message" => 'La agenda fue ocupada en el tiempo de selección.',
@@ -371,8 +370,9 @@ class ProcessServinteDataManager
         $errors = [];
         $statusCode = 0;
         $counter = 0;
+        $appointmentDocumentId = "";
         collect($request->reserved_schedules)
-        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter) {
+        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, &$appointmentDocumentId) {
             $input["start_date"] = $startDate;
             $input["fechacita"] = explode(" ", $startDate)[0];
             $input['temporalSchedule'] = TemporalSchedule::find($index);
@@ -382,7 +382,7 @@ class ProcessServinteDataManager
                 throw new Exception("Error en el servidor de proveedor.",
                 Response::HTTP_FAILED_DEPENDENCY);
             }
-
+            $appointmentDocumentId = $response->appointmentDocument;
             $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
 
             if (isset($registerResponse["data"])) {
@@ -398,7 +398,7 @@ class ProcessServinteDataManager
             }
             $counter++;
         });
-
+        
         if (count($errors)) {
             return [
                 "message" => 'El agendamiento tuvo errores.',
@@ -408,7 +408,10 @@ class ProcessServinteDataManager
         }
 
         if($statusCode == Response::HTTP_CREATED) {
-            self::setAndSendEmail($request->correoelectronico, $data);
+            $servinteService = new ServinteService();
+            $cita = $servinteService->history(["idcita" => $appointmentDocumentId]);
+            $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
+            self::setAndSendEmail($request->correoelectronico, $data); 
         }
 
         return [
