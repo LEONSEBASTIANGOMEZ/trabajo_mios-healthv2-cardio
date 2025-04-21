@@ -10,7 +10,9 @@
     <x-appointment.details-table :appointments="$appointments"/>
     <br>
     @if ($modality == "Presencial")
-        <x-appointment.modality.on-site :consulting-room="$consultingRoom"/>
+        <x-appointment.modality.on-site :ubicacion=$ubicacion/>
+        
+       
     @else
         <x-appointment.modality.teleconsult/>
     @endif

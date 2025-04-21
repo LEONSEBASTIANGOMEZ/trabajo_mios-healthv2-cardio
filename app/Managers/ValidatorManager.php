@@ -199,4 +199,20 @@ class ValidatorManager
         }
         return [];
     }
+
+    public static function updateStage(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'reserved_schedules' => 'required|array',
+            'reserved_schedules.*' => 'required|date',
+        ]);
+
+        if ($validator->fails()) {
+            return $validator->errors()->all();
+        }
+        return [];
+    }
+
+    
+
 }

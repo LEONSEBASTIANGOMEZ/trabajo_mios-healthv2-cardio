@@ -16,6 +16,7 @@ class AppointmentCancellation extends Mailable
     private $consultingRoom;
     private $appointments;
     private $mode;
+    private $ubicacion;
 
     /**
      * Create a new message instance.
@@ -23,7 +24,8 @@ class AppointmentCancellation extends Mailable
      * @return void
      */
     public function __construct(array $data)
-    {
+    {   
+        $this->ubicacion = $data['ubicacion'];
         $this->client = $data['client'];
         $this->consultingRoom = $data['consultingRoom'];
         $this->appointments = is_array($data['appointments']) ? $data['appointments'] : $data['appointments']->toArray();
@@ -46,7 +48,8 @@ class AppointmentCancellation extends Mailable
             'client' => $this->client,
             'consultingRoom' => $this->consultingRoom,
             'appointments' => $this->appointments,
-            'modality' => $modality
+            'modality' => $modality,
+            'ubicacion' =>  $this->ubicacion
         ]);
     }
 }
