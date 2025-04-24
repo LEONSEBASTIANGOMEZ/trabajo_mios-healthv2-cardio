@@ -36,7 +36,8 @@ class Schedule extends Model
         'rrhh_id',
         'fechasolicitaasignarcita',
         'fechaofrecimientocita',
-        'fechasolicitudcita'
+        'fechasolicitudcita',
+        'patientEmail'
     ];
 
     protected $hidden= [
@@ -87,6 +88,10 @@ class Schedule extends Model
 
     public function state_object(){
         return $this->belongsTo(Parameter::class, 'state');
+    }
+
+    public function confirmation_schedule(){
+        return $this->hasOne(ConfirmationSchedule::class, 'schedule_id');
     }
 
     //SCOPE's
