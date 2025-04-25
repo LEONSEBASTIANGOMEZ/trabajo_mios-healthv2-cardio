@@ -85,7 +85,9 @@ class ProcessServinteDataManager
         // array_pop($duracioncita);
        
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
-   
+        Log::info('************ Prueba cita response **********************');
+        Log::info(json_encode($response));
+        Log::info('******************************************************');
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
@@ -127,13 +129,19 @@ class ProcessServinteDataManager
 
         $servinteService = new ServinteService();
         $cita = $servinteService->history(["idcita" => $response->appointmentDocument]);
-
+        Log::info('************ Prueba cita **********************');
+        Log::info(json_encode($cita));
+        Log::info('******************************************************');
         $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
 
         if($statusCode == Response::HTTP_CREATED) {
             self::setAndSendEmail($input['correoelectronico'], $data);
+            Log::info('************ Prueba data **********************');
+            Log::info(json_encode($data));
+            Log::info('******************************************************');
+    
         }
-
+        
         return [
             "message" => "La agenda se registró correctamente.<br>" .
                          "ID cita:   $response->appointmentDocument<br>" .

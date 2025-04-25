@@ -113,7 +113,7 @@ class TemporalScheduleManager
         $temporalSchedule->save();
          
 
-        $Schedule = new ConfirmationSchedule();
+        $ConfirmationSchedule = new ConfirmationSchedule();
         $ConfirmationSchedule->schedule_id = $Schedule->id;
         $ConfirmationSchedule->appointment_code = $appointment_code;
         $ConfirmationSchedule->save();

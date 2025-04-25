@@ -50,13 +50,12 @@ class AppointmentReminder extends Mailable
         if ($this->mode == ModalitiesOfCare::WEB) {
             $modality = "Teleconsulta";
         }
-        return $this->view('emails.appointment.confirmation')
+        return $this->view('emails.appointment.reminder')
         ->with([
             'client' => $this->client,
             'consultingRoom' => $this->consultingRoom,
             'appointments' => $this->appointments,
             'modality' => $modality,
-            'ubicacion' => $this->ubicacion,
             'confirmationUrl' => $confirmationUrl
         ]);
     }
