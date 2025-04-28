@@ -91,9 +91,6 @@ class SendEmailsConfirmations extends Command
             $subject = 'Recordatorio de cita';
             $counter = 0;
             $errors = 0;
-            Log::info('************');
-            Log::info(json_encode($confirmations));
-            Log::info('************');
             foreach($confirmations as $confirmation)
             {
                try{

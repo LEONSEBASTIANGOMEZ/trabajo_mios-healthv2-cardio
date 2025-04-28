@@ -85,9 +85,6 @@ class ProcessServinteDataManager
         // array_pop($duracioncita);
        
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
-        Log::info('************ Prueba cita response **********************');
-        Log::info(json_encode($response));
-        Log::info('******************************************************');
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
@@ -129,19 +126,11 @@ class ProcessServinteDataManager
 
         $servinteService = new ServinteService();
         $cita = $servinteService->history(["idcita" => $response->appointmentDocument]);
-        Log::info('************ Prueba cita **********************');
-        Log::info(json_encode($cita));
-        Log::info('******************************************************');
         $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
 
         if($statusCode == Response::HTTP_CREATED) {
             self::setAndSendEmail($input['correoelectronico'], $data);
-            Log::info('************ Prueba data **********************');
-            Log::info(json_encode($data));
-            Log::info('******************************************************');
-    
         }
-        
         return [
             "message" => "La agenda se registró correctamente.<br>" .
                          "ID cita:   $response->appointmentDocument<br>" .
@@ -771,4 +760,79 @@ class ProcessServinteDataManager
             "status_code" => Response::HTTP_OK
         ];
     }
+
+    /**
+ * Confirma o cancela una cita y envía correo de notificación
+ * @author Yulisa Jiménez Ramos
+ * @date 25-04-2025
+ * @param Request $request
+ * @return array
+ */
+public function confirmationSchedule(Request $request)
+{
+    $conf_schedule = confirmationSchedule::where('appointment_code', $request->idCita)->first();
+    $servinteService = new ServinteService;
+    $historyResponse = $servinteService->history(["idcita" => $request->idcita]);
+
+    if (!$conf_schedule || empty($historyResponse->appointmentHistory)) {
+        return [
+            "message" => "No se encontró la cita para confirmar o cancelar.",
+            "status_code" => Response::HTTP_NOT_FOUND
+        ];
+    }
+
+    if ($request->confirmation == 2) {
+    
+        $payload = [
+            "idcita" => $request->idcita,
+            "appointmentDocument" => $request->idcita,
+            "cancellationReason" => '06',
+            "cancellationPersonName" => $historyResponse->nombre1 . ' ' . $historyResponse->nombre2 . ' ' . $historyResponse->apellido1 . ' ' . $historyResponse->apellido2,
+            "cancellationObservation" => 'Cita cancelada por el cliente a través del formulario de confirmación',
+            "location" => '01',
+            "appointment_type" => $schedule->mode->code,
+            "userCancel" => $schedule->id_client
+        ];
+
+        $cancelResponse = self::cancelStage($payload);
+        if (isset($cancelResponse->status_code) && $cancelResponse->status_code == '200') {
+            $conf_schedule->indicator_confirmation = $request->confirmation;
+            $conf_schedule->save();
+        }
+        $action = "CANCELLED";
+    } else {
+        $conf_schedule->indicator_confirmation = $request->confirmation;
+        $conf_schedule->save();
+        $action = "CONFIRMED"; 
+    }
+
+    $data = [
+        'client' => "{$schedule->patientName}",
+        'appointments' => [
+            [
+                "appointmentCode" => $schedule->appointment_code,
+                "date" => Carbon::parse($schedule->date)->format('Y-m-d'),
+                "hour" => Carbon::parse($schedule->start_time)->format('H:i'),
+                "doctor" => $schedule->doctorName,
+                "procedure" => $schedule->exam_name ?? '',
+                "specialty" => $schedule->specialty ?? '',
+            ]
+        ],
+        'mode' => $schedule->mode->code,
+        'ubicacion' => $historyResponse->appointmentHistory[0]['ubicacion'],
+        'consultingRoom' => $historyResponse->appointmentHistory[0]['consultorio'],
+    ];
+
+    self::setAndSendEmail($schedule->email, $data, $action);
+
+    return [
+        "message" => "La cita se " . ($action == "CANCELLED" ? "canceló" : "confirmó") . " correctamente.<br>" .
+                     "ID cita:   {$schedule->appointment_code}<br>" .
+                     "Ubicación: {$historyResponse->appointmentHistory[0]['ubicacion']}<br>" .
+                     "Doctor:    {$schedule->doctorName}<br>" .
+                     "Fecha:     {$schedule->date}<br>" .
+                     "Hora:      {$schedule->start_time}",
+        "status_code" => Response::HTTP_OK
+    ];
+}
 }
