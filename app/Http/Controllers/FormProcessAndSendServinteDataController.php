@@ -42,9 +42,6 @@ class FormProcessAndSendServinteDataController extends Controller
                 case "UPDATE_STAGE":
                     $response = ProcessServinteDataManager::updateStage($request);
                     break;
-                case "CONFIRMATION":
-                    $response = ProcessServinteDataManager::updateStage($request);
-                    break;
                 default:
                     return response()->json([
                         'message' => 'Invalid stage',
@@ -66,5 +63,17 @@ class FormProcessAndSendServinteDataController extends Controller
                 'message' => $message ?? $e->getMessage(),
             ], $statusCode);
         }
+    }
+    
+    /**
+     * Endpoint para confirmar o cancelar una cita llamando a ProcessServinteDataManager
+     * 
+     * @param Request $request
+     * @return array
+     */
+    public function confirmationSchedule(Request $request)
+    {
+        $processManager = new ProcessServinteDataManager();
+        return $processManager->confirmationSchedule($request);
     }
 }

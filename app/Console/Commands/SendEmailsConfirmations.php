@@ -42,10 +42,13 @@ class SendEmailsConfirmations extends Command
     }
 
     /**
-     * Execute the console command.
-     *
-     * @return int
-     */
+    * (Portal público)Envía correos de recordatorios de citas médicas programadas.
+    * Recorre las agendas pendientes, envía la notificación
+    * y actualiza el indicador de envío de cada confirmación.
+    * @author Yulisa Jiménez Ramos
+    * @date 22-04-2025
+    * @return void
+    */
     public function handle()
     {
         try{
@@ -67,7 +70,7 @@ class SendEmailsConfirmations extends Command
                 
                 return [
                     'appointmentCode' => $item->schedule->appointment_code,
-                    'client' => $item->schedule->fullname,
+                    'client' => $item->schedule->patientName,
                     'date' => $item->schedule->fechasolicitudcita,
                     'hour' => Carbon::parse ($item->schedule->start)->format('H:i:s'),
                     'specialty' => $item->schedule->speciality_service->name,
@@ -122,7 +125,7 @@ class SendEmailsConfirmations extends Command
         }catch(Exeption $ex){
             Log::error('************ HEALTH ERROR 02 *********************************');
             Log::error("Ha ocurrido un error al gestionar los correos", $ex);
-            Log::error('**********************************************************');
+            Log::error('**************************************************************');
             return $this->info(json_encode( [
                 "message" => "Ha ocurrido un error al gestionar los correos: " . $ex->getMessage(),
                 "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR 

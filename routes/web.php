@@ -415,3 +415,10 @@ Route::get('consulting-room', 'ConsultingRoomController@index')->name('consultin
 Route::get('servinte/appointment/consult', 'ConsultAppointmentController');
 
 Route::get('doctor-procedures/price', 'DoctorProcedureController@getPrice');
+
+/**
+ * endpoind para procesar y enviar datos para confirmar o cancelar citas en portal público.
+ *  @author: Yulisa Jiménez
+ *  @date: 28-04-2025
+ */
+Route::post('confirmation-schedule', 'FormProcessAndSendServinteDataController@confirmationSchedule')->name('confirmation.schedule');
