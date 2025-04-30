@@ -37,7 +37,8 @@ class Schedule extends Model
         'fechasolicitaasignarcita',
         'fechaofrecimientocita',
         'fechasolicitudcita',
-        'patientEmail'
+        'patientEmail',
+        'patientName'
     ];
 
     protected $hidden= [

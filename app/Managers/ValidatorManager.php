@@ -203,16 +203,30 @@ class ValidatorManager
     public static function updateStage(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'reserved_schedules' => 'required|array',
-            'reserved_schedules.*' => 'required|date',
+            "reserved_schedules" => 'required|array',
+            "reserved_schedules.*" => 'required|date',
+            "tipo" => 'required|string',
+            "identificacion" => 'required|string',
+            "nombre1" => 'required|string',
+            "apellido1" => 'required|string',
+            "sexo" => 'required|string',
+            "fechanacimiento" => 'required|string',
+            "municipio" => 'required|string',
+            "telefono" => 'required|string',
+            "empresa" => 'required|string',
+            "conceptofacturacionservicio" => 'required|array',
+            "codigoproductoservicio" => 'required|array',
+            "fechacita" => 'required|string',
+            "horacita" => 'required|string',
+            "duracioncita" => 'required|string',
+            "tipoprogramacion" => 'required|string',
+            "sede" => 'required|string',
+            "idcita" => 'required|string',
         ]);
-
+        
         if ($validator->fails()) {
             return $validator->errors()->all();
         }
         return [];
     }
-
-    
-
 }
