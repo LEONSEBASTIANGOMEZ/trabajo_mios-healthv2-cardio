@@ -7,6 +7,8 @@ use App\Utils\GlobalVariableUtil;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+
 
 class AppointmentReminder extends Mailable
 {
@@ -45,7 +47,7 @@ class AppointmentReminder extends Mailable
      */
     public function build()
     {
-        $confirmationUrl = env('FRONT_PORTAL_PUBLICO') . '/' . $this->appointmentCode .'/' . $this->expirationToken;
+        $confirmationUrl = env('FRONT_PORTAL_PUBLICO') . '/confirmacion-asistencia/' .   $this->expirationToken  .'/' . $this->appointmentCode;
         $modality = "Presencial";
         if ($this->mode == ModalitiesOfCare::WEB) {
             $modality = "Teleconsulta";

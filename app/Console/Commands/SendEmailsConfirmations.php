@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Log;
 use App\Services\NotificationService;
 use Illuminate\Console\Command;
 use App\Mail\AppointmentReminder;
+use Exception;
 use Illuminate\Http\Response;
-
 
 
 class SendEmailsConfirmations extends Command
@@ -67,7 +67,6 @@ class SendEmailsConfirmations extends Command
             ->where('send_indicator', 0)
             ->get()
             ->map(function($item) {
-                
                 return [
                     'appointmentCode' => $item->schedule->appointment_code,
                     'client' => $item->schedule->patientName,
@@ -98,13 +97,14 @@ class SendEmailsConfirmations extends Command
             {
                try{
                 $data = array(
-                    'client' => $confirmation->client ?? "",
-                    'consultingRoom' => $confirmation->consultingRoom ?? "",
+                    'client' => $confirmation['client'] ?? "",
+                    'consultingRoom' => $confirmation['consultingRoom'] ?? "",
                     'appointments' => [$confirmation] ?? [],
-                    'mode' => $confirmation->modality ?? "",
+                    'mode' => $confirmation['modality'] ?? "",
                     'expirationToken' => $token ?? "",
-                    'appointmentCode' => $confirmation->appointmentCode ?? "",
+                    'appointmentCode' => $confirmation['appointmentCode'] ?? "",
                 );
+
                 $body = new AppointmentReminder($data);
                 $sended = (new NotificationService)->sendEmail($body->render() , $subject, [$confirmation['patientEmail']], [], [], []);
                 $updated = ConfirmationSchedule::find($confirmation['id']);
@@ -122,7 +122,7 @@ class SendEmailsConfirmations extends Command
                 "message" => "Se han envíado {$counter} correos, Han fallado {$errors}",
                 "status_code" => Response::HTTP_OK
             ]));
-        }catch(Exeption $ex){
+        }catch(Exception $ex){
             Log::error('************ HEALTH ERROR 02 *********************************');
             Log::error("Ha ocurrido un error al gestionar los correos", $ex);
             Log::error('**************************************************************');

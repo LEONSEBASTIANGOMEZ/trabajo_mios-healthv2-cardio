@@ -13,6 +13,7 @@ class ConfirmationSchedule extends Model
         'appointment_code',
         'send_indicator',
         'indicator_confirmation',
+        'reason_cancellation',
     ];
 
     public function schedule()

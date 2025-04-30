@@ -842,10 +842,13 @@ class ProcessServinteDataManager
                 ];
                 $action = "CONFIRMED";
                 self::setAndSendEmail($conf_schedule->schedule->patientEmail, $data, $action);
-                
             }
 
             $conf_schedule->indicator_confirmation = $request->confirmation;
+           
+            if ($request->has('reason_cancellation')) {
+                $conf_schedule->reason_cancellation = json_encode($request->reason_cancellation);
+            }
             $conf_schedule->save();
 
 
