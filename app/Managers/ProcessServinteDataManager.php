@@ -43,7 +43,7 @@ class ProcessServinteDataManager
         $response = null;
 
         $schedulingGeneratorManager = new SchedulingGeneratorManager($request->all());
-        if (!$schedulingGeneratorManager->validateReservation()) {
+        if (!$schedulingGeneratorManager->validateReservation()){
             return [
                 "message" => 'La agenda fue ocupada en el tiempo de selección.',
                 "status_code" => 400
@@ -379,8 +379,7 @@ class ProcessServinteDataManager
                 $response = self::setAndSendToServinte($input, $input["duracioncita"]);
 
                 if (!$response->appointmentDocument) {
-                    throw new Exception(
-                        "Error en el servidor de proveedor.",
+                    throw new Exception("Error en el servidor de proveedor.",
                         Response::HTTP_FAILED_DEPENDENCY
                     );
                 }
@@ -553,7 +552,7 @@ class ProcessServinteDataManager
             ->get()->each(function ($schedule) use ($request) {
                 if (! $schedule->is_extra_schedule) {
                     $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
-                        ->where('state', '<>', ScheduleStates::CANCEL_STATE)->first();
+                    ->where('state', '<>', ScheduleStates::CANCEL_STATE)->first();
                     $temporalSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
                     $temporalSchedule->client_id = null;
                     $temporalSchedule->schedule_id = null;

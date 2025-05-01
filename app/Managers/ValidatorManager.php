@@ -236,5 +236,4 @@ class ValidatorManager
         }
         return [];
     }
-
 }
