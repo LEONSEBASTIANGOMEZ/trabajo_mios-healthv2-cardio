@@ -18,7 +18,7 @@ class ConfirmationSchedule extends Model
 
     public function schedule()
     {
-        return $this->belongsTo(schedule::class);
+        return $this->belongsTo(Schedule::class);
     }
-    
+   
 }

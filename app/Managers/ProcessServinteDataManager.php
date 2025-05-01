@@ -733,6 +733,7 @@ class ProcessServinteDataManager
         if (count($errors = ValidatorManager::updateStage($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
+        
         $servinteService = new ServinteService;
         $response = $servinteService->actualizarCita($request->all());
 
@@ -767,6 +768,7 @@ class ProcessServinteDataManager
             "status_code" => Response::HTTP_OK
         ];
     }
+
     /**
      *(portal Público) Valida el token de autenticación, confirma o cancela una cita,envía correo de notificación. 
      * @author: Yulisa Jiménez Ramos
@@ -815,9 +817,11 @@ class ProcessServinteDataManager
                     "cancellationObservation" => $request->observations,
                     "location" => $historyResponse->appointmentHistory[0]['codigosede'],
                     "appointment_type" => $historyResponse->appointmentHistory[0]['codigotipocita'],
-                    "userCancel" => $historyResponse->identificacion
+                    "userCancel" => $historyResponse->identificacion,
+                    "first_name" => $historyResponse->nombre1 . '' . $historyResponse->nombre2,
+                    "last_name" =>  $historyResponse->apellido1 . '' . $historyResponse->apellido1
                 ];
-            
+
                 $cancelResponse = self::cancelStage(new Request($payload));
 
                 if (isset($cancelResponse->status_code)) {
@@ -845,12 +849,11 @@ class ProcessServinteDataManager
             }
 
             $conf_schedule->indicator_confirmation = $request->confirmation;
-           
+
             if ($request->has('reason_cancellation')) {
                 $conf_schedule->reason_cancellation = json_encode($request->reason_cancellation);
             }
             $conf_schedule->save();
-
 
             return [
                 "message" => "La cita se " . ($action == "CANCELLED" ? "canceló" : "confirmó") . " correctamente.<br>" .
