@@ -14,6 +14,7 @@ use App\Models\Procedure;
 use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\TemporalSchedule;
+use App\Models\ConfirmationSchedule;
 use App\Services\NotificationService;
 use App\Services\ServinteService;
 use App\Utils\DateTimeMap;
@@ -24,6 +25,8 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\ConsultAppointmentController;
+use Tymon\JWTAuth\Facades\JWTAuth;
+
 
 class ProcessServinteDataManager
 {
@@ -40,7 +43,7 @@ class ProcessServinteDataManager
         $response = null;
 
         $schedulingGeneratorManager = new SchedulingGeneratorManager($request->all());
-        if(!$schedulingGeneratorManager->validateReservation()){
+        if (!$schedulingGeneratorManager->validateReservation()){
             return [
                 "message" => 'La agenda fue ocupada en el tiempo de selección.',
                 "status_code" => 400
@@ -56,7 +59,7 @@ class ProcessServinteDataManager
                 break;
             case 'REPROGRAMMING':
                 $response = self::reprogrammingReserve($request);
-                break; 
+                break;
             default:
                 throw new Exception("No existe el caso de reserva seleccionado.", Response::HTTP_NOT_FOUND);
         }
@@ -83,9 +86,8 @@ class ProcessServinteDataManager
         // $duracioncita = Helpers::minutesToTime($duracioncita);
         // $duracioncita = explode(":", $duracioncita);
         // array_pop($duracioncita);
-       
+
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
-   
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
@@ -96,25 +98,25 @@ class ProcessServinteDataManager
         $statusCode = 0;
         $counter = 0;
         collect($input['reserved_schedules'])
-        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, $appointmentDocument) {
-            $input["start_date"] = $startDate;
-            $input["fechacita"] = explode(" ", $startDate)[0];
-            $input['temporalSchedule'] = TemporalSchedule::find($index);
-            $input["procedure_id"] = $input['temporalSchedule']->procedure->id;
-            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $appointmentDocument);
-            if (isset($registerResponse["data"])) {
-                if (!$counter) {
-                    $data = $registerResponse["data"];
-                    $data["appointments"] = [$registerResponse["data"]["appointments"]];
+            ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, $appointmentDocument) {
+                $input["start_date"] = $startDate;
+                $input["fechacita"] = explode(" ", $startDate)[0];
+                $input['temporalSchedule'] = TemporalSchedule::find($index);
+                $input["procedure_id"] = $input['temporalSchedule']->procedure->id;
+                $registerResponse = TemporalScheduleManager::agendaRegistration($input, $appointmentDocument);
+                if (isset($registerResponse["data"])) {
+                    if (!$counter) {
+                        $data = $registerResponse["data"];
+                        $data["appointments"] = [$registerResponse["data"]["appointments"]];
+                    } else {
+                        $data["appointments"][] = $registerResponse["data"]["appointments"];
+                    }
+                    $statusCode = $registerResponse["status_code"];
                 } else {
-                    $data["appointments"][] = $registerResponse["data"]["appointments"];
+                    $errors[] = $registerResponse;
                 }
-                $statusCode = $registerResponse["status_code"];
-            } else {
-                $errors[] = $registerResponse;
-            }
-            $counter++;
-        });
+                $counter++;
+            });
 
 
         if (count($errors)) {
@@ -127,23 +129,21 @@ class ProcessServinteDataManager
 
         $servinteService = new ServinteService();
         $cita = $servinteService->history(["idcita" => $response->appointmentDocument]);
-
         $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
 
-        if($statusCode == Response::HTTP_CREATED) {
+        if ($statusCode == Response::HTTP_CREATED) {
             self::setAndSendEmail($input['correoelectronico'], $data);
         }
-
         return [
             "message" => "La agenda se registró correctamente.<br>" .
-                         "ID cita:   $response->appointmentDocument<br>" .
-                         "Ubicación: $response->appointmenCodeDoctorOffice<br>" .
-                         "Doctor:    $response->appointmentDoctor<br>" .
-                         "Fecha:     $response->appointmentDate<br>" .
-                         "Hora:      $response->appointmentTime",
+                "ID cita:   $response->appointmentDocument<br>" .
+                "Ubicación: $response->appointmenCodeDoctorOffice<br>" .
+                "Doctor:    $response->appointmentDoctor<br>" .
+                "Fecha:     $response->appointmentDate<br>" .
+                "Hora:      $response->appointmentTime",
             "status_code" => Response::HTTP_CREATED,
             "new_appointment_id" => $response->appointmentDocument
-            
+
         ];
     }
 
@@ -166,7 +166,7 @@ class ProcessServinteDataManager
             $created = TemporalSchedule::saveOrUpdateSchedule(
                 $request->doctor_id,
                 $request->start_date,
-                TemporalSchedule::calculateEndDate($request->start_date,$request->programming_type_id),
+                TemporalSchedule::calculateEndDate($request->start_date, $request->programming_type_id),
                 ["id" => ScheduleStates::SCHEDULED_STATE],
                 $procedureId,
                 $request->specialty_id,
@@ -211,11 +211,11 @@ class ProcessServinteDataManager
         }
 
         $doctorProcedure = DoctorProcedure::doctorId([$request->doctor_id])
-        ->specialityId([$request->specialty_id])->procedureId($request->procedure_id[0])
-        ->limit(1)->get();
+            ->specialityId([$request->specialty_id])->procedureId($request->procedure_id[0])
+            ->limit(1)->get();
 
-        $dateTimeMap = (new DateTimeMap($request->start_date, $request->number_days, $request->time_frequency,$request->weekdays))
-        ->generateMap();
+        $dateTimeMap = (new DateTimeMap($request->start_date, $request->number_days, $request->time_frequency, $request->weekdays))
+            ->generateMap();
 
         $scheduleGeneratorManager = new SchedulingGeneratorManager($request->all(), $dateTimeMap->getList());
 
@@ -225,23 +225,23 @@ class ProcessServinteDataManager
         }
 
         $doctorSchedules = DoctorSchedulesManager::setDoctorSchedules($doctorSchedules)
-        ->byProcedures($doctorProcedure)
-        ->byAgreementType($request->agreement_type)
-        ->byTypeMode($request->mode_id)
-        ->getDoctorSchedule();
+            ->byProcedures($doctorProcedure)
+            ->byAgreementType($request->agreement_type)
+            ->byTypeMode($request->mode_id)
+            ->getDoctorSchedule();
 
         $scheduleDates = DoctorSchedulesManager::searchOccupiedAgendas(
             $doctorSchedules,
             $request->programming_type_id,
             [$request->procedure_id[0]]
         )->getAvailableAgendas()
-        ->map(function ($schedule) {
-            return array_column($schedule, "schedule_date_time");
-        })->collapse()->map(function ($schedule) {
-            $schedule = explode(":", $schedule);
-            array_pop($schedule);
-            return implode(":", $schedule);
-        });
+            ->map(function ($schedule) {
+                return array_column($schedule, "schedule_date_time");
+            })->collapse()->map(function ($schedule) {
+                $schedule = explode(":", $schedule);
+                array_pop($schedule);
+                return implode(":", $schedule);
+            });
 
         $schedulesSelected = [];
         foreach ($dateTimeMap->getMap() as $dateTimeBase => $alternativeDateTimes) {
@@ -320,10 +320,10 @@ class ProcessServinteDataManager
     public static function reprogrammingReserve(Request $request)
     {
         $schedules = Schedule::where('appointment_code', $request->appointment_code)
-        ->pluck('id')->toArray();
+            ->pluck('id')->toArray();
 
         $temporalSchedules = TemporalSchedule::whereIn('schedule_id', $schedules)
-        ->get();
+            ->get();
 
         $collection = $temporalSchedules->count() ? $temporalSchedules : collect($request->procedure_id);
 
@@ -372,33 +372,34 @@ class ProcessServinteDataManager
         $counter = 0;
         $appointmentDocumentId = "";
         collect($request->reserved_schedules)
-        ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, &$appointmentDocumentId) {
-            $input["start_date"] = $startDate;
-            $input["fechacita"] = explode(" ", $startDate)[0];
-            $input['temporalSchedule'] = TemporalSchedule::find($index);
-            $response = self::setAndSendToServinte($input, $input["duracioncita"]);
+            ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, &$appointmentDocumentId) {
+                $input["start_date"] = $startDate;
+                $input["fechacita"] = explode(" ", $startDate)[0];
+                $input['temporalSchedule'] = TemporalSchedule::find($index);
+                $response = self::setAndSendToServinte($input, $input["duracioncita"]);
 
-            if (!$response->appointmentDocument) {
-                throw new Exception("Error en el servidor de proveedor.",
-                Response::HTTP_FAILED_DEPENDENCY);
-            }
-            $appointmentDocumentId = $response->appointmentDocument;
-            $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
-
-            if (isset($registerResponse["data"])) {
-                if (!$counter) {
-                    $data = $registerResponse["data"];
-                    $data["appointments"] = [$registerResponse["data"]["appointments"]];
-                } else {
-                    $data["appointments"][] = $registerResponse["data"]["appointments"];
-                    $statusCode = $registerResponse["status_code"];
+                if (!$response->appointmentDocument) {
+                    throw new Exception("Error en el servidor de proveedor.",
+                        Response::HTTP_FAILED_DEPENDENCY
+                    );
                 }
-            } else {
-                $errors[] = $registerResponse;
-            }
-            $counter++;
-        });
-        
+                $appointmentDocumentId = $response->appointmentDocument;
+                $registerResponse = TemporalScheduleManager::agendaRegistration($input, $response->appointmentDocument);
+
+                if (isset($registerResponse["data"])) {
+                    if (!$counter) {
+                        $data = $registerResponse["data"];
+                        $data["appointments"] = [$registerResponse["data"]["appointments"]];
+                    } else {
+                        $data["appointments"][] = $registerResponse["data"]["appointments"];
+                        $statusCode = $registerResponse["status_code"];
+                    }
+                } else {
+                    $errors[] = $registerResponse;
+                }
+                $counter++;
+            });
+
         if (count($errors)) {
             return [
                 "message" => 'El agendamiento tuvo errores.',
@@ -407,11 +408,11 @@ class ProcessServinteDataManager
             ];
         }
 
-        if($statusCode == Response::HTTP_CREATED) {
+        if ($statusCode == Response::HTTP_CREATED) {
             $servinteService = new ServinteService();
             $cita = $servinteService->history(["idcita" => $appointmentDocumentId]);
             $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
-            self::setAndSendEmail($request->correoelectronico, $data); 
+            self::setAndSendEmail($request->correoelectronico, $data);
         }
 
         return [
@@ -533,8 +534,8 @@ class ProcessServinteDataManager
         }
 
         $schedules = Schedule::where("appointment_code", $request->idcita)
-        ->where('state', ScheduleStates::CANCEL_STATE)
-        ->get();
+            ->where('state', ScheduleStates::CANCEL_STATE)
+            ->get();
 
         $servinteService = new ServinteService();
         $response = $servinteService->history($request->only(["idcita"]));
@@ -548,29 +549,29 @@ class ProcessServinteDataManager
         $servinteService->cancelAppointment($request->all());
 
         $schedules = Schedule::where("appointment_code", $request->idcita)
-        ->get()->each(function ($schedule) use ($request) {
-            if (! $schedule->is_extra_schedule) {
-                $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
-                ->where('state','<>',ScheduleStates::CANCEL_STATE)->first();
-                $temporalSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
-                $temporalSchedule->client_id = null;
-                $temporalSchedule->schedule_id = null;
-                $temporalSchedule->save();
-            }
+            ->get()->each(function ($schedule) use ($request) {
+                if (! $schedule->is_extra_schedule) {
+                    $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
+                    ->where('state', '<>', ScheduleStates::CANCEL_STATE)->first();
+                    $temporalSchedule->state = ScheduleStates::NO_SCHEDULING_STATE;
+                    $temporalSchedule->client_id = null;
+                    $temporalSchedule->schedule_id = null;
+                    $temporalSchedule->save();
+                }
 
-            $History = History::create([
-                'procedure_id'       => $schedule->procedure_id,
-                'doctor_id'          => $schedule->doctor_id,
-                'data'               => $schedule,
-                'tipification_id'    => 26,
-                'user_id'            => auth()->user()->rrhh_id ?? 1,
-                'state_id'           => ScheduleStates::CANCEL_STATE,
-                'observation'        => $request->observation,
-            ]);
+                $History = History::create([
+                    'procedure_id'       => $schedule->procedure_id,
+                    'doctor_id'          => $schedule->doctor_id,
+                    'data'               => $schedule,
+                    'tipification_id'    => 26,
+                    'user_id'            => auth()->user()->rrhh_id ?? 1,
+                    'state_id'           => ScheduleStates::CANCEL_STATE,
+                    'observation'        => $request->observation,
+                ]);
 
-            $schedule->state = ScheduleStates::CANCEL_STATE;
-            $schedule->save();
-        });
+                $schedule->state = ScheduleStates::CANCEL_STATE;
+                $schedule->save();
+            });
 
         if ($schedules->count()) {
             $appointments = $schedules->map(function ($schedule) {
@@ -645,8 +646,6 @@ class ProcessServinteDataManager
             "message" => 'La agenda se re-programo correctamente.',
             "status_code" => Response::HTTP_OK
         ];
-
-        
     }
 
     /**
@@ -677,11 +676,11 @@ class ProcessServinteDataManager
      * @return void
      */
     private static function setAndSendEmail(string $email, array $data, string $type = "CONFIRMATION")
-    {   
+    {
         if ($type == "CANCELLATION") {
             $subject = 'Cancelación de cita';
             $body = (new AppointmentCancellation($data))->render();
-        }elseif( $type == "UPDATED"){
+        } elseif ($type == "UPDATED") {
             $subject = 'Actualización de datos de cita';
             $body = (new AppointmentUpdated($data))->render();
         } else {
@@ -721,17 +720,22 @@ class ProcessServinteDataManager
         return $date->format("Y-m-d");
     }
 
-/**
- * Actualiza una agenda existente
- * @author Yulisa Jiménez Ramos
- * @date 09-04-2025
- * @param Request $request
- * @return array
- */
+    /**
+     * Actualiza una agenda existente
+     * @author Yulisa Jiménez Ramos
+     * @date 09-04-2025
+     * @param Request $request
+     * @return array
+     */
     public static function updateStage(Request $request)
     {
+        if (count($errors = ValidatorManager::updateStage($request))) {
+            throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
+        }
+        
         $servinteService = new ServinteService;
-        $response = $servinteService->actualizarCita($request->all());     
+        $response = $servinteService->actualizarCita($request->all());
+
         $historyResponse = $servinteService->history($request->only(["idcita"]));
         $data = [
             'client' => "{$request['nombre1']} {$request['nombre2']}{$request['apellido1']} {$request['apellido2']}",
@@ -748,19 +752,119 @@ class ProcessServinteDataManager
             'mode' => $request->mode_code,
             'ubicacion' => $historyResponse->appointmentHistory[0]["ubicacion"],
             'consultingRoom' => $historyResponse->appointmentHistory[0]["consultorio"],
-            
+
         ];
-         
+
         self::setAndSendEmail($request->correoelectronico, $data, "UPDATED");
 
         return [
-            "message" => "La agenda se actualizó correctamente.<br>".   
-                         "ID cita:   $response->appointmentDocument<br>" .
-                         "Ubicación: $response->appointmenCodeDoctorOffice<br>" .
-                         "Doctor:    $response->appointmentDoctor<br>" .
-                         "Fecha:     $response->appointmentDate<br>" .
-                         "Hora:      $response->appointmentTime",
+            "message" => "La agenda se actualizó correctamente.<br>" .
+                "ID cita:   $response->appointmentDocument<br>" .
+                "Ubicación: $response->appointmenCodeDoctorOffice<br>" .
+                "Doctor:    $response->appointmentDoctor<br>" .
+                "Fecha:     $response->appointmentDate<br>" .
+                "Hora:      $response->appointmentTime",
             "status_code" => Response::HTTP_OK
         ];
+    }
+
+    /**
+     *(portal Público) Valida el token de autenticación, confirma o cancela una cita,envía correo de notificación. 
+     * @author: Yulisa Jiménez Ramos
+     * @date: 25-04-2025
+     * @param Request $request 
+     * @return array 
+     */
+    public function confirmationSchedule(Request $request)
+    {
+        try {
+            $tokenString = $request->bearerToken();
+            if (!$tokenString) {
+                return ["message" => "Token no proporcionado.", "status_code" => Response::HTTP_UNAUTHORIZED];
+            }
+
+            try {
+                $payload = JWTAuth::setToken($tokenString)->getPayload();
+                if (!$payload->hasKey('exp') || $payload->get('exp') < time()) {
+                    return ["message" => "Token expirado.", "status_code" => 401];
+                }
+            } catch (\Tymon\JWTAuth\Exceptions\TokenExpiredException $e) {
+                return ["message" => "Token expirado.", "status_code" => 401];
+            } catch (\Tymon\JWTAuth\Exceptions\TokenInvalidException $e) {
+                return ["message" => "Token inválido.", "status_code" => 401];
+            } catch (\Tymon\JWTAuth\Exceptions\JWTException $e) {
+                return ["message" => "Error al procesar el token.", "status_code" => 401];
+            }
+
+            $conf_schedule = ConfirmationSchedule::with('schedule')->where('appointment_code', $request->idCita)->first();
+            $servinteService = new ServinteService;
+            $historyResponse = $servinteService->history(["idcita" => $request->idCita]);
+
+            if (!$conf_schedule || empty($historyResponse->appointmentHistory)) {
+                return ["message" => "No se encontró la cita para confirmar o cancelar.", "status_code" => Response::HTTP_NOT_FOUND];
+            }
+
+            $patientName = trim($historyResponse->nombre1 . ' ' . $historyResponse->nombre2 . ' ' . $historyResponse->apellido1 . ' ' . $historyResponse->apellido2);
+
+            if ($request->confirmation == 2) {
+                $payload = [
+                    "idcita" => $request->idCita,
+                    "email" =>  $conf_schedule->schedule->patientEmail,
+                    "appointmentDocument" => $request->idCita,
+                    "cancellationReason" => '06',
+                    "cancellationPersonName" => $patientName,
+                    "cancellationObservation" => $request->observations,
+                    "location" => $historyResponse->appointmentHistory[0]['codigosede'],
+                    "appointment_type" => $historyResponse->appointmentHistory[0]['codigotipocita'],
+                    "userCancel" => $historyResponse->identificacion,
+                    "first_name" => $historyResponse->nombre1 . '' . $historyResponse->nombre2,
+                    "last_name" =>  $historyResponse->apellido1 . '' . $historyResponse->apellido1
+                ];
+
+                $cancelResponse = self::cancelStage(new Request($payload));
+
+                if (isset($cancelResponse->status_code)) {
+                    return ["message" => "Error en cancelación Servinte.", "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR];
+                }
+
+                $action = "CANCELLED";
+            } else {
+                $data = [
+                    'client' => $patientName,
+                    'appointments' => [[
+                        "appointmentCode" => $request->idCita,
+                        "date" => Carbon::parse($historyResponse->appointmentHistory[0]['fechacita'])->format('Y-m-d') ?? '',
+                        "hour" => Carbon::parse($historyResponse->appointmentHistory[0]['horacita'])->format('H:i') ?? '',
+                        "doctor" => $historyResponse->appointmentHistory[0]['medico'] ?? '',
+                        "procedure" => $historyResponse->appointmentHistory[0]['productoservicio'] ?? '',
+                        "specialty" => $historyResponse->appointmentHistory[0]['especialidad'] ?? '',
+                    ]],
+                    'mode' => $historyResponse->appointmentHistory[0]['modalidad'],
+                    'ubicacion' => $historyResponse->appointmentHistory[0]['ubicacion'],
+                    'consultingRoom' => $historyResponse->appointmentHistory[0]['consultorio'],
+                ];
+                $action = "CONFIRMED";
+                self::setAndSendEmail($conf_schedule->schedule->patientEmail, $data, $action);
+            }
+
+            $conf_schedule->indicator_confirmation = $request->confirmation;
+
+            if ($request->has('reason_cancellation')) {
+                $conf_schedule->reason_cancellation = json_encode($request->reason_cancellation);
+            }
+            $conf_schedule->save();
+
+            return [
+                "message" => "La cita se " . ($action == "CANCELLED" ? "canceló" : "confirmó") . " correctamente.<br>" .
+                    "ID cita: {$request->idCita}<br>" .
+                    "Ubicación: {$historyResponse->appointmentHistory[0]['codigosede']}<br>" .
+                    "Doctor: {$historyResponse->appointmentHistory[0]['medico']}<br>" .
+                    "Fecha: {$historyResponse->appointmentHistory[0]['fechacita']}<br>" .
+                    "Hora: {$historyResponse->appointmentHistory[0]['horacita']}",
+                "status_code" => Response::HTTP_OK
+            ];
+        } catch (\Throwable $e) {
+            return ["message" => "Error en servinte: " . $e->getMessage(), "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR];
+        }
     }
 }

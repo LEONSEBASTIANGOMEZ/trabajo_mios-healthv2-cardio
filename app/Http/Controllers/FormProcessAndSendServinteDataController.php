@@ -64,4 +64,16 @@ class FormProcessAndSendServinteDataController extends Controller
             ], $statusCode);
         }
     }
+    
+    /**
+     * Endpoint para confirmar o cancelar una cita llamando a ProcessServinteDataManager
+     * 
+     * @param Request $request
+     * @return array
+     */
+    public function confirmationSchedule(Request $request)
+    {
+        $processManager = new ProcessServinteDataManager();
+        return $processManager->confirmationSchedule($request);
+    }
 }
