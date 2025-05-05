@@ -566,7 +566,7 @@ class ProcessServinteDataManager
                     'tipification_id'    => 26,
                     'user_id'            => auth()->user()->rrhh_id ?? 1,
                     'state_id'           => ScheduleStates::CANCEL_STATE,
-                    'observation'        => $request->observation,
+                    'observation'        => $request->observation ?? "Esta cita ha cido cancelada",
                 ]);
 
                 $schedule->state = ScheduleStates::CANCEL_STATE;
@@ -635,7 +635,7 @@ class ProcessServinteDataManager
             'procedure_id'       => $old_schedule->procedure_id[0],
             'doctor_id'          => $old_schedule->doctor_id,
             'data'               => json_encode($old_schedule),
-            'tipification_id'    => 26,
+            'tipification_id'    => 27,
             'user_id'            => auth()->user()->rrhh_id ?? 1,
             'state_id'           => ScheduleStates::CANCEL_STATE,
             'observation'        => "Esta cita ha sido reprogramada",
