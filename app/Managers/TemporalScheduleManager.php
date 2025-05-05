@@ -95,7 +95,9 @@ class TemporalScheduleManager
         $Schedule->fechasolicitudcita = $request['fechasolicitudcita'];
         $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
         $Schedule->patientEmail = $request['correoelectronico'] ?? null ;
-        $Schedule->patientName = $request['nombre1'] . ' ' . $request['nombre2'] . ' ' . $request['apellido1'] . ' ' . $request['apellido2']?? null ;
+        $nombre2 = isset($request['nombre2']) ? $request['nombre2'] : '';
+        $apellido2 = isset($request['nombre2']) ? $request['nombre2'] : '';
+        $Schedule->patientName = "{$request['nombre1']}  $nombre2 {$request['apellido1']} $apellido2";
 
         $Schedule->save();
 
