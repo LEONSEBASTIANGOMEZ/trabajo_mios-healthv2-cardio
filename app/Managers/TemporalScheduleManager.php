@@ -12,6 +12,8 @@ use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\SpecialityService;
 use App\Models\TemporalSchedule;
+use App\Models\ConfirmationSchedule;
+
 use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
@@ -92,6 +94,11 @@ class TemporalScheduleManager
         $Schedule->fechaofrecimientocita = $request['fechaofrecimientocita'];
         $Schedule->fechasolicitudcita = $request['fechasolicitudcita'];
         $Schedule->is_extra_schedule = $request['noprogramada'] ?? false;
+        $Schedule->patientEmail = $request['correoelectronico'] ?? null ;
+        $nombre2 = isset($request['nombre2']) ? $request['nombre2'] : '';
+        $apellido2 = isset($request['nombre2']) ? $request['nombre2'] : '';
+        $Schedule->patientName = "{$request['nombre1']}  $nombre2 {$request['apellido1']} $apellido2";
+
         $Schedule->save();
 
         /**Registra en la tabla temporal */
@@ -108,6 +115,13 @@ class TemporalScheduleManager
         $temporalSchedule->schedule_id = $Schedule->id;
         $temporalSchedule->is_extra_schedule = $request["noprogramada"] ?? false;
         $temporalSchedule->save();
+         
+
+        $ConfirmationSchedule = new ConfirmationSchedule();
+        $ConfirmationSchedule->schedule_id = $Schedule->id;
+        $ConfirmationSchedule->appointment_code = $appointment_code;
+        $ConfirmationSchedule->save();
+
 
         /**Crea un historico de la cita guardada */
         $History = History::create([
@@ -119,7 +133,7 @@ class TemporalScheduleManager
             'user_id'           => $rrhh_id,
             'state_id'          => ScheduleStates::CONFIRMED_STATE
         ]);
-    }
+    } 
 
     /**
      * Undocumented function

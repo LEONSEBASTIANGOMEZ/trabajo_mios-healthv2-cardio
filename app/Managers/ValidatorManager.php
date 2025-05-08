@@ -203,16 +203,37 @@ class ValidatorManager
     public static function updateStage(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'reserved_schedules' => 'required|array',
-            'reserved_schedules.*' => 'required|date',
+            "tipo" => 'required|string',
+            "identificacion" => 'required|string',
+            "nombre1" => 'required|string',
+            "apellido1" => 'required|string',
+            "sexo" => 'required|string',
+            "fechanacimiento" => 'required|string',
+            "municipio" => 'required|string',
+            "telefono" => 'required|string',
+            "empresa" => 'required|string',
+            "conceptofacturacionservicio" => 'required',
+            "codigoproductoservicio" => 'required',
+            "fechacita" => 'required|string',
+            "horacita" => 'required|string',
+            "duracioncita" => 'required|string',
+            "tipoprogramacion" => 'required|string',
+            "sede" => 'required|string',
+            "idcita" => 'required|string',
+        ],[
+            'tipo.required' => 'El tipo de identificación es obligatorio',
+            'nombre1.required' => 'El primer nombre es obligatorio',
+            'apellido1.required' => 'El primer apellido es obligatorio',
+            'sexo.required' => 'Debe especificar el sexo del paciente.',
+            'fechanacimiento.required' => 'La fecha de nacimiento es obligatoria.',
+            'conceptofacturacionservicio.required' => 'El concepto de facturación es obligatorio',
+            'codigoproductoservicio.required' => 'Se debe seleccionar al menos un examen',
+            'tipoprogramacion.required' => ' Se debe seleccionar la jornada de la cita',
         ]);
-
+        
         if ($validator->fails()) {
             return $validator->errors()->all();
         }
         return [];
     }
-
-    
-
 }
