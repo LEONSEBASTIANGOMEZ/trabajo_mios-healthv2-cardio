@@ -352,4 +352,23 @@ class ServinteService
         return $response;
         
     }
+
+    Public function syncSchedules (array $data) 
+    {
+        $payload = [
+            "codigoMedico"       => $data['codigoMedico'],
+            "codigoEspecialidad" => $data['codigoEspecialidad'],
+            "fechaInicial"       => $data['fechaInicial'],
+            "fechaFinal"         => $data['fechaFinal'],
+            "codigoSede"         => $data['codigoSede']
+        ];
+    
+        $syncSchedulesReturn = $this->request("POST", "/api/v1/His/RetrieveMedicalSchedule", $payload, [
+                "Authorization" => "Bearer $this->token",
+                "Content-Type" => "application/json"
+        ]);
+       
+            return $syncSchedulesReturn;
+    }
+      
 }
