@@ -33,10 +33,10 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('interest:arrears')->dailyAt('06:00');
-        $schedule->command('promises:break')->monthlyOn(1,'00:00');
-        $schedule->command('promises:disable')->monthlyOn(1,'00:00');
+        $schedule->command('promises:break')->monthlyOn(1, '00:00');
+        $schedule->command('promises:disable')->monthlyOn(1, '00:00');
         $schedule->command('send:message')->daily();
-        $schedule->command('sendEmails:confirmations')->everySixHours();
+        $schedule->command('sendEmails:confirmations')->everyThirtyMinutes();
     }
 
     /**
@@ -46,7 +46,7 @@ class Kernel extends ConsoleKernel
      */
     protected function commands()
     {
-        $this->load(__DIR__.'/Commands');
+        $this->load(__DIR__ . '/Commands');
 
         require base_path('routes/console.php');
     }
