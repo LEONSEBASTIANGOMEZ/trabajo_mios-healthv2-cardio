@@ -229,6 +229,10 @@ class ProcessServinteDataManager
             ->byAgreementType($request->agreement_type)
             ->byTypeMode($request->mode_id)
             ->getDoctorSchedule();
+        
+        if (!$doctorSchedules->count()) {
+            throw new Exception("No se encontraron horarios disponibles para el examen.", Response::HTTP_NOT_FOUND);
+        }
 
         $scheduleDates = DoctorSchedulesManager::searchOccupiedAgendas(
             $doctorSchedules,
