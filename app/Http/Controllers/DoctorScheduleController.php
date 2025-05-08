@@ -623,6 +623,13 @@ class DoctorScheduleController extends Controller
             ->byTypeMode($input["type_mode"])
             ->getDoctorSchedule()->values();
 
+            if(!$doctorSchedules->count()){
+
+                throw new Exception(json_encode([
+                    "message" => "No se encontraron fechas disponibles para el examen"
+                ]) ,Response::HTTP_NOT_FOUND);                
+            }
+            
             $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
                 $doctorSchedules,
                 $doctorSchedules[0]->type_programming_id,
