@@ -18,3 +18,5 @@ packge-lock.json
 /auth_keys/*
 .codegpt
 .vscode
+/jenkinsfile/jenkinsfile
+Jenkinsfile

@@ -42,7 +42,7 @@ class ServinteService
      * @param string $password
      * @return string
      */
-    private function login(string $login, string $password) : string
+    private function login(string $login, string $password): string
     {
         $response = $this->request(
             "POST",
@@ -76,7 +76,7 @@ class ServinteService
                 "idcita" => $data["idcita"] ?? null,
                 "celular" => $data["celular"],
                 "empresa" => $data["empresa"]
-                ?? $data["identificacionresponsable"] ?? $data['identificacion'],
+                    ?? $data["identificacionresponsable"] ?? $data['identificacion'],
                 "nombre1" => $data["nombre1"],
                 "nombre2" => $data["nombre2"] ?? null,
                 "urgente" => $data["urgente"] ?? null,
@@ -135,7 +135,7 @@ class ServinteService
                 "segundoapellidoresponsable" => $data["segundoapellidoresponsable"] ?? null,
                 "conceptofacturacionservicio" => $data["conceptofacturacionservicio"][0],
                 "nombresapellidossolicitante" => $data["nombresapellidossolicitante"] ?? null,
-                "tipoidentificacionresponsable" =>$data["tipoidentificacionresponsable"] ?? null
+                "tipoidentificacionresponsable" => $data["tipoidentificacionresponsable"] ?? null
             ];
             return $this->request("POST", "/api/v1/His/SaveAppointment", $payload, [
                 "Authorization" => "Bearer $this->token",
@@ -164,7 +164,7 @@ class ServinteService
 
     public function cancelAppointment(array $data)
     {
-        try{
+        try {
             $payload = [
                 "appointmentDocument" => $data["appointmentDocument"],
                 "cancellationReason" => $data["cancellationReason"],
@@ -197,8 +197,8 @@ class ServinteService
             "identificacion" => null,
             "idcita" => (string) $data["idcita"]
         ];
-     
-         $historyreturn =  $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
+
+        $historyreturn =  $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
             "Authorization" => "Bearer $this->token",
             "Content-Type" => "application/json"
         ]);
@@ -214,26 +214,22 @@ class ServinteService
     public function actualizarCita(array $data)
     {
 
-        try{
+        try {
             return $this->request("POST", "/api/v1/His/UpdateAppointment", $data, [
                 "Authorization" => "Bearer $this->token",
                 "Content-Type"  => "application/json"
             ]);
-            
         } catch (RequestException $re) {
-            
         }
-
-       
     }
 
     public function consultAppointment(array $data)
     {
         $schedule = Schedule::where('appointment_code', $data['idcita'])
-        ->first();
+            ->first();
 
         $response = $this->history($data);
-        
+
         if ($response->status['code'] != Response::HTTP_OK) {
             return response()->json($response->status, $response->status['code']);
         }
@@ -265,27 +261,27 @@ class ServinteService
             ],
             'codigotipocita' => [
                 'model' => Resource::where('resource_category_id', 9)
-                ->pluck('id', 'code')->toArray(),
+                    ->pluck('id', 'code')->toArray(),
                 'key' => 'meeting_type_id'
             ],
             'codigoindicadorcita' => [
                 'model' => Resource::where('resource_category_id', 7)
-                ->pluck('id', 'code')->toArray(),
+                    ->pluck('id', 'code')->toArray(),
                 'key' => 'procedure_type_id'
             ],
             'modalidad-1' => [
                 'model' => Resource::where('resource_category_id', 6)
-                ->pluck('name', 'code')->toArray(),
+                    ->pluck('name', 'code')->toArray(),
                 'key' => 'mode_name'
             ],
             'modalidad-2' => [
                 'model' => Resource::where('resource_category_id', 6)
-                ->pluck('id', 'code')->toArray(),
+                    ->pluck('id', 'code')->toArray(),
                 'key' => 'mode_id'
             ],
             'pacientesolicitacita' => [
                 'model' => Resource::where('resource_category_id', 8)
-                ->pluck('name', 'code')->toArray(),
+                    ->pluck('name', 'code')->toArray(),
                 'key' => 'pacientesolicitacita_name'
             ]
         ];
@@ -306,7 +302,7 @@ class ServinteService
                     $newKey = $mapping['key'];
                     $isIdentificacionresponsable = $key == 'identificacionresponsable';
                     $response->$newKey = $mapping['model'][$value]
-                    ?? ($isIdentificacionresponsable ? 17913 : null);
+                        ?? ($isIdentificacionresponsable ? 17913 : null);
                     if ($isIdentificacionresponsable && !isset($mapping['model'][$value])) {
                         $response->agreement_type_name = "PARTICULAR";
                     }
@@ -336,7 +332,7 @@ class ServinteService
         //Cambio de formato de hora y duración de cita 00:00:00 a 00:00
         $response->horacita = isset($response->horacita) ? Carbon::parse($response->horacita)->format('H:i') : $response->horacita;
         $response->duracioncita = isset($response->duracioncita) ? Carbon::parse($response->duracioncita)->format('H:i') : $response->duracioncita;
-        
+
         /*if (isset($response->duracioncita)) {
             $duracion = Carbon::parse($response->duracioncita)->format('H:i');
             [$h, $m] = explode(':', $duracion);
@@ -347,13 +343,12 @@ class ServinteService
             $espacio = ($horas && $minutos) ? ' y ' : '';
             $response->duracioncita = "$duracion " . ($horas . $espacio . $minutos ?: 'sin duración');
         }*/
-        
+
 
         return $response;
-        
     }
 
-    Public function syncSchedules (array $data) 
+    public function getServinteSchedules(array $data)
     {
         $payload = [
             "codigoMedico"       => $data['codigoMedico'],
@@ -362,13 +357,12 @@ class ServinteService
             "fechaFinal"         => $data['fechaFinal'],
             "codigoSede"         => $data['codigoSede']
         ];
-    
-        $syncSchedulesReturn = $this->request("POST", "/api/v1/His/RetrieveMedicalSchedule", $payload, [
-                "Authorization" => "Bearer $this->token",
-                "Content-Type" => "application/json"
+
+        $servinteSchedulesReturn = $this->request("POST", "/api/v1/His/RetrieveMedicalSchedule", $payload, [
+            "Authorization" => "Bearer $this->token",
+            "Content-Type" => "application/json"
         ]);
-       
-            return $syncSchedulesReturn;
+
+        return $servinteSchedulesReturn;
     }
-      
 }
