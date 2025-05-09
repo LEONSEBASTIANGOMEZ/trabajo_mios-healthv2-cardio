@@ -1,10 +1,10 @@
 <?php
 
-namespace App;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class PendingSchedules extends Model
+class PendingSchedule extends Model
 {
     protected $table = 'pending_schedules';
     protected $fillable = [
@@ -15,5 +15,4 @@ class PendingSchedules extends Model
         'state',
         'extra',
     ];
-        
 }

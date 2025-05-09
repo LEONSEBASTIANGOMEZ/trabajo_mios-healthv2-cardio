@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Doctor;
 use App\Services\ServinteService;
 use Illuminate\Console\Command;
 
@@ -26,7 +27,7 @@ class SyncSchedulesCommand extends Command
      *
      * @return void
      */
-    public function __construct(ServinteService $servinteService)
+    public function __construct()
     {
         parent::__construct();
     }
@@ -37,11 +38,9 @@ class SyncSchedulesCommand extends Command
      * @return int
      */
     public function handle()
-    { 
-        //Consultar servicio de servinte, filtrar las agendas que tengan la id_cita = null
-        // (Controlador) Se valida de existe una agenda, si existe se actualiza el registro de schedules
-        //Validar la disponibilidad de la agenda en la tabla de doctor_schedule
-        //Almacenar las citas que pasen el filtro en la tabla de preinserción 
+    {
+        $doctors = Doctor::with('specialties')->limit(5)->get(); 
+        echo json_encode($doctors);
+        return;
     }
-   
 }
