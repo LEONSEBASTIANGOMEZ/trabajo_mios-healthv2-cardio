@@ -41,28 +41,42 @@ class ProcessServinteDataManager
     public static function reserveStage(Request $request)
     {
         $response = null;
-
-        $schedulingGeneratorManager = new SchedulingGeneratorManager($request->all());
-        if (!$schedulingGeneratorManager->validateReservation()){
-            return [
-                "message" => 'La agenda fue ocupada en el tiempo de selección.',
-                "status_code" => 400
+        if(isset($request->type_reserve) && $request->type_reserve == "UNRESERVE_LAST" ){
+            
+            if ($request->reserved_schedules != "") {
+                self::unreserve($request);
+            }
+            
+            $response =  [
+                "reserved_schedules" => [],
+                "status_code" => Response::HTTP_CREATED
             ];
-        }
 
-        switch ($request->stage) {
-            case 'NORMAL':
-                $response = self::normalReserve($request);
-                break;
-            case 'SEGMENT':
-                $response = self::segmentReserve($request);
-                break;
-            case 'REPROGRAMMING':
-                $response = self::reprogrammingReserve($request);
-                break;
-            default:
-                throw new Exception("No existe el caso de reserva seleccionado.", Response::HTTP_NOT_FOUND);
+        }else{
+
+            $schedulingGeneratorManager = new SchedulingGeneratorManager($request->all());
+            if (!$schedulingGeneratorManager->validateReservation()){
+                return [
+                    "message" => 'La agenda fue ocupada en el tiempo de selección.',
+                    "status_code" => 400
+                ];
+            }
+    
+            switch ($request->stage) {
+                case 'NORMAL':
+                    $response = self::normalReserve($request);
+                    break;
+                case 'SEGMENT':
+                    $response = self::segmentReserve($request);
+                    break;
+                case 'REPROGRAMMING':
+                    $response = self::reprogrammingReserve($request);
+                    break;
+                default:
+                    throw new Exception("No existe el caso de reserva seleccionado.", Response::HTTP_NOT_FOUND);
+            }
         }
+      
         return $response;
     }
 
