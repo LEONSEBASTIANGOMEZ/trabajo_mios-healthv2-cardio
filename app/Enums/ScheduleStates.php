@@ -35,4 +35,12 @@ class ScheduleStates
      * @var int
      */
     const CANCEL_STATE = 14;
+
+    /**
+     * Estado de agenda cancelada por sincronización
+     * @author Yulisa Jiménez Ramos
+     *
+     * @var int
+     */
+    const CANCEL_SYNC_STATE = 65;
 }
