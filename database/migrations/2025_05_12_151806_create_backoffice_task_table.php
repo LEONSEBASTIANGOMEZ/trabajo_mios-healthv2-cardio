@@ -17,7 +17,7 @@ class CreateBackofficeTaskTable extends Migration
             $table->id();
             $table->string('description')->comment('Descripción detallada de la tarea a realizar en backoffice');
             $table->string('item_code')->comment('Código del ítem relacionado a la tarea');
-            $table->string('item_type')->comment('');
+            $table->string('item_type')->comment('Tipo de item a homologar (procedure, type_programming)');
             $table->timestamps();
         });
     }
