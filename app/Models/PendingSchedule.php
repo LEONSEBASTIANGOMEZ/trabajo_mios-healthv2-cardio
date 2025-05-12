@@ -9,9 +9,11 @@ class PendingSchedule extends Model
     protected $table = 'pending_schedules';
     protected $fillable = [
         'doctor_id',
+        'speciality_id',
         'consulting_room_id',
         'date',
         'hour_start',
+        'hour_end',
         'state',
         'extra',
     ];
