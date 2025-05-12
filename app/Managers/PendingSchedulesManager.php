@@ -2,6 +2,7 @@
 
 namespace App\Managers;
 
+use App\BackofficeTask;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\Schedule;
@@ -16,6 +17,7 @@ use App\Models\Resource;
 use App\Models\PendingSchedule;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 
 class PendingSchedulesManager
@@ -152,8 +154,10 @@ class PendingSchedulesManager
             } else {
                 Log::info('No se han encontrado registros de agendas al consultar servinte');
             }
-        } catch (Exception $ex) {
+            return ["message" => "Se han realizado las tareas de sincronización de agenda con éxtio", "status" => "200"];
+        } catch (Exception $ex) { 
             Log::error('Ha ocurrido un error al intentar sincronizar una agenda: sync-1 ', $ex);
+            throw new Exception(json_encode($ex), Response::HTTP_BAD_REQUEST);
         }
     }
 
@@ -193,10 +197,17 @@ class PendingSchedulesManager
         $type_programming = ($type_programming_by_code) ? $type_programming_by_code : $type_programming_by_duration;
         if (!$type_programming) {
             $type_programming = TypeProgramming::create([
-                'full_name' => $servSchedule->n_tipoprogramacion,   
+                'full_name' => $servSchedule->n_tipoprogramacion ?? '',   
                 'code' => $servSchedule->c_tipoprogramacion ?? '',
-                'duration' => $servSchedule->duracion,
+                'duration' => $servSchedule->duracion ?? '00:30',
             ]);
+            if($type_programming->name || $type_programming->code){
+                BackofficeTask::create([
+                    'description' => 'Tipo de programación a homologar',
+                    'item_type' => 'type_programming',
+                    'item_code' => $type_programming->code ?? 'N/A'
+                ]);
+            }
             Log::info("Se ha creado el type_programming {$type_programming->id} con éxito");
         }
         //c_productoservicio
@@ -210,6 +221,13 @@ class PendingSchedulesManager
                   'procedure_type' => '27',
                   'observation' => 'Procedimiento pendiente a homologar'
               ]);
+              if($procedure){
+                BackofficeTask::create([
+                    'description' => 'Procedimiento pendiente a homologar',
+                    'item_type' => 'procedure',
+                    'item_code' => $procedure->code
+                ]);
+              }
           }
 
         return [

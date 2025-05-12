@@ -50,8 +50,8 @@ class SyncSchedulesCommand extends Command
         foreach($doctors as $doctor){
           $payload = array(
             'codigoMedico' => $doctor->code,
-            'fechaInicial' => $start_date,
-            'fechaFinal' => $end_date
+            'fechaInicial' => $start_date->format('Y-m-d'),
+            'fechaFinal' => $end_date->format('Y-m-d')
           );
           (new PendingSchedulesManager())->syncDoctorSchedules($payload);
         }
