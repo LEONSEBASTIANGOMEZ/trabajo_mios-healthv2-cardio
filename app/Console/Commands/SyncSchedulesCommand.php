@@ -2,9 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Managers\PendingSchedulesManager;
 use App\Models\Doctor;
-use App\Services\ServinteService;
+use Carbon\Carbon;
+use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
+
 
 class SyncSchedulesCommand extends Command
 {
@@ -39,8 +43,21 @@ class SyncSchedulesCommand extends Command
      */
     public function handle()
     {
-        $doctors = Doctor::with('specialties')->limit(5)->get(); 
-        echo json_encode($doctors);
-        return;
+       try{
+        $doctors = Doctor::get(); 
+        $start_date = Carbon::now('America/Bogota');
+        $end_date = $start_date->copy()->addMonths(6);
+        foreach($doctors as $doctor){
+          $payload = array(
+            'codigoMedico' => $doctor->code,
+            'fechaInicial' => $start_date,
+            'fechaFinal' => $end_date
+          );
+          (new PendingSchedulesManager())->syncDoctorSchedules($payload);
+        }
+       
+       }catch(Exception $ex){
+         Log::error('Ha ocurrido un error al intentar ejecutar la tarea de sincronizar agendas: error sync-0 ', $ex);
+       }
     }
 }
