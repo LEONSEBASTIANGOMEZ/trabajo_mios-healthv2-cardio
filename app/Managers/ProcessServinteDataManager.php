@@ -102,6 +102,7 @@ class ProcessServinteDataManager
             'fechaFinal' =>  $date_schedule,
             'codigoEspecialidad' => $request->codigoespecialidad
           );
+
         $sync_schedule = (new PendingSchedulesManager)->syncDoctorSchedules($payload); 
        
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
@@ -392,6 +393,20 @@ class ProcessServinteDataManager
         $statusCode = 0;
         $counter = 0;
         $appointmentDocumentId = "";
+
+        $schedule_dates = self::generateSegmentedDates($input['start_date']);
+
+        if (isset($schedule_dates['start_date']) && isset($schedule_dates['end_date'])) {
+            $payload = array(
+                'codigoMedico' => $input['codigomedico'],
+                'fechaInicial' => $schedule_dates['start_date'],
+                'fechaFinal' =>  $schedule_dates['end_date'],
+                'codigoEspecialidad' => $input['codigoespecialidad']
+            );
+
+            $sync_schedule = (new PendingSchedulesManager)->syncDoctorSchedules($payload);
+        }
+
         collect($request->reserved_schedules)
             ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, &$appointmentDocumentId) {
                 $input["start_date"] = $startDate;
@@ -899,7 +914,8 @@ class ProcessServinteDataManager
         $frequency = strtoupper($data['time_frequency']);
 
         if ($numberDays < 1) {
-            throw new \InvalidArgumentException("El número de citas debe ser al menos 1", 400);
+            Log::error('No se puede calcular la fecha final ya que no se recibio el número de días');
+            return [];
         }
 
         $date_end = "";
@@ -919,7 +935,6 @@ class ProcessServinteDataManager
         }
 
         return [
-
             'start_date' => $startDate->format('Y-m-d'),
             'end_date' =>  $date_end->format('Y-m-d'),
         ];
