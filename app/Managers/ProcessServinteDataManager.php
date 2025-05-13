@@ -94,18 +94,21 @@ class ProcessServinteDataManager
         if (count($errors = ValidatorManager::scheduleRegistry($input))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
-
-        // $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
-        // $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? "00:00");
-        // $duracioncita = Helpers::minutesToTime($duracioncita);
-        // $duracioncita = explode(":", $duracioncita);
-        // array_pop($duracioncita);
-
+        
+        $date_schedule = Carbon::parse($request->start_date)->setTimezone('America/Bogota')->format('Y-m-d');
+         $payload = array(
+            'codigoMedico' => $request->codigomedico,
+            'fechaInicial' => $date_schedule,
+            'fechaFinal' =>  $date_schedule,
+            'codigoEspecialidad' => $request->codigoespecialidad
+          );
+        $sync_schedule = (new PendingSchedulesManager)->syncDoctorSchedules($payload); 
+       
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
-
+        
         $appointmentDocument = $response->appointmentDocument;
         $data = [];
         $errors = [];
@@ -884,5 +887,41 @@ class ProcessServinteDataManager
         } catch (\Throwable $e) {
             return ["message" => "Error en servinte: " . $e->getMessage(), "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR];
         }
+    }
+
+    /**
+     *Calcula la fecha de fin a partir de una fecha de inicio, una cantidad de citas y una frecuencia Genera el rango de fechas entre fecha de inicio y una fecha fin, calculando la fecha
+     */
+    public static function generateSegmentedDates($data): array
+    {
+        $startDate = Carbon::parse($data['start_date'])->setTimezone('America/Bogota');
+        $numberDays = (int) $data['number_days'];
+        $frequency = strtoupper($data['time_frequency']);
+
+        if ($numberDays < 1) {
+            throw new \InvalidArgumentException("El número de citas debe ser al menos 1", 400);
+        }
+
+        $date_end = "";
+        switch ($frequency) {
+            case 'DAILY':
+                $date_end = $startDate->copy()->addDays($numberDays);
+                break;
+            case 'WEEKLY':
+                $date_end = $startDate->copy()->addDays($numberDays * 7);
+                break;
+            case 'FORTNIGHTLY':
+                $date_end = $startDate->copy()->addDays($numberDays * 15);
+                break;
+            case 'MONTHLY':
+                $date_end = $startDate->copy()->addDays($numberDays * 30);
+                break;
+        }
+
+        return [
+
+            'start_date' => $startDate->format('Y-m-d'),
+            'end_date' =>  $date_end->format('Y-m-d'),
+        ];
     }
 }
