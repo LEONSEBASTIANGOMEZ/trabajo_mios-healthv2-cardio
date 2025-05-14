@@ -112,6 +112,7 @@ class PendingSchedulesManager
                                 'date' => $servSchedule->f_cita,
                                 'hour_start' => $servSchedule->h_cita,
                                 'hour_end' => $servSchedule->h_fianal,
+                                'day' => $servSchedule->dia,
                                 'state' => "pendiente",
                                 'extra' => json_encode($servSchedule),
                             ]);

@@ -424,3 +424,6 @@ Route::get('doctor-procedures/price', 'DoctorProcedureController@getPrice');
 Route::post('confirmation-schedule', 'FormProcessAndSendServinteDataController@confirmationSchedule')->name('confirmation.schedule');
 //Pending Schedules
 Route::get('pending-schedule', 'PendingSchedulesController@index')->name('pending-schedules.index');
+
+//Tareas backoffice
+Route::get('backoffice-task', 'BackofficeTaskController@index')->name('backoffice-task.index');

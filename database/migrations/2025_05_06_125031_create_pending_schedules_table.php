@@ -22,6 +22,7 @@ class CreatePendingSchedulesTable extends Migration
             $table->date('date')->comment('Fecha programada para la agenda');
             $table->time('hour_start')->comment('Hora de la agenda inicial');
             $table->time('hour_end')->nullable()->comment('Hora de la agenada final');
+            $table->number('day')->nullable()->comment('Día de la semana de la agenda');
             $table->string('state')->nullable()->comment('Estado de la agenda, (gestionado - pendiente)');
             $table->json('extra')->nullable()->comment('Información de la agenda completa desde Servinte');
             $table->timestamps();
