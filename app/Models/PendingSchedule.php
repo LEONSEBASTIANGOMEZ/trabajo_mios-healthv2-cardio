@@ -17,6 +17,10 @@ class PendingSchedule extends Model
         'hour_end',
         'day',
         'state',
-        'extra',
+        'extra', 
+    ];
+
+    protected $casts = [
+        'extra' => 'array',
     ];
 }
