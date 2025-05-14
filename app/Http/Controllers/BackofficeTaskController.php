@@ -7,6 +7,13 @@ use Illuminate\Http\Request;
 
 class BackofficeTaskController extends Controller
 {
+    /**
+     * Retorna las tareas del backoffice paginadas
+     * @author:  Yulisa Jiménez
+     * Fecha creación:  2025/05/13
+     * @param request  
+     * @return json
+     */
     public function index(Request $request)
     {
         $perPage = $request->get('per_page', 5);

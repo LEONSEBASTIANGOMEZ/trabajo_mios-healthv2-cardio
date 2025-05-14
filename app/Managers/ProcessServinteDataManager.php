@@ -904,8 +904,12 @@ class ProcessServinteDataManager
         }
     }
 
-    /**
-     *Calcula la fecha de fin a partir de una fecha de inicio, una cantidad de citas y una frecuencia Genera el rango de fechas entre fecha de inicio y una fecha fin, calculando la fecha
+     /**
+     * Calcula la fecha de fin a partir de una fecha inicio, una cantidad de citas y una frecuencia (diaria, semanal, quincenal o mensual).
+     * @author:  Yulisa Jiménez
+     * Fecha creación:  2025/05/11
+     * @param data  fecha inicial de una agenda segmentada
+     * @return array
      */
     public static function generateSegmentedDates($data): array
     {

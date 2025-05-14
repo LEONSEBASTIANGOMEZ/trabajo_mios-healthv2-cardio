@@ -8,9 +8,15 @@ use Illuminate\Http\Request;
 
 class PendingSchedulesController extends Controller
 {
-    //
+    /**
+     * Retorna las listas pendientes de acuerdo a lo recibido
+     * @author:  Yulisa Jiménez
+     * Fecha creación:  2025/05/13
+     * @param request  
+     * @return json
+     */
     public function index(Request $request)
-    {
+    {   
         try {
             $pendingSchedules = PendingSchedule::where('doctor_id', $request->doctor_id)
                 ->where('speciality_id', $request->speciality_id)

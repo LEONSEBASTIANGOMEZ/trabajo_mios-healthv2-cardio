@@ -29,22 +29,28 @@ class PendingSchedulesManager
 
     }
 
-    //Se encarga de realizar la sincronización de las agendas en soul para igualarlas a las de servinte
+    /**
+     * Se encarga de realizar la sincronización de las agendas en soul para igualarlas a las de servinte
+     * @author:  Yulisa Jiménez
+     * Fecha creación:  2025/05/11
+     * @param doctor_data  información necesaria para obtener las agendas de un doctor desde servinte
+     * @return array
+     */
     public function syncDoctorSchedules($doctor_data)
     {
         try {
             $this->servinteService = new ServinteService();
-            //obtengo las agendas asociadas a cada médico 
+            //obtener las agendas desde servinte asociadas a cada médico 
             $servinteSchedules = $this->servinteService->getServinteSchedules($doctor_data); 
             if (isset($servinteSchedules->data) && $servinteSchedules->data->count() > 0) {
-                 //recorro cada agenda recibida desde servinte
+                 //se recorre cada agenda recibida desde servinte
                 foreach ($servinteSchedules->data as $servSchedule) {  
-                    //Esta función retorna la información de las propiedades que tiene una agenda, si no encuentra algúna la crea
+                    //Esta función retorna la información de las propiedades (doctor, especialidad, consultorio, etc.) que tiene una agenda, si no encuentra algúna la crea
                     $formatted_data = $this->validateExistsProperties($servSchedule); 
-                    //si la agenda cuenta con una id_cita y esta tiene un valor busco en la tabla schedule por el appointment_code
+                    //si la agenda cuenta con un id_cita y esta tiene un valor busca en la tabla schedule por el appointment_code
                     if (isset($servSchedule->id_cita)) {        
                         $schedule = Schedule::where('appointment_code', $servSchedule->id_cita)->first();
-                        //Si no existe se crea una nueva agenda temporal (temporal schedule)
+                        //Si no existe se crea una nueva agenda temporal (temporal_schedule)
                         if (!$schedule) {                                          
                             $temp_schedule = TemporalSchedule::create([            
                                 'doctor_id' => $formatted_data['doctor']->id,
@@ -63,7 +69,7 @@ class PendingSchedulesManager
                                 'is_extra_schedule' => 0,
                             ]);
                             Log::info("Se ha creado el temporal schedule {$temp_schedule->id} con éxito");
-                            //Si se creo la agenda temporal se crea la agenda (schedule)
+                            //Si se creo la agenda temporal se crea la agenda en (schedule)
                             if ($temp_schedule) {
                                 $new_schedule = Schedule::create([              
                                     'appointment_code' => $servSchedule->id_cita,
@@ -86,14 +92,14 @@ class PendingSchedulesManager
                                     'is_extra_schedule' => 0,
                                     'patientName' => $servSchedule->n_paciente
                                 ]);
-                                //Se asocia el temporal schedule al nuevo schedule creado
+                                //Se asocia el temporal_schedule al nuevo schedule creado
                                 $temp_schedule->schedule_id = $new_schedule->id;
                                 $temp_schedule->save();
                                 Log::info("Se ha creado el schedule {$new_schedule->id} y se ha asociado al temporal schedule {$temp_schedule->id} con éxito");
                             }
                         }
-                    } else { //Si id_cita no tienen ningún valor ("")
-                        //Se consulta en la tabla doctor_schedules por fecha, horas, doctor.code
+                    } else { //Si id_cita No tienen ningún valor ("")
+                        //Se consulta en la tabla doctor_schedules por fecha, horas, doctor_code
                         $doctor_schedule = DoctorSchedule::with(['doctor'])
                             ->whereHas('doctor', function ($query) use ($servSchedule) {
                                 $query->where('code', $servSchedule->c_medico);
@@ -102,7 +108,7 @@ class PendingSchedulesManager
                             ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.start')) >= ?", [$servSchedule->h_cita])
                             ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.end')) <= ?", [$servSchedule->h_final])
                             ->first();
-                        //Si no se encuentra una agenda que coincida con los filtros, se crea un registro de agenda pendiente (pending schedule)
+                        //Si no se encuentra una agenda que coincida con los filtros, se crea un registro de agenda pendiente (pending_schedule)
                         if (!$doctor_schedule) {
                             $pend_schedule = PendingSchedule::create([
                                 'doctor_id' => $formatted_data['doctor']->id,
@@ -117,8 +123,8 @@ class PendingSchedulesManager
                                 'extra' => json_encode($servSchedule),
                             ]);
                             Log::info("Se ha creado el pending schedule {$pend_schedule} con éxito");
-                        } else { //Si se encuentra una agenda que coincida con los filtros
-                            //Se actualiza el registro encontrado de la agenda del doctor con los datos de servinte (doctor schedule)
+                        } else { //si se encuentra una agenda que coincida con los filtros
+                            //Se actualiza el registro encontrado de la agenda del doctor con los datos de servinte (doctor_schedule)
                             $sch_data = array(
                                 'day' => $servSchedule->dia,
                                 'end' => $servSchedule->h_final,
@@ -128,9 +134,9 @@ class PendingSchedulesManager
                             $doctor_schedule->data = json_encode($sch_data);
                             $doctor_schedule->date = $servSchedule->f_cita;
                             $doctor_schedule->type_programming = $formatted_data['type_programming']->id;
-                            if($doctor_schedule->save()){ //Si la actualización se realizó correctamente
+                            if($doctor_schedule->save()){ //Si la actualización se realizó correctamente.
                                 Log::info("Se ha actualizado el doctor_schedule {$doctor_schedule->id} con éxito");
-                                //Se realizá la consulta de una agenda temporal (temporal schedule) que coincida con los filtros
+                                //Se realizá la consulta de una agenda temporal (temporal_schedule) que coincida con los filtros
                                $tmp_schedule = TemporalSchedule::with('doctor')
                                 ->whereHas('doctor', function ($query) use ($servSchedule) {
                                     $query->where('code', $servSchedule->c_medico);
@@ -139,13 +145,13 @@ class PendingSchedulesManager
                                 ->whereDate('end', $servSchedule->f_cita  + ' ' + $servSchedule->h_final)
                                 ->whereNotNull('schedule_id')
                                 ->first();
-                                //Si se encuentra una agenda temporal que coincida con los filtros se actualiza el estado
-                                //de la agenda temporal al estado cancelada por sincronización
+                                //si se encuentra una agenda temporal que coincida con los filtros se actualiza el estado
+                                //de la agenda temporal al estado cancelada por sincronización.
                                 $tmp_schedule->state = ScheduleStates::CANCEL_SYNC_STATE;
 
-                                if($tmp_schedule->save()){ //Si la actualización de la agenda temporal se realizó
+                                if($tmp_schedule->save()){ //Si la actualización de la agenda temporal se realizó.
                                     Log::info("Se ha actualizado el estado de temporal_schedule {$tmp_schedule->id} con éxito");
-                                   //Se consulta la agenda asociada a la agenda temporal y se actualiz su estado a cancelada por sincronización
+                                   //Se consulta la agenda asociada a la agenda temporal y se actualiz su estado a cancelada por sincronización.
                                    $sch = Schedule::find($tmp_schedule->schedule_id);
                                    if($sch){
                                     $sch->state = ScheduleStates::CANCEL_SYNC_STATE;
@@ -169,7 +175,13 @@ class PendingSchedulesManager
         }
     }
 
-    //Se asegura que los datos relacionados con la agenda existan en base de datos si no existe los crea
+    /**
+     * Se asegura que los datos relacionados con la agenda existan en base de datos si no existe los crea
+     * @author:  Yulisa Jiménez
+     * Fecha creación:  2025/05/11
+     * @param servSchedule  agenda de un doctor obtendia desde servinte
+     * @return array
+     */
     private function validateExistsProperties($servSchedule)
     {
       

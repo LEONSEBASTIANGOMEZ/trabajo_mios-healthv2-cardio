@@ -13,6 +13,7 @@ use  App\Http\Controllers\Controller;
 use App\Managers\DoctorSchedulesManager;
 use App\Models\DoctorProcedure;
 use App\Models\HistoryCancelSchedule;
+use App\Models\PendingSchedule;
 use App\Models\Resource;
 use Carbon\Carbon;
 use Exception;
@@ -52,7 +53,7 @@ class DoctorScheduleController extends Controller
         //
     }
 
-    /**
+     /**
      * Store a newly created resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/29
@@ -61,7 +62,8 @@ class DoctorScheduleController extends Controller
      */
     public function store(Request $request)
     {
-        // return $request;
+        try{
+            // return $request;
         $rules = [
             'doctor_id'             => 'required',
             'speciality_id'         => 'required',
@@ -86,60 +88,41 @@ class DoctorScheduleController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
                 $validatesDates = $this->validateDayOfTheWeek($request->dateStart, $request->dateEnd, $request->days);
-                foreach ($validatesDates as $validatesDate) {
-                    $DoctorSchedule = DoctorSchedule::where('date', $validatesDate["date"])
-                                                    ->where('consulting_room_id', $request->consulting_room_id)
-                                                    ->get();
-                    if(sizeof($DoctorSchedule)){
-                        $start  = strtotime($request->hourStart);
-                        $end    = strtotime($request->hourEnd);
-                        foreach ($DoctorSchedule as $value) {
-                            $register_start = strtotime($value->data['start']);
-                            $register_end   = strtotime($value->data['end']);
-                            if (($value->doctor_id != $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                                return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $request->date." ya se encuentra ocupado ", 413);
-                            }
-                            if (($value->doctor_id = $request->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                                return $this->errorResponse("El horario ya se encontraba generado", 413);
-                            }
-                        }
-                    }
-
-                    $doctorScheduleOwn = DoctorSchedule::where('date', $validatesDate["date"])
-                                                        ->where('doctor_id', $request->doctor_id)
-                                                        ->get();
+                //
+                $hour_start = $request->hourStart . '00';
+                $hour_end = $request->hourEnd . '00';
+                $pending_schedules = PendingSchedule::whereTime('hour_start', '>=', $hour_start)
+                ->whereTime('hour_end', '>=', $hour_end)
+                ->whereIn('date', $validatesDates)
+                ->where('state', 'pendiente')
+                ->where('doctor_id', $request->doctor_id)
+                ->where('speciality_id', $request->speciality_id)
+                ->get();
 
 
-                    if(sizeof($doctorScheduleOwn)){
-                        $start  = strtotime($request->hourStart);
-                        $end    = strtotime($request->hourEnd);
-                        foreach ($doctorScheduleOwn as $value) {
-                            $register_start = strtotime($value->data['start']);
-                            $register_end   = strtotime($value->data['end']);
-                            if (((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                                // return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $value->date." ya se encuentra ocupado por el doctor ".$value->doctor->first_name." ".$value->doctor->last_name, 413);
-                                return $this->errorResponse("El doctor ".$value->doctor->first_name." ".$value->doctor->last_name." ya tiene citas asignadas en el consultorio ".$value->consulting_room->name." en el rango horario ".$value->data['start'] . " - " . $value->data['end']." para la fecha ".$value->date.".", 413);
-                            }
-                        }
-                    }
+                if($pending_schedules->isNotEmpty()){ 
+                    $this->validateScheduleDisponibility($pending_schedules);
+                }else{
+                    return $this->errorResponse("No se han encontrado agendas disponibles en este rango de fechas", 404);
                 }
+        
                 $responseData = [];
-                foreach ($validatesDates as $validatesDate) {
+                foreach ($pending_schedules as $pending_schedule) {
                     $data = DoctorSchedule::create([
-                        'doctor_id' => $request->doctor_id,
+                        'doctor_id' => $pending_schedule->doctor_id,
                         // *******************************************************************************
                         // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
-                        'speciality_id' => $request->procedure_id,
+                        'speciality_id' => $pending_schedule->procedure_id,
                         // *******************************************************************************
-                        'consulting_room_id' => $request->consulting_room_id,
-                        'date' => $validatesDate["date"],
+                        'consulting_room_id' => $pending_schedule->consulting_room_id,
+                        'date' => $pending_schedule->date,
                         'data' => [
-                                    "start" => $request->hourStart,
-                                    "end" => $request->hourEnd,
-                                    "day" => $validatesDate["day"]
+                                    "start" => $pending_schedule->hour_start,
+                                    "end" => $pending_schedule->hour_end,
+                                    "day" => $pending_schedule->day
                         ],
                         'generate' => 0,
-                        'type_programming_id' => $request->type_programming_id,
+                        'type_programming_id' => $pending_schedule->type_programming_id,
                     ]);
                     $data->agreementTypes()->sync(
                         collect($request->agreement_types)->mapWithKeys(function ($agreement_type) {
@@ -180,6 +163,58 @@ class DoctorScheduleController extends Controller
 
                 return $this->successResponse($responseData, $request->all());
             }
+
+        }catch(Exception $ex){
+           return response()->json(['error' => $ex->getMessage()], $ex->getCode() ?: 500);
+        }
+    }
+
+    /**
+     * Valida la disponibilidad de un consultorio de acuerdo a la fecha y valida la disponibilidad de un doctor
+     * @author: Yulisa Jiménez
+     * Fecha creación:  2025/05/13
+     * @param  pending_schedules lista de agendas pendientes.
+     * @return
+     */
+    private function validateScheduleDisponibility($pending_schedules){
+        foreach ($pending_schedules as $pending_schedule) {
+            $DoctorSchedule = DoctorSchedule::where('date', $pending_schedule->date)
+                                            ->where('consulting_room_id', $pending_schedule->consulting_room_id)
+                                            ->get();
+            if(sizeof($DoctorSchedule)){
+                $start  = strtotime($pending_schedule->hour_start);
+                $end    = strtotime($pending_schedule->hour_end);
+                foreach ($DoctorSchedule as $value) {
+                    $register_start = strtotime($value->data['start']);
+                    $register_end   = strtotime($value->data['end']);
+                    if (($value->doctor_id != $pending_schedule->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+                        throw new \Exception("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $pending_schedule->date." ya se encuentra ocupado ", 413);
+
+                    }
+                    if (($value->doctor_id = $pending_schedule->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+                        throw new \Exception("El horario ya se encontraba generado", 413);
+                    }
+                }
+            }
+
+            $doctorScheduleOwn = DoctorSchedule::where('date', $pending_schedule["date"])
+                                                ->where('doctor_id', $pending_schedule->doctor_id)
+                                                ->get();
+
+
+            if(sizeof($doctorScheduleOwn)){
+                $start  = strtotime($pending_schedule->hour_start);
+                $end    = strtotime($pending_schedule->hour_end);
+                foreach ($doctorScheduleOwn as $value) {
+                    $register_start = strtotime($value->data['start']);
+                    $register_end   = strtotime($value->data['end']);
+                    if (((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+                        // return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $value->date." ya se encuentra ocupado por el doctor ".$value->doctor->first_name." ".$value->doctor->last_name, 413);
+                        throw new \Exception("El doctor ".$value->doctor->first_name." ".$value->doctor->last_name." ya tiene citas asignadas en el consultorio ".$value->consulting_room->name." en el rango horario ".$value->data['start'] . " - " . $value->data['end']." para la fecha ".$value->date.".", 413);
+                    }
+                }
+            }
+        }
     }
 
     /**
