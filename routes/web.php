@@ -422,8 +422,16 @@ Route::get('doctor-procedures/price', 'DoctorProcedureController@getPrice');
  *  @date: 28-04-2025
  */
 Route::post('confirmation-schedule', 'FormProcessAndSendServinteDataController@confirmationSchedule')->name('confirmation.schedule');
-//Pending Schedules
-Route::get('pending-schedule', 'PendingSchedulesController@index')->name('pending-schedules.index');
 
-//Tareas backoffice
+/**
+ * Retorna las listas pendientes de acuerdo a lo recibido
+ *  @author: Yulisa Jiménez
+ *  @date: 13-05-2025
+ */
+Route::get('pending-schedule', 'PendingSchedulesController@index')->name('pending-schedules.index');
+/**
+ * Obtener las tareas del backoffice con paginación
+ *  @author: Yulisa Jiménez
+ *  @date: 13-05-2025
+ */
 Route::get('backoffice-task', 'BackofficeTaskController@index')->name('backoffice-task.index');

@@ -352,10 +352,10 @@ class ServinteService
     {
         $payload = [
             "codigoMedico"       => $data['codigoMedico'],
-            "codigoEspecialidad" => $data['codigoEspecialidad'],
+            "codigoEspecialidad" => isset($data['codigoEspecialidad']) ? $data['codigoEspecialidad'] : "",
             "fechaInicial"       => $data['fechaInicial'],
             "fechaFinal"         => $data['fechaFinal'],
-            "codigoSede"         => $data['codigoSede']
+            "codigoSede"         => isset($data['codigoSede']) ? $data['codigoSede'] : "",
         ];
 
         $servinteSchedulesReturn = $this->request("POST", "/api/v1/His/RetrieveMedicalSchedule", $payload, [

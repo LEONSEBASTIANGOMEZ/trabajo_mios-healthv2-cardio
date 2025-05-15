@@ -53,7 +53,7 @@ class DoctorScheduleController extends Controller
         //
     }
 
-     /**
+    /**
      * Store a newly created resource in storage.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/11/29
@@ -62,50 +62,50 @@ class DoctorScheduleController extends Controller
      */
     public function store(Request $request)
     {
-        try{
+        try {
             // return $request;
-        $rules = [
-            'doctor_id'             => 'required',
-            'speciality_id'         => 'required',
-            'consulting_room_id'    => 'required',
-            'dateStart'             => 'required',
-            'dateEnd'               => 'required',
-            'days'                  => 'required',
-            'hourStart'             => 'required',
-            'hourEnd'               => 'required',
-            'type_programming_id'   => 'required|exists:type_programmings,id',
-            'type_of_appointment'   => 'array',
-            'type_of_appointment.*' => 'numeric|exists:resources,id',
-            'agreement_types'       => 'array',
-            'agreement_type.*'      => 'numeric|exists:resources,id',
-            'accepted_procedures'   => 'array',
-            'accepted_procedures.*' => 'numeric|exists:doctor_procedures,id'
-        ];
+            $rules = [
+                'doctor_id'             => 'required',
+                'speciality_id'         => 'required',
+                'consulting_room_id'    => 'required',
+                'dateStart'             => 'required',
+                'dateEnd'               => 'required',
+                'days'                  => 'required',
+                'hourStart'             => 'required',
+                'hourEnd'               => 'required',
+                'type_programming_id'   => 'required|exists:type_programmings,id',
+                'type_of_appointment'   => 'array',
+                'type_of_appointment.*' => 'numeric|exists:resources,id',
+                'agreement_types'       => 'array',
+                'agreement_type.*'      => 'numeric|exists:resources,id',
+                'accepted_procedures'   => 'array',
+                'accepted_procedures.*' => 'numeric|exists:doctor_procedures,id'
+            ];
 
-        $validator = Validator::make($request->all(), $rules);
+            $validator = Validator::make($request->all(), $rules);
 
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
                 $validatesDates = $this->validateDayOfTheWeek($request->dateStart, $request->dateEnd, $request->days);
-                //
-                $hour_start = $request->hourStart . '00';
-                $hour_end = $request->hourEnd . '00';
+                $hour_start = $request->hourStart . ':00';
+                $hour_end = $request->hourEnd . ':00';
+                $datesArray = array_map(fn($item) => $item['date'], (array)$validatesDates);
                 $pending_schedules = PendingSchedule::whereTime('hour_start', '>=', $hour_start)
-                ->whereTime('hour_end', '>=', $hour_end)
-                ->whereIn('date', $validatesDates)
-                ->where('state', 'pendiente')
-                ->where('doctor_id', $request->doctor_id)
-                ->where('speciality_id', $request->speciality_id)
-                ->get();
+                    ->whereTime('hour_end', '<=', $hour_end)
+                    ->whereIn('date', $datesArray)
+                    ->where('state', 'pendiente')
+                    ->where('doctor_id', $request->doctor_id)
+                    ->where('speciality_id', $request->speciality_id)
+                    ->get();
 
 
-                if($pending_schedules->isNotEmpty()){ 
+                if ($pending_schedules->isNotEmpty()) {
                     $this->validateScheduleDisponibility($pending_schedules);
-                }else{
+                } else {
                     return $this->errorResponse("No se han encontrado agendas disponibles en este rango de fechas", 404);
                 }
-        
+
                 $responseData = [];
                 foreach ($pending_schedules as $pending_schedule) {
                     $data = DoctorSchedule::create([
@@ -117,9 +117,9 @@ class DoctorScheduleController extends Controller
                         'consulting_room_id' => $pending_schedule->consulting_room_id,
                         'date' => $pending_schedule->date,
                         'data' => [
-                                    "start" => $pending_schedule->hour_start,
-                                    "end" => $pending_schedule->hour_end,
-                                    "day" => $pending_schedule->day
+                            "start" => $pending_schedule->hour_start,
+                            "end" => $pending_schedule->hour_end,
+                            "day" => $pending_schedule->day
                         ],
                         'generate' => 0,
                         'type_programming_id' => $pending_schedule->type_programming_id,
@@ -155,17 +155,16 @@ class DoctorScheduleController extends Controller
                 $History = HistoryCancelSchedule::create([
                     'doctor_id'          => $request->doctor_id,
                     'action'             => 'Habilitar agenda',
-                    'start_date'         => $request->dateStart.' '.$request->hourStart,
-                    'end_date'           => $request->dateEnd.' '.$request->hourEnd,
+                    'start_date'         => $request->dateStart . ' ' . $request->hourStart,
+                    'end_date'           => $request->dateEnd . ' ' . $request->hourEnd,
                     'user_id'            => $request->rrhh_id,
                     'state_id'            => 11
                 ]);
 
                 return $this->successResponse($responseData, $request->all());
             }
-
-        }catch(Exception $ex){
-           return response()->json(['error' => $ex->getMessage()], $ex->getCode() ?: 500);
+        } catch (Exception $ex) {
+            return response()->json(['error' => $ex->getMessage()], $ex->getCode() ?: 500);
         }
     }
 
@@ -176,20 +175,20 @@ class DoctorScheduleController extends Controller
      * @param  pending_schedules lista de agendas pendientes.
      * @return
      */
-    private function validateScheduleDisponibility($pending_schedules){
+    private function validateScheduleDisponibility($pending_schedules)
+    {
         foreach ($pending_schedules as $pending_schedule) {
             $DoctorSchedule = DoctorSchedule::where('date', $pending_schedule->date)
-                                            ->where('consulting_room_id', $pending_schedule->consulting_room_id)
-                                            ->get();
-            if(sizeof($DoctorSchedule)){
+                ->where('consulting_room_id', $pending_schedule->consulting_room_id)
+                ->get();
+            if (sizeof($DoctorSchedule)) {
                 $start  = strtotime($pending_schedule->hour_start);
                 $end    = strtotime($pending_schedule->hour_end);
                 foreach ($DoctorSchedule as $value) {
                     $register_start = strtotime($value->data['start']);
                     $register_end   = strtotime($value->data['end']);
                     if (($value->doctor_id != $pending_schedule->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                        throw new \Exception("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $pending_schedule->date." ya se encuentra ocupado ", 413);
-
+                        throw new \Exception("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $pending_schedule->date . " ya se encuentra ocupado ", 413);
                     }
                     if (($value->doctor_id = $pending_schedule->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
                         throw new \Exception("El horario ya se encontraba generado", 413);
@@ -198,11 +197,11 @@ class DoctorScheduleController extends Controller
             }
 
             $doctorScheduleOwn = DoctorSchedule::where('date', $pending_schedule["date"])
-                                                ->where('doctor_id', $pending_schedule->doctor_id)
-                                                ->get();
+                ->where('doctor_id', $pending_schedule->doctor_id)
+                ->get();
 
 
-            if(sizeof($doctorScheduleOwn)){
+            if (sizeof($doctorScheduleOwn)) {
                 $start  = strtotime($pending_schedule->hour_start);
                 $end    = strtotime($pending_schedule->hour_end);
                 foreach ($doctorScheduleOwn as $value) {
@@ -210,7 +209,7 @@ class DoctorScheduleController extends Controller
                     $register_end   = strtotime($value->data['end']);
                     if (((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
                         // return $this->errorResponse("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $value->date." ya se encuentra ocupado por el doctor ".$value->doctor->first_name." ".$value->doctor->last_name, 413);
-                        throw new \Exception("El doctor ".$value->doctor->first_name." ".$value->doctor->last_name." ya tiene citas asignadas en el consultorio ".$value->consulting_room->name." en el rango horario ".$value->data['start'] . " - " . $value->data['end']." para la fecha ".$value->date.".", 413);
+                        throw new \Exception("El doctor " . $value->doctor->first_name . " " . $value->doctor->last_name . " ya tiene citas asignadas en el consultorio " . $value->consulting_room->name . " en el rango horario " . $value->data['start'] . " - " . $value->data['end'] . " para la fecha " . $value->date . ".", 413);
                     }
                 }
             }
@@ -225,17 +224,18 @@ class DoctorScheduleController extends Controller
      * @param  dateStart fecha de finalizacion.
      * @return days dias a verificar en formato numero.
      */
-    public function validateDayOfTheWeek($dateStart, $dateEnd, $days){
+    public function validateDayOfTheWeek($dateStart, $dateEnd, $days)
+    {
         $dates = [];
-        $dateStart= date_format(date_create($dateStart), 'Y-m-d');
+        $dateStart = date_format(date_create($dateStart), 'Y-m-d');
         $dateStartOriginal = $dateStart;
-        $dateEnd= date_format(date_create($dateEnd), 'Y-m-d');
+        $dateEnd = date_format(date_create($dateEnd), 'Y-m-d');
         foreach ($days as $day) {
             $dateStart = $dateStartOriginal;
             do {
                 $dateStartDay = date("N", strtotime($dateStart));
 
-                if($dateStartDay == $day){
+                if ($dateStartDay == $day) {
                     $dateObj = [
                         "date" => $dateStart,
                         "day" => $day
@@ -243,7 +243,7 @@ class DoctorScheduleController extends Controller
                     array_push($dates, $dateObj);
                 }
                 $dateStart = date('Y-m-d', strtotime($dateStart . '+1 day'));
-            }while ($dateStart <= $dateEnd);
+            } while ($dateStart <= $dateEnd);
         }
         return $dates;
     }
@@ -317,7 +317,8 @@ class DoctorScheduleController extends Controller
         }
     }
 
-    public function generate($id){
+    public function generate($id)
+    {
         $doctorSchedule = DoctorSchedule::find($id);
 
         $start_date = date("Y-m-d", strtotime($doctorSchedule->date));
@@ -336,12 +337,12 @@ class DoctorScheduleController extends Controller
             $end_time   = date("H:i", $start);
 
             TemporalSchedule::create([
-                "doctor_id"=> $doctorSchedule->doctor_id,
-                "state"=> 11,
-                "start"=> date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
-                "end"=> date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
-                "speciality_id"=> $doctorSchedule->speciality_id,
-                "campaign_id"=> $campaignId->campaign_id,
+                "doctor_id" => $doctorSchedule->doctor_id,
+                "state" => 11,
+                "start" => date('Y-m-d H:i:s', strtotime("$start_date $start_time")),
+                "end" => date('Y-m-d H:i:s', strtotime("$start_date $end_time")),
+                "speciality_id" => $doctorSchedule->speciality_id,
+                "campaign_id" => $campaignId->campaign_id,
                 "consulting_room_id" => $doctorSchedule->consulting_room_id
             ]);
         }
@@ -378,41 +379,41 @@ class DoctorScheduleController extends Controller
             $end_time   = date("H:i", $end);
             if ($doctorSchedule) {
                 $totalTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                ->where('speciality_id', $doctorSchedule->speciality_id)
-                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                ->get();
+                    ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                    ->where('start', '<', date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                    ->where('speciality_id', $doctorSchedule->speciality_id)
+                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                    ->get();
 
                 $permitTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                                                            ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                                                            ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                                                            ->where('speciality_id', $doctorSchedule->speciality_id)
-                                                            ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                                                            ->whereIn('state', [11,14])
-                                                            ->get();
+                    ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                    ->where('start', '<', date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                    ->where('speciality_id', $doctorSchedule->speciality_id)
+                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                    ->whereIn('state', [11, 14])
+                    ->get();
 
-                if(count($totalTemporalSchedules) == count($permitTemporalSchedules)){
+                if (count($totalTemporalSchedules) == count($permitTemporalSchedules)) {
 
                     DoctorSchedule::where('id', $id)->delete();
                     $temp = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                    ->where('start','>=',date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                    ->where('start','<',date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                    ->where('speciality_id', $doctorSchedule->speciality_id)
-                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                    ->delete();
+                        ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
+                        ->where('start', '<', date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
+                        ->where('speciality_id', $doctorSchedule->speciality_id)
+                        ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                        ->delete();
 
                     $History = HistoryCancelSchedule::create([
                         'doctor_id'          => $request->doctor_id,
                         'action'             => 'Eliminacion horario',
-                        'start_date'         => $request->date_start.' '.$request->hour_start,
-                        'end_date'           => $request->date_start.' '.$request->hour_end,
+                        'start_date'         => $request->date_start . ' ' . $request->hour_start,
+                        'end_date'           => $request->date_start . ' ' . $request->hour_end,
                         'user_id'            => $request->rrhh_id,
                         'state_id'            => 14
                     ]);
 
                     return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
-                }else{
+                } else {
                     return $this->errorResponse('Agenda ocupada, primero bloquee o libere la agenda', 400);
                 }
                 // DoctorSchedule::where('id', $id)->delete();
@@ -512,12 +513,12 @@ class DoctorScheduleController extends Controller
             return $this->successResponse(DoctorSchedule::where('consulting_room_id', $consultingRoom)->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.' , 500);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
         }
     }
 
 
-        /**
+    /**
      * Display a listing of the resource by user.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/03
@@ -528,11 +529,11 @@ class DoctorScheduleController extends Controller
         try {
             $today = date('Y-m-d');
             $schedules = DoctorSchedule::where('doctor_id', $doctor_id)
-                                        ->where('date','>=',$today)
-                                        ->get();
+                ->where('date', '>=', $today)
+                ->get();
 
             foreach ($schedules as $schedule) {
-                $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
+                $schedule->dateStart = $schedule->date . " " . $schedule->data['start'];
                 $schedule->start = $schedule->data['start'];
             }
             $schedules->sortBy('dateStart');
@@ -543,7 +544,7 @@ class DoctorScheduleController extends Controller
         }
     }
 
-            /**
+    /**
      * Temporal for test.
      * @author:  Los de sena
      * Fecha creación:  2024/12/12
@@ -618,7 +619,7 @@ class DoctorScheduleController extends Controller
      * @return \Illuminate\Http\JsonResponse La respuesta JSON con los registros o un mensaje de error.
      * @author Neyder Martinez
      * @date 07/01/2025
-    */
+     */
     public function getDoctorScheduleDatesByConsultingRoom($doctor_procedure_id, Request $request)
     {
         try {
@@ -630,8 +631,8 @@ class DoctorScheduleController extends Controller
                 'agreement_type' => 'required|numeric|exists:resources,id',
                 'type_mode' => 'required|numeric|exists:resources,id'
             ], [
-              'agreement_type.required' => 'Tipo de convenio requerido.',
-              'type_mode.required' => 'Tipo de modalidad requerido.'
+                'agreement_type.required' => 'Tipo de convenio requerido.',
+                'type_mode.required' => 'Tipo de modalidad requerido.'
             ]);
             if ($validator->fails()) {
                 return response()->json([
@@ -645,42 +646,42 @@ class DoctorScheduleController extends Controller
             }
             // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
             $doctorSchedules = DoctorSchedulesManager::queryDoctorSchedulesByProcedures($doctorProcedure)
-            ->whereDate('date', '>=', Carbon::today())
-            ->get();
+                ->whereDate('date', '>=', Carbon::today())
+                ->get();
             if (!$doctorSchedules->count()) {
                 throw new Exception(json_encode([
                     "message" => "No se encontraron agendas disponibles."
-                ]) ,Response::HTTP_NOT_FOUND);
+                ]), Response::HTTP_NOT_FOUND);
             }
             $doctorSchedules = DoctorSchedulesManager::setDoctorSchedules($doctorSchedules)
-            ->byProcedures($doctorProcedure)
-            ->byAgreementType($input["agreement_type"])
-            ->byTypeMode($input["type_mode"])
-            ->getDoctorSchedule()->values();
+                ->byProcedures($doctorProcedure)
+                ->byAgreementType($input["agreement_type"])
+                ->byTypeMode($input["type_mode"])
+                ->getDoctorSchedule()->values();
 
-            if(!$doctorSchedules->count()){
+            if (!$doctorSchedules->count()) {
 
                 throw new Exception(json_encode([
                     "message" => "No se encontraron fechas disponibles para el examen"
-                ]) ,Response::HTTP_NOT_FOUND);                
+                ]), Response::HTTP_NOT_FOUND);
             }
-            
+
             $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
                 $doctorSchedules,
                 $doctorSchedules[0]->type_programming_id,
                 $doctor_procedure_id
             )->getAvailableDates()
-            ->map(function ($schedule) {
-                return [
-                    'id' => $schedule->id,
-                    'consulting_room_id' => $schedule->consulting_room->id,
-                    'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
-                    'consulting_room_date' => "{$schedule->date}",
-                    'consulting_room_code' => $schedule->consulting_room->code,
-                    'type_programming_id' => $schedule->typeProgramming->id,
-                    'type_programming_name' => $schedule->typeProgramming->name
-                ];
-            })->values();
+                ->map(function ($schedule) {
+                    return [
+                        'id' => $schedule->id,
+                        'consulting_room_id' => $schedule->consulting_room->id,
+                        'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
+                        'consulting_room_date' => "{$schedule->date}",
+                        'consulting_room_code' => $schedule->consulting_room->code,
+                        'type_programming_id' => $schedule->typeProgramming->id,
+                        'type_programming_name' => $schedule->typeProgramming->name
+                    ];
+                })->values();
 
             return $this->successResponse($doctorSchedules);
         } catch (Exception $e) {
@@ -708,25 +709,24 @@ class DoctorScheduleController extends Controller
      * @return \Illuminate\Http\JsonResponse Respuesta con las agendas disponibles o un mensaje de error.
      * @author Neyder Martinez
      * @date 07/01/2025
-    */
+     */
     public function getDoctorScheduleAvailableAgendas(
         $doctor_schedule_id,
         $type_programming_id,
         Request $request
-    )
-    {
+    ) {
         try {
             $doctorSchedule = DoctorSchedule::with("acceptedProcedures")
-            ->where("id", $doctor_schedule_id)
-            ->limit(1)
-            ->get();
+                ->where("id", $doctor_schedule_id)
+                ->limit(1)
+                ->get();
             $availableIntervals = DoctorSchedulesManager::setAddMinutes($request->add_minutes)
-            ->searchOccupiedAgendas(
-                $doctorSchedule,
-                $type_programming_id,
-                $request->procedures
-            )
-            ->getAvailableAgendas();
+                ->searchOccupiedAgendas(
+                    $doctorSchedule,
+                    $type_programming_id,
+                    $request->procedures
+                )
+                ->getAvailableAgendas();
 
             return $this->successResponse($availableIntervals->first());
         } catch (Exception $e) {
@@ -749,13 +749,13 @@ class DoctorScheduleController extends Controller
     {
         try {
             $today = date('Y-m-d');
-            $doctor=Doctor::where('code', $code_doctor)->first();
+            $doctor = Doctor::where('code', $code_doctor)->first();
             $schedules = DoctorSchedule::where('doctor_id', $doctor->id)
-                                        ->where('date','>=',$today)
-                                        ->get();
+                ->where('date', '>=', $today)
+                ->get();
 
             foreach ($schedules as $schedule) {
-                $schedule->dateStart = $schedule->date ." ". $schedule->data['start'];
+                $schedule->dateStart = $schedule->date . " " . $schedule->data['start'];
             }
             $schedules->sortBy('dateStart');
             return $this->successResponse($schedules);
@@ -766,13 +766,13 @@ class DoctorScheduleController extends Controller
     }
 
 
-        /**
+    /**
      * Display a listing of the resource by user.
      * @author:  Cesar Cuellar
      * Fecha creación:  2021/12/03
      * @return \Illuminate\Http\Response
      */
-    public function doctorScheduleBySpecialityDoctor($speciality_id,$doctor_id)
+    public function doctorScheduleBySpecialityDoctor($speciality_id, $doctor_id)
     {
         try {
             return $this->successResponse(DoctorSchedule::where('speciality_id', $speciality_id)->where('doctor_id', $doctor_id)->get());
@@ -782,23 +782,24 @@ class DoctorScheduleController extends Controller
         }
     }
 
-    public function blockSchedules(Request $request){
+    public function blockSchedules(Request $request)
+    {
 
-        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
-        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+        $dateStart = date_format(date_create($request->dateStart), 'Y-m-d');
+        $dateEnd = date_format(date_create($request->dateEnd), 'Y-m-d');
         $hourStart =  date("H:i", strtotime($request->hourStart));
         $hourEnd =  date("H:i", strtotime($request->hourEnd));
 
-        $temporalSchedules = TemporalSchedule::where('doctor_id','=',$request->doctorId)
-                                            ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
-                                            ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
-                                            ->get();
+        $temporalSchedules = TemporalSchedule::where('doctor_id', '=', $request->doctorId)
+            ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
+            ->where('start', '<', date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
+            ->get();
 
-        if(sizeof($temporalSchedules)==0){
-            return $this->errorResponse("No se encontraron agendas para bloquear en el rango: ".$dateStart."-".$dateEnd." ".$request->hourStart."-".$request->hourEnd, 413);
+        if (sizeof($temporalSchedules) == 0) {
+            return $this->errorResponse("No se encontraron agendas para bloquear en el rango: " . $dateStart . "-" . $dateEnd . " " . $request->hourStart . "-" . $request->hourEnd, 413);
         }
 
-        $temporalSchedulesAvailables = $temporalSchedules->where('state',11);
+        $temporalSchedulesAvailables = $temporalSchedules->where('state', 11);
 
         foreach ($temporalSchedules as $temporal) {
             $temporal->state = 14;
@@ -808,47 +809,48 @@ class DoctorScheduleController extends Controller
         $History = HistoryCancelSchedule::create([
             'doctor_id'          => $request->doctorId,
             'action'             => 'Bloqueo',
-            'start_date'         => $dateStart.' '.$request->hourStart,
-            'end_date'           => $dateEnd.' '.$request->hourEnd,
+            'start_date'         => $dateStart . ' ' . $request->hourStart,
+            'end_date'           => $dateEnd . ' ' . $request->hourEnd,
             'user_id'            => $request->user_id,
             'state_id'            => 14
         ]);
 
-        $temporalSchedulesBusy = $temporalSchedules->whereIn('state',[12,13,58]);
+        $temporalSchedulesBusy = $temporalSchedules->whereIn('state', [12, 13, 58]);
 
         $data = [
             "temporalSchedulesAvailables" => $temporalSchedulesAvailables,
             "temporalSchedulesBusy" => $temporalSchedulesBusy
         ];
-        return $this->successResponse($data,200);
+        return $this->successResponse($data, 200);
     }
 
-    public function unlockSchedules(Request $request){
-        $dateStart= date_format(date_create($request->dateStart), 'Y-m-d');
-        $dateEnd= date_format(date_create($request->dateEnd), 'Y-m-d');
+    public function unlockSchedules(Request $request)
+    {
+        $dateStart = date_format(date_create($request->dateStart), 'Y-m-d');
+        $dateEnd = date_format(date_create($request->dateEnd), 'Y-m-d');
         $hourStart =  date("H:i", strtotime($request->hourStart));
         $hourEnd =  date("H:i", strtotime($request->hourEnd));
 
-        $temporalSchedules = TemporalSchedule::where('doctor_id','=',$request->doctorId)
-                                            ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
-                                            ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
-                                            ->where('state',14)
-                                            ->get();
+        $temporalSchedules = TemporalSchedule::where('doctor_id', '=', $request->doctorId)
+            ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
+            ->where('start', '<', date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
+            ->where('state', 14)
+            ->get();
 
-        $temporalSchedulesSelecteds = TemporalSchedule::where('doctor_id','=',$request->doctorId)
-                                                        ->where('start','>=',date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
-                                                        ->where('start','<',date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
-                                                        ->where('state',12)
-                                                        ->whereNull('client_id')
-                                                        ->get();
+        $temporalSchedulesSelecteds = TemporalSchedule::where('doctor_id', '=', $request->doctorId)
+            ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$dateStart $hourStart")))
+            ->where('start', '<', date('Y-m-d H:i:s', strtotime("$dateEnd $hourEnd")))
+            ->where('state', 12)
+            ->whereNull('client_id')
+            ->get();
 
         $temporalSchedules = $temporalSchedules->concat($temporalSchedulesSelecteds);
 
-        if(sizeof($temporalSchedules)==0){
-            return $this->errorResponse("No se encontraron agendas para desbloquear en el rango: ".$dateStart."-".$dateEnd." ".$request->hourStart."-".$request->hourEnd, 413);
+        if (sizeof($temporalSchedules) == 0) {
+            return $this->errorResponse("No se encontraron agendas para desbloquear en el rango: " . $dateStart . "-" . $dateEnd . " " . $request->hourStart . "-" . $request->hourEnd, 413);
         }
 
-        $temporalSchedulesAvailables = $temporalSchedules->where('state',14);
+        $temporalSchedulesAvailables = $temporalSchedules->where('state', 14);
 
         foreach ($temporalSchedules as $temporal) {
             $temporal->state = 11;
@@ -859,8 +861,8 @@ class DoctorScheduleController extends Controller
         $History = HistoryCancelSchedule::create([
             'doctor_id'          => $request->doctorId,
             'action'             => 'Desbloqueo',
-            'start_date'         => $dateStart.' '.$request->hourStart,
-            'end_date'           => $dateEnd.' '.$request->hourEnd,
+            'start_date'         => $dateStart . ' ' . $request->hourStart,
+            'end_date'           => $dateEnd . ' ' . $request->hourEnd,
             'user_id'            => $request->user_id,
             'state_id'            => 11
         ]);
@@ -869,7 +871,7 @@ class DoctorScheduleController extends Controller
             "temporalSchedulesAvailables" => $temporalSchedulesAvailables,
             "temporalSchedulesBusy" => ''
         ];
-        return $this->successResponse($data,200);
+        return $this->successResponse($data, 200);
     }
     /**  Administrar medicos
      * date 13/12/2022
@@ -880,15 +882,15 @@ class DoctorScheduleController extends Controller
      * @link http://127.0.0.1:8007/api/seeSchedulesDoctor?doctor_id=14&medical_center_id&procedure_id&date_start&date_end
      * @return \Illuminate\Http\Response |
      * @example {
-        *    "id": 96206,
-        *    "date_start": "2022-12-10",
-        *    "hour_start": "09:10:00",
-        *    "hour_end": "10:10:00",
-        *    "medical_center": "Clínica del Country",
-        *    "living_room": "SALA CARDIOLOGIA",
-        *    "speciality": "CARDIOLOGIA",
-        *    "procedure": "ECOCARDIOGRAMA CORTOCIRCUITOS"
-        *},
+     *    "id": 96206,
+     *    "date_start": "2022-12-10",
+     *    "hour_start": "09:10:00",
+     *    "hour_end": "10:10:00",
+     *    "medical_center": "Clínica del Country",
+     *    "living_room": "SALA CARDIOLOGIA",
+     *    "speciality": "CARDIOLOGIA",
+     *    "procedure": "ECOCARDIOGRAMA CORTOCIRCUITOS"
+     *},
      */
 
     public function seeSchedulesByDoctor(Request $request)
@@ -901,15 +903,13 @@ class DoctorScheduleController extends Controller
             $data =  DoctorSchedule::get_search_schedule_by_doctor($request);
 
             //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
-            $response = $this->controller->paginateTwo($data['data'], $per_page, $page,[], $data['total_items']);
+            $response = $this->controller->paginateTwo($data['data'], $per_page, $page, [], $data['total_items']);
 
             return $this->successResponse($response);
         } catch (\Throwable $th) {
             Log::error('FALLA EN LA FUNCIÓN seeSchedulesByDoctor  DEL CONTROLADOR  DoctorScheduleController:' . $th->getMessage());
             Log::error($th);
-            return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DSC0002',$th->getMessage(),400);
-
-
+            return $this->errorResponseInfo('Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DSC0002', $th->getMessage(), 400);
         }
     }
 }
