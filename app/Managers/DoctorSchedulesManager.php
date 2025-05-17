@@ -177,7 +177,7 @@ class DoctorSchedulesManager
                 'type_programming_code' => self::$typeProgramming->code,
                 'type_programming_duration' => Helpers::multiplyDuration(self::$typeProgramming->duration, self::$procedures)
             ];
-            $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date";
+            $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date{$doctorSchedule->data['day']}{$doctorSchedule->data['start']}";
             return [
                 $key => self::getAvailableIntervals(
                     $doctorSchedule->initTime,

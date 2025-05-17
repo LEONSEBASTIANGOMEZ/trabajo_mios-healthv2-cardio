@@ -719,8 +719,9 @@ class DoctorScheduleController extends Controller
     ) {
         try {
             $doctorSchedule = DoctorSchedule::with("acceptedProcedures")
-                ->where("id", $doctor_schedule_id)
-                ->limit(1)
+                ->where("date", $request->date)
+                ->where("doctor_id", $request->doctor_id)
+                ->where("consulting_room_id", $request->consulting_room_id)
                 ->get();
             $availableIntervals = DoctorSchedulesManager::setAddMinutes($request->add_minutes)
                 ->searchOccupiedAgendas(
@@ -728,9 +729,10 @@ class DoctorScheduleController extends Controller
                     $type_programming_id,
                     $request->procedures
                 )
-                ->getAvailableAgendas();
+                ->getAvailableAgendas()
+                ->collapse();
 
-            return $this->successResponse($availableIntervals->first());
+            return $this->successResponse($availableIntervals);
         } catch (Exception $e) {
             if ($e->getCode()) {
                 return $this->errorResponse($e->getMessage(), $e->getCode());
