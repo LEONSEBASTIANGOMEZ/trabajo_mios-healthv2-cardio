@@ -658,7 +658,6 @@ class DoctorScheduleController extends Controller
                 ->byAgreementType($input["agreement_type"])
                 ->byTypeMode($input["type_mode"])
                 ->getDoctorSchedule()->values();
-
             if (!$doctorSchedules->count()) {
 
                 throw new Exception(json_encode([
@@ -671,6 +670,9 @@ class DoctorScheduleController extends Controller
                 $doctorSchedules[0]->type_programming_id,
                 $doctor_procedure_id
             )->getAvailableDates()
+                ->unique(function ($schedule) {
+                    return $schedule->date . $schedule->consulting_room;
+                })
                 ->map(function ($schedule) {
                     return [
                         'id' => $schedule->id,
