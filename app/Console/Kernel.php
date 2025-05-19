@@ -21,7 +21,9 @@ class Kernel extends ConsoleKernel
         Commands\DisableBrokenPromisesCommand::class,
         Commands\SendMessages::class,
         Commands\CreateDoctorProcedureRelationCommand::class,
-        Commands\SendEmailsConfirmations::class
+        Commands\SendEmailsConfirmations::class,
+        Commands\SyncSchedulesCommand::class
+
     ];
 
     /**
@@ -37,6 +39,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('promises:disable')->monthlyOn(1, '00:00');
         $schedule->command('send:message')->daily();
         $schedule->command('sendEmails:confirmations')->everyThirtyMinutes();
+        $schedule->command('sync:schedules')->dailyAt('00:00');
+
     }
 
     /**

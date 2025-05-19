@@ -94,18 +94,22 @@ class ProcessServinteDataManager
         if (count($errors = ValidatorManager::scheduleRegistry($input))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
+        
+        $date_schedule = Carbon::parse($request->start_date)->setTimezone('America/Bogota')->format('Y-m-d');
+         $payload = array(
+            'codigoMedico' => $request->codigomedico,
+            'fechaInicial' => $date_schedule,
+            'fechaFinal' =>  $date_schedule,
+            'codigoEspecialidad' => $request->codigoespecialidad
+          );
 
-        // $duracioncita = Helpers::timeToMinutes($input['duracioncita']);
-        // $duracioncita += Helpers::timeToMinutes($input['add_minutes'] ?? "00:00");
-        // $duracioncita = Helpers::minutesToTime($duracioncita);
-        // $duracioncita = explode(":", $duracioncita);
-        // array_pop($duracioncita);
-
+        $sync_schedule = (new PendingSchedulesManager)->syncDoctorSchedules($payload); 
+       
         $response = self::setAndSendToServinte($input, $request['duracioncita']);
         if (!$response->appointmentDocument) {
             throw new Exception("Error en el servidor de proveedor.", Response::HTTP_FAILED_DEPENDENCY);
         }
-
+        
         $appointmentDocument = $response->appointmentDocument;
         $data = [];
         $errors = [];
@@ -389,6 +393,20 @@ class ProcessServinteDataManager
         $statusCode = 0;
         $counter = 0;
         $appointmentDocumentId = "";
+
+        $schedule_dates = self::generateSegmentedDates($input['start_date']);
+
+        if (isset($schedule_dates['start_date']) && isset($schedule_dates['end_date'])) {
+            $payload = array(
+                'codigoMedico' => $input['codigomedico'],
+                'fechaInicial' => $schedule_dates['start_date'],
+                'fechaFinal' =>  $schedule_dates['end_date'],
+                'codigoEspecialidad' => $input['codigoespecialidad']
+            );
+
+            $sync_schedule = (new PendingSchedulesManager)->syncDoctorSchedules($payload);
+        }
+
         collect($request->reserved_schedules)
             ->each(function ($startDate, $index) use ($input, &$data, &$statusCode, &$errors, &$counter, &$appointmentDocumentId) {
                 $input["start_date"] = $startDate;
@@ -884,5 +902,45 @@ class ProcessServinteDataManager
         } catch (\Throwable $e) {
             return ["message" => "Error en servinte: " . $e->getMessage(), "status_code" => Response::HTTP_INTERNAL_SERVER_ERROR];
         }
+    }
+
+     /**
+     * Calcula la fecha de fin a partir de una fecha inicio, una cantidad de citas y una frecuencia (diaria, semanal, quincenal o mensual).
+     * @author:  Yulisa Jiménez
+     * Fecha creación:  2025/05/11
+     * @param data  fecha inicial de una agenda segmentada
+     * @return array
+     */
+    public static function generateSegmentedDates($data): array
+    {
+        $startDate = Carbon::parse($data['start_date'])->setTimezone('America/Bogota');
+        $numberDays = (int) $data['number_days'];
+        $frequency = strtoupper($data['time_frequency']);
+
+        if ($numberDays < 1) {
+            Log::error('No se puede calcular la fecha final ya que no se recibio el número de días');
+            return [];
+        }
+
+        $date_end = "";
+        switch ($frequency) {
+            case 'DAILY':
+                $date_end = $startDate->copy()->addDays($numberDays);
+                break;
+            case 'WEEKLY':
+                $date_end = $startDate->copy()->addDays($numberDays * 7);
+                break;
+            case 'FORTNIGHTLY':
+                $date_end = $startDate->copy()->addDays($numberDays * 15);
+                break;
+            case 'MONTHLY':
+                $date_end = $startDate->copy()->addDays($numberDays * 30);
+                break;
+        }
+
+        return [
+            'start_date' => $startDate->format('Y-m-d'),
+            'end_date' =>  $date_end->format('Y-m-d'),
+        ];
     }
 }
