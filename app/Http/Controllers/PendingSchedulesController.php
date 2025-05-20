@@ -20,6 +20,7 @@ class PendingSchedulesController extends Controller
         try {
             $pendingSchedules = PendingSchedule::where('doctor_id', $request->doctor_id)
                 ->where('speciality_id', $request->speciality_id)
+                ->where('state', 'pendiente')
                 ->whereMonth('date', $request->month)
                 ->get();
             return response()->json(["pending_schedules" => $pendingSchedules], 200);

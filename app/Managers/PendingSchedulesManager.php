@@ -71,7 +71,7 @@ class PendingSchedulesManager
                                 'rrhh_id' => 1,
                                 'is_extra_schedule' => 0,
                             ]);
-                            Log::info("Se ha creado el temporal schedule {$temp_schedule->id} con éxito");
+                            //Log::info("Se ha creado el temporal schedule {$temp_schedule->id} con éxito");
                             //Si se creo la agenda temporal se crea la agenda en (schedule)
                             if ($temp_schedule) {
                                 $new_schedule = Schedule::create([              
@@ -98,7 +98,7 @@ class PendingSchedulesManager
                                 //Se asocia el temporal_schedule al nuevo schedule creado
                                 $temp_schedule->schedule_id = $new_schedule->id;
                                 $temp_schedule->save();
-                                Log::info("Se ha creado el schedule {$new_schedule->id} y se ha asociado al temporal schedule {$temp_schedule->id} con éxito");
+                                //Log::info("Se ha creado el schedule {$new_schedule->id} y se ha asociado al temporal schedule {$temp_schedule->id} con éxito");
                             }
                         }
                     } else { //Si id_cita No tienen ningún valor ("")
@@ -138,9 +138,9 @@ class PendingSchedulesManager
                                     'state' => "pendiente",
                                     'extra' => json_encode($servSchedule),
                                 ]);
-                                Log::info("Se ha creado el pending schedule {$pend_schedule->id} con éxito");
+                                //Log::info("Se ha creado el pending schedule {$pend_schedule->id} con éxito");
                             } else {
-                                Log::info("Ya existe un pending schedule con los mismos datos: ID {$exisPendSchedule->id}");
+                                //Log::info("Ya existe un pending schedule con los mismos datos: ID {$exisPendSchedule->id}");
                             }
                         } else { //si se encuentra una agenda que coincida con los filtros
                             //Se actualiza el registro encontrado de la agenda del doctor con los datos de servinte (doctor_schedule)
@@ -154,7 +154,7 @@ class PendingSchedulesManager
                             $doctor_schedule->date = $servSchedule['f_cita'];
                             $doctor_schedule->type_programming = $formatted_data['type_programming']->id;
                             if ($doctor_schedule->save()) { //Si la actualización se realizó correctamente.
-                                Log::info("Se ha actualizado el doctor_schedule {$doctor_schedule->id} con éxito");
+                                //Log::info("Se ha actualizado el doctor_schedule {$doctor_schedule->id} con éxito");
                                 //Se realizá la consulta de una agenda temporal (temporal_schedule) que coincida con los filtros
                                 $tmp_schedule = TemporalSchedule::with('doctor')
                                     ->whereHas('doctor', function ($query) use ($servSchedule) {
@@ -169,28 +169,28 @@ class PendingSchedulesManager
                                 $tmp_schedule->state = ScheduleStates::CANCEL_SYNC_STATE;
 
                                 if ($tmp_schedule->save()) { //Si la actualización de la agenda temporal se realizó.
-                                    Log::info("Se ha actualizado el estado de temporal_schedule {$tmp_schedule->id} con éxito");
+                                    //Log::info("Se ha actualizado el estado de temporal_schedule {$tmp_schedule->id} con éxito");
                                     //Se consulta la agenda asociada a la agenda temporal y se actualiz su estado a cancelada por sincronización.
                                     $sch = Schedule::find($tmp_schedule->schedule_id);
                                     if ($sch) {
                                         $sch->state = ScheduleStates::CANCEL_SYNC_STATE;
                                         $sch->save();
-                                        Log::info("Se ha actualizado el estado del schedule {$sch->id} con éxito");
+                                        //Log::info("Se ha actualizado el estado del schedule {$sch->id} con éxito");
                                     }
                                 };
                             }
-                            Log::info("Se ha actualizado el doctor_schedule {$doctor_schedule->id} con éxito");
+                            //Log::info("Se ha actualizado el doctor_schedule {$doctor_schedule->id} con éxito");
                         }
                         DB::commit();
                     }
                 }
             } else {
-                Log::info('No se han encontrado registros de agendas al consultar servinte');
+                //Log::info('No se han encontrado registros de agendas al consultar servinte');
             }
             return ["message" => "Se han realizado las tareas de sincronización de agenda con éxtio", "status" => "200"];
         } catch (Exception $ex) {
             DB::rollBack(); 
-            Log::error('Ha ocurrido un error al intentar sincronizar una agenda: sync-1 ', ['exception' => $ex]);
+            //Log::error('Ha ocurrido un error al intentar sincronizar una agenda: sync-1 ', ['exception' => $ex]);
             return ["message" => "Ha ocurrido un error al intentar sincronizar una agenda: sync-1 ", "status" => "500"];
         }
     }
@@ -206,11 +206,6 @@ class PendingSchedulesManager
     {
       
         //c_especialidad
-        Log::info('************ codigo especialidad *****************');
-        Log::info(json_encode($servSchedule));
-        Log::info(is_array($servSchedule));
-         Log::info(is_object($servSchedule));
-        Log::info('*************************************************');
         $speciality = SpecialityService::where('code', $servSchedule['c_especialidad'])->first();
         if (!$speciality) {
             $speciality = SpecialityService::create([
@@ -218,7 +213,7 @@ class PendingSchedulesManager
                 'code' => $servSchedule ['c_especialidad'],
                 'campaign_id' => 1,
             ]);
-            Log::info("Se ha creado la speciality {$speciality->id} con éxito");
+            //Log::info("Se ha creado la speciality {$speciality->id} con éxito");
         }
         //c_consultorio
         $consulting_room = ConsultingRoom::where('code', $servSchedule['c_consultorio'])->first();
@@ -228,7 +223,7 @@ class PendingSchedulesManager
                 'code' => $servSchedule ['c_consultorio'],
                 'campaign_id' => 1,
             ]);
-            Log::info("Se ha creado el consulting_room {$consulting_room->id} con éxito");
+            //Log::info("Se ha creado el consulting_room {$consulting_room->id} con éxito");
         }
         //c_medico
         $doctor = Doctor::where('code', $servSchedule['c_medico'])->first();
@@ -237,9 +232,6 @@ class PendingSchedulesManager
         //t_agenda
         $meeting_type = Resource::where([['code', $servSchedule['t_agenda']], ['resource_category_id', 9]])->first();
 
-        Log::info('************ Serv Schedule***********************');
-        Log::info($servSchedule);
-        Log::info('*************************************************');
         //c_tipo_programacion
         $type_programming_by_code = TypeProgramming::where('code', $servSchedule['c_tipoprogramacion'])->first();
         $type_programming_by_duration = TypeProgramming::where('duration', Carbon::createFromTimeString($servSchedule['duracion'])->format('H:i'))->first();
@@ -257,7 +249,7 @@ class PendingSchedulesManager
                     'item_code' => $type_programming->code ?? 'N/A'
                 ]);
             }
-            Log::info("Se ha creado el type_programming {$type_programming->id} con éxito");
+            //Log::info("Se ha creado el type_programming {$type_programming->id} con éxito");
         }
         //c_productoservicio
         $procedure = Procedure::where('code', $servSchedule['c_productoservicio'])->first();
