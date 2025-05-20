@@ -404,7 +404,18 @@ class DoctorScheduleController extends Controller
                         ->where('speciality_id', $doctorSchedule->speciality_id)
                         ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
                         ->delete();
-
+                    //Consulta pending schedule que coincida 
+                    $pending = PendingSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                        ->whereDate('date', $start_date)
+                        ->where('hour_start', $start_time)
+                        ->where('hour_end', $end_time)
+                        ->where('speciality_id', $doctorSchedule->speciality_id)
+                        ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                        ->first();
+                    if($pending){
+                        $pending->state = "pendiente";
+                        $pending->save();
+                    }
                     $History = HistoryCancelSchedule::create([
                         'doctor_id'          => $request->doctor_id,
                         'action'             => 'Eliminacion horario',
