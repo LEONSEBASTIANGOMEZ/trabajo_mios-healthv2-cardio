@@ -124,6 +124,9 @@ class DoctorScheduleController extends Controller
                         'generate' => 0,
                         'type_programming_id' => $pending_schedule->type_programming_id,
                     ]);
+                    $pending_schedule->state = "gestionado";
+                    $pending_schedule->save();
+
                     $data->agreementTypes()->sync(
                         collect($request->agreement_types)->mapWithKeys(function ($agreement_type) {
                             return [$agreement_type => [
@@ -151,7 +154,6 @@ class DoctorScheduleController extends Controller
                     // $this->generate($data->id);
                     array_push($responseData, $data);
                 }
-
                 $History = HistoryCancelSchedule::create([
                     'doctor_id'          => $request->doctor_id,
                     'action'             => 'Habilitar agenda',
