@@ -20,15 +20,13 @@ use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Collection;
 
 class PendingSchedulesManager
 {
     private $servinteService;
 
-    public function __construct()
-    {
-
-    }
+    public function __construct() {}
 
     /**
      * Se encarga de realizar la sincronización de las agendas en soul para igualarlas a las de servinte
@@ -38,24 +36,25 @@ class PendingSchedulesManager
      * @return array
      */
     public function syncDoctorSchedules($doctor_data)
-    {    
-          DB::beginTransaction();
+    {
+        DB::beginTransaction();
         try {
-            
             $this->servinteService = new ServinteService();
             //obtener las agendas desde servinte asociadas a cada médico 
-            $servinteSchedules = $this->servinteService->getServinteSchedules($doctor_data); 
+            $servinteSchedules = $this->servinteService->getServinteSchedules($doctor_data);
+
             if (isset($servinteSchedules->data) && count($servinteSchedules->data) > 0) {
-                 //se recorre cada agenda recibida desde servinte
-                foreach ($servinteSchedules->data as $servSchedule) {  
+                $servSchedules = $this->unifySchedules($servinteSchedules->data);
+                //se recorre cada agenda recibida desde servinte
+                foreach ($servSchedules as $servSchedule) {
                     //Esta función retorna la información de las propiedades (doctor, especialidad, consultorio, etc.) que tiene una agenda, si no encuentra algúna la crea
-                    $formatted_data = $this->validateExistsProperties($servSchedule); 
+                    $formatted_data = $this->validateExistsProperties($servSchedule);
                     //si la agenda cuenta con un id_cita y esta tiene un valor busca en la tabla schedule por el appointment_code
-                    if (isset($servSchedule['id_cita'])) {        
+                    if (isset($servSchedule['id_cita'])) {
                         $schedule = Schedule::where('appointment_code', $servSchedule['id_cita'])->first();
                         //Si no existe se crea una nueva agenda temporal (temporal_schedule)
-                        if (!$schedule) {                                          
-                            $temp_schedule = TemporalSchedule::create([            
+                        if (!$schedule) {
+                            $temp_schedule = TemporalSchedule::create([
                                 'doctor_id' => $formatted_data['doctor']->id,
                                 'start' => $servSchedule['f_cita'] . ' ' . $servSchedule['h_cita'],
                                 'end' => $servSchedule['f_cita'] . ' ' . $servSchedule['h_final'],
@@ -74,7 +73,7 @@ class PendingSchedulesManager
                             //Log::info("Se ha creado el temporal schedule {$temp_schedule->id} con éxito");
                             //Si se creo la agenda temporal se crea la agenda en (schedule)
                             if ($temp_schedule) {
-                                $new_schedule = Schedule::create([              
+                                $new_schedule = Schedule::create([
                                     'appointment_code' => $servSchedule['id_cita'],
                                     'fechasolicitudcita' => $servSchedule['f_cita'],
                                     'doctor_id' => $temp_schedule->doctor_id,
@@ -189,7 +188,7 @@ class PendingSchedulesManager
             }
             return ["message" => "Se han realizado las tareas de sincronización de agenda con éxtio", "status" => "200"];
         } catch (Exception $ex) {
-            DB::rollBack(); 
+            DB::rollBack();
             //Log::error('Ha ocurrido un error al intentar sincronizar una agenda: sync-1 ', ['exception' => $ex]);
             return ["message" => "Ha ocurrido un error al intentar sincronizar una agenda: sync-1 ", "status" => "500"];
         }
@@ -204,13 +203,13 @@ class PendingSchedulesManager
      */
     private function validateExistsProperties($servSchedule)
     {
-      
+
         //c_especialidad
         $speciality = SpecialityService::where('code', $servSchedule['c_especialidad'])->first();
         if (!$speciality) {
             $speciality = SpecialityService::create([
-                'name' => $servSchedule ['n_especialidad'],
-                'code' => $servSchedule ['c_especialidad'],
+                'name' => $servSchedule['n_especialidad'],
+                'code' => $servSchedule['c_especialidad'],
                 'campaign_id' => 1,
             ]);
             //Log::info("Se ha creado la speciality {$speciality->id} con éxito");
@@ -219,8 +218,8 @@ class PendingSchedulesManager
         $consulting_room = ConsultingRoom::where('code', $servSchedule['c_consultorio'])->first();
         if (!$consulting_room) {
             $consulting_room = ConsultingRoom::create([
-                'name' => $servSchedule ['n_consultorio'],
-                'code' => $servSchedule ['c_consultorio'],
+                'name' => $servSchedule['n_consultorio'],
+                'code' => $servSchedule['c_consultorio'],
                 'campaign_id' => 1,
             ]);
             //Log::info("Se ha creado el consulting_room {$consulting_room->id} con éxito");
@@ -238,11 +237,11 @@ class PendingSchedulesManager
         $type_programming = ($type_programming_by_code) ? $type_programming_by_code : $type_programming_by_duration;
         if (!$type_programming) {
             $type_programming = TypeProgramming::create([
-                'full_name' => $servSchedule['n_tipoprogramacion'] ?? '',   
+                'full_name' => $servSchedule['n_tipoprogramacion'] ?? '',
                 'code' => $servSchedule['c_tipoprogramacion'] ?? '',
                 'duration' => $servSchedule['duracion'] ?? '00:30',
             ]);
-            if($type_programming->name || $type_programming->code){
+            if ($type_programming->name || $type_programming->code) {
                 BackofficeTask::create([
                     'description' => 'Tipo de programación a homologar',
                     'item_type' => 'type_programming',
@@ -253,23 +252,23 @@ class PendingSchedulesManager
         }
         //c_productoservicio
         $procedure = Procedure::where('code', $servSchedule['c_productoservicio'])->first();
-          if(!$procedure){
-              $procedure = Procedure::create([
-                  'name' => $servSchedule['c_productoservicio'],
-                  'code' => $servSchedule['c_productoservicio'],
-                  'cups' => $servSchedule['c_productoservicio'],
-                  'tipo_cita_id' => 0,
-                  'procedure_type' => '27',
-                  'observation' => 'Procedimiento pendiente a homologar'
-              ]);
-              if($procedure){
+        if (!$procedure) {
+            $procedure = Procedure::create([
+                'name' => $servSchedule['c_productoservicio'],
+                'code' => $servSchedule['c_productoservicio'],
+                'cups' => $servSchedule['c_productoservicio'],
+                'tipo_cita_id' => 0,
+                'procedure_type' => '27',
+                'observation' => 'Procedimiento pendiente a homologar'
+            ]);
+            if ($procedure) {
                 BackofficeTask::create([
                     'description' => 'Procedimiento pendiente a homologar',
                     'item_type' => 'procedure',
                     'item_code' => $procedure->code
                 ]);
-              }
-          }
+            }
+        }
 
         return [
             "speciality" => $speciality,
@@ -280,5 +279,35 @@ class PendingSchedulesManager
             "meeting_type" => $meeting_type,
             "procedure" => $procedure
         ];
+    }
+
+    /**
+     * Unifica las agendas que compartan información de servinte dandole prioridad a aquellas cuyo valor de id_cita no es nulo
+     * @author:  Yulisa Jiménez
+     * Fecha creación:  2025/05/20
+     * @param schedules  agendas de servinte de un doctor
+     * @return array
+     */
+    private function unifySchedules(array $schedules)
+    {
+        return collect($schedules)
+            ->groupBy(function ($item) {
+                return implode('_', [
+                    $item['f_cita'],
+                    $item['h_cita'],
+                    $item['h_final'],
+                    $item['duracion'],
+                    $item['c_medico'],
+                    $item['c_consultorio'],
+                    $item['c_especialidad'],
+                ]);
+            })
+            ->map(function (Collection $group) {
+                return $group->sortByDesc(function ($item) {
+                    return $item['id_cita'] !== null ? 1 : 0;
+                })->first();
+            })
+            ->values()
+            ->all();
     }
 }

@@ -108,7 +108,6 @@ class DoctorSchedulesManager
 
         // Obtener horarios ocupados
         $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
-
         // Obtener horarios reservados
         $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules);
 
@@ -256,7 +255,13 @@ class DoctorSchedulesManager
                 return $query;
             });
         return $reservedSchedules->select(
-            DB::raw("CONCAT(temporal_schedules.doctor_id, temporal_schedules.consulting_room_id, DATE(temporal_schedules.start)) AS key_id"),
+            DB::raw("CONCAT(
+                temporal_schedules.doctor_id, 
+                temporal_schedules.consulting_room_id, 
+                DATE_FORMAT(temporal_schedules.start, '%Y-%m-%d'),
+                WEEKDAY(temporal_schedules.start) + 1,
+                DATE_FORMAT(temporal_schedules.start, '%H:%i:%s')
+            ) AS key_id"),
             DB::raw("JSON_ARRAYAGG(
                 JSON_OBJECT(
                     'start', temporal_schedules.start,
@@ -267,14 +272,6 @@ class DoctorSchedulesManager
             ) as data")
         )->groupBy("key_id")->pluck("data", "key_id")
             ->map(function ($schedules, $key_id) use ($doctorSchedules) {
-                $data = json_decode($schedules);
-                $dateTime = Carbon::parse($data[0]->start);
-                $day = $dateTime->dayOfWeek;
-                // TODO *************************************
-                // TODO YULI Verificar formato de hora al guardar
-                $hour = $dateTime->format("H:i:s");
-                // TODO *************************************
-                $key_id .= $day . $hour;
                 if (isset($doctorSchedules[$key_id]->speciality_service->speciality_id)) return true;
                 $schedules = json_decode($schedules);
                 return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
@@ -319,7 +316,9 @@ class DoctorSchedulesManager
             DB::raw("CONCAT(
                 schedules.doctor_id, 
                 schedules.consulting_room_id, 
-                DATE(schedules.start)
+                DATE_FORMAT(schedules.start, '%Y-%m-%d'),
+                WEEKDAY(schedules.start) + 1,
+                DATE_FORMAT(schedules.start, '%H:%i:%s')
             ) AS key_id"),
             DB::raw("JSON_ARRAYAGG(
                 JSON_OBJECT(
@@ -331,14 +330,6 @@ class DoctorSchedulesManager
             ) as data")
         )->groupBy("key_id")->pluck("data", "key_id")
             ->map(function ($schedules, $key_id) use ($doctorSchedules) {
-                $data = json_decode($schedules);
-                $dateTime = Carbon::parse($data[0]->start);
-                $day = $dateTime->dayOfWeek;
-                // TODO *************************************
-                // TODO YULI Verificar formato de hora al guardar
-                $hour = $dateTime->format("H:i:s");
-                // TODO *************************************
-                $key_id .= $day . $hour;
                 if (isset($doctorSchedules[$key_id]->speciality_service->speciality_id)) return true;
                 $schedules = json_decode($schedules);
                 return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
