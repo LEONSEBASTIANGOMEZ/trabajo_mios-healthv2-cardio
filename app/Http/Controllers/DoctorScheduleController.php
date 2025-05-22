@@ -112,7 +112,7 @@ class DoctorScheduleController extends Controller
                         'doctor_id' => $pending_schedule->doctor_id,
                         // *******************************************************************************
                         // ? Referencia al id de la tabla procedimientos (exámenes) por doctor
-                        'speciality_id' => $pending_schedule->procedure_id,
+                        'speciality_id' => $request->procedure_id,
                         // *******************************************************************************
                         'consulting_room_id' => $pending_schedule->consulting_room_id,
                         'date' => $pending_schedule->date,
