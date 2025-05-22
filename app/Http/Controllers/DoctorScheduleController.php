@@ -396,6 +396,18 @@ class DoctorScheduleController extends Controller
                     ->get();
 
                 if (count($totalTemporalSchedules) == count($permitTemporalSchedules)) {
+                    //Consulta pending schedule que coincida 
+                    $pending = PendingSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                        ->whereDate('date', $start_date)
+                        ->where('hour_start', date('H:i:s', strtotime($start_time)))
+                        ->where('hour_end', date('H:i:s', strtotime($end_time)))
+                        //->where('speciality_id', $doctorSchedule->speciality_id)
+                        ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                        ->first();
+                    if ($pending) {
+                        $pending->state = "pendiente";
+                        $pending->save();
+                    }
 
                     DoctorSchedule::where('id', $id)->delete();
                     $temp = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
@@ -404,23 +416,12 @@ class DoctorScheduleController extends Controller
                         ->where('speciality_id', $doctorSchedule->speciality_id)
                         ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
                         ->delete();
-                    //Consulta pending schedule que coincida 
-                    $pending = PendingSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                        ->whereDate('date', $start_date)
-                        ->where('hour_start', $start_time)
-                        ->where('hour_end', $end_time)
-                        ->where('speciality_id', $doctorSchedule->speciality_id)
-                        ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                        ->first();
-                    if($pending){
-                        $pending->state = "pendiente";
-                        $pending->save();
-                    }
+
                     $History = HistoryCancelSchedule::create([
                         'doctor_id'          => $request->doctor_id,
                         'action'             => 'Eliminacion horario',
-                        'start_date'         => $request->date_start . ' ' . $request->hour_start,
-                        'end_date'           => $request->date_start . ' ' . $request->hour_end,
+                        'start_date'         => Carbon::parse($request->date_start . ' ' . $request->hour_start)->format('Y-m-d H:i:s'),
+                        'end_date'           => Carbon::parse($request->date_start . ' ' . $request->hour_end)->format('Y-m-d H:i:s'),
                         'user_id'            => $request->rrhh_id,
                         'state_id'            => 14
                     ]);
@@ -678,10 +679,9 @@ class DoctorScheduleController extends Controller
                 ]), Response::HTTP_NOT_FOUND);
             }
 
-            $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
+            $doctorSchedules = DoctorSchedulesManager::setProcedures(1)->searchOccupiedAgendas(
                 $doctorSchedules,
                 $doctorSchedules[0]->type_programming_id,
-                $doctor_procedure_id
             )->getAvailableDates()
                 ->unique(function ($schedule) {
                     return $schedule->date . $schedule->consulting_room;
@@ -737,10 +737,9 @@ class DoctorScheduleController extends Controller
                 ->where("consulting_room_id", $request->consulting_room_id)
                 ->get();
             $availableIntervals = DoctorSchedulesManager::setAddMinutes($request->add_minutes)
-                ->searchOccupiedAgendas(
+                ->setProcedures($request->procedures)->searchOccupiedAgendas(
                     $doctorSchedule,
                     $type_programming_id,
-                    $request->procedures
                 )
                 ->getAvailableAgendas()
                 ->collapse();
