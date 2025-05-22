@@ -679,10 +679,9 @@ class DoctorScheduleController extends Controller
                 ]), Response::HTTP_NOT_FOUND);
             }
 
-            $doctorSchedules = DoctorSchedulesManager::searchOccupiedAgendas(
+            $doctorSchedules = DoctorSchedulesManager::setProcedures(1)->searchOccupiedAgendas(
                 $doctorSchedules,
                 $doctorSchedules[0]->type_programming_id,
-                $doctor_procedure_id
             )->getAvailableDates()
                 ->unique(function ($schedule) {
                     return $schedule->date . $schedule->consulting_room;
@@ -738,10 +737,9 @@ class DoctorScheduleController extends Controller
                 ->where("consulting_room_id", $request->consulting_room_id)
                 ->get();
             $availableIntervals = DoctorSchedulesManager::setAddMinutes($request->add_minutes)
-                ->searchOccupiedAgendas(
+                ->setProcedures($request->procedures)->searchOccupiedAgendas(
                     $doctorSchedule,
                     $type_programming_id,
-                    $request->procedures
                 )
                 ->getAvailableAgendas()
                 ->collapse();
