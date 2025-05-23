@@ -87,28 +87,52 @@ class DoctorSchedulesManager
      * @return self
      */
     public static function searchOccupiedAgendas(Collection $doctorSchedules, int $type_programming_id): self
-    {     
-        self::$doctorSchedules = self::mapDoctorSchedules($doctorSchedules);
-        self::$doctorSchedules->each(function ($doctorSchedule) {
-            self::validateDoctorSchedule($doctorSchedule);
-        });
-
+    {
         self::$typeProgramming = TypeProgramming::find($type_programming_id);
         if (!self::$typeProgramming) {
             throw new Exception('Tipo de programación no encontrado', Response::HTTP_NOT_FOUND);
         }
-        
-        self::$doctorSchedules->map(function ($doctorSchedule) {
+        $beforeDoctorSchedule = null;
+        $newDoctorSchedule =  collect([]);
+        foreach ($doctorSchedules->toArray() as $doctorSchedule) {
+            if (is_null($beforeDoctorSchedule)) {
+                $beforeDoctorSchedule = $doctorSchedule;
+                continue;
+            }
+            $equalDoctorId = $doctorSchedule["doctor_id"] == $beforeDoctorSchedule["doctor_id"];
+            $equalConsultingRoomId = $doctorSchedule["consulting_room_id"] == $beforeDoctorSchedule["consulting_room_id"];
+            $equalDate = $doctorSchedule["date"] == $beforeDoctorSchedule["date"];
+            $equalDay = $doctorSchedule["data"]['day'] == $beforeDoctorSchedule["data"]['day'];
+            $isNextTo = $doctorSchedule["data"]['start'] == $beforeDoctorSchedule["data"]['end'];
+            if ($equalDoctorId && $equalConsultingRoomId && $equalDate && $equalDay && $isNextTo) {
+                $beforeDoctorSchedule["data"]['end'] = $doctorSchedule["data"]['end'];
+                [$currentTime, $durationInMinutes, $endMinutes] = self::getInitTime($beforeDoctorSchedule, self::$typeProgramming, self::$procedures);
+                if (($currentTime + $durationInMinutes) > $endMinutes) {
+                    continue;
+                }
+                $newDoctorSchedule->push($beforeDoctorSchedule);
+                $beforeDoctorSchedule = null;
+                continue;
+            }
+            $beforeDoctorSchedule = $doctorSchedule;
+        }
+        $doctorSchedules = $newDoctorSchedule;
+        self::$doctorSchedules = self::mapDoctorSchedules($doctorSchedules);
+        self::$doctorSchedules = self::$doctorSchedules->map(function ($doctorSchedule) {
             $initTime = self::getInitTime($doctorSchedule, self::$typeProgramming, self::$procedures);
-            $doctorSchedule->initTime = $initTime;
+            $doctorSchedule["initTime"] = $initTime;
             return $doctorSchedule;
+        });
+
+        self::$doctorSchedules->each(function ($doctorSchedule) {
+            self::validateDoctorSchedule($doctorSchedule);
         });
 
         // Obtener horarios ocupados
         $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
         // Obtener horarios reservados
         $reservedSchedules = self::getReservedSchedules(self::$doctorSchedules);
-       
+
         if (!$occupiedSchedules->count()) {
             $allSchedules = $reservedSchedules;
         } else if (!$reservedSchedules->count()) {
@@ -125,7 +149,7 @@ class DoctorSchedulesManager
                 ];
             }, $schedules);
         }));
-        
+
         return new self();
     }
 
@@ -136,7 +160,7 @@ class DoctorSchedulesManager
      * @return Collection
      */
     public function getAvailableDates(): Collection
-    {   
+    {
         return self::$doctorSchedules->filter(function ($doctorSchedule) {
             $availableIntervalsData = [
                 'schedule_date_time' => "$doctorSchedule->date",
@@ -167,14 +191,14 @@ class DoctorSchedulesManager
     {
         return self::$doctorSchedules->mapWithKeys(function ($doctorSchedule) {
             $availableIntervalsData = [
-                'schedule_date_time' => "$doctorSchedule->date",
+                'schedule_date_time' => "{$doctorSchedule["date"]}",
                 'type_programming_code' => self::$typeProgramming->code,
                 'type_programming_duration' => Helpers::multiplyDuration(self::$typeProgramming->duration, self::$procedures)
             ];
-            $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date{$doctorSchedule->data['day']}{$doctorSchedule->data['start']}";
+            $key = "{$doctorSchedule["doctor_id"]}{$doctorSchedule["consulting_room_id"]}{$doctorSchedule["date"]}{$doctorSchedule["data"]['day']}{$doctorSchedule["data"]['start']}";
             return [
                 $key => self::getAvailableIntervals(
-                    $doctorSchedule->initTime,
+                    $doctorSchedule["initTime"],
                     collect(self::$occupiedIntervals[$key] ?? []),
                     $availableIntervalsData
                 )
@@ -235,13 +259,13 @@ class DoctorSchedulesManager
             ->where(function ($query) use ($doctorSchedules) {
                 foreach ($doctorSchedules as $doctorSchedule) {
                     $query = $query->orWhere(function ($query) use ($doctorSchedule) {
-                        $query->where('temporal_schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
-                            ->whereDate('temporal_schedules.start', '=', $doctorSchedule->date)
-                            ->where('temporal_schedules.doctor_id', $doctorSchedule->doctor_id);
+                        $query->where('temporal_schedules.consulting_room_id', $doctorSchedule["consulting_room_id"])
+                            ->whereDate('temporal_schedules.start', '=', $doctorSchedule["date"])
+                            ->where('temporal_schedules.doctor_id', $doctorSchedule["doctor_id"]);
                         // *****************************************************************
                         // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-                        if (isset($doctorSchedule->speciality_service->speciality_id)) {
-                            $query = $query->where('temporal_schedules.speciality_id', $doctorSchedule->speciality_service->speciality_id);
+                        if (isset($doctorSchedule["speciality_service"]["speciality_id"])) {
+                            $query = $query->where('temporal_schedules.speciality_id', $doctorSchedule["speciality_service"]["speciality_id"]);
                         }
                         // *****************************************************************
                         return $query;
@@ -266,12 +290,12 @@ class DoctorSchedulesManager
                 )
             ) as data")
         )->groupBy("key_id")->pluck("data", "key_id")
-             ->map(function ($schedules, $key_id) use ($doctorSchedules) {
+            ->map(function ($schedules, $key_id) use ($doctorSchedules) {
                 if (isset($doctorSchedules[$key_id]->speciality_service->speciality_id)) return true;
                 $schedules = json_decode($schedules);
                 return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
                     if (!isset($doctorSchedules[$key_id])) return false;
-                    $acceptedProcedures = $doctorSchedules[$key_id]->acceptedProcedures()
+                    $acceptedProcedures = $doctorSchedules[$key_id]["acceptedProcedures"]
                         ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
                         ->pluck("doctor_procedures.procedure_id")->toArray();
                     if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
@@ -293,13 +317,13 @@ class DoctorSchedulesManager
         $occupiedSchedules = $occupiedSchedules->where(function ($query) use ($doctorSchedules) {
             foreach ($doctorSchedules as $doctorSchedule) {
                 $query = $query->orWhere(function ($query) use ($doctorSchedule) {
-                    $query->where('schedules.consulting_room_id', $doctorSchedule->consulting_room_id)
-                        ->where('schedules.doctor_id', $doctorSchedule->doctor_id)
-                        ->whereDate('schedules.start', $doctorSchedule->date);
+                    $query->where('schedules.consulting_room_id', $doctorSchedule["consulting_room_id"])
+                        ->where('schedules.doctor_id', $doctorSchedule["doctor_id"])
+                        ->whereDate('schedules.start', $doctorSchedule["date"]);
                     // *****************************************************************
                     // ? Esto "doctorSchedule->speciality_service" consulta el modelo de procedimientos por doctor
-                    if (isset($doctorSchedule->speciality_service->speciality_id)) {
-                        $query = $query->where('schedules.speciality_id', $doctorSchedule->speciality_service->speciality_id);
+                    if (isset($doctorSchedule["speciality_service"]["speciality_id"])) {
+                        $query = $query->where('schedules.speciality_id', $doctorSchedule["speciality_service"]["speciality_id"]);
                     }
                     // *****************************************************************
                     return $query;
@@ -345,9 +369,9 @@ class DoctorSchedulesManager
      * @param DoctorSchedule $doctorSchedule
      * @throws Exception
      */
-    private static function validateDoctorSchedule(DoctorSchedule $doctorSchedule)
+    private static function validateDoctorSchedule(array $doctorSchedule)
     {
-        if (Carbon::parse($doctorSchedule->date)->isBefore(Carbon::today())) {
+        if (Carbon::parse($doctorSchedule["date"])->isBefore(Carbon::today())) {
             throw new Exception('La fecha del horario del doctor es: ' . $doctorSchedule->date . ', esta no puede ser anterior a la fecha actual: ' .  Carbon::today()->toDateString(), Response::HTTP_BAD_REQUEST);
         }
 
@@ -365,10 +389,10 @@ class DoctorSchedulesManager
      * @param int $procedures
      * @return void
      */
-    private static function getInitTime(DoctorSchedule $doctorSchedule, TypeProgramming $typeProgramming, int $procedures): array
+    private static function getInitTime(array $doctorSchedule, TypeProgramming $typeProgramming, int $procedures): array
     {
-        $hourStart = $doctorSchedule->data['start'] ?? null;
-        $hourEnd = $doctorSchedule->data['end'] ?? null;
+        $hourStart = $doctorSchedule["data"]['start'] ?? null;
+        $hourEnd = $doctorSchedule["data"]['end'] ?? null;
 
         if (!$hourStart || !$hourEnd) {
             throw new Exception('Datos de inicio o fin del horario no encontrados', Response::HTTP_BAD_REQUEST);
@@ -398,9 +422,9 @@ class DoctorSchedulesManager
     private static function mapDoctorSchedules(Collection $doctorSchedules): Collection
     {
         return $doctorSchedules->mapWithKeys(function ($doctorSchedule) {
-            $day = $doctorSchedule->data['day'];
-            $start = $doctorSchedule->data['start'];
-            $key = "$doctorSchedule->doctor_id$doctorSchedule->consulting_room_id$doctorSchedule->date$day$start";
+            $day = $doctorSchedule["data"]['day'];
+            $start = $doctorSchedule["data"]['start'];
+            $key = "{$doctorSchedule["doctor_id"]}{$doctorSchedule["consulting_room_id"]}{$doctorSchedule["date"]}$day$start";
             return [$key => $doctorSchedule];
         });
     }
@@ -424,7 +448,7 @@ class DoctorSchedulesManager
     }
 
     public static function queryDoctorSchedulesByProcedures(Collection $procedures): Builder
-    {   
+    {
         // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
         return DoctorSchedule::with('consulting_room', 'agreementTypes:id', 'typeModes:id', 'acceptedProcedures:id')
             ->whereIn('doctor_id', $procedures->pluck('doctor_id')->toArray())
@@ -498,14 +522,13 @@ class DoctorSchedulesManager
     }
 
     public static function setProcedures($procedures): self
-    {  
-        if (is_int($procedures)){
+    {
+        if (is_int($procedures)) {
             self::$procedures = $procedures;
-        }else{
+        } else {
             self::$procedures = gettype($procedures) === 'string' ? json_decode($procedures) : $procedures;
             self::$procedures = count(self::$procedures);
         }
         return new self();
     }
-
 }
