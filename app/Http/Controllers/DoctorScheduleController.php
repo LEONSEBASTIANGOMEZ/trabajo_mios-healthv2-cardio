@@ -641,6 +641,7 @@ class DoctorScheduleController extends Controller
             $input = $request->all();
             $input["agreement_type"] = !isset($input["agreement_type"]) ? null : $input["agreement_type"];
             $input["type_mode"] = !isset($input["type_mode"]) ? null : $input["type_mode"];
+
             $validator = Validator::make($input, [
                 'agreement_type' => 'required|numeric|exists:resources,id',
                 'type_mode' => 'required|numeric|exists:resources,id'
@@ -648,57 +649,94 @@ class DoctorScheduleController extends Controller
                 'agreement_type.required' => 'Tipo de convenio requerido.',
                 'type_mode.required' => 'Tipo de modalidad requerido.'
             ]);
+
             if ($validator->fails()) {
                 return response()->json([
                     "errors" => implode(', ', $validator->errors()->all()),
                     "status_code" => Response::HTTP_BAD_REQUEST
                 ], Response::HTTP_BAD_REQUEST);
             }
+
+            // Obtener procedimientos del doctor
             $doctorProcedure = DoctorProcedure::whereIn("id", $doctor_procedure_id)->get();
-            if (!$doctorProcedure) {
+
+            if (!$doctorProcedure || $doctorProcedure->isEmpty()) {
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
-            // Consultar los horarios del doctor vinculados a la especialidad y sala de consulta
-            $doctorSchedules = DoctorSchedulesManager::queryDoctorSchedulesByProcedures($doctorProcedure)
+
+            // Consultar los horarios del doctor
+            $doctorSchedules = DoctorSchedule::with([
+                'consulting_room',
+                'typeProgramming',
+                'acceptedProcedures',
+                'agreementTypes',
+                'typeModes'
+            ])
+                ->whereIn('doctor_id', $doctorProcedure->pluck('doctor_id'))
+                ->where(function ($query) use ($doctorProcedure) {
+                    $query->whereIn('speciality_id', $doctorProcedure->pluck('speciality_id'))
+                        ->orWhereNull('speciality_id');
+                })
                 ->whereDate('date', '>=', Carbon::today())
                 ->get();
-            if (!$doctorSchedules->count()) {
+
+            if ($doctorSchedules->isEmpty()) {
                 throw new Exception(json_encode([
                     "message" => "No se encontraron agendas disponibles."
                 ]), Response::HTTP_NOT_FOUND);
             }
-            $doctorSchedules = DoctorSchedulesManager::setDoctorSchedules($doctorSchedules)
-                ->byProcedures($doctorProcedure)
-                ->byAgreementType($input["agreement_type"])
-                ->byTypeMode($input["type_mode"])
-                ->getDoctorSchedule()->values();
-            if (!$doctorSchedules->count()) {
 
+            // Filtrar horarios
+            $filteredSchedules = $doctorSchedules->filter(function ($schedule) use ($doctorProcedure, $input) {
+                // Validar procedimientos aceptados
+                $validProcedures = $schedule->acceptedProcedures
+                    ->pluck('id')
+                    ->intersect($doctorProcedure->pluck('id'))
+                    ->isNotEmpty();
+
+                if (!$validProcedures && !is_null($schedule->speciality_id)) {
+                    return false;
+                }
+
+                // Validar tipo de acuerdo
+                $agreementTypes = $schedule->agreementTypes->pluck('id');
+                if ($agreementTypes->isNotEmpty() && !$agreementTypes->contains($input['agreement_type'])) {
+                    return false;
+                }
+
+                // Validar tipo de modalidad
+                $typeModes = $schedule->typeModes->pluck('id');
+                if ($typeModes->isNotEmpty() && !$typeModes->contains($input['type_mode'])) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            if ($filteredSchedules->isEmpty()) {
                 throw new Exception(json_encode([
                     "message" => "No se encontraron fechas disponibles para el examen"
                 ]), Response::HTTP_NOT_FOUND);
             }
 
-            $doctorSchedules = DoctorSchedulesManager::setProcedures(1)->searchOccupiedAgendas(
-                $doctorSchedules,
-                $doctorSchedules[0]->type_programming_id,
-            )->getAvailableDates()
-                ->unique(function ($schedule) {
-                    return $schedule->date . $schedule->consulting_room;
-                })
-                ->map(function ($schedule) {
-                    return [
-                        'id' => $schedule->id,
-                        'consulting_room_id' => $schedule->consulting_room->id,
-                        'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
-                        'consulting_room_date' => "{$schedule->date}",
-                        'consulting_room_code' => $schedule->consulting_room->code,
-                        'type_programming_id' => $schedule->typeProgramming->id,
-                        'type_programming_name' => $schedule->typeProgramming->name
-                    ];
-                })->values();
+            // Formatear respuesta
+            $result = $filteredSchedules->map(function ($schedule) {
+                return [
+                    'id' => $schedule->id,
+                    'consulting_room_id' => $schedule->consulting_room->id,
+                    'consulting_room_date_name' => "{$schedule->date} - {$schedule->consulting_room->name}",
+                    'consulting_room_date' => "{$schedule->date}",
+                    'consulting_room_code' => $schedule->consulting_room->code,
+                    'type_programming_id' => $schedule->typeProgramming->id,
+                    'type_programming_name' => $schedule->typeProgramming->name,
+                    'doctor_id' => $schedule->doctor_id,
+                    'speciality_id' => $schedule->speciality_id
+                ];
+            })->unique(function ($item) {
+                return $item['consulting_room_id'] . $item['consulting_room_date'];
+            })->values();
 
-            return $this->successResponse($doctorSchedules);
+            return $this->successResponse($result);
         } catch (Exception $e) {
             Log::error('Error al obtener las agendas del doctor: ' . $e->getMessage(), [
                 'doctor_procedure_id' => $doctor_procedure_id,
@@ -706,7 +744,6 @@ class DoctorScheduleController extends Controller
             ]);
 
             $statusCode = $e->getCode() ?: Response::HTTP_INTERNAL_SERVER_ERROR;
-
             return response()->json(json_decode($e->getMessage()), $statusCode);
         }
     }
