@@ -840,6 +840,11 @@ class ProcessServinteDataManager
                 return ["message" => "No se encontró la cita para confirmar o cancelar.", "status_code" => Response::HTTP_NOT_FOUND];
             }
 
+            if ($conf_schedule->indicator_confirmation != null) {
+                $currentStatus = $conf_schedule->indicator_confirmation == 1 ? 'confirmada' : 'cancelada';
+                return ["message" => "Esta cita ya ha sido $currentStatus anteriormente.", "status_code" => Response::HTTP_BAD_REQUEST];
+            }
+            
             $patientName = trim($historyResponse->nombre1 . ' ' . $historyResponse->nombre2 . ' ' . $historyResponse->apellido1 . ' ' . $historyResponse->apellido2);
 
             if ($request->confirmation == 2) {
