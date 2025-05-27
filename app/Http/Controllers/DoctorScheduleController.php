@@ -685,7 +685,8 @@ class DoctorScheduleController extends Controller
                 ]), Response::HTTP_NOT_FOUND);
             }
             // Filtrar horarios
-            $filteredSchedules = $doctorSchedules->filter(function ($schedule) use ($doctorProcedure, $input) {
+            $filteredSchedules = $doctorSchedules->filter(function ($schedule) use ($doctorProcedure, $input, $doctor_procedure_id) {
+
                 // Validar procedimientos aceptados
                 if (is_null($schedule->speciality_id)){
                     $validProcedures = $schedule->acceptedProcedures()
@@ -693,6 +694,8 @@ class DoctorScheduleController extends Controller
                         ->intersect($doctorProcedure->pluck('id'))
                         ->isNotEmpty();
                         if (!$validProcedures) return false;
+                } else{
+                        if (in_array($schedule->speciality_id, $doctor_procedure_id) && count($doctor_procedure_id) != 1 ) return false;
                 }
                 // Validar tipo de acuerdo
                 $agreementTypes = $schedule->agreementTypes->pluck('id');
