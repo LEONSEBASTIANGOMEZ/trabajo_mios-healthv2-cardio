@@ -672,9 +672,9 @@ class DoctorScheduleController extends Controller
                 'agreementTypes',
                 'typeModes'
             ])
-                ->whereIn('doctor_id', $doctorProcedure->pluck('doctor_id'))
+                ->whereIn('doctor_id', $doctorProcedure->pluck('doctor_id')->toArray())
                 ->where(function ($query) use ($doctorProcedure) {
-                    $query->whereIn('speciality_id', $doctorProcedure->pluck('speciality_id'))
+                    $query->whereIn('speciality_id', $doctorProcedure->pluck('speciality_id')->toArray())
                         ->orWhereNull('speciality_id');
                 })
                 ->whereDate('date', '>=', Carbon::today())
@@ -773,28 +773,33 @@ class DoctorScheduleController extends Controller
                 ->where("doctor_id", $request->doctor_id)
                 ->where("consulting_room_id", $request->consulting_room_id)
                 ->get();
+
+            // Obtener horarios ocupados/bloqueados para ese día
+            $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
+                ->where('consulting_room_id', $request->consulting_room_id)
+                ->whereDate('start', $request->date)
+                ->whereIn('state', [12, 13, 14, 58]) // Estados no disponibles
+                ->pluck('start')
+                ->map(function ($time) {
+                    return Carbon::parse($time)->format('H:i');
+                })
+                ->toArray();
+
+            // Obtener horarios disponibles y filtrar
             $availableIntervals = DoctorSchedulesManager::setAddMinutes($request->add_minutes)
-                ->setProcedures($request->procedures)->searchOccupiedAgendas(
-                    $doctorSchedule,
-                    $type_programming_id,
-                )
+                ->setProcedures($request->procedures)
+                ->searchOccupiedAgendas($doctorSchedule, $type_programming_id)
                 ->getAvailableAgendas()
-                ->collapse();
+                ->collapse()
+                ->filter(function ($interval) use ($occupiedTimes) {
+                    return !in_array($interval['start'], $occupiedTimes);
+                })
+                ->values();
 
             return $this->successResponse($availableIntervals);
         } catch (Exception $e) {
-            if ($e->getCode()) {
-                return $this->errorResponse($e->getMessage(), $e->getCode());
-            }
-            Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
-                'doctor_procedure_id' => $doctor_schedule_id,
-                'type_programming_id' => $type_programming_id,
-                'trace' => $e->getTraceAsString(),
-            ]);
-            return $this->errorResponse(
-                'Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.',
-                Response::HTTP_INTERNAL_SERVER_ERROR
-            );
+            Log::error('Error en available-agendas: ' . $e->getMessage());
+            return $this->errorResponse('Error al obtener agendas disponibles', 500);
         }
     }
 
