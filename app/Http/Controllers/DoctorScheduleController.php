@@ -663,7 +663,6 @@ class DoctorScheduleController extends Controller
             if (!$doctorProcedure || $doctorProcedure->isEmpty()) {
                 return $this->errorResponse('El código del doctor-especialidad no existe', 404);
             }
-
             // Consultar los horarios del doctor
             $doctorSchedules = DoctorSchedule::with([
                 'consulting_room',
@@ -672,9 +671,9 @@ class DoctorScheduleController extends Controller
                 'agreementTypes',
                 'typeModes'
             ])
-                ->whereIn('doctor_id', $doctorProcedure->pluck('doctor_id'))
+                ->whereIn('doctor_id', $doctorProcedure->pluck('doctor_id')->toArray())
                 ->where(function ($query) use ($doctorProcedure) {
-                    $query->whereIn('speciality_id', $doctorProcedure->pluck('speciality_id'))
+                     return $query->whereIn('speciality_id', $doctorProcedure->pluck('id')->toArray())
                         ->orWhereNull('speciality_id');
                 })
                 ->whereDate('date', '>=', Carbon::today())
@@ -685,31 +684,24 @@ class DoctorScheduleController extends Controller
                     "message" => "No se encontraron agendas disponibles."
                 ]), Response::HTTP_NOT_FOUND);
             }
-
             // Filtrar horarios
             $filteredSchedules = $doctorSchedules->filter(function ($schedule) use ($doctorProcedure, $input) {
                 // Validar procedimientos aceptados
-                $validProcedures = $schedule->acceptedProcedures
-                    ->pluck('id')
-                    ->intersect($doctorProcedure->pluck('id'))
-                    ->isNotEmpty();
-
-                if (!$validProcedures && !is_null($schedule->speciality_id)) {
-                    return false;
+                if (is_null($schedule->speciality_id)){
+                    $validProcedures = $schedule->acceptedProcedures()
+                        ->pluck('doctor_procedure_id')
+                        ->intersect($doctorProcedure->pluck('id'))
+                        ->isNotEmpty();
+                        if (!$validProcedures) return false;
                 }
-
                 // Validar tipo de acuerdo
                 $agreementTypes = $schedule->agreementTypes->pluck('id');
-                if ($agreementTypes->isNotEmpty() && !$agreementTypes->contains($input['agreement_type'])) {
-                    return false;
-                }
-
+                if (!$agreementTypes->isNotEmpty() && !$agreementTypes->contains($input['agreement_type'])) return false;
+                
                 // Validar tipo de modalidad
                 $typeModes = $schedule->typeModes->pluck('id');
-                if ($typeModes->isNotEmpty() && !$typeModes->contains($input['type_mode'])) {
-                    return false;
-                }
-
+               
+                if (!$typeModes->isNotEmpty() && !$typeModes->contains($input['type_mode'])) return false;
                 return true;
             });
 
@@ -747,8 +739,6 @@ class DoctorScheduleController extends Controller
             return response()->json(json_decode($e->getMessage()), $statusCode);
         }
     }
-
-
     /**
      * Obtiene las agendas disponibles de un doctor para un recurso específico(tiempo de duracion de la cita).
      *
@@ -773,13 +763,28 @@ class DoctorScheduleController extends Controller
                 ->where("doctor_id", $request->doctor_id)
                 ->where("consulting_room_id", $request->consulting_room_id)
                 ->get();
+
+            // Obtener horarios ocupados
+            $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
+                ->where('consulting_room_id', $request->consulting_room_id)
+                ->whereDate('start', $request->date)
+                ->whereIn('state', [12, 13, 14, 58]) // Estados no disponibles
+                ->pluck('start')
+                ->map(function ($time) {
+                    return Carbon::parse($time)->format('H:i');
+                })
+                ->toArray();
+
+            // Obtener horarios disponibles y filtrar
             $availableIntervals = DoctorSchedulesManager::setAddMinutes($request->add_minutes)
-                ->setProcedures($request->procedures)->searchOccupiedAgendas(
-                    $doctorSchedule,
-                    $type_programming_id,
-                )
+                ->setProcedures($request->procedures)
+                ->searchOccupiedAgendas($doctorSchedule, $type_programming_id)
                 ->getAvailableAgendas()
-                ->collapse();
+                ->collapse()
+                ->filter(function ($interval) use ($occupiedTimes) {
+                    return !in_array($interval['start'], $occupiedTimes);
+                })
+                ->values();
 
             return $this->successResponse($availableIntervals);
         } catch (Exception $e) {
