@@ -764,7 +764,7 @@ class DoctorScheduleController extends Controller
                 ->where("consulting_room_id", $request->consulting_room_id)
                 ->get();
 
-            // Obtener horarios ocupados/bloqueados para ese día
+            // Obtener horarios ocupados
             $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
                 ->where('consulting_room_id', $request->consulting_room_id)
                 ->whereDate('start', $request->date)
@@ -788,8 +788,18 @@ class DoctorScheduleController extends Controller
 
             return $this->successResponse($availableIntervals);
         } catch (Exception $e) {
-            Log::error('Error en available-agendas: ' . $e->getMessage());
-            return $this->errorResponse('Error al obtener agendas disponibles', 500);
+            if ($e->getCode()) {
+                return $this->errorResponse($e->getMessage(), $e->getCode());
+            }
+            Log::error('Error al obtener las agendas disponibles: ' . $e->getMessage(), [
+                'doctor_procedure_id' => $doctor_schedule_id,
+                'type_programming_id' => $type_programming_id,
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return $this->errorResponse(
+                'Ocurrió un error al obtener las agendas disponibles. Intenta de nuevo más tarde.',
+                Response::HTTP_INTERNAL_SERVER_ERROR
+            );
         }
     }
 
