@@ -116,18 +116,19 @@ class DoctorSchedulesManager
             }
             $beforeDoctorSchedule = $doctorSchedule;
         }
-        $doctorSchedules = $newDoctorSchedule;
+        
+        $doctorSchedules = $newDoctorSchedule->isEmpty() ? collect($doctorSchedules->toArray()) : $newDoctorSchedule;
         self::$doctorSchedules = self::mapDoctorSchedules($doctorSchedules);
         self::$doctorSchedules = self::$doctorSchedules->map(function ($doctorSchedule) {
             $initTime = self::getInitTime($doctorSchedule, self::$typeProgramming, self::$procedures);
             $doctorSchedule["initTime"] = $initTime;
             return $doctorSchedule;
-        });
+        }); 
 
         self::$doctorSchedules->each(function ($doctorSchedule) {
             self::validateDoctorSchedule($doctorSchedule);
         });
-
+        
         // Obtener horarios ocupados
         $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
         // Obtener horarios reservados
@@ -188,7 +189,7 @@ class DoctorSchedulesManager
      * @return Collection
      */
     public function getAvailableAgendas(): Collection
-    {
+    {  
         return self::$doctorSchedules->mapWithKeys(function ($doctorSchedule) {
             $availableIntervalsData = [
                 'schedule_date_time' => "{$doctorSchedule["date"]}",
@@ -312,7 +313,7 @@ class DoctorSchedulesManager
      * @return Collection
      */
     private static function getOccupiedSchedules(Collection $doctorSchedules): Collection
-    {
+    {   
         $occupiedSchedules = Schedule::whereIn('schedules.state', [ScheduleStates::SCHEDULED_STATE, ScheduleStates::CONFIRMED_STATE]);
         $occupiedSchedules = $occupiedSchedules->where(function ($query) use ($doctorSchedules) {
             foreach ($doctorSchedules as $doctorSchedule) {
@@ -353,7 +354,7 @@ class DoctorSchedulesManager
                 $schedules = json_decode($schedules);
                 return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
                     if (!isset($doctorSchedules[$key_id])) return false;
-                    $acceptedProcedures = $doctorSchedules[$key_id]->acceptedProcedures()
+                    $acceptedProcedures = collect($doctorSchedules[$key_id]["accepted_procedures"])
                         ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
                         ->pluck("doctor_procedures.procedure_id")->toArray();
                     if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
