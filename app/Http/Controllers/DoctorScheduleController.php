@@ -188,11 +188,17 @@ class DoctorScheduleController extends Controller
                 $end    = strtotime($pending_schedule->hour_end);
                 foreach ($DoctorSchedule as $value) {
                     $register_start = strtotime($value->data['start']);
-                    $register_end   = strtotime($value->data['end']);
-                    if (($value->doctor_id != $pending_schedule->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
-                        throw new \Exception("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . $value->consulting_room->name . ", para la fecha " . $pending_schedule->date . " ya se encuentra ocupado ", 413);
+                    $register_end = strtotime($value->data['end']);
+                    $isDifferentDoctorId = $value->doctor_id != $pending_schedule->doctor_id;
+                    $startsBetweenRegister = ($start >= $register_start) && ($end <= $register_end);
+
+                    if ($isDifferentDoctorId && ($startsBetweenRegister || (($register_start >= $start) && ($register_start < $end)))) {
+                        throw new \Exception("El horario " . $value->data['start'] . " - " . $value->data['end'] . " en el consultorio " . 
+                        $value->consulting_room->name . ", para la fecha " . $pending_schedule->date . " ya se encuentra ocupado ", 413);
                     }
-                    if (($value->doctor_id = $pending_schedule->doctor_id) &&   ((($start >= $register_start) && ($start < $register_end)) || (($register_start >= $start) && ($register_start < $end)))) {
+
+                    if (($value->doctor_id == $pending_schedule->doctor_id) && ((($start >= $register_start) && ($start < $register_end) || 
+                    ($register_start >= $start && $register_start < $end)))) {
                         throw new \Exception("El horario ya se encontraba generado", 413);
                     }
                 }

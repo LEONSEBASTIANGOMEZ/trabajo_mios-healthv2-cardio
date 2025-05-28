@@ -312,7 +312,7 @@ class DoctorSchedulesManager
      * @return Collection
      */
     private static function getOccupiedSchedules(Collection $doctorSchedules): Collection
-    {
+    {   
         $occupiedSchedules = Schedule::whereIn('schedules.state', [ScheduleStates::SCHEDULED_STATE, ScheduleStates::CONFIRMED_STATE]);
         $occupiedSchedules = $occupiedSchedules->where(function ($query) use ($doctorSchedules) {
             foreach ($doctorSchedules as $doctorSchedule) {
