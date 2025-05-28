@@ -116,18 +116,19 @@ class DoctorSchedulesManager
             }
             $beforeDoctorSchedule = $doctorSchedule;
         }
-        $doctorSchedules = $newDoctorSchedule;
+        
+        $doctorSchedules = $newDoctorSchedule->isEmpty() ? collect($doctorSchedules->toArray()) : $newDoctorSchedule;
         self::$doctorSchedules = self::mapDoctorSchedules($doctorSchedules);
         self::$doctorSchedules = self::$doctorSchedules->map(function ($doctorSchedule) {
             $initTime = self::getInitTime($doctorSchedule, self::$typeProgramming, self::$procedures);
             $doctorSchedule["initTime"] = $initTime;
             return $doctorSchedule;
-        });
+        }); 
 
         self::$doctorSchedules->each(function ($doctorSchedule) {
             self::validateDoctorSchedule($doctorSchedule);
         });
-
+        
         // Obtener horarios ocupados
         $occupiedSchedules = self::getOccupiedSchedules(self::$doctorSchedules);
         // Obtener horarios reservados
@@ -188,7 +189,7 @@ class DoctorSchedulesManager
      * @return Collection
      */
     public function getAvailableAgendas(): Collection
-    {
+    {  
         return self::$doctorSchedules->mapWithKeys(function ($doctorSchedule) {
             $availableIntervalsData = [
                 'schedule_date_time' => "{$doctorSchedule["date"]}",
