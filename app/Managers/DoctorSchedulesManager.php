@@ -354,7 +354,7 @@ class DoctorSchedulesManager
                 $schedules = json_decode($schedules);
                 return array_filter($schedules, function ($schedule) use ($doctorSchedules, $key_id) {
                     if (!isset($doctorSchedules[$key_id])) return false;
-                    $acceptedProcedures = $doctorSchedules[$key_id]->acceptedProcedures()
+                    $acceptedProcedures = collect($doctorSchedules[$key_id]["accepted_procedures"])
                         ->where('doctor_procedures.speciality_id', $schedule->speciality_id)
                         ->pluck("doctor_procedures.procedure_id")->toArray();
                     if (in_array($schedule->procedure_id, $acceptedProcedures)) return true;
