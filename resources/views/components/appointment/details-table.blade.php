@@ -7,7 +7,7 @@
                 <th>Hora</th>
                 <th>Especialidad</th>
                 <th>Examen</th>
-                <th>Medico</th>
+                <th>Médico</th>
             </tr>
         </thead>
         <tbody>
@@ -16,7 +16,7 @@
                     <td>{{$appointment["appointmentCode"]}}</td>
                     <td>{{$appointment["date"]}}</td>
                     <td>{{$appointment["hour"]}}</td>
-                    <td>{{$appointment["specialty"]}}</td>
+                    <td>{{$appointment["specialty"]}}</td> 
                     <td>{{$appointment["procedure"]}}</td>
                     <td>{{$appointment["doctor"]}}</td>
                 </tr>
