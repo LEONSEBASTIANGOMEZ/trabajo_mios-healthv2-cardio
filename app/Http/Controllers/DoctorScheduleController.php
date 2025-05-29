@@ -729,7 +729,7 @@ class DoctorScheduleController extends Controller
                 ];
             })->unique(function ($item) {
                 return $item['consulting_room_id'] . $item['consulting_room_date'];
-            })->values();
+            })->sortBy('consulting_room_date')->values();
 
             return $this->successResponse($result);
         } catch (Exception $e) {
