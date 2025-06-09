@@ -771,7 +771,7 @@ class DoctorScheduleController extends Controller
             $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
                 ->where('consulting_room_id', $request->consulting_room_id)
                 ->whereDate('start', $request->date)
-                ->whereIn('state', [12, 13, 14, 58]) // Estados no disponibles
+                ->whereIn('state', [12, 13, 58]) 
                 ->pluck('start')
                 ->map(function ($time) {
                     return Carbon::parse($time)->format('H:i');
