@@ -12,7 +12,7 @@ class SpecialityService extends Model
     protected $fillable= [
         'name',
         'campaign_id',
-        'template_id'
+        'code'
     ];
 
     protected $hidden=[

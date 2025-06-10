@@ -51,7 +51,8 @@ class CampaignController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'name' => 'required'
+            'name' => 'required',
+            'code' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -122,7 +123,9 @@ class CampaignController extends Controller
     {
         $rules = [
             'id'   => 'required',
-            'name' => 'required'
+            'name' => 'required',
+            'code' => 'required'
+
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -220,12 +223,12 @@ class CampaignController extends Controller
      */
     public function campaignByUser($user)
     {
-        // try {
+        try {
             return $this->successResponse(CampaignUser::select('campaign_id')->where('user_id', $user)->get());
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
+        }
     }
 
     /**
@@ -264,6 +267,6 @@ class CampaignController extends Controller
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos. Detalle: ', 500);
         }
-        
+
     }
 }

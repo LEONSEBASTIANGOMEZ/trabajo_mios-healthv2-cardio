@@ -15,7 +15,7 @@ node {
                 echo 'Ejecucion Snapshot Nutanix'
                 sshCommand remote: remote, command: "/var/www/mios/./.deploysnap.sh"
                 sshCommand remote: remote, command: "cd /var/www/mios/mios-backend/mios-healthv2-cardio && git status && git checkout --force && git pull && php artisan cache:clear"
-                echo 'Despliegue Back QA Sable'
+                echo 'Despliegue Back QA healthv2-cardio'
 
                 }
 

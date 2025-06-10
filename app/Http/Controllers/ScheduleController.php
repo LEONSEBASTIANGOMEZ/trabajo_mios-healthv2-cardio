@@ -17,22 +17,20 @@ use App\Exports\ConfirmationsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ConsultingroomProcedure;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
 use Carbon\Carbon;
 
-use App\Http\Controllers\TemporalScheduleController;
 use App\Services\CiuService;
 use  App\Http\Controllers\Controller;
+use App\Managers\TemporalScheduleManager;
 use App\Models\Parameter;
 use App\Models\Tipification;
 
 class ScheduleController extends Controller
 {
+    private $states;
 
-    public function __construct(TemporalScheduleController $states,CiuService $ciuService,Controller $controller)
+    public function __construct(CiuService $ciuService,Controller $controller)
     {
-        $this->states = $states;
         $this->ciuService = $ciuService;
         $this->controller = $controller; //funciones generales
     }
@@ -267,20 +265,21 @@ class ScheduleController extends Controller
     {
         try {
 
-            $state = $this->states->statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
+            $state = TemporalScheduleManager::statusRequired('Confirmado'); //Reutilizando función de  TemporalScheduleController
 
             $update = Schedule::whereId($request->schedule_id)->withTrashed()->update(['state' => $state['id']]);
 
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)->update(['state' => $state['id']]);
 
-            $ScheduleHistory = Schedule::whereId($request->schedule_id)->first(); //se realiza de nuevo la consulta por falla en  Method Illuminate\\Database\\Eloquent\\Collection::update does not exist
+            $ScheduleHistory = Schedule::whereId($request->schedule_id)->first();
+            //se realiza de nuevo la consulta por falla en  Method Illuminate\\Database\\Eloquent\\Collection::update does not exist
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $request->tipification_id,
-                'user_id'            => $request->agent,
+                'tipification_id'    => $request->tipification_id ?? 1,
+                'user_id'            => auth()->user()->rrhh_id ?? 1,
                 'state_id'            => $state['id'],
                 'observation'       => $request->observation,
 
@@ -305,23 +304,24 @@ class ScheduleController extends Controller
 
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->where('state','<>',14)
-            ->update(['state' => 11, 'client_id' => null, 'procedure_id' => null, 'schedule_id' => null]);
+            ->update(['state' => 11, 'client_id' => null,  'schedule_id' => null]);  // 'procedure_id' => null,
+
+
 
             $ScheduleHistory  = Schedule::whereId($request->schedule_id)->withTrashed()->first();
 
 
 
-            $state_cancel = $this->states->statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
+            $state_cancel = TemporalScheduleManager::statusRequired('Cancelada'); //Reutilizando función de  TemporalScheduleController
             $History = History::create([
                 'client_id'          => $ScheduleHistory->client_id,
                 'procedure_id'       => $ScheduleHistory->procedure_id,
                 'doctor_id'          => $ScheduleHistory->doctor_id,
                 'data'               => $ScheduleHistory,
-                'tipification_id'    => $request->tipification_id,
-                'user_id'            => $request->agent,
+                'tipification_id'    => $request->tipification_id ?? 1,
+                'user_id'            => auth()->user()->rrhh_id ?? 1,
                 'state_id'            => $state_cancel['id'],
                 'observation'       => $request->observation,
-
             ]);
 
             $Schedule         = Schedule::where('id', $request->schedule_id)->update(['state' => $state_cancel['id']]);
@@ -347,9 +347,9 @@ class ScheduleController extends Controller
             $tipification = Tipification::whereId($request->tipification_id)->first();
             $action = $tipification->action_object['name'];
             if ($action == 'Reagendar') {
-                $state = $this->states->statusRequired('Reagendado y bloqueado'); //Reutilizando función de  TemporalScheduleController
+                $state = TemporalScheduleManager::statusRequired('Reagendado y bloqueado'); //Reutilizando función de  TemporalScheduleController
             }else {
-                $state = $this->states->statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
+                $state = TemporalScheduleManager::statusRequired('Cancelada y Bloqueada'); //Reutilizando función de  TemporalScheduleController
             }
             $TemporalSchedule = TemporalSchedule::where('schedule_id', $request->schedule_id)
             ->update(['state' => $state['id']]);
@@ -430,7 +430,7 @@ class ScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        // try {
+        try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -469,10 +469,10 @@ class ScheduleController extends Controller
                 // }
                 return $TemporalSchedule;
             }
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        }
     }
 
 
@@ -551,7 +551,7 @@ class ScheduleController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
 
-        // try {
+        try {
             if ($validator->fails()) {
                 return $this->errorResponse($validator->errors()->first(), 400);
             } else {
@@ -617,10 +617,10 @@ class ScheduleController extends Controller
                 }
                 return $response;
             }
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar crear el recurso. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar crear el recurso.', 500);
+        }
     }
 
     /**
@@ -1194,7 +1194,7 @@ class ScheduleController extends Controller
 
         }
     }
-    
+
     /**  Portal publico, reporte de horarios de acuerdo a la campaña en excel
      * @version 1
      * @param  \Illuminate\Http\Request
@@ -1229,10 +1229,10 @@ class ScheduleController extends Controller
              \Log::error('FALLA EN LA FUNCIÓN publicInfoSchedule  DEL CONTROLADOR  ScheduleController:' . $th->getMessage());
              \Log::error($th);
              return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_SHC0003',$th->getMessage(),400);
- 
+
          }
      }
-    
+
     public function Actualizacionstate(Request $request) {
         if (isset($request->Asistio)) {
             $Actualizacion = Schedule::find($request->Asistio);

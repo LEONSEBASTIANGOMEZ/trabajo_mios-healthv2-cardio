@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DoctorProcedure extends Model
@@ -14,7 +14,8 @@ class DoctorProcedure extends Model
     protected $fillable=[
         'doctor_id',
         'speciality_id',
-        'procedure_id'
+        'procedure_id',
+        'valor_cita'
     ];
 
     protected $hidden=[
@@ -56,92 +57,21 @@ class DoctorProcedure extends Model
 		return $query;
 	}
 
-    protected static function get_info_filter($request)
+    /**
+     * Filtrado por especialidad
+     * @author Edwin David Sánchez Balbín <szcode0@gmail.com>
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param null|int $specialtyId
+     * @return Builder|void
+     */
+    public function scopeSpecialtyFilter(Builder $query, ?int $specialtyId)
     {
-        try {
-
-
-            $speciality_id = $request->speciality ? $request->speciality : null;
-            $ids = $request->doctor_id ? (array) $request->doctor_id : null;
-
-            if (isset($request->number_id) && $request->number_id != '') {
-                $ids = \DB::table('doctors')
-                ->where('identification', 'like', "%{$request->number_id}%")->pluck('id')->toArray();
-            }
-            if (isset($request->name) && $request->name != '') {
-                $ids = \DB::table('doctors')
-                ->where(\DB::raw('CONCAT(first_name," ",last_name)'),'like', "%{$request->name}%")->pluck('id')->toArray();
-            }
-            if (isset($request->medical_center_id) && $request->medical_center_id != '') {
-                $speciality_ids = \DB::table('speciality_services')
-                ->where('campaign_id', $request->medical_center_id)->get();
-
-                if ($speciality_id != null) {
-                    $speciality_ids = $speciality_ids->where('id',$speciality_id );
-                }
-                $speciality_id =  $speciality_ids->pluck('id')->toArray();
-            }
-            $speciality_id = isset($speciality_id) ? (array)$speciality_id : [];
-
-            $doctor_ids = isset($ids) ? (array)$ids : [];
-
-            $rep =  \DB::table('doctor_procedures AS dc')
-            ->select(
-                'doctor_id AS doc',
-                'd.identification',
-                \DB::raw('CONCAT(d.first_name," ",d.last_name) as doctor_name'),
-                \DB::raw('(SELECT DISTINCT GROUP_CONCAT(p.name)
-                from doctor_procedures  where doctor_id = doc ) as doctor_tests'),
-
-                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.name)
-                from doctor_procedures  where doctor_id = doc ) as doctor_speciality'),
-
-                \DB::raw('(select DISTINCT COUNT(procedure_id)
-                from doctor_procedures  where doctor_id = doc ) as total_test'),
-
-                \DB::raw('(select DISTINCT COUNT( DISTINCT  dc.speciality_id)
-                from doctor_procedures  where doctor_id = doc ) as total_speciality '),
-
-                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ss.campaign_id)
-                from doctor_procedures  where doctor_id = doc ) as campaign_id'),
-                \DB::raw('(select DISTINCT GROUP_CONCAT( DISTINCT  ca.name)
-                from doctor_procedures  where doctor_id = doc ) as campaign_name')
-                )
-            ->join('doctors AS d', 'dc.doctor_id', '=', 'd.id')
-            ->join('procedures AS p', 'dc.procedure_id', '=', 'p.id')
-            ->join('speciality_services AS ss', 'dc.speciality_id', '=', 'ss.id')
-            ->join('campaigns AS ca', 'ss.campaign_id', '=', 'ca.id')
-            ->where(function ($query) use($doctor_ids,$speciality_id) {
-                if(!empty($doctor_ids) && !is_null($doctor_ids)){
-                    $query->whereIn('dc.doctor_id',$doctor_ids);
-                }elseif (!empty($speciality_id) && !is_null($speciality_id)) {
-                    $query->whereIn('dc.speciality_id',$speciality_id);
-                }
-                return $query;
-            })
-            ->groupBy('doc')
-            ->get();
-
-            $resp = $rep->map(function($data){
-                return [
-                    'doctor_name'=> $data->doctor_name,
-                    'doctor_id'=> $data->doc,
-                    'id_number'=>$data->identification,
-                    'medical_center' => $data->campaign_name ?? 'Sin asignar',
-                    'medical_center_id' =>$data->campaign_id ?? 'Sin asignar',
-                    'total_speciality' => $data->total_speciality,
-                    'doctor_speciality' => explode(",",$data->doctor_speciality),
-                    'total_test' => $data->total_test,
-                    'doctor_tests' =>  explode(",",$data->doctor_tests),
-                ];
-                });
-
-            return $resp;
-        } catch (Exception $e) {
-            return array("error"=>true,'msg'=>$e->getMessage());
+        if ($specialtyId) {
+            return $query->where("doctor_procedures.speciality_id", $specialtyId);
         }
-
     }
+
     protected static function get_specialties_by_campaing($request)
     {
         try {
@@ -188,9 +118,10 @@ class DoctorProcedure extends Model
 
             $resp = $doctors->map(function($data){
                 return  [
-                    'doctor_name'=> $data->first_name.' '.$data->last_name ?? '',
+                    'doctor_name'=> $data->full_name ?? '',
                     'doctor_id'=> $data->id ?? '',
-                    'id_number'=> $data->identification ?? '',
+                    'id_number'=> $data->code ?? '',
+                    'code'=> $data->code ?? '',
                     'medical_center' => '',
                     'medical_center_id' => '',
                     'total_speciality' => 0,

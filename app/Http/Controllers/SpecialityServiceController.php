@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Log;
 use App\Models\EntitySpecialityservice;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
+use App\Models\Campaign;
+use App\Models\Company;
+use Illuminate\Http\Response;
 
 class SpecialityServiceController extends Controller
 {
@@ -54,7 +57,7 @@ class SpecialityServiceController extends Controller
         $rules = [
             'name'        => 'required',
             'campaign_id' => 'required',
-            'template_id' => 'required'
+            'code' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -121,7 +124,7 @@ class SpecialityServiceController extends Controller
             'id'          => 'required',
             'name'        => 'required',
             'campaign_id' => 'required',
-            'template_id' => 'required'
+            'code' => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -216,10 +219,61 @@ class SpecialityServiceController extends Controller
      * Fecha creación:  2021/12/02
      * @return \Illuminate\Http\Response
      */
-    public function specialityByCampaign($campaign)
+    public function specialityByCampaign($campaign, Request $request)
     {
         try {
-            return $this->successResponse(SpecialityService::where('campaign_id', $campaign)->orderBy('name', 'asc')->get());
+            $validator = Validator::make($request->all(), [
+                'company' => 'numeric|exists:companies,id',
+                'age_group' => 'string'
+            ], [
+                'company.numeric' => 'El company debe ser numérico.',
+                'company.exists' => 'El company no existe.',
+                'age_group.string' => 'age_group debe ser tipo texto.',
+            ]);
+            if ($validator->fails()) {
+                return response()->json([
+                    "message" => "Petición invalida",
+                    "errors" => implode(", ", $validator->errors()->all()),
+                    "status_code" => Response::HTTP_BAD_REQUEST
+                ], Response::HTTP_BAD_REQUEST);
+            }
+            $specialties = SpecialityService::where('campaign_id', $campaign);
+            if ($request->company || $request->age_group) {
+                $specialties = $specialties->join(
+                    "procedure_speciality_services",
+                    "procedure_speciality_services.speciality_service_id",
+                    "speciality_services.id"
+                )->join(
+                    "company_procedure",
+                    "company_procedure.procedure_id",
+                    "procedure_speciality_services.id"
+                );
+                if ($request->company) {
+                    $specialties = $specialties->where("company_procedure.company_id", $request->company);
+                }
+                if ($request->age_group) {
+                    $specialties = $specialties->where("company_procedure.type_company", $request->age_group);
+                }
+            }
+
+            $specialties = $specialties->distinct()
+            ->get([
+                "speciality_services.id",
+                "speciality_services.name",
+                "speciality_services.code"
+            ]);
+            return $this->successResponse($specialties);
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
+    public function specialityByCodeCampaign($code_campaign)
+    {
+        try {
+            $campaign= Campaign::where('code', $code_campaign)->first();
+            return $this->successResponse(SpecialityService::where('campaign_id', $campaign->id)->orderBy('name', 'asc')->get());
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
@@ -228,7 +282,7 @@ class SpecialityServiceController extends Controller
 
     public function specialityByCampaignEntity(Request $request)
     {
-        // try {
+        try {
             $entity = Entity::where('name', $request->entity)->first();
 
 
@@ -238,10 +292,10 @@ class SpecialityServiceController extends Controller
                                                             ->where('campaign_id', $request->campaignId)
                                                             ->orderBy('name', 'asc')
                                                             ->get());
-        // } catch (\Throwable $th) {
-        //     Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
-        //     return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
-        // }
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
     }
 
     /**

@@ -5,6 +5,7 @@ use App\Models\DoctorProcedure;
 use App\Models\Procedure;
 use App\Models\TemporalSchedule;
 use Illuminate\Support\Facades\DB;
+use App\utils\GlobalVariableUtil;
 
 /**
  * Return time
@@ -62,4 +63,68 @@ function GetScheduleAvailableByDay($request)
         }
     }
     return $response;
+}
+
+
+/**
+ * Generacion plantilla de correo 
+ */
+function paramsEmail($dataClient,$campaign_id,$campaign_name,$room_name,$start,$procedure_name,$path_preparation,$path_file_name,$procedure_id){
+    date_default_timezone_set("America/Bogota");
+    $now = new \DateTime();
+
+    $textTime = $campaign_id == 2 ? '<br>Favor llegar 30 minutos antes de la hora' : '';
+
+
+    $params = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b>
+    <br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $procedure_name . ' agendada para el día ' . $start . ',
+     procedimiento que se efectuará en la dirección La cardio - Cl. 163a #13B-60, Bogotá ' . $room_name . '.<br>
+     <br>Los pacientes que presenten alguna de estas condiciones deben venir con un acompañante adulto durante su atención.
+     <ul>
+        <li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li>
+        <li>Paciente menor de 5 años y mayor de 65 años.</li>
+        <li>Paciente con limitación física.</li>
+        <li>Mujeres en último trimestre de gestación</li>
+     </ul>
+     <br>'. $textTime;
+
+    $params1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
+    $params2 = '<br><br>Gracias por elegirnos.<br>' . $campaign_name.'</p></div>';
+
+    $paramsTeleConsulta = '<div><p>Bogotá, ' . $now->format('d-m-Y') . ' </p><br><p>Señor(a)<br><br><b>' . $dataClient['first_name'] . ' ' . $dataClient['last_name'] . '</b>
+    <br><br>Reciba un cordial saludo, la presente es con el fin de remitir la preparación para su cita de ' . $procedure_name . ' agendada para el día ' . $start . ', procedimiento que se efectuará por Teleconsulta'. '.<br>
+    <br>Los pacientes que presenten alguna de estas condiciones deben venir con un acompañante adulto durante su atención.
+    <ul>
+    <li>Paciente con algún dispositivo para caminar (bastón, muletas,caminador,silla de ruedas).</li>
+    <li>Paciente menor de 5 años y mayor de 65 años.</li><li>Paciente con limitación física.</li>
+    <li>Mujeres en último trimestre de gestación</li>
+    </ul>
+    <br>';
+
+    $paramsTeleConsulta1 = '<br><br>Por favor tener en cuenta las indicaciones que se encuentran en el PDF anexo al correo.';
+    $paramsTeleConsulta2 = '<br><br>Gracias por elegirnos.<br>' . $campaign_name .'</p></div>';
+
+    if ($path_preparation!=  null) {
+        $document[] = ['file' => Storage::get($path_preparation), 'name' => $path_file_name];
+        if($procedure_id == GlobalVariableUtil::TELECONSULTA){
+            $params = '';
+            $params = $paramsTeleConsulta.$paramsTeleConsulta1.$paramsTeleConsulta2;
+        } else {
+            $params = $params.$params1.$params2;
+        }
+    }else {
+        $document[] = [];
+        if($procedure_id == GlobalVariableUtil::TELECONSULTA){
+            $params = '';
+            $params = $paramsTeleConsulta.$paramsTeleConsulta1.$paramsTeleConsulta2;
+        } else {
+            $params = $params.$params2;
+        }
+    }
+
+
+    return $data = [
+        'params' =>  $params,
+        'document' => $document
+    ];
 }

@@ -19,7 +19,11 @@ class Kernel extends ConsoleKernel
         Commands\QuotaPromiseCommand::class,
         Commands\BreakPromiseCommand::class,
         Commands\DisableBrokenPromisesCommand::class,
-        Commands\SendMessages::class
+        Commands\SendMessages::class,
+        Commands\CreateDoctorProcedureRelationCommand::class,
+        Commands\SendEmailsConfirmations::class,
+        Commands\SyncSchedulesCommand::class
+
     ];
 
     /**
@@ -31,9 +35,12 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         $schedule->command('interest:arrears')->dailyAt('06:00');
-        $schedule->command('promises:break')->monthlyOn(1,'00:00');
-        $schedule->command('promises:disable')->monthlyOn(1,'00:00');
+        $schedule->command('promises:break')->monthlyOn(1, '00:00');
+        $schedule->command('promises:disable')->monthlyOn(1, '00:00');
         $schedule->command('send:message')->daily();
+        $schedule->command('sendEmails:confirmations')->twiceDaily(0, 12);
+        $schedule->command('sync:schedules')->dailyAt('00:00');
+
     }
 
     /**
@@ -43,7 +50,7 @@ class Kernel extends ConsoleKernel
      */
     protected function commands()
     {
-        $this->load(__DIR__.'/Commands');
+        $this->load(__DIR__ . '/Commands');
 
         require base_path('routes/console.php');
     }

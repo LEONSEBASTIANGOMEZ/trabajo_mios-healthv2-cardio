@@ -9,10 +9,11 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use  App\Http\Controllers\Controller;
+use App\Models\Campaign;
 use App\Models\Doctor;
 use App\Models\Procedure;
-
-
+use Exception;
+use Illuminate\Http\Response;
 
 class DoctorProcedureController extends Controller
 {
@@ -59,7 +60,8 @@ class DoctorProcedureController extends Controller
         $rules = [
             'doctor_id'         => 'required',
             'speciality_id'     => 'required',
-            'procedure_id'      => 'required'
+            'procedure_id'      => 'required',
+            'valor_cita'        => 'nullable'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -95,7 +97,19 @@ class DoctorProcedureController extends Controller
     {
         try {
             if (DoctorProcedure::find($id)) {
-                $response = DoctorProcedure::find($id);
+                $datos = DoctorProcedure::find($id);
+                $response = [
+                    'id' => $datos->id,
+                    'Doctor_id' => $datos->doctor_id,
+                    'code' => $datos->doctor->code,
+                    'full_name' => $datos->doctor->full_name,
+                    'Procedure_id' => $datos->procedure_id,
+                    'speciality_id' => $datos->speciality_id,
+                    'Doctor' => $datos->doctor,
+                    'speciality' => $datos->speciality,
+                    'procedure' => $datos->procedure,
+                    'valor_cita' => $datos->valor_cita,
+                ];
                 return $this->successResponse($response, $id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
@@ -115,7 +129,12 @@ class DoctorProcedureController extends Controller
     public function doctorProcedureByUser($user)
     {
         try {
-            return $this->successResponse(DoctorProcedure::where('doctor_id', $user)->get());
+            $doctorProcedure = DoctorProcedure::select(
+                "doctor_procedures.*",
+                "procedures.code"
+            )->join("procedures", "procedures.id", "doctor_procedures.procedure_id")
+            ->where('doctor_procedures.doctor_id', $user)->get();
+            return $this->successResponse($doctorProcedure);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
@@ -146,9 +165,7 @@ class DoctorProcedureController extends Controller
     {
         //
         $rules = [
-            'id'                 => 'required',
-            'doctor_id'            => 'required',
-            'procedure_id'      => 'required'
+            'id'                 => 'required'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -202,7 +219,13 @@ class DoctorProcedureController extends Controller
     public function doctorProcedureByUserGroupBySpeciality($user)
     {
         try {
-            return $this->successResponse(DoctorProcedure::select('speciality_id')->where('doctor_id', $user)->groupBy('speciality_id')->get());
+            $doctorProcedure = DoctorProcedure::select(
+                'doctor_procedures.speciality_id',
+                "speciality_services.code"
+            )->join("speciality_services", "speciality_services.id", "doctor_procedures.speciality_id")
+            ->where('doctor_id', $user)
+            ->groupBy('speciality_id')->get();
+            return $this->successResponse($doctorProcedure);
         } catch (\Throwable $th) {
             Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
             return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
@@ -248,32 +271,49 @@ class DoctorProcedureController extends Controller
             $page = $request->page == null ? 1 : $request->page;
             $per_page = $request->per_page == null ? 5 : $request->per_page;
 
-            //información de acuerdo a los filtros
-            $valid_info = DoctorProcedure::get_info_filter($request);
-            $response =$valid_info->toArray()  ;
+            $campaign = Campaign::find(1);
+            $doctors = Doctor::with(["procedures", "specialties"])
+            ->select("doctors.*")
+            ->leftJoin('doctor_procedures AS dp', 'dp.doctor_id', 'doctors.id')
+            ->leftJoin('procedures AS p', 'dp.procedure_id', 'p.id')
+            ->leftJoin('speciality_services AS ss', 'dp.speciality_id', 'ss.id')
+            ->leftJoin('campaigns AS ca', 'ss.campaign_id', 'ca.id');
 
-            //doctor_id=&medical_center_id=&speciality=&number_id=&procedure=&page=1&per_page=5
-            if (isset($request->number_id) && $request->number_id != 'todos' || $request->number_id == 'todos' && $request->name == '') {
-                //Agregando a los medicos nuevos que no tengan procedimientos asignados
-                $add_new_doctors = DoctorProcedure::get_new_doctors($request);
-
-                foreach ($add_new_doctors as $key => $doctor) {
-                    if (isset($request->number_id) && $request->number_id != 'todos') {
-                        if ($doctor['id_number'] == $request->number_id) {
-                            array_unshift($response,$doctor);
-                        }
-                    }elseif ($request->number_id == 'todos' && empty($request->medical_center_id) && empty($request->speciality) && empty($request->procedure)) {
-                        array_unshift($response,$doctor);
-                    }
-                }
+            if ($request->number_id) {
+                $doctors = $doctors->where("doctors.code", $request->number_id);
             }
-            //return $data;
-            //Paginador con Paginator crado en el controlador general en caso de tener errores con Eloquent ($items, $perPage = 5, $page = null, $options = [],$total_items = null)
-            $data = $this->controller->paginateTwo($response, $per_page, $page);
+
+            if ($request->name) {
+                $doctors = $doctors->where("doctors.full_name", "LIKE", "%$request->name%");
+            }
+
+            if ($request->speciality) {
+                $doctors = $doctors->where("ss.id", $request->speciality);
+            }
+
+            $doctors = $doctors->distinct()->get()
+            ->map(function ($doctor) use ($campaign) {
+                $specialties = $doctor->specialties()->distinct();
+                $procedures = $doctor->procedures()->distinct();
+                return [
+                    'doctor_name'=> $doctor->full_name,
+                    'doctor_id'=> $doctor->id,
+                    'code'=>$doctor->code,
+                    'id_number'=>$doctor->code,
+                    'medical_center' => $campaign->name ?? 'Sin asignar',
+                    'medical_center_id' => $campaign->id,
+                    'total_speciality' => $specialties->count(),
+                    'doctor_speciality' => $specialties->pluck("name")->toArray(),
+                    'total_test' => $procedures->count(),
+                    'doctor_tests' =>  $procedures->pluck("name")->toArray(),
+                ];
+            });
+
+            $data = $this->controller->paginateTwo($doctors, $per_page, $page);
             return $this->successResponse($data);
         } catch (\Throwable $th) {
-            \Log::error('FALLA EN LA FUNCIÓN manageDoctors  DEL CONTROLADOR  DoctorProcedureController:' . $th->getMessage());
-            \Log::error($th);
+            Log::error('FALLA EN LA FUNCIÓN manageDoctors  DEL CONTROLADOR  DoctorProcedureController:' . $th->getMessage());
+            Log::error($th);
             return $this->errorResponseInfo( 'Presentamos un problema por favor intentado más tarde, si el error continua reportalo con soporte con el código CYM_DPC0001',$th->getMessage(),400);
 
 
@@ -469,7 +509,8 @@ class DoctorProcedureController extends Controller
                     foreach ($info as $key => $value) {
                         if (isset($value['procedure'])) {
                             unset($value['procedure']['speciality_service']);
-                            array_push($response,$value['procedure']);
+                            $value['procedure']['doctor_procedure_id'] = $value['id'];
+                            array_push($response, $value['procedure']);
                         }
                     }
                 }
@@ -485,4 +526,24 @@ class DoctorProcedureController extends Controller
         }
     }
 
+    public function getPrice(Request $request)
+    {
+        try {
+            $procedures = is_array($request->procedures) ? $request->procedures : json_decode($request->procedures);
+            $price = DoctorProcedure::specialtyFilter($request->specialty_id)
+            ->where('doctor_id', $request->doctor_id)
+            ->whereIn('procedure_id', $procedures)
+            ->get('valor_cita AS price')
+            ->reduce(function ($totalPrice, $procedure) {
+                return $totalPrice + (int) ($procedure->price ?? 0);
+            }, 0);
+            return response()->json(compact('price'), Response::HTTP_OK);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => 'Ocurrió un error al consultar los precios de exámenes.',
+                'error' => $e->getMessage(),
+                'status_code' => Response::HTTP_INTERNAL_SERVER_ERROR
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }

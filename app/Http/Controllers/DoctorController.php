@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\DoctorProcedure;
 use App\Models\SpecialityService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -51,10 +52,13 @@ class DoctorController extends Controller
     {
         //
         $rules = [
-            'first_name' => 'required',
-            'last_name' => 'required',
-            'email' => 'required',
-            'identification' => 'required',
+            // 'first_name' => 'required',
+            // 'last_name' => 'required',
+            // 'email' => 'required',
+            // 'identification' => 'required',
+            'code' => 'required',
+            'full_name' => 'required',
+
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -64,16 +68,21 @@ class DoctorController extends Controller
                 return $this->errorResponse($validator->errors()->first(), 403);
             } else {
                 $data = $request->all();
-                $data['password'] = Hash::make($request->identification);
-                //confirmando si el correo ya esta en uso
-                $valid = Doctor::where('email',$data['email'])->get();
+                $agreements = $request->agreement_type_ids;
+                // $data['password'] = Hash::make($request->identification);
+                //confirmando si el code ya esta en uso
+                $valid = Doctor::where('code',$data['code'])->get();
 
                 if ($valid->count() > 0) {
-                    return $this->errorResponse('El correo registrado ya se encuentra en uso, por favor valida la información', 403);
+                    return $this->errorResponse('El codigo registrado ya se encuentra en uso, por favor valida la información', 403);
 
                 }
 
                 $create = Doctor::create($data);
+
+
+                /** actualiza registros en la tabla pivot con resourses */
+                $create->agreement()->sync($agreements);
 
                 return $this->successResponse('Nuevo usuario creado '.$create->id);
             }
@@ -98,8 +107,23 @@ class DoctorController extends Controller
     {
         try {
             if (Doctor::find($id)) {
-                $response = Doctor::find($id);
-                return $this->successResponse($response, $id);
+                $response = Doctor::with('agreement')->find($id);
+
+                $resourses = $response->agreement;
+                $data_re = [];
+
+                foreach ($resourses as $value) {
+                    $data_re[] = $value->id;
+                }
+
+                $data = [
+                    "id"            =>  $response->id,
+                    "full_name"     =>  $response->full_name,
+                    "code"          =>  $response->code,
+                    "agreement_type_ids" => $data_re
+                ];
+
+                return $this->successResponse($data, $id);
             } else {
                 return $this->errorResponse('El recurso solicitado no existe', 400);
             }
@@ -133,7 +157,10 @@ class DoctorController extends Controller
         try {
             $doctor = Doctor::whereId($request->doctor_id)->first();
             if (isset($doctor) && $doctor->count() >0) {
+                $agreements = $request->update_data['agreement_type_ids'];
                 $doctor->update($request->update_data);
+                /** actualiza registros en la tabla pivot con resourses */
+                $doctor->agreement()->sync($agreements);
             }else {
                 return $this->errorResponse('Por favor verifica, no logramos encontrar al medico', 403);
             }
@@ -282,10 +309,55 @@ class DoctorController extends Controller
      * Fecha creación:  2021/12/16
      * @return \Illuminate\Http\Response
      */
-    public function doctorByProcedure($procedure)
+    public function doctorByProcedure($specialty, $agreement, Request $request)
     {
         try {
-            $procedure = DoctorProcedure::where('procedure_id', $procedure)->get();
+            $input = $request->all();
+            $input['procedure'] = gettype($input['procedure']) == "string" ? json_decode($input['procedure']) :  $input['procedure'];
+            $validator = Validator::make($input, [
+                'procedure' => 'required|array',
+                'procedure.*' => 'numeric|exists:procedures,id',
+            ]);
+
+            if ($validator->fails()) {
+                return $this->errorResponse(implode(", ", $validator->errors()->all()), 400);
+            }
+            $doctor = Doctor::select(
+                'doctors.id',
+                DB::raw('GROUP_CONCAT(doctor_procedures.id) as ids'),
+                DB::raw('GROUP_CONCAT(doctor_procedures.procedure_id) as procedure_ids'),
+                'doctors.code',
+                'doctors.full_name',
+                DB::raw('SUM(doctor_procedures.valor_cita) as valor_cita')
+            )->distinct()
+            ->join('doctor_procedures', 'doctors.id', 'doctor_procedures.doctor_id')
+            ->leftjoin('doctor_resourse','doctor_procedures.doctor_id', 'doctor_resourse.doctor_id')
+            ->where('doctor_resourse.agreement_type', $agreement)
+            ->where('doctor_procedures.speciality_id', $specialty)
+            ->whereIn('doctor_procedures.procedure_id', $input['procedure']);
+            if ($request->company) {
+                $doctor = $doctor->leftJoin("company_doctor", "company_doctor.id_doctor", "doctor_procedures.doctor_id")
+                ->where("company_doctor.id_company", $input['company']);
+            }
+            $doctor = $doctor->groupBy("doctors.id")->orderBy("doctors.full_name")
+            ->get()->filter(function ($doctor) use ($input) {
+                $procedures = explode(",", $doctor->procedure_ids);
+                unset($doctor->procedure_ids);
+                $diff = array_diff($procedures, $input['procedure']);
+                return !$diff;
+            });
+            return $this->successResponse($doctor);
+        } catch (\Throwable $th) {
+            Log::error('Ocurrio un error al intentar listar los recursos. Detalle: ' . $th);
+            return $this->errorResponse('Ocurrio un error al intentar listar los recursos.', 500);
+        }
+    }
+
+    public function doctorByCodeProcedure($code_procedure)
+    {
+        try {
+            $doctorProcedure = Procedure::where ('code', $code_procedure)->first();
+            $procedure = DoctorProcedure::where('procedure_id', $doctorProcedure->id)->get();
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
@@ -374,7 +446,10 @@ class DoctorController extends Controller
             $resp = [];
             foreach ($procedure as $key => $info) {
                 if ($info->doctor != null) {
+                    $info->code = $info->doctor['code'] ?? NULL;
+                    $info->full_name = $info->doctor['full_name'] ?? NULL;
                     $info->path_file_name = $info->procedure['path_file_name'] ?? NULL;
+                    $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->observation = $info->procedure['observation'] ?? NULL;
                     $info->path_preparation = $info->procedure['path_preparation'] != null  ? env('APP_URL').Storage::url($info->procedure['path_preparation']) : NULL ;
                     array_push($resp,  $info);

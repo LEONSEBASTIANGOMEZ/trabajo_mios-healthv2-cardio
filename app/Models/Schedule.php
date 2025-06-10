@@ -8,11 +8,13 @@ use App\Models\Tipification;
 
 class Schedule extends Model
 {
-    //
     use SoftDeletes;
+
+    protected $table = 'schedules';
 
     protected $fillable= [
         'doctor_id',
+        'appointment_code',
         'start',
         'end',
         'state',
@@ -23,7 +25,20 @@ class Schedule extends Model
         'campaign_id',
         'sender',
         'date_client',
-        'first_date'
+        'first_date',
+        'mode_id',
+        'meeting_type_id',
+        'procedure_type_id',
+        'programming_type_id',
+        'meeting_sub_type_id',
+        'observations',
+        'other_information',
+        'rrhh_id',
+        'fechasolicitaasignarcita',
+        'fechaofrecimientocita',
+        'fechasolicitudcita',
+        'patientEmail',
+        'patientName'
     ];
 
     protected $hidden= [
@@ -57,6 +72,11 @@ class Schedule extends Model
         return $this->belongsTo(ConsultingRoom::class);
     }
 
+    public function mode()
+    {
+        return $this->belongsTo(Resource::class, "mode_id");
+    }
+
 
     public function doctor_sender(){
         return $this->belongsTo(Doctor::class, 'sender');
@@ -69,6 +89,10 @@ class Schedule extends Model
 
     public function state_object(){
         return $this->belongsTo(Parameter::class, 'state');
+    }
+
+    public function confirmation_schedule(){
+        return $this->hasOne(ConfirmationSchedule::class, 'schedule_id');
     }
 
     //SCOPE's
