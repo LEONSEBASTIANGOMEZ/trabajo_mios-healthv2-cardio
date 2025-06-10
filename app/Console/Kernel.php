@@ -38,7 +38,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('promises:break')->monthlyOn(1, '00:00');
         $schedule->command('promises:disable')->monthlyOn(1, '00:00');
         $schedule->command('send:message')->daily();
-        $schedule->command('sendEmails:confirmations')->everyThirtyMinutes();
+        $schedule->command('sendEmails:confirmations')->twiceDaily(0, 12);
         $schedule->command('sync:schedules')->dailyAt('00:00');
 
     }
