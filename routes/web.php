@@ -435,3 +435,15 @@ Route::get('pending-schedule', 'PendingSchedulesController@index')->name('pendin
  *  @date: 13-05-2025
  */
 Route::get('backoffice-task', 'BackofficeTaskController@index')->name('backoffice-task.index');
+
+/**
+ * Crear y editar paciente
+ *  @author: Yulisa Jiménez
+ *  @date: 02-07-2025
+ */
+Route::post('create-patient', 'PatientController@create')->name('create-patients.create');
+Route::put('patients/{id}', 'PatientController@update')->name('patients.update');
+
+
+
+

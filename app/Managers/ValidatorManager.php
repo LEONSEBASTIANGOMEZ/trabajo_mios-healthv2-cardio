@@ -236,4 +236,78 @@ class ValidatorManager
         }
         return [];
     }
+
+    public static function validatePatientCreation($request): array
+    {
+        $tipoDocumento = $request->get('tipo');
+        $isRegistraduria = in_array($tipoDocumento, ['CEDULA DE CIUDADANIA', 'TARJETA DE IDENTIDAD', 'REGISTRO CIVIL DE NACIMIENTO', 
+        'MENOR SIN IDENTIFICACION', 'ADULTO SIN IDENTIFICACION 11', 'NIT', 'SALVO CONDUCTO DE PERTENENCIA', 'CERTIFICADO DE NACIDO VIVO']);
+        $documentRule = $isRegistraduria ? 'required|digits:10' : 'required|alpha_num|min:5|max:20';
+
+        $rules = [
+            "tipo" => 'required|string',
+            "identificacion" => $documentRule,
+
+            "nombre1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "nombre2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "apellido1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "apellido2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "sexo" => 'required|in:M,F,I',
+            "fechanacimiento" => 'required|date|before:today',
+            "correoelectronico" => [
+                'required',
+                'email',
+                function ($attribute, $value, $fail) {
+                    if (strpos($value, 'ñ') !== false || strpos($value, 'Ñ') !== false) {
+                        $fail('El correo electrónico no puede contener la letra ñ.');
+                    }
+                }
+            ],
+
+            "direccion" => 'required|string|min:5',
+            "celular" => 'required|digits:10',
+            "telefono" => 'required|digits:7',
+
+            "nacionalidad" => 'required|string',
+            "codigonacionalidad" => 'required|string',
+
+            "ocupacionpaciente" => 'required|string',
+            "codigoocupacionpaciente" => 'required|string',
+
+            "paisresidencia" => 'required|string',
+            "codigopaisresidencia" => 'required|string',
+        ];
+
+        if ($request->get('paisresidencia') === 'Colombia') {
+            $rules += [
+                "codigodepartamento" => 'required|string',
+                "departamento" => 'required|string',
+                "codigomunicipio" => 'required|string',
+                "municipio" => 'required|string',
+                "codigolocalidadresidencia" => 'required|string',
+                "localidadresidencia" => 'required|string',
+                "codigobarrioresidencia" => 'required|string',
+                "barrioresidencia" => 'required|string',
+            ];
+        }
+
+        if ($request->filled('tiporesponsable')) {
+            $rules += [
+                "tiporesponsable" => 'required|string',
+                "identificacionresponsable" => 'required|string',
+                "nombreresponsable" => 'required|string',
+                "apellido1responsable" => 'required|string',
+                "apellido2responsable" => 'nullable|string',
+                "codigoparentescoresponsable" => 'required|string',
+                "parentescoresponsable" => 'required|string',
+                "telefonoresponsable" => 'required|digits:10',
+                "celularresponsable" => 'required|digits:7',
+            ];
+        }
+
+        $validator = Validator::make($request->all(), $rules);
+
+        return $validator->fails() ? $validator->errors()->all() : [];
+    }
+
 }

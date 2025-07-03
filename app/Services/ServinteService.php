@@ -365,4 +365,14 @@ class ServinteService
 
         return $servinteSchedulesReturn;
     }
+
+    public function createPatient(array $data)
+    {
+        $payload = $data;
+
+        return $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
+            "Authorization" => "Bearer $this->token",
+            "Content-Type" => "application/json"
+        ]);
+    }
 }
