@@ -375,4 +375,12 @@ class ServinteService
             "Content-Type" => "application/json"
         ]);
     }
+
+    public function updatePatient(array $data)
+    {
+        return $this->request("PUT", "/api/v1/His/RetrievePatientAppointmentHistory", $data, [
+            "Authorization" => "Bearer $this->token",
+            "Content-Type" => "application/json"
+        ]);
+    }
 }

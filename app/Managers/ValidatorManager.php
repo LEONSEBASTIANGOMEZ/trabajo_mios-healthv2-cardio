@@ -237,23 +237,14 @@ class ValidatorManager
         return [];
     }
 
-    public static function validatePatientCreation($request): array
+    public static function sharedpatient($request): array
     {
-        $tipoDocumento = $request->get('tipo');
-        $isRegistraduria = in_array($tipoDocumento, ['CEDULA DE CIUDADANIA', 'TARJETA DE IDENTIDAD', 'REGISTRO CIVIL DE NACIMIENTO', 
-        'MENOR SIN IDENTIFICACION', 'ADULTO SIN IDENTIFICACION 11', 'NIT', 'SALVO CONDUCTO DE PERTENENCIA', 'CERTIFICADO DE NACIDO VIVO']);
-        $documentRule = $isRegistraduria ? 'required|digits:10' : 'required|alpha_num|min:5|max:20';
-
         $rules = [
-            "tipo" => 'required|string',
-            "identificacion" => $documentRule,
-
-            "nombre1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
             "nombre2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
-            "apellido1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
             "apellido2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
-            "sexo" => 'required|in:M,F,I',
-            "fechanacimiento" => 'required|date|before:today',
+            "direccion" => 'required|string|min:5',
+            "telefono" => 'required|digits:7',
+            "celular" => 'required|digits:10',
             "correoelectronico" => [
                 'required',
                 'email',
@@ -263,17 +254,10 @@ class ValidatorManager
                     }
                 }
             ],
-
-            "direccion" => 'required|string|min:5',
-            "celular" => 'required|digits:10',
-            "telefono" => 'required|digits:7',
-
             "nacionalidad" => 'required|string',
             "codigonacionalidad" => 'required|string',
-
             "ocupacionpaciente" => 'required|string',
             "codigoocupacionpaciente" => 'required|string',
-
             "paisresidencia" => 'required|string',
             "codigopaisresidencia" => 'required|string',
         ];
@@ -305,9 +289,36 @@ class ValidatorManager
             ];
         }
 
+        return $rules;
+    }
+
+    public static function validatePatientCreation($request): array
+    {
+        $tipoDocumento = $request->get('tipo');
+        $isRegistraduria = in_array($tipoDocumento, ['CEDULA DE CIUDADANIA', 'TARJETA DE IDENTIDAD', 'REGISTRO CIVIL DE NACIMIENTO', 
+        'MENOR SIN IDENTIFICACION', 'ADULTO SIN IDENTIFICACION 11', 'NIT', 'SALVO CONDUCTO DE PERTENENCIA', 'CERTIFICADO DE NACIDO VIVO']);
+        $documentRule = $isRegistraduria ? 'required|digits:10' : 'required|alpha_num|min:5|max:20';
+
+        $creationRules = [
+            "tipo" => 'required|string',
+            "identificacion" => $documentRule,
+            "nombre1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "apellido1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "sexo" => 'required|in:M,F,I',
+            "fechanacimiento" => 'required|date|before:today',
+        ];
+
+        $rules = array_merge($creationRules, self::sharedPatient($request));
         $validator = Validator::make($request->all(), $rules);
 
         return $validator->fails() ? $validator->errors()->all() : [];
     }
 
+    public static function validatePatientUpdate($request): array
+    {
+        $rules = self::sharedPatient($request);
+        $validator = Validator::make($request->all(), $rules);
+
+        return $validator->fails() ? $validator->errors()->all() : [];
+    }
 }

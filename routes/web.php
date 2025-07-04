@@ -442,7 +442,7 @@ Route::get('backoffice-task', 'BackofficeTaskController@index')->name('backoffic
  *  @date: 02-07-2025
  */
 Route::post('create-patient', 'PatientController@create')->name('create-patients.create');
-Route::put('patients/{id}', 'PatientController@update')->name('patients.update');
+Route::put('update-patient/{id}', 'PatientController@update')->name('update-patients.update');
 
 
 
