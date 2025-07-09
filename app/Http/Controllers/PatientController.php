@@ -105,7 +105,7 @@ class PatientController extends Controller
     }
 
     /**
-     * Envía un correo de notificación al paciente luego de su registro o edición exitosa.
+     * Envía un correo de notificación al paciente luego de su registro/edición exitosa.
      * El correo incluye la fecha de operación y el nombre del paciente.
      *
      * @author Yulisa Jiménez
