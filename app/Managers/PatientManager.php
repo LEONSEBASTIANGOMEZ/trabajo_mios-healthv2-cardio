@@ -50,7 +50,6 @@ class PatientManager
     
     /**
      * Construye el payload común para creación o edición de pacientes con campos compartidos.
-     *
      * @author Yulisa Jiménez
      * Fecha creación: 2025/07/09
      * @param array $data 
