@@ -366,6 +366,13 @@ class ServinteService
         return $servinteSchedulesReturn;
     }
 
+    /*
+     * Envía solicitud para crear paciente en Servinte.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/04
+     * @param array $data
+     * @return array
+     */
     public function createPatient(array $data)
     {
         $payload = $data;
@@ -376,6 +383,13 @@ class ServinteService
         ]);
     }
 
+    /*
+     * Envía solicitud para editar paciente en Servinte.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/04
+     * @param array $data
+     * @return array
+     */
     public function updatePatient(array $data)
     {
         return $this->request("PUT", "/api/v1/His/RetrievePatientAppointmentHistory", $data, [

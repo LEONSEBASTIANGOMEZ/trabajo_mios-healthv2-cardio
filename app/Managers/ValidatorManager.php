@@ -237,6 +237,20 @@ class ValidatorManager
         return [];
     }
 
+    /**
+     * Retorna las reglas de validación compartidas para creación y edición de pacientes.
+     * Se enfoca en campos que son editables por el usuario, como contacto, nacionalidad,
+     * ocupación, dirección, y responsable (si aplica). Incluye validaciones condicionales
+     * si el país es Colombia y si hay datos de responsable.
+     *
+     * Esta función se reutiliza en métodos como validatePatientCreation y validatePatientUpdate
+     * para evitar duplicidad de reglas.
+     *
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param Request $request
+     * @return array 
+     */
     public static function sharedpatient($request): array
     {
         $rules = [
@@ -292,6 +306,13 @@ class ValidatorManager
         return $rules;
     }
 
+    /**
+     * Valida los datos requeridos para la creación de un paciente.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param Request $request
+     * @return array
+     */
     public static function validatePatientCreation($request): array
     {
         $tipoDocumento = $request->get('tipo');
@@ -313,7 +334,14 @@ class ValidatorManager
 
         return $validator->fails() ? $validator->errors()->all() : [];
     }
-
+    
+    /**
+     * Valida los datos permitidos para la edición de un paciente.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param Request $request
+     * @return array
+     */
     public static function validatePatientUpdate($request): array
     {
         $rules = self::sharedPatient($request);

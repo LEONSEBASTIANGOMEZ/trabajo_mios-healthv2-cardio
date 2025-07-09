@@ -6,6 +6,13 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
+/**
+ * Clase que representa el correo de confirmación de creación/edición de paciente.
+ * Carga los datos y los pasa a la vista blade correspondiente.
+ *
+ * @author Yulisa Jiménez
+ * Fecha creación: 2025/07/09
+ */
 class PatientCreatedNotification extends Mailable
 {
     use Queueable, SerializesModels;

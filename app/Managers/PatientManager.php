@@ -12,7 +12,14 @@ class PatientManager
     {
         $this->servinteService = $servinteService;
     }
-
+    
+     /**
+     * Envía los datos del paciente para creación a Servinte.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param array $data
+     * @return array
+     */
     public function createPatient(array $data)
     {
         $payload = array_merge([
@@ -27,13 +34,30 @@ class PatientManager
 
         return $this->servinteService->createPatient($payload);
     }
-
+    
+     /**
+     * Envía los datos del paciente para actualización a Servinte.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param array $data
+     * @param int $id
+     * @return array
+     */
     public function updatePatient(array $data, $id)
     {
         $payload = $this->buildSharedPayload($data);
         return $this->servinteService->updatePatient($id, $payload);
     }
-
+    
+    /**
+     * Construye el payload común para creación o edición de pacientes con campos compartidos.
+     * Incluye dirección, contacto, nacionalidad, ocupación y responsable si aplica.
+     *
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param array $data 
+     * @return array 
+     */
     private function buildSharedPayload(array $data): array
     {
         $payload = [

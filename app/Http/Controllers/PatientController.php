@@ -13,6 +13,16 @@ use Exception;
 
 class PatientController extends Controller
 {
+
+    /**
+     * Registra un nuevo paciente.
+     * Realiza validaciones, transforma los datos y los envía a Servinte.
+     * Envía una notificación por correo si el registro es exitoso.
+     *
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param Request $request Datos del paciente
+     */
     public function create(Request $request)
     {
         $errors = ValidatorManager::validatePatientCreation($request);
@@ -21,7 +31,7 @@ class PatientController extends Controller
         }
 
         try {
-            $this->calculateAgeIfNeeded($request);
+            $this->calculateAge($request);
 
             $tipoDocumento = $request->get('tipo');
             $entidad = in_array($tipoDocumento, [
@@ -47,6 +57,15 @@ class PatientController extends Controller
         }
     }
 
+    /**
+     * Actualiza los datos de un paciente existente.
+     * Realiza validaciones, transforma los datos y los envía a Servinte.
+     * Envía una notificación por correo si la actualización es exitosa.
+     *
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param Request $request
+     */
     public function update(Request $request, $id)
     {
         $errors = ValidatorManager::validatePatientUpdate($request);
@@ -55,7 +74,7 @@ class PatientController extends Controller
         }
 
         try {
-            $this->calculateAgeIfNeeded($request);
+            $this->calculateAge($request);
 
             $manager = new PatientManager(new ServinteService());
             $response = $manager->updatePatient($request->all(), $id);
@@ -68,7 +87,16 @@ class PatientController extends Controller
         }
     }
 
-    private function calculateAgeIfNeeded(Request $request)
+    /**
+     * Calcula automáticamente la edad del paciente si no se envía explícitamente.
+     * Utiliza la fecha de nacimiento para hacer el cálculo con Carbon.
+     *
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/09
+     * @param request
+     * @return void
+     */
+    private function calculateAge(Request $request)
     {
         if (!$request->has('edad') && $request->filled('fechanacimiento')) {
             $fechaNacimiento = new Carbon($request->fechanacimiento);
@@ -76,6 +104,14 @@ class PatientController extends Controller
         }
     }
 
+    /**
+     * Envía un correo de notificación al paciente luego de su registro o edición exitosa.
+     * El correo incluye la fecha de operación y el nombre del paciente.
+     *
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/07/04
+     * @param request 
+     */
     private function sendPatientNotification(Request $request)
     {
         $correo = $request->input('correoelectronico');
