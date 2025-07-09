@@ -435,18 +435,6 @@ Route::get('pending-schedule', 'PendingSchedulesController@index')->name('pendin
  *  @date: 13-05-2025
  */
 Route::get('backoffice-task', 'BackofficeTaskController@index')->name('backoffice-task.index');
-/**
- * Actualiza las relaciones de homologación entre recursos padres e hijos
- *  @author: Yulisa Jiménez
- *  @date: 20-06-2025
- */
-Route::post('homologation-resources', 'HomologationResourceController@updateHomologationResources')->name('homologation.resources');
-/**
- * Consulta todos los recursos hijos asociados a un recurso padre a través de la tabla de homologación.
- *  @author: Yulisa Jiménez
- *  @date: 20-06-2025
- */
-Route::get('homologation-resources/{id_padre}', 'HomologationResourceController@consultHomologationResources')->name('homologation-resources.id_padre');
 
 /**
  * Creación y actualización de pacientes.
@@ -456,6 +444,19 @@ Route::get('homologation-resources/{id_padre}', 'HomologationResourceController@
 Route::post('create-patient', 'PatientController@create')->name('create-patients.create');
 Route::put('update-patient/{id}', 'PatientController@update')->name('update-patients.update');
 
+/**
+ * Actualiza las relaciones de homologación entre recursos padres e hijos
+ * @author: Yulisa Jiménez
+ * @date: 20-06-2025
+ */
+Route::post('homologation-resources', 'HomologationResourceController@updateHomologationResources')->name('homologation.resources');
+
+/**
+ * Consulta todos los recursos hijos asociados a un recurso padre a través de la tabla de homologación.
+ * @author: Yulisa Jiménez
+ * @date: 20-06-2025
+ */
+Route::get('homologation-resources/{id_padre}', 'HomologationResourceController@consultHomologationResources')->name('homologation-resources.id_padre');
 
 
 
