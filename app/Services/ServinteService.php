@@ -366,10 +366,10 @@ class ServinteService
         return $servinteSchedulesReturn;
     }
 
-    /*
+    /** 
      * Envía solicitud para crear paciente en Servinte.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/04
+     * Fecha creación: 2025/07/09
      * @param array $data
      * @return array
      */
@@ -383,10 +383,10 @@ class ServinteService
         ]);
     }
 
-    /*
+    /** 
      * Envía solicitud para editar paciente en Servinte.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/04
+     * Fecha creación: 2025/07/09
      * @param array $data
      * @return array
      */

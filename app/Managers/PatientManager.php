@@ -40,7 +40,6 @@ class PatientManager
      * @author Yulisa Jiménez
      * Fecha creación: 2025/07/09
      * @param array $data
-     * @param int $id
      * @return array
      */
     public function updatePatient(array $data, $id)
@@ -51,7 +50,6 @@ class PatientManager
     
     /**
      * Construye el payload común para creación o edición de pacientes con campos compartidos.
-     * Incluye dirección, contacto, nacionalidad, ocupación y responsable si aplica.
      *
      * @author Yulisa Jiménez
      * Fecha creación: 2025/07/09

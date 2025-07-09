@@ -21,7 +21,7 @@ class PatientController extends Controller
      *
      * @author Yulisa Jiménez
      * Fecha creación: 2025/07/09
-     * @param Request $request Datos del paciente
+     * @param Request $request
      */
     public function create(Request $request)
     {

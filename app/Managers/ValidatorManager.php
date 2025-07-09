@@ -240,7 +240,7 @@ class ValidatorManager
     /**
      * Retorna las reglas de validación compartidas para creación y edición de pacientes.
      * Se enfoca en campos que son editables por el usuario, como contacto, nacionalidad,
-     * ocupación, dirección, y responsable (si aplica). Incluye validaciones condicionales
+     * ocupación, dirección, y responsable. Incluye validaciones condicionales
      * si el país es Colombia y si hay datos de responsable.
      *
      * Esta función se reutiliza en métodos como validatePatientCreation y validatePatientUpdate
