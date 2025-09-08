@@ -13,104 +13,74 @@ use Exception;
 
 class PatientController extends Controller
 {
+    protected $patientManager;
+
+    public function __construct(PatientManager $patientManager)
+    {
+        $this->patientManager = $patientManager;
+    }
 
     /**
-     * Registra un nuevo paciente.
-     * Realiza validaciones, transforma los datos y los envía a Servinte.
-     * Envía una notificación por correo si el registro es exitoso.
-     *
+     * Maneja la creación o actualización de un paciente.
+     * Consulta si el paciente existe y, basado en eso, aplica las reglas de
+     * validación y el proceso de guardado o actualización en Servinte.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
+     * Fecha modificación: 2025/09/05
      * @param Request $request
      */
-    public function create(Request $request)
+    public function createOrUpdatePatient(Request $request)
     {
-        $errors = ValidatorManager::validatePatientCreation($request);
-        if (!empty($errors)) {
-            return response()->json(['message' => implode("\n", $errors)], 422);
-        }
-
         try {
-            $this->calculateAge($request);
+            $patientId = $request->input('identificacion');
+            if (!$patientId) {
+                return response()->json(['message' => 'La identificación del paciente es obligatoria.'], 422);
+            }
 
+            $existingPatient = $this->patientManager->checkPatientExistence($patientId);
+            $isUpdate = !empty($existingPatient);
+
+            $validationErrors = $isUpdate
+                ? ValidatorManager::validatePatientUpdate($request)
+                : ValidatorManager::validatePatientCreation($request);
+
+            if (!empty($validationErrors)) {
+                return response()->json(['message' => implode("\n", $validationErrors)], 422);
+            }
+            
             $tipoDocumento = $request->get('tipo');
-            $entidad = in_array($tipoDocumento, [
-                'CEDULA DE CIUDADANIA',
-                'TARJETA DE IDENTIDAD',
-                'REGISTRO CIVIL DE NACIMIENTO',
-                'MENOR SIN IDENTIFICACION',
-                'ADULTO SIN IDENTIFICACION 11',
-                'NIT',
-                'SALVO CONDUCTO DE PERTENENCIA',
-                'CERTIFICADO DE NACIDO VIVO'
-            ]) ? 'Registraduría' : 'Consulado';
+            $entidad = in_array($tipoDocumento, ['CC', 'TI', 'RC','MS', 'AS', 'NIT', 'SC', 'CN'])
+                ? 'REGISTRADURIA'
+                : 'CONSULADO';
             $request->merge(['entidadexpidedocumento' => $entidad]);
 
-            $manager = new PatientManager(new ServinteService());
-            $response = $manager->createPatient($request->all());
+            $response = $this->patientManager->savePatientServinte($request->all(), $existingPatient);
+
+            $message = $isUpdate ? 'Paciente actualizado correctamente' : 'Paciente creado correctamente';
+            $statusCode = $isUpdate ? 200 : 201;
 
             $this->sendPatientNotification($request);
 
-            return response()->json(['message' => 'Paciente creado correctamente', 'data' => $response], 201);
+            return response()->json(['message' => $message, 'data' => $response], $statusCode);
+
         } catch (Exception $e) {
-            return response()->json(['message' => 'Error al registrar paciente', 'error' => $e->getMessage()], 500);
-        }
-    }
+            
+            $errorMessage = $e->getMessage();
+            $statusCode = 500;
 
-    /**
-     * Actualiza los datos de un paciente existente.
-     * Realiza validaciones, transforma los datos y los envía a Servinte.
-     * Envía una notificación por correo si la actualización es exitosa.
-     *
-     * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
-     * @param Request $request
-     */
-    public function update(Request $request, $id)
-    {
-        $errors = ValidatorManager::validatePatientUpdate($request);
-        if (!empty($errors)) {
-            return response()->json(['message' => implode("\n", $errors)], 422);
-        }
+            if ($e->getCode() >= 400 && $e->getCode() < 500) {
+                $statusCode = $e->getCode();
+            }
 
-        try {
-            $this->calculateAge($request);
-
-            $manager = new PatientManager(new ServinteService());
-            $response = $manager->updatePatient($request->all(), $id);
-
-            $this->sendPatientNotification($request);
-
-            return response()->json(['message' => 'Paciente actualizado correctamente', 'data' => $response], 200);
-        } catch (Exception $e) {
-            return response()->json(['message' => 'Error al editar paciente', 'error' => $e->getMessage()], 500);
-        }
-    }
-
-    /**
-     * Calcula automáticamente la edad del paciente si no se envía explícitamente.
-     * Utiliza la fecha de nacimiento para hacer el cálculo con Carbon.
-     *
-     * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
-     * @param request
-     * @return void
-     */
-    private function calculateAge(Request $request)
-    {
-        if (!$request->has('edad') && $request->filled('fechanacimiento')) {
-            $fechaNacimiento = new Carbon($request->fechanacimiento);
-            $request->merge(['edad' => $fechaNacimiento->age]);
+            return response()->json(['message' => 'Error al procesar la solicitud del paciente', 'error' => $errorMessage], $statusCode);
         }
     }
 
     /**
      * Envía un correo de notificación al paciente luego de su registro/edición exitosa.
      * El correo incluye la fecha de operación y el nombre del paciente.
-     *
      * @author Yulisa Jiménez
      * Fecha creación: 2025/07/04
-     * @param request 
+     * @param Request
      */
     private function sendPatientNotification(Request $request)
     {
@@ -118,13 +88,13 @@ class PatientController extends Controller
         if (!$correo) return;
 
         $fecha = Carbon::now()->format('d/m/Y H:i');
-        $nombre = trim($request->input('nombre1') . ' ' . $request->input('nombre2') . ' ' . $request->input('apellido1') . ' ' . $request->input('apellido2'));
-
-        $data = [
-            'nombre' => $nombre,
-            'fecha' => $fecha
-        ];
-
+        $nombre = trim(
+            ($request->input('nombre1') ?: '') . ' ' .
+            ($request->input('nombre2') ?: '') . ' ' .
+            ($request->input('apellido1') ?: '') . ' ' .
+            ($request->input('apellido2') ?: '')
+        );
+        $data = ['nombre' => $nombre,'fecha' => $fecha];
         Mail::to($correo)->send(new PatientCreatedNotification($data));
     }
 }

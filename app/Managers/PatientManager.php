@@ -3,6 +3,7 @@
 namespace App\Managers;
 
 use App\Services\ServinteService;
+use Exception;
 
 class PatientManager
 {
@@ -12,100 +13,102 @@ class PatientManager
     {
         $this->servinteService = $servinteService;
     }
-    
-     /**
-     * Envía los datos del paciente para creación a Servinte.
-     * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
-     * @param array $data
-     * @return array
-     */
-    public function createPatient(array $data)
-    {
-        $payload = array_merge([
-            "tipo" => $data["tipo"],
-            "identificacion" => $data["identificacion"],
-            "nombre1" => $data["nombre1"],
-            "apellido1" => $data["apellido1"],
-            "sexo" => $data["sexo"],
-            "fechanacimiento" => $data["fechanacimiento"],
-            "entidadexpidedocumento" => $data["entidadexpidedocumento"] ?? "",
-        ], $this->buildSharedPayload($data));
 
-        return $this->servinteService->createPatient($payload);
-    }
-    
-     /**
-     * Envía los datos del paciente para actualización a Servinte.
+    /**
+     * Consulta la existencia de un paciente en Servinte.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
-     * @param array $data
-     * @return array
+     * Fecha creación: 2025/09/08
      */
-    public function updatePatient(array $data, $id)
+    public function checkPatientExistence(string $identificacion): ?array
     {
-        $payload = $this->buildSharedPayload($data);
-        return $this->servinteService->updatePatient($id, $payload);
+        return $this->servinteService->getPatientupdateid($identificacion);
     }
     
     /**
-     * Construye el payload común para creación o edición de pacientes con campos compartidos.
+     * Centraliza la lógica de guardar/editar un paciente en Servinte.
+     * Determina si es una creación o una actualización y ajusta los datos
+     * según las reglas de inmutabilidad para la edición.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
-     * @param array $data 
-     * @return array 
+     * Fecha modificación: 2025/09/08
+     * @param array 
+     */
+    public function savePatientServinte(array $data, ?array $existingPatient): array
+    {
+        if ($existingPatient && !empty($existingPatient["data"])) {
+            $data = $this->applyImmutableFields($data, $existingPatient["data"]);
+        }
+
+        $payload = $this->buildSharedPayload($data);
+
+        return $this->servinteService->sendPatient($payload);
+    }
+
+    /**
+     * Aplica la lógica de campos inmutables para la edición de un paciente.
+     * Conserva los valores originales de los campos que no se pueden modificar.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/09/08
+     * @param array
+     */
+    private function applyImmutableFields(array $newData, array $originalData): array
+    {
+        $immutableFields = [
+            "identificacion", "nombre1", "nombre2", "apellido1", "apellido2", "sexo", "fechanacimiento"
+        ];
+
+        foreach ($immutableFields as $field) {
+            if (isset($originalData[$field])) {
+                $newData[$field] = $originalData[$field];
+            }
+        }
+
+        return $newData;
+    }
+
+    /**
+     * Construye el payload común para creación/edición de pacientes.
+     * @author Yulisa Jiménez
+     * Fecha modificación: 2025/09/08
+     * @param array
      */
     private function buildSharedPayload(array $data): array
     {
-        $payload = [
-            "nombre2" => $data["nombre2"] ?? "",
-            "apellido2" => $data["apellido2"] ?? "",
-            "edad" => $data["edad"],
-            "telefono" => $data["telefono"],
+        return [
+            "tipo" => $data["tipo"],
+            "identificacion" => $data["identificacion"],
+            "nombre1" => $data["nombre1"],
+            "nombre2" => $data["nombre2"] ?? null,
+            "apellido1" => $data["apellido1"],
+            "apellido2" => $data["apellido2"] ?? null,
+            "sexo" => $data["sexo"],
+            "fechanacimiento" => $data["fechanacimiento"],
+            "entidadexpidedocumento" => $data["entidadexpidedocumento"] ?? null,
+            "municipio" => $data["municipio"] ?? null,
+            "barrio" => $data["barrio"] ?? null,
+            "nacionalidad" => $data["nacionalidad"] ?? null,
+            "paisresidencia" => "169", // Colombia
+            "localidad" => $data["localidad"] ?? null,
+            "codigopostal" => $data["codigopostal"] ?? null,
+            "paisexpidedocumento" => $data["paisexpidedocumento"] ?? null,
+            "ocupacion" => $data["ocupacion"] ?? null,
+            "tipoidentificacionresponsable" => $data["tipoidentificacionresponsable"] ?? null,
+            "identificacionresponsable" => $data["identificacionresponsable"] ?? null,
+            "nombreresponsable" => $data["nombreresponsable"] ?? null,
+            "primerapellidoresponsable" => $data["primerapellidoresponsable"] ?? null,
+            "segundoapellidoresponsable" => $data["segundoapellidoresponsable"] ?? null,
+            "parentescoresponsable" => $data["parentescoresponsable"] ?? null,
+            "telefonoresponsable" => $data["telefonoresponsable"] ?? null,
+            "celularresponsable" => $data["celularresponsable"] ?? null,
+            "telefono" => $data["telefono"] ?? null,
             "celular" => $data["celular"],
-            "direccion" => $data["direccion"],
+            "direccion" => $data["direccion"] ?? null,
             "correoelectronico" => $data["correoelectronico"],
-
-            "codigobarrioresidencia" => $data["codigobarrioresidencia"],
-            "barrioresidencia" => $data["barrioresidencia"],
-            "codigozonaresidencia" => $data["codigozonaresidencia"],
-            "zonaresidencia" => $data["zonaresidencia"],
-            "codigomunicipio" => $data["codigomunicipio"],
-            "municipio" => $data["municipio"],
-
-            "codigonacionalidad" => $data["codigonacionalidad"],
-            "nacionalidad" => $data["nacionalidad"],
-
-            "codigopaisresidencia" => $data["codigopaisresidencia"],
-            "paisresidencia" => $data["paisresidencia"],
-
-            "codigolocalidadresidencia" => $data["codigolocalidadresidencia"],
-            "localidadresidencia" => $data["localidadresidencia"],
-            "codigopostalresidencia" => $data["codigopostalresidencia"],
-            "municipiopostalresidencia" => $data["municipiopostalresidencia"],
-
-            "codigopaisexpedicion" => $data["codigopaisexpedicion"],
-            "nombrepaisexpedicion" => $data["nombrepaisexpedicion"],
-
-            "codigoocupacionpaciente" => $data["codigoocupacionpaciente"],
-            "ocupacionpaciente" => $data["ocupacionpaciente"],
+            "zonaresidencia" => $data["zonaresidencia"] ?? null,
+            "diligenciohabeasdata" => $data["diligenciohabeasdata"] ?? null,
+            "autorizarecibircorreoselectronicos" => $data["autorizarecibircorreoselectronicos"] ?? null,
+            "autorizarecibirnotificacionestelefono" => $data["autorizarecibirnotificacionestelefono"] ?? null,
+            "usuarioregistro" => $data["usuarioregistro"] ?? null,
+            "sede" => $data["sede"],
         ];
-
-        if (!empty($data["tiporesponsable"])) {
-            $payload["patienGuardian"] = [
-                "tipo" => $data["tiporesponsable"],
-                "identificacion" => $data["identificacionresponsable"],
-                "nombre" => $data["nombreresponsable"],
-                "apellido1" => $data["apellido1responsable"],
-                "apellido2" => $data["apellido2responsable"] ?? '',
-                "codigoparentesco" => $data["codigoparentescoresponsable"],
-                "parentesco" => $data["parentescoresponsable"],
-                "telefono" => $data["telefonoresponsable"],
-                "celular" => $data["celularresponsable"],
-            ];
-        }
-
-        return $payload;
     }
 }
-

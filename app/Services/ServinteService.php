@@ -367,34 +367,53 @@ class ServinteService
     }
 
     /** 
-     * Envía solicitud para crear paciente en Servinte.
+     * Envía solicitud para crear o editar un paciente en Servinte.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
-     * @param array $data
-     * @return array
+     * Fecha modificación: 2025/09/05
+     * @param array $payload
      */
-    public function createPatient(array $data)
+    public function sendPatient(array $payload): array
     {
-        $payload = $data;
-
-        return $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", $payload, [
-            "Authorization" => "Bearer $this->token",
-            "Content-Type" => "application/json"
-        ]);
+        try {
+    
+            return $this->request("POST", "/api/v1/His/SavePatient", $payload, [
+                "Authorization" => "Bearer {$this->token}",
+                "Content-Type" => "application/json"
+            ]);
+        } catch (\Exception $e) {
+            Log::error("Error en envío de paciente a Servinte: ".$e->getMessage());
+            throw new Exception("No se pudo enviar la información del paciente", 500);
+        }
     }
 
-    /** 
-     * Envía solicitud para editar paciente en Servinte.
+    /**
+     * Consulta la historia del paciente para verificar su existencia.
+     * Se utiliza antes de la operación de guardar para determinar si es una creación o edición.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/09
-     * @param array $data
-     * @return array
+     * Fecha modificación: 2025/09/08
      */
-    public function updatePatient(array $data)
+    public function getPatientupdateid($identificacion): ?array
     {
-        return $this->request("PUT", "/api/v1/His/RetrievePatientAppointmentHistory", $data, [
-            "Authorization" => "Bearer $this->token",
-            "Content-Type" => "application/json"
-        ]);
+        try {
+
+            $response = $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", [
+                'identificacion' => $identificacion
+            ], [
+                "Authorization" => "Bearer {$this->token}",
+                "Content-Type" => "application/json"
+            ]);
+            
+            if (isset($response['data']) && !empty($response['data'])) {
+                return $response;
+            }
+            
+            return null;
+
+        } catch (\Exception $e) {
+            Log::error("Error consultando paciente en Servinte: " . $e->getMessage());
+            return null;
+        }
     }
+
 }
+
