@@ -453,5 +453,5 @@ Route::get('homologation-resources/{id_padre}', 'HomologationResourceController@
  * @author: Yulisa Jiménez
  * @Fecha creación: 2025/07/09
  */
-Route::post('create-patient', 'PatientController@create')->name('create-patients.create');
-Route::put('update-patient/{id}', 'PatientController@update')->name('update-patients.update');
+Route::post('patients/create-or-update', 'PatientController@createOrUpdatePatient')->name('patients.createOrUpdate');
+
