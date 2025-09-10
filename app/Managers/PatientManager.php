@@ -3,6 +3,7 @@
 namespace App\Managers;
 
 use App\Services\ServinteService;
+use Carbon\Carbon;
 use Exception;
 
 class PatientManager
@@ -81,7 +82,9 @@ class PatientManager
             "apellido1" => $data["apellido1"],
             "apellido2" => $data["apellido2"] ?? null,
             "sexo" => $data["sexo"],
-            "fechanacimiento" => $data["fechanacimiento"],
+            "fechanacimiento" => !empty($data["fechanacimiento"])
+                ? Carbon::parse(str_replace('/', '-', $data["fechanacimiento"]))->format('Y-m-d')
+                : null,
             "entidadexpidedocumento" => $data["entidadexpidedocumento"] ?? null,
             "municipio" => $data["municipio"] ?? null,
             "barrio" => $data["barrio"] ?? null,
