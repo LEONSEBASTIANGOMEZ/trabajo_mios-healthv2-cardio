@@ -381,6 +381,7 @@ class ServinteService
             ]);
 
             return json_decode(json_encode($response), true);
+
         } catch (\Exception $e) {
             Log::error("Error en envío de paciente a Servinte: " . $e->getMessage());
             throw new Exception("No se pudo enviar la información del paciente", 500);
@@ -404,7 +405,6 @@ class ServinteService
                 "Content-Type"  => "application/json"
             ]);
 
-            // Convertir stdClass a array
             $response = json_decode(json_encode($response), true);
 
             if (isset($response['data']) && !empty($response['data'])) {
@@ -413,7 +413,7 @@ class ServinteService
 
             return null;
         } catch (\Exception $e) {
-            \Log::error("Error en getPatientupdateid: " . $e->getMessage());
+            Log::error("Error en getPatientupdateid: " . $e->getMessage());
             return null;
         }
     }
