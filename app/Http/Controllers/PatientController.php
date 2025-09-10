@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use App\Services\ServinteService;
 use App\Managers\PatientManager;
 use App\Managers\ValidatorManager;
-use App\Mail\PatientCreatedNotification;
+use App\Mail\PatientNotification;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 use Exception;
@@ -79,7 +79,7 @@ class PatientController extends Controller
      * Envía un correo de notificación al paciente luego de su registro/edición exitosa.
      * El correo incluye la fecha de operación y el nombre del paciente.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/04
+     * Fecha de modificación: 2025/09/10
      * @param Request
      */
     private function sendPatientNotification(Request $request)
@@ -87,14 +87,20 @@ class PatientController extends Controller
         $correo = $request->input('correoelectronico');
         if (!$correo) return;
 
-        $fecha = Carbon::now()->format('d/m/Y H:i');
+        $fecha = now()->format('d/m/Y H:i');
         $nombre = trim(
             ($request->input('nombre1') ?: '') . ' ' .
-            ($request->input('nombre2') ?: '') . ' ' .
-            ($request->input('apellido1') ?: '') . ' ' .
-            ($request->input('apellido2') ?: '')
+                ($request->input('nombre2') ?: '') . ' ' .
+                ($request->input('apellido1') ?: '') . ' ' .
+                ($request->input('apellido2') ?: '')
         );
-        $data = ['nombre' => $nombre,'fecha' => $fecha];
-        Mail::to($correo)->send(new PatientCreatedNotification($data));
+
+        $data = [
+            'nombre' => $nombre,
+            'fecha'  => $fecha,
+        ];
+
+        PatientManager::setAndSendPatientEmail($correo, $data);
     }
+
 }
