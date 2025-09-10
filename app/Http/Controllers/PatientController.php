@@ -9,6 +9,7 @@ use App\Managers\ValidatorManager;
 use App\Mail\PatientNotification;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
+use Symfony\Component\HttpFoundation\Response;
 use Exception;
 
 class PatientController extends Controller
@@ -46,24 +47,39 @@ class PatientController extends Controller
             if (!empty($validationErrors)) {
                 return response()->json(['message' => implode("\n", $validationErrors)], 422);
             }
-            
+
             $tipoDocumento = $request->get('tipo');
-            $entidad = in_array($tipoDocumento, ['CC', 'TI', 'RC','MS', 'AS', 'NIT', 'SC', 'CN'])
+            $entidad = in_array($tipoDocumento, ['CC', 'TI', 'RC', 'MS', 'AS', 'NIT', 'SC', 'CN'])
                 ? 'REGISTRADURIA'
                 : 'CONSULADO';
             $request->merge(['entidadexpidedocumento' => $entidad]);
 
             $response = $this->patientManager->savePatientServinte($request->all(), $existingPatient);
 
-            $message = $isUpdate ? 'Paciente actualizado correctamente' : 'Paciente creado correctamente';
-            $statusCode = $isUpdate ? 200 : 201;
+            $operation = $response['operation'] ?? null;
+
+            switch ($operation) {
+                case 'I':
+                    $message = 'Paciente creado correctamente';
+                    $statusCode = Response::HTTP_CREATED;
+                    break;
+
+                case 'A':
+                    $message = 'Paciente actualizado correctamente';
+                    $statusCode = Response::HTTP_OK;
+                    break;
+
+                default:
+                    $message = 'Operación de paciente procesada correctamente';
+                    $statusCode = Response::HTTP_OK;
+                    break;
+            }
 
             $this->sendPatientNotification($request);
 
             return response()->json(['message' => $message, 'data' => $response], $statusCode);
-
         } catch (Exception $e) {
-            
+
             $errorMessage = $e->getMessage();
             $statusCode = 500;
 
