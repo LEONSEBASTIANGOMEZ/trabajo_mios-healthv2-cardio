@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 use Exception;
+use App\Models\Resource;
 
 class PatientController extends Controller
 {
@@ -117,6 +118,60 @@ class PatientController extends Controller
         ];
 
         PatientManager::setAndSendPatientEmail($correo, $data);
+    }
+
+
+    /**
+     * Metodo que retorna la info formateada de busqueda de un paciente
+     * @author Angie vargas
+     * @param $identification
+     */
+    public function patientInfo($identification){
+        try {
+            $existingPatient = $this->patientManager->checkPatientExistence($identification);
+            $validation_patient = !empty($existingPatient) ? $existingPatient : [];
+
+            // Si se modifica la propiedad toca modificar el formulario en crm
+            $categorias = [
+                "paises_expiden_documento" => 16,
+                "tipos_documentos" => 1,
+                "lista_sexo" => 2,
+                "lista_nacionalidad" => 12,
+                "lista_ocupacion" => 17,
+                "lista_pais_residencia" => 13,
+                "lista_departamento" => 28,
+                "lista_municipio" => 11,
+                "lista_localidad" => 14,
+                "lista_barrio" => 10,
+                "lista_zona_residencia" => 3,
+            ];
+            
+            $opciones_selectores = collect($categorias)->mapWithKeys(function ($idCategoria, $nombre) {
+                return [
+                    $nombre => Resource::categoryFilter($idCategoria)
+                        ->get(["name", "code", "id"])
+                        ->toArray()
+                ];
+            })->toArray();
+
+            $data = [
+                "data_paciente" => $validation_patient,
+                "opciones_selectores" => $opciones_selectores
+            ];
+
+            return $data;
+           
+        } catch (Exception $e) {
+            
+            $errorMessage = $e->getMessage();
+            $statusCode = 500;
+
+            if ($e->getCode() >= 400 && $e->getCode() < 500) {
+                $statusCode = $e->getCode();
+            }
+
+            return response()->json(['message' => 'Error al procesar la solicitud del paciente', 'error' => $errorMessage], $statusCode);
+        }
     }
 
 }

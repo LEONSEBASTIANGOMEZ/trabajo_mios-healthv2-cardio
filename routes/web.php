@@ -455,6 +455,8 @@ Route::get('homologation-resources/{id_padre}', 'HomologationResourceController@
  */
 Route::post('patients/create-or-update', 'PatientController@createOrUpdatePatient')->name('patients.createOrUpdate');
 
-
-Route::get('prueba/{identificacion}','PatientController@prueba')->name('prueba');
+/**
+ * Informacion base del cliente, mas data generica 
+ */
+Route::get('patients/info/{identification}','PatientController@patientInfo')->name('patientInfo');
 
