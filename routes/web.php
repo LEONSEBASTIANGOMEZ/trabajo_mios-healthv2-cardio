@@ -458,5 +458,5 @@ Route::post('patients/create-or-update', 'PatientController@createOrUpdatePatien
 /**
  * Informacion base del cliente, mas data generica 
  */
-Route::get('patients/info/{identification}','PatientController@patientInfo')->name('patientInfo');
+Route::post('patients/info','PatientController@patientInfo')->name('patientInfo');
 

@@ -126,8 +126,9 @@ class PatientController extends Controller
      * @author Angie vargas
      * @param $identification
      */
-    public function patientInfo($identification){
+    public function patientInfo(Request $request){
         try {
+            $identification = $request->identification;
             $existingPatient = $this->patientManager->checkPatientExistence($identification);
             $validation_patient = !empty($existingPatient) ? $existingPatient : [];
 
