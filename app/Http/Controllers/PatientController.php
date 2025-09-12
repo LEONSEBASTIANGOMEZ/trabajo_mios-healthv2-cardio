@@ -97,4 +97,28 @@ class PatientController extends Controller
         $data = ['nombre' => $nombre,'fecha' => $fecha];
         Mail::to($correo)->send(new PatientCreatedNotification($data));
     }
+
+    public  function prueba($identificacion){
+        try {
+
+          return  $prueba = [
+            "tipo"=> "CC",
+            "identificacion" => $identificacion,
+            "tipos_de_documento"=> [
+                [
+                    "name"=> "ADULTO SIN IDENTIFICACION",
+                    "code"=> "AS",
+                    "id"=> 1
+                ],
+                [
+                    "name"=> "CEDULA DE CIUDADANIA",
+                    "code"=> "CC",
+                    "id"=> 3
+                ]
+            ]
+            ];
+        } catch (\Throwable $th) {
+            return response()->json(['message' => 'Error al procesar la solicitud del paciente', 'error' => $errorMessage], 200);
+        }
+    }
 }
