@@ -2,9 +2,13 @@
 
 namespace App\Managers;
 
+use App\Mail\PatientNotification;
+use App\Services\NotificationService;
 use App\Services\ServinteService;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
 
 class PatientManager
 {
@@ -113,5 +117,28 @@ class PatientManager
             "usuarioregistro" => $data["usuarioregistro"] ?? null,
             "sede" => $data["sede"],
         ];
+    }
+
+    /**
+     * Envía un correo de confirmación al paciente cuando su información
+     * ha sido procesada en la plataforma.
+     * @author Yulisa Jiménez
+     * Fecha de creación: 2025/09/10
+     * @param array
+     */ 
+    public static function setAndSendPatientEmail(string $email, array $data)
+    {
+        $subject = 'Confirmación de sus datos como paciente';
+        $body = (new PatientNotification($data))->render();
+
+        try {
+            (new NotificationService)->sendEmail($body, $subject, [$email], [], [], []);
+        } catch (Exception $e) {
+            Log::error('Ocurrió un error al intentar enviar el email de paciente: ' . $e->getMessage());
+            throw new Exception(json_encode([
+                "message" => "Ocurrió un error al intentar enviar el email de paciente",
+                "error"   => $e->getMessage()
+            ]), Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }

@@ -5,7 +5,7 @@
 
     <p>Reciba un cordial saludo.</p>
 
-    <p>Nos complace informarle que su registro como paciente ha sido realizado satisfactoriamente en nuestra plataforma.</p>
+    <p>Nos complace informarle que su información como paciente ha sido procesada satisfactoriamente en nuestra plataforma.</p>
 
     <p><strong>Fecha y hora del registro:</strong> {{ $fecha }}</p>
 

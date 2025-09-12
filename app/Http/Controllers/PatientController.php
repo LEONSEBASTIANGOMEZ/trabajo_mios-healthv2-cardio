@@ -6,9 +6,10 @@ use Illuminate\Http\Request;
 use App\Services\ServinteService;
 use App\Managers\PatientManager;
 use App\Managers\ValidatorManager;
-use App\Mail\PatientCreatedNotification;
+use App\Mail\PatientNotification;
 use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
+use Symfony\Component\HttpFoundation\Response;
 use Exception;
 
 class PatientController extends Controller
@@ -46,24 +47,39 @@ class PatientController extends Controller
             if (!empty($validationErrors)) {
                 return response()->json(['message' => implode("\n", $validationErrors)], 422);
             }
-            
+
             $tipoDocumento = $request->get('tipo');
-            $entidad = in_array($tipoDocumento, ['CC', 'TI', 'RC','MS', 'AS', 'NIT', 'SC', 'CN'])
+            $entidad = in_array($tipoDocumento, ['CC', 'TI', 'RC', 'MS', 'AS', 'NIT', 'SC', 'CN'])
                 ? 'REGISTRADURIA'
                 : 'CONSULADO';
             $request->merge(['entidadexpidedocumento' => $entidad]);
 
             $response = $this->patientManager->savePatientServinte($request->all(), $existingPatient);
 
-            $message = $isUpdate ? 'Paciente actualizado correctamente' : 'Paciente creado correctamente';
-            $statusCode = $isUpdate ? 200 : 201;
+            $operation = $response['operation'] ?? null;
+
+            switch ($operation) {
+                case 'I':
+                    $message = 'Paciente creado correctamente';
+                    $statusCode = Response::HTTP_CREATED;
+                    break;
+
+                case 'A':
+                    $message = 'Paciente actualizado correctamente';
+                    $statusCode = Response::HTTP_OK;
+                    break;
+
+                default:
+                    $message = 'Operación de paciente procesada correctamente';
+                    $statusCode = Response::HTTP_OK;
+                    break;
+            }
 
             $this->sendPatientNotification($request);
 
             return response()->json(['message' => $message, 'data' => $response], $statusCode);
-
         } catch (Exception $e) {
-            
+
             $errorMessage = $e->getMessage();
             $statusCode = 500;
 
@@ -79,7 +95,7 @@ class PatientController extends Controller
      * Envía un correo de notificación al paciente luego de su registro/edición exitosa.
      * El correo incluye la fecha de operación y el nombre del paciente.
      * @author Yulisa Jiménez
-     * Fecha creación: 2025/07/04
+     * Fecha de modificación: 2025/09/10
      * @param Request
      */
     private function sendPatientNotification(Request $request)
@@ -87,38 +103,20 @@ class PatientController extends Controller
         $correo = $request->input('correoelectronico');
         if (!$correo) return;
 
-        $fecha = Carbon::now()->format('d/m/Y H:i');
+        $fecha = now()->format('d/m/Y H:i');
         $nombre = trim(
             ($request->input('nombre1') ?: '') . ' ' .
-            ($request->input('nombre2') ?: '') . ' ' .
-            ($request->input('apellido1') ?: '') . ' ' .
-            ($request->input('apellido2') ?: '')
+                ($request->input('nombre2') ?: '') . ' ' .
+                ($request->input('apellido1') ?: '') . ' ' .
+                ($request->input('apellido2') ?: '')
         );
-        $data = ['nombre' => $nombre,'fecha' => $fecha];
-        Mail::to($correo)->send(new PatientCreatedNotification($data));
+
+        $data = [
+            'nombre' => $nombre,
+            'fecha'  => $fecha,
+        ];
+
+        PatientManager::setAndSendPatientEmail($correo, $data);
     }
 
-    public  function prueba($identificacion){
-        try {
-
-          return  $prueba = [
-            "tipo"=> "CC",
-            "identificacion" => $identificacion,
-            "tipos_de_documento"=> [
-                [
-                    "name"=> "ADULTO SIN IDENTIFICACION",
-                    "code"=> "AS",
-                    "id"=> 1
-                ],
-                [
-                    "name"=> "CEDULA DE CIUDADANIA",
-                    "code"=> "CC",
-                    "id"=> 3
-                ]
-            ]
-            ];
-        } catch (\Throwable $th) {
-            return response()->json(['message' => 'Error al procesar la solicitud del paciente', 'error' => $errorMessage], 200);
-        }
-    }
 }
