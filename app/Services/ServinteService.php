@@ -28,9 +28,9 @@ class ServinteService
 
     public function __construct()
     {
-        $this->baseUri = config('services.servinte.base_uri');
-        $login = config('services.servinte.credentials.login');
-        $password = config('services.servinte.credentials.password');
+        $this->baseUri = env("SERVINTE_SERVICES_BASE_URI");
+        $login = env("SERVINTE_LOGIN");
+        $password = env("SERVINTE_PASSWORD");
         $this->token = $this->login($login, $password);
     }
 
