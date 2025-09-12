@@ -407,7 +407,7 @@ class ServinteService
 
             $response = json_decode(json_encode($response), true);
 
-            if (isset($response) && !empty($response)) {
+            if (isset($response['data']) && !empty($response['data'])) {
                 return $response;
             }
 
