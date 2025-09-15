@@ -39,10 +39,11 @@ class PendingSchedulesManager
     {
         DB::beginTransaction();
         try {
-            $this->servinteService = new ServinteService();
-            //obtener las agendas desde servinte asociadas a cada médico 
-            $servinteSchedules = $this->servinteService->getServinteSchedules($doctor_data);
-            $servSchedules = $this->unifySchedules($servinteSchedules->data);
+           $this->servinteService = new ServinteService();
+           //obtener las agendas desde servinte asociadas a cada médico 
+            $servinteResponse = $this->servinteService->getServinteSchedules($doctor_data);
+            $servinteSchedules = $servinteResponse ?? [];
+            $servSchedules = $this->unifySchedules($servinteSchedules);
             if (isset($servSchedules) && count($servSchedules) > 0) {
                 //se recorre cada agenda recibida desde servinte
                 foreach ($servSchedules as $servSchedule) {
