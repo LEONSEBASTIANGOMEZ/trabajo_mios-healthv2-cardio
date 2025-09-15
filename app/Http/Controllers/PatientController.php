@@ -155,23 +155,12 @@ class PatientController extends Controller
                 ];
             })->toArray();
 
-        
-
            
-            $info_responsable = [
-                "tipo_responsable"=> $validation_patient['patienGuardian']['tipo'] ?? "",
-                "identificacion_responsable"=> $validation_patient['patienGuardian']['identificacion'] ?? "",
-                "nombre_responsable"=> $validation_patient['patienGuardian']['nombre'] ?? "",
-                "apellido1_responsable"=> $validation_patient['patienGuardian']['apellido1'] ?? "",
-                "apellido2_responsable"=> $validation_patient['patienGuardian']['apellido2'] ?? "",
-                "codigoparentesco_responsable"=> $validation_patient['patienGuardian']['codigoparentesco'] ?? "",
-                "parentesco_responsable"=> $validation_patient['patienGuardian']['parentesco'] ?? "",
-                "telefono_responsable"=> $validation_patient['patienGuardian']['telefono'] ?? "",
-                "celular_responsable"=> $validation_patient['patienGuardian']['celular'] ?? "",
-            ];
+            // $data = [
+            //     "opciones_selectores" => $opciones_selectores
+            // ];
 
             $data =  array_merge($validation_patient,["opciones_selectores"=>$opciones_selectores]);
-            $data =  array_merge($data,$info_responsable);
 
             return $data;
            
