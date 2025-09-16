@@ -2,7 +2,7 @@
 
 namespace App\Managers;
 
-use App\BackofficeTask;
+use App\Models\BackofficeTask;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
 use App\Models\Schedule;
