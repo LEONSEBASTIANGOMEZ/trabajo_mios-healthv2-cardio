@@ -108,6 +108,7 @@ class PendingSchedulesManager
                             ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.start')) >= ?", [$servSchedule['h_cita']])
                             ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.end')) <= ?", [$servSchedule['h_final']])
                             ->first();
+                            
 
                         if (!$doctor_schedule) {
                             $exisPendSchedule = PendingSchedule::where([
@@ -140,6 +141,7 @@ class PendingSchedulesManager
                             }
                         } else {
                             // Actualiza doctor_schedule
+                            Log::info("DoctorSchedule existe: {$doctor_schedule->id}");
                             $sch_data = [
                                 'day' => $servSchedule['dia'],
                                 'end' => $servSchedule['h_final'],
@@ -175,6 +177,8 @@ class PendingSchedulesManager
                                         }
                                     }
                                 }
+                            }else{
+                                Log::info("DoctorSchedule no actualizado: {$doctor_schedule->id}");
                             }
                         }
                         DB::commit();
