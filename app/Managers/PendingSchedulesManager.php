@@ -108,7 +108,7 @@ class PendingSchedulesManager
                             ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.start')) >= ?", [$servSchedule['h_cita']])
                             ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(data, '$.end')) <= ?", [$servSchedule['h_final']])
                             ->first();
-                            
+                        Log::info("doctor_schedule existe: {$doctor_schedule->id}");
 
                         if (!$doctor_schedule) {
                             $exisPendSchedule = PendingSchedule::where([
@@ -152,33 +152,37 @@ class PendingSchedulesManager
                             $doctor_schedule->date = $servSchedule['f_cita'];
                             $doctor_schedule->type_programming_id = $formatted_data['type_programming']->id;
 
-                            if ($doctor_schedule->save()) {
-                                Log::info("DoctorSchedule actualizado: {$doctor_schedule->id}");
+                            try {
+                                if ($doctor_schedule->save()) {
+                                    Log::info("DoctorSchedule actualizado: {$doctor_schedule->id}");
 
-                                $tmp_schedule = TemporalSchedule::with('doctor')
-                                    ->whereHas('doctor', function ($query) use ($servSchedule) {
-                                        $query->where('code', $servSchedule['c_medico']);
-                                    })
-                                    ->where('start', $servSchedule['f_cita'] . ' ' . $servSchedule['h_cita'])
-                                    ->where('end', $servSchedule['f_cita']  . ' ' . $servSchedule['h_final'])
-                                    ->whereNotNull('schedule_id')
-                                    ->first();
+                                    $tmp_schedule = TemporalSchedule::with('doctor')
+                                        ->whereHas('doctor', function ($query) use ($servSchedule) {
+                                            $query->where('code', $servSchedule['c_medico']);
+                                        })
+                                        ->where('start', $servSchedule['f_cita'] . ' ' . $servSchedule['h_cita'])
+                                        ->where('end', $servSchedule['f_cita']  . ' ' . $servSchedule['h_final'])
+                                        ->whereNotNull('schedule_id')
+                                        ->first();
 
-                                if ($tmp_schedule != null) {
-                                    $tmp_schedule->state = ScheduleStates::CANCEL_SYNC_STATE;
-                                    if ($tmp_schedule->save()) {
-                                        Log::info("TemporalSchedule cancelado por sincronización: {$tmp_schedule->id}");
+                                    if ($tmp_schedule != null) {
+                                        $tmp_schedule->state = ScheduleStates::CANCEL_SYNC_STATE;
+                                        if ($tmp_schedule->save()) {
+                                            Log::info("TemporalSchedule cancelado por sincronización: {$tmp_schedule->id}");
 
-                                        $sch = Schedule::find($tmp_schedule->schedule_id);
-                                        if ($sch) {
-                                            $sch->state = ScheduleStates::CANCEL_SYNC_STATE;
-                                            $sch->save();
-                                            Log::info("Schedule cancelado por sincronización: {$sch->id}");
+                                            $sch = Schedule::find($tmp_schedule->schedule_id);
+                                            if ($sch) {
+                                                $sch->state = ScheduleStates::CANCEL_SYNC_STATE;
+                                                $sch->save();
+                                                Log::info("Schedule cancelado por sincronización: {$sch->id}");
+                                            }
                                         }
                                     }
+                                } else {
+                                    Log::info("DoctorSchedule no actualizado: {$doctor_schedule->id}");
                                 }
-                            }else{
-                                Log::info("DoctorSchedule no actualizado: {$doctor_schedule->id}");
+                            } catch (\Exception $e) {
+                                Log::error("Error al guardar DoctorSchedule: {$doctor_schedule->id}", ['exception' => $e]);
                             }
                         }
                         DB::commit();
