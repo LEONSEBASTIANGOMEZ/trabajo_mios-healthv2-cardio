@@ -400,4 +400,57 @@ class ServinteService
 
         return [];
     }
+
+    /** 
+     * Envía solicitud para crear o editar un paciente en Servinte.
+     * @author Yulisa Jiménez
+     * Fecha modificación: 2025/09/05
+     * @param array $payload
+     */
+    public function sendPatient(array $payload): array
+    {
+        try {
+            $response = $this->request("POST", "/api/v1/His/SavePatient", $payload, [
+                "Authorization" => "Bearer {$this->token}",
+                "Content-Type"  => "application/json"
+            ]);
+
+            return json_decode(json_encode($response), true);
+
+        } catch (\Exception $e) {
+            Log::error("Error en envío de paciente a Servinte: " . $e->getMessage());
+            throw new Exception("No se pudo enviar la información del paciente", 500);
+        }
+    }
+
+
+    /**
+     * Consulta la historia del paciente para verificar su existencia.
+     * Se utiliza antes de la operación de guardar para determinar si es una creación o edición.
+     * @author Yulisa Jiménez
+     * Fecha modificación: 2025/09/08
+     */
+    public function getPatientupdateid($identificacion)
+    {
+        try {
+            $response = $this->request("POST", "/api/v1/His/RetrievePatientAppointmentHistory", [
+                'identificacion' => $identificacion
+            ], [
+                "Authorization" => "Bearer {$this->token}",
+                "Content-Type"  => "application/json"
+            ]);
+
+            $response = json_decode(json_encode($response), true);
+
+            if (isset($response) && !empty($response)) {
+                return $response;
+            }
+
+            return null;
+        } catch (\Exception $e) {
+            Log::error("Error en getPatientupdateid: " . $e->getMessage());
+            return null;
+        }
+    }
 }
+

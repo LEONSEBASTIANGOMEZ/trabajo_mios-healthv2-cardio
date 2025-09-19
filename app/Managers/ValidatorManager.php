@@ -236,4 +236,111 @@ class ValidatorManager
         }
         return [];
     }
+
+   /**
+     * Retorna las reglas de validación compartidas para creación y edición de pacientes.
+     * Se enfoca en campos que son editables por el usuario, como contacto, nacionalidad,
+     * ocupación, dirección, y responsable. Incluye validaciones condicionales
+     * si el país es Colombia y si hay datos de responsable.
+     * @author Yulisa Jiménez
+     * Fecha modificación: 2025/09/05
+     * @param Request $request
+     * @return array
+     */
+    public static function sharedPatient($request): array
+    {
+        $rules = [
+            "nombre2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "apellido2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "direccion" => 'nullable|string|min:5',
+            "telefono" => 'nullable|digits:7',
+            "celular" => 'required|digits:10',
+            "nacionalidad" => 'nullable|string',
+            "correoelectronico" => [
+                'required',
+                'email',
+                function ($attribute, $value, $fail) {
+                    if (strpos($value, 'ñ') !== false || strpos($value, 'Ñ') !== false) {
+                        $fail('El correo electrónico no puede contener la letra ñ.');
+                    }
+                }
+            ],
+            "localidad" => 'nullable|string',
+            "codigopostal" => 'nullable|string',
+            "paisexpidedocumento" => 'nullable|string',
+            "entidadexpidedocumento" => 'nullable|string',
+            "ocupacion" => 'nullable|string',
+            "diligenciohabeasdata" => 'nullable|string',
+            "autorizarecibircorreoselectronicos" => 'nullable|string',
+            "autorizarecibirnotificacionestelefono" => 'nullable|string',
+            "zonaresidencia" => 'nullable|in:R,U',
+            "usuarioregistro" => 'nullable|string',
+            "sede" => 'required|string|min:1',
+            "paisresidencia" => 'required|in:169',
+        ];
+
+        if ($request->get('paisresidencia') === '169') {
+            $rules += [
+                "municipio" => 'required|string',
+                "barrio" => 'nullable|string',
+            ];
+        }
+
+        if ($request->filled('tipoidentificacionresponsable')) {
+            $rules += [
+                "tipoidentificacionresponsable" => 'required|string|min:1',
+                "identificacionresponsable" => 'required|string|min:1',
+                "nombreresponsable" => 'required|string|min:1',
+                "primerapellidoresponsable" => 'required|string|min:1',
+                "segundoapellidoresponsable" => 'nullable|string',
+                "parentescoresponsable" => 'nullable|string',
+                "telefonoresponsable" => 'nullable|string',
+                "celularresponsable" => 'nullable|string',
+            ];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Valida los datos requeridos para la creación de un paciente.
+     * @author Yulisa Jiménez
+     * Fecha modificación: 2025/09/08
+     * @param Request 
+     */
+    public static function validatePatientCreation($request): array
+    {
+        $tipoDocumento = $request->get('tipo');
+        $isRegistraduria = in_array($tipoDocumento, ['CC', 'TI', 'RC','MS', 'AS', 'NIT', 'SC', 'CN']);
+        $documentRule = $isRegistraduria ? 'required|digits:12' : 'required|alpha_num|min:5|max:20';
+
+        $creationRules = [
+            "tipo" => 'required|string|min:1',
+            "identificacion" => $documentRule,
+            "nombre1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "apellido1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
+            "sexo" => 'required|in:M,F,I',
+            "fechanacimiento" => 'required|date|before:today',
+        ];
+
+        $rules = array_merge($creationRules, self::sharedPatient($request));
+        $validator = Validator::make($request->all(), $rules);
+
+        return $validator->fails() ? $validator->errors()->all() : [];
+    }
+
+    /**
+     * Valida los datos permitidos para la edición de un paciente.
+     * Únicamente valida los campos que son editables, basándose en el método sharedPatient.
+     * @author Yulisa Jiménez
+     * Fecha modificación: 2025/09/08
+     * @param Request
+     */
+    public static function validatePatientUpdate($request): array
+    {
+        $rules = self::sharedPatient($request);
+        $validator = Validator::make($request->all(), $rules);
+
+        return $validator->fails() ? $validator->errors()->all() : [];
+    }
 }
