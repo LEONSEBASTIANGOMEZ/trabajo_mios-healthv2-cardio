@@ -20,6 +20,5 @@ packge-lock.json
 .vscode
 /jenkinsfile/jenkinsfile
 Jenkinsfile
-/Dockerfile
-/az-pipeline-app.yml
-
+Dockerfile
+az-pipeline-app.yml

@@ -28,9 +28,9 @@ class ServinteService
 
     public function __construct()
     {
-        $this->baseUri = config('services.servinte.base_uri');
-        $login = config('services.servinte.credentials.login');
-        $password = config('services.servinte.credentials.password');
+        $this->baseUri = env("SERVINTE_SERVICES_BASE_URI");
+        $login = env("SERVINTE_LOGIN");
+        $password = env("SERVINTE_PASSWORD");
         $this->token = $this->login($login, $password);
     }
 
@@ -348,22 +348,57 @@ class ServinteService
         return $response;
     }
 
-    public function getServinteSchedules(array $data)
+    /**
+     * Obtiene las agendas médicas desde Servinte, envía un request al endpoint /api/v1/His/RetrieveMedicalSchedule
+     * con los parámetros de médico, especialidad, fechas y sede, retorna un array con las agendas si existen y 
+     * otro si es vacío si no se encontraron agendas o si hubo error 
+     * @author Yulisa Jiménez Ramos
+     * Fecha de modificación: 15/09/2025
+     */
+    public function getServinteSchedules(array $data): array
     {
         $payload = [
             "codigoMedico"       => $data['codigoMedico'],
-            "codigoEspecialidad" => isset($data['codigoEspecialidad']) ? $data['codigoEspecialidad'] : "",
+            "codigoEspecialidad" => $data['codigoEspecialidad'] ?? "",
             "fechaInicial"       => $data['fechaInicial'],
             "fechaFinal"         => $data['fechaFinal'],
-            "codigoSede"         => isset($data['codigoSede']) ? $data['codigoSede'] : "",
+            "codigoSede"         => $data['codigoSede'] ?? "",
         ];
 
-        $servinteSchedulesReturn = $this->request("POST", "/api/v1/His/RetrieveMedicalSchedule", $payload, [
+        $response = $this->request("POST", "/api/v1/His/RetrieveMedicalSchedule", $payload, [
             "Authorization" => "Bearer $this->token",
-            "Content-Type" => "application/json"
+            "Content-Type"  => "application/json"
         ]);
 
-        return $servinteSchedulesReturn;
+        if (is_object($response)) {
+
+            if (isset($response->data) && is_array($response->data)) {
+                return $response->data;
+            }
+
+            if (isset($response->data) && $response->data === [] || $response->data == null) {
+                return [];
+            }
+
+            if (
+                isset($response->status) &&
+                isset($response->status->code) &&
+                $response->status->code == '404'
+            ) {
+                Log::info('Servinte sin agendas', [
+                    'payload' => $payload,
+                    'status'  => $response->status
+                ]);
+                return [];
+            }
+        }
+
+        Log::warning('Respuesta inesperada de Servinte', [
+            'payload' => $payload,
+            'response' => $response
+        ]);
+
+        return [];
     }
 
     /** 
