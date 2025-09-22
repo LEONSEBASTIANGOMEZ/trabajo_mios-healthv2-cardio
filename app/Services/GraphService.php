@@ -24,6 +24,7 @@ class GraphService
         $url = "https://login.microsoftonline.com/" . env('GRAPH_TENANT_ID') . "/oauth2/v2.0/token";
 
         $response = $this->client->post($url, [
+            'verify' => false,
             'form_params' => [
                 'client_id' => env('GRAPH_CLIENT_ID'),
                 'client_secret' => env('GRAPH_CLIENT_SECRET'), // es el valor secreto del cliente no el client id secret, esta configurado para 365 dias desde 19/09/25
@@ -64,6 +65,7 @@ class GraphService
         ];
 
         $response = $this->client->post($url, [
+            'verify' => false,
             'headers' => [
                 'Authorization' => "Bearer $token",
                 'Content-Type' => 'application/json',
