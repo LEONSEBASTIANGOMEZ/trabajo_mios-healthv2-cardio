@@ -312,7 +312,7 @@ class ValidatorManager
     {
         $tipoDocumento = $request->get('tipo');
         $isRegistraduria = in_array($tipoDocumento, ['CC', 'TI', 'RC','MS', 'AS', 'NIT', 'SC', 'CN']);
-        $documentRule = $isRegistraduria ? 'required|digits:12' : 'required|alpha_num|min:5|max:20';
+        $documentRule = $isRegistraduria ? 'required|digits:8' : 'required|alpha_num|min:5|max:12';
 
         $creationRules = [
             "tipo" => 'required|string|min:1',

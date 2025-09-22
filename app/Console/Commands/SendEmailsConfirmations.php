@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use App\Services\NotificationService;
 use Illuminate\Console\Command;
 use App\Mail\AppointmentReminder;
+use App\Services\GraphService;
 use Exception;
 use Illuminate\Http\Response;
 
@@ -28,17 +29,17 @@ class SendEmailsConfirmations extends Command
      * @var string
      */
     protected $description = 'Envía correo de confirmación a los pacientes';
-    private $notificationService;
+    private $graphService;
 
     /**
      * Create a new command instance.
      *
      * @return void
      */
-    public function __construct(NotificationService $notificationService)
+    public function __construct(GraphService $graphService)
     {
         parent::__construct();
-        $this->notificationService = $notificationService;
+        $this->graphService = $graphService;
     }
 
     /**
@@ -106,7 +107,8 @@ class SendEmailsConfirmations extends Command
                 );
 
                 $body = new AppointmentReminder($data);
-                $sended = (new NotificationService)->sendEmail($body->render() , $subject, [$confirmation['patientEmail']], [], [], []);
+                //$sended = (new NotificationService)->sendEmail($body->render() , $subject, [$confirmation['patientEmail']], [], [], []);
+                $this->graphService->sendMail($confirmation['patientEmail'], $subject, $body->render());
                 $updated = ConfirmationSchedule::find($confirmation['id']);
                 $updated->send_indicator = 1;
                 $updated->save();
