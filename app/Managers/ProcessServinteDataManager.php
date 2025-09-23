@@ -16,6 +16,7 @@ use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Models\ConfirmationSchedule;
 use App\Services\NotificationService;
+use App\Services\GraphService;
 use App\Services\ServinteService;
 use App\Utils\DateTimeMap;
 use App\Utils\Helpers;
@@ -713,6 +714,8 @@ class ProcessServinteDataManager
      */
     private static function setAndSendEmail(string $email, array $data, string $type = "CONFIRMATION")
     {
+        //Instancia del servicio que contiene el método para enviar emails
+        $graphService = new GraphService;
         if ($type == "CANCELLATION") {
             $subject = 'Cancelación de cita';
             $body = (new AppointmentCancellation($data))->render();
@@ -733,7 +736,8 @@ class ProcessServinteDataManager
         //     }
         // }
         try {
-            (new NotificationService)->sendEmail($body, $subject, [$email], [], [], []);
+            //Nueva función para envío de correos
+            $graphService->sendMail($email, $subject, $body);
         } catch (Exception $e) {
             Log::error('Ocurrio un error al intentar enviar el email: ' . $e);
             throw new Exception(json_encode([

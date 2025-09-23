@@ -13,7 +13,8 @@ class ConsultingRoom extends Model
     protected $fillable= [
         'name',
         'campaign_id',
-        'code'
+        'code',
+        'location_id'
     ];
 
     protected $hidden = [
@@ -47,5 +48,10 @@ class ConsultingRoom extends Model
 
     public function temporal_schedule(){
         return $this->hasMany(TemporalSchedule::class);
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(Location::class);
     }
 }

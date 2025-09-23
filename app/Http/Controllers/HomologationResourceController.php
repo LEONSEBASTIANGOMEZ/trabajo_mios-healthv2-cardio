@@ -50,7 +50,7 @@ class HomologationResourceController extends Controller
      * Fecha creación: 2025/06/20
      * @param $id_padre  
      */
-    public function consultHomologationResources($id_padre) 
+    public function consultHomologationResources($id_padre)
     {
         try {
             $hijos = Resource::join('tab_homologation_resources', 'resources.id', '=', 'tab_homologation_resources.id_hijo')
@@ -58,13 +58,15 @@ class HomologationResourceController extends Controller
                 ->select('resources.id', 'resources.resource_category_id', 'resources.code', 'resources.name')
                 ->get();
 
-            return response()->json([
-                'success' => true,
-                'hijos' => $hijos
-            ]);
+            if ($hijos->isEmpty()) {
+                return response()->json([
+                    'message' => 'No se encontraron hijos para el recurso padre indicado.'
+                ], 404);
+            }
+
+            return response()->json($hijos, 200);
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
                 'error' => $e->getMessage()
             ], 500);
         }

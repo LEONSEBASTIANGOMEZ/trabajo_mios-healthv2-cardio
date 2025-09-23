@@ -4,6 +4,7 @@ namespace App\Managers;
 
 use App\Mail\PatientNotification;
 use App\Services\NotificationService;
+use App\Services\GraphService;
 use App\Services\ServinteService;
 use Carbon\Carbon;
 use Exception;
@@ -125,14 +126,15 @@ class PatientManager
      * @author Yulisa Jiménez
      * Fecha de creación: 2025/09/10
      * @param array
-     */ 
+     */
     public static function setAndSendPatientEmail(string $email, array $data)
     {
+        $graphService = new GraphService;
         $subject = 'Confirmación de sus datos como paciente';
         $body = (new PatientNotification($data))->render();
 
         try {
-            (new NotificationService)->sendEmail($body, $subject, [$email], [], [], []);
+            $graphService->sendMail($email, $subject, $body);
         } catch (Exception $e) {
             Log::error('Ocurrió un error al intentar enviar el email de paciente: ' . $e->getMessage());
             throw new Exception(json_encode([
