@@ -23,6 +23,6 @@ resources:
 extends:
   template: "pipelines_templates/eks-cardio.yml@eks_manifiestos"
   parameters:
-    APP_NAME: 'healthv2'
+    APP_NAME: 'healthv2-cardio'
     TARGET1: 'php-fpm'
     BRANCH: 'prod'
