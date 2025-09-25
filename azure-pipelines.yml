@@ -1,0 +1,28 @@
+trigger:
+  batch: true
+
+pr:
+  branches:
+    include:
+      - master_aws_cardio
+pool:
+  name: 'AZmontechelo'
+
+variables:
+- group: AWSBuildVariables
+- group: DockerBuildVariables
+
+resources:
+  repositories:
+    - repository : eks_manifiestos
+      endpoint: montechelocloud_sc
+      type: git
+      name: Devops_cloud/eks_manifiestos
+      ref: refs/heads/main
+
+extends:
+  template: "pipelines_templates/eks-cardio.yml@eks_manifiestos"
+  parameters:
+    APP_NAME: 'healthv2'
+    TARGET1: 'php-fpm'
+    BRANCH: 'prod'
