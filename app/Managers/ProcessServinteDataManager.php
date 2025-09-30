@@ -96,13 +96,13 @@ class ProcessServinteDataManager
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
        
-        $start_date = $request->start_date ? $request->start_date : $request['start_date'];
+        $start_date = isset($request->start_date) ? $request->start_date : $request['start_date'];
         $date_schedule = Carbon::parse($request->start_date)->setTimezone('America/Bogota')->format('Y-m-d');
          $payload = array(
-            'codigoMedico' => ($request->codigomedico ? $request->codigomedico : $request['codigomedico']),
+            'codigoMedico' => (isset($request->codigomedico) ? $request->codigomedico : $request['codigomedico']),
             'fechaInicial' => $date_schedule,
             'fechaFinal' =>  $date_schedule,
-            'codigoEspecialidad' => ($request->codigoespecialidad ? $request->codigoespecialidad : $request['codigoespecialidad'])
+            'codigoEspecialidad' => (isset($request->codigoespecialidad) ? $request->codigoespecialidad : $request['codigoespecialidad'])
           );
 
         $sync_schedule = (new PendingSchedulesManager)->syncDoctorSchedules($payload); 
