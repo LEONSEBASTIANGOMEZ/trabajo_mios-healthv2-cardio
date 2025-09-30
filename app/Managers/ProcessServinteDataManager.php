@@ -95,13 +95,14 @@ class ProcessServinteDataManager
         if (count($errors = ValidatorManager::scheduleRegistry($input))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
-        
+       
+        $start_date = $request->start_date ? $request->start_date : $request['start_date'];
         $date_schedule = Carbon::parse($request->start_date)->setTimezone('America/Bogota')->format('Y-m-d');
          $payload = array(
-            'codigoMedico' => $request->codigomedico,
+            'codigoMedico' => ($request->codigomedico ? $request->codigomedico : $request['codigomedico']),
             'fechaInicial' => $date_schedule,
             'fechaFinal' =>  $date_schedule,
-            'codigoEspecialidad' => $request->codigoespecialidad
+            'codigoEspecialidad' => ($request->codigoespecialidad ? $request->codigoespecialidad : $request['codigoespecialidad'])
           );
 
         $sync_schedule = (new PendingSchedulesManager)->syncDoctorSchedules($payload); 
