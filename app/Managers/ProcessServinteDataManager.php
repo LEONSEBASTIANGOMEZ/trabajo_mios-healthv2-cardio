@@ -97,7 +97,7 @@ class ProcessServinteDataManager
         }
        
         $start_date = isset($request->start_date) ? $request->start_date : $request['start_date'];
-        $date_schedule = Carbon::parse($request->start_date)->setTimezone('America/Bogota')->format('Y-m-d');
+        $date_schedule = Carbon::parse($start_date)->setTimezone('America/Bogota')->format('Y-m-d');
          $payload = array(
             'codigoMedico' => (isset($request->codigomedico) ? $request->codigomedico : $request['codigomedico']),
             'fechaInicial' => $date_schedule,
