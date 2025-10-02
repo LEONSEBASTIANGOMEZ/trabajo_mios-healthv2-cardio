@@ -570,7 +570,7 @@ class ProcessServinteDataManager
         if (count($errors = ValidatorManager::cancelSchedule($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
-
+        Log::error('Data cancelacion: ' . $request->all());
         $schedules = Schedule::where("appointment_code", $request->idcita)
             ->where('state', ScheduleStates::CANCEL_STATE)
             ->get();
