@@ -577,11 +577,13 @@ class ProcessServinteDataManager
      */
     public static function cancelStage(Request $request)
     {
+        $input = is_array($request) ? $request : $request->all();
         if (count($errors = ValidatorManager::cancelSchedule($request))) {
             throw new Exception(json_encode($errors), Response::HTTP_BAD_REQUEST);
         }
-
-        $schedules = Schedule::where("appointment_code", $request->idcita)
+     
+        $idcita = isset($request->idcita) ? $request->idcita : $request['idcita'];
+        $schedules = Schedule::where("appointment_code", $idcita)
             ->where('state', ScheduleStates::CANCEL_STATE)
             ->get();
 
@@ -594,9 +596,9 @@ class ProcessServinteDataManager
             ];
         }
 
-        $servinteService->cancelAppointment($request->all());
+        $servinteService->cancelAppointment($input);
 
-        $schedules = Schedule::where("appointment_code", $request->idcita)
+        $schedules = Schedule::where("appointment_code", $idcita)
             ->get()->each(function ($schedule) use ($request) {
                 if (! $schedule->is_extra_schedule) {
                     $temporalSchedule = TemporalSchedule::where('schedule_id', $schedule->id)
@@ -634,8 +636,11 @@ class ProcessServinteDataManager
                 ];
             });
             $schedule = $schedules->first();
+            $first_name = isset($request->first_name) ? $request->first_name : $request['first_name'];
+            $last_name = isset($request->last_name) ? $request->last_name : $request['last_name'];
+
             $dataToSend = [
-                'client' => "$request->first_name $request->last_name",
+                'client' => "$first_name $last_name",
                 'consultingRoom' => $schedule->consulting_room->name,
                 'appointments' => $appointments,
                 'mode' => $schedule->mode->code,
@@ -645,8 +650,9 @@ class ProcessServinteDataManager
             $response = $servinteService->history($request->only(["idcita"]));
             $email = $response->correoelectronico;
             $appointments = [];
+            $appointmentDocument = isset($request->appointmentDocument) ? $request->appointmentDocument : $request['appointmentDocument'];
             foreach ($response->appointmentHistory as $appointment) {
-                if ($appointment['idcita'] == $request->idcita || $appointment['idcita'] == $request->appointmentDocument) {
+                if ($appointment['idcita'] == $idcita || $appointment['idcita'] == $appointmentDocument) {
                     $appointments[] = [
                         "appointmentCode" => $appointment['idcita'],
                         "date" => $appointment['fechacita'],
@@ -665,8 +671,8 @@ class ProcessServinteDataManager
                 'ubicacion' => $response->appointmentHistory[0]["ubicacion"]
             ];
         }
-
-        self::setAndSendEmail($request->email ?? $email, $dataToSend, "CANCELLATION");
+        $email = isset($request->email) ? $request->email : $request['email'];
+        self::setAndSendEmail($email ?? $email, $dataToSend, "CANCELLATION");
 
         return [
             "message" => 'La agenda se cancelo correctamente.',
