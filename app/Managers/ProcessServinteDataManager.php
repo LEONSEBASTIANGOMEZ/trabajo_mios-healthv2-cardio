@@ -153,7 +153,7 @@ class ProcessServinteDataManager
         $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
 
         $procedureId = $input['procedure_id'];
-        $specialtyId = $input['speciality_service_id']; 
+        $specialtyId = $input['specialty_id']; 
 
         $procedureSpeciality = ProcedureSpecialityService::where('procedure_id', $procedureId)
             ->where('speciality_service_id', $specialtyId)
@@ -697,8 +697,13 @@ class ProcessServinteDataManager
 
         $cancelResponse = self::cancelStage($request);
         return [
-            "message" => 'La agenda se re-programo correctamente.',
-            "status_code" => Response::HTTP_OK
+            "message" => str_replace(
+                "La agenda se registró correctamente.",
+                "La agenda se reprogramó correctamente.",
+                $scheduleResponse['message']
+            ),
+            "status_code" => Response::HTTP_OK,
+            "new_appointment_id" => $scheduleResponse['new_appointment_id']
         ];
     }
 

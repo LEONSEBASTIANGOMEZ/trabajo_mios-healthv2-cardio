@@ -23,7 +23,7 @@
 
     @if ($modality == 'Presencial')
         <x-appointment.modality.on-site :ubicacion="$ubicacion"/>
-        <x-appointment.recommendations/>
+        <x-appointment.recommendations :recommendations="$recommendations"/>
     @else
         <x-appointment.modality.teleconsult/>
     @endif

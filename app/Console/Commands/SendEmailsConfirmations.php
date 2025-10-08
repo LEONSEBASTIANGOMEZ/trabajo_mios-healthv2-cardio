@@ -53,7 +53,10 @@ class SendEmailsConfirmations extends Command
     public function handle()
     {
         try{
-            $end_date = Carbon::now()->timezone('America/Bogota');
+            $current_date = Carbon::now()->timezone('America/Bogota');
+
+            $date_one = $current_date->copy()->addDay(1)->toDateString(); 
+            $date_two = $current_date->copy()->addDays(2)->toDateString();
 
             $confirmations = ConfirmationSchedule::with([
                 'schedule.speciality_service',
@@ -62,8 +65,8 @@ class SendEmailsConfirmations extends Command
                 'schedule.mode',
                 'schedule.consulting_room'
             ])
-            ->whereHas('schedule', function($query) use ($end_date) {
-                $query->where('fechasolicitudcita', $end_date->copy()->addDays(2)->format('d/m/Y'));
+            ->whereHas('schedule', function($query) use ($date_one, $date_two) {
+            $query->whereDate('start', $date_one)->orWhereDate('start', $date_two);
             })
             ->where('send_indicator', 0)
             ->get()
@@ -71,7 +74,7 @@ class SendEmailsConfirmations extends Command
                 return [
                     'appointmentCode' => $item->schedule->appointment_code,
                     'client' => $item->schedule->patientName,
-                    'date' => $item->schedule->fechasolicitudcita,
+                    'date' => Carbon::parse ($item->schedule->start)->format('Y-m-d'),
                     'hour' => Carbon::parse ($item->schedule->start)->format('H:i:s'),
                     'specialty' => $item->schedule->speciality_service->name,
                     'procedure' => $item->schedule->procedure->name,
@@ -85,8 +88,8 @@ class SendEmailsConfirmations extends Command
             });
             $expiration_info = array( 
              'sub' => '',
-             'iat' => $end_date->copy()->timestamp,
-             'exp' => $end_date->copy()->addHours(24)->timestamp,
+             'iat' => $current_date->copy()->timestamp,
+             'exp' => $current_date->copy()->addHours(24)->timestamp,
 
             );
             $payload = JWTFactory::customClaims($expiration_info)->make();

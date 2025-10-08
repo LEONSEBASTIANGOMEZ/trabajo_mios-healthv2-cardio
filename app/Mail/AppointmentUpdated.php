@@ -18,6 +18,7 @@ class AppointmentUpdated extends Mailable
     private $appointments;
     private $mode;
     private $ubicacion;
+    Private $recommendations;
 
     /**
      * Create a new message instance.
@@ -35,6 +36,7 @@ class AppointmentUpdated extends Mailable
         $this->consultingRoom = $data['consultingRoom'];
         $this->appointments = is_array($data['appointments']) ? $data['appointments'] : $data['appointments']->toArray();
         $this->mode = $data['mode'];
+        $this->recommendations = $data['recommendations'] ?? null;
         // if ($data['path_preparation'] != null) {
         //     foreach ($data['path_preparation'] as $key => $path) {
         //         $exists = Storage::exists($path);
@@ -64,7 +66,9 @@ class AppointmentUpdated extends Mailable
             'consultingRoom' => $this->consultingRoom,
             'appointments' => $this->appointments,
             'modality' => $modality,
-            'ubicacion' => $this->ubicacion
+            'ubicacion' => $this->ubicacion,
+            'recommendations' => $this->recommendations,
+            
         ]);
     }
 }
