@@ -15,6 +15,7 @@ use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Models\ConfirmationSchedule;
+use App\Models\ProcedureSpecialityService;
 use App\Services\NotificationService;
 use App\Services\GraphService;
 use App\Services\ServinteService;
@@ -150,6 +151,15 @@ class ProcessServinteDataManager
         $servinteService = new ServinteService();
         $cita = $servinteService->history(["idcita" => $response->appointmentDocument]);
         $data["ubicacion"] = $cita->appointmentHistory[0]["ubicacion"];
+
+        $procedureId = $input['procedure_id'];
+        $specialtyId = $input['specialty_id']; 
+
+        $procedureSpeciality = ProcedureSpecialityService::where('procedure_id', $procedureId)
+            ->where('speciality_service_id', $specialtyId)
+            ->first();
+
+        $data['recommendations'] = $procedureSpeciality ? $procedureSpeciality->preparation_comments : null;
 
         if ($statusCode == Response::HTTP_CREATED) {
             self::setAndSendEmail($input['correoelectronico'], $data);
@@ -687,8 +697,13 @@ class ProcessServinteDataManager
 
         $cancelResponse = self::cancelStage($request);
         return [
-            "message" => 'La agenda se re-programo correctamente.',
-            "status_code" => Response::HTTP_OK
+            "message" => str_replace(
+                "La agenda se registró correctamente.",
+                "La agenda se reprogramó correctamente.",
+                $scheduleResponse['message']
+            ),
+            "status_code" => Response::HTTP_OK,
+            "new_appointment_id" => $scheduleResponse['new_appointment_id']
         ];
     }
 
