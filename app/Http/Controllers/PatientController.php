@@ -126,54 +126,63 @@ class PatientController extends Controller
      * @author Angie vargas
      * @param $identification
      */
-    public function patientInfo(Request $request){
+     public function patientInfo(Request $request)
+    {
         try {
             $identification = $request->identification;
+            $includeSelectors = $request->input('include_selectors', null); 
+           
             $existingPatient = $this->patientManager->checkPatientExistence($identification);
             $validation_patient = !empty($existingPatient) ? $existingPatient : [];
-            $data = [];
-            // Si se modifica la propiedad toca modificar el formulario en crm
-            $categorias = [
-                "paises_expiden_documento" => 16,
-                "tipos_documentos" => 1,
-                "lista_sexo" => 2,
-                "lista_nacionalidad" => 12,
-                "lista_ocupacion" => 17,
-                "lista_pais_residencia" => 13,
-                "lista_departamento" => 28,
-                "lista_municipio" => 11,
-                "lista_localidad" => 14,
-                "lista_barrio" => 10,
-                "lista_zona_residencia" => 3,
-            ];
-            
-            $opciones_selectores = collect($categorias)->mapWithKeys(function ($idCategoria, $nombre) {
-                return [
-                    $nombre => Resource::categoryFilter($idCategoria)
-                        ->get(["name", "code", "id"])
-                        ->toArray()
-                ];
+
+            $validation_patient = collect($validation_patient)->map(function ($value) {
+                return $value === null ? '0' : $value;
             })->toArray();
 
-           
-            // $data = [
-            //     "opciones_selectores" => $opciones_selectores
-            // ];
+            $data = [];
+            // Si se modifica la propiedad toca modificar el formulario en crm
+            //Si includeSelectors llega como "lists"  Cargar selectores
+            if ($includeSelectors === 'lists') {
+                $categorias = [
+                    "paises_expiden_documento" => 16,
+                    "tipos_documentos" => 1,
+                    "lista_sexo" => 2,
+                    "lista_nacionalidad" => 12,
+                    "lista_ocupacion" => 17,
+                    "lista_pais_residencia" => 13,
+                    "lista_departamento" => 28,
+                    "lista_municipio" => 11,
+                    "lista_localidad" => 14,
+                    "lista_barrio" => 10,
+                    "lista_zona_residencia" => 3,
+                    "lista_codigo_postal" => 15,
+                    "Lista_Parentesco_Responsable" => 19, 
+                ];
 
-            $data =  array_merge($validation_patient,["opciones_selectores"=>$opciones_selectores]);
+                $opciones_selectores = collect($categorias)->mapWithKeys(function ($idCategoria, $nombre) {
+                    return [
+                        $nombre => Resource::categoryFilter($idCategoria)
+                            ->get(["name", "code", "id"])
+                            ->toArray()
+                    ];
+                })->toArray();
 
-            return $data;
-           
-        } catch (Exception $e) {
-            
-            $errorMessage = $e->getMessage();
-            $statusCode = 500;
-
-            if ($e->getCode() >= 400 && $e->getCode() < 500) {
-                $statusCode = $e->getCode();
+                $data = array_merge($validation_patient, [
+                    "opciones_selectores" => $opciones_selectores
+                ]);
+            } else {
+                $data = $validation_patient;
             }
 
-            return response()->json(['message' => 'Error al procesar la solicitud del paciente', 'error' => $errorMessage], $statusCode);
+            return response()->json($data, 200);
+        } catch (Exception $e) {
+            $errorMessage = $e->getMessage();
+            $statusCode = ($e->getCode() >= 400 && $e->getCode() < 500) ? $e->getCode() : 500;
+
+            return response()->json([
+                'message' => 'Error al procesar la solicitud del paciente',
+                'error' => $errorMessage
+            ], $statusCode);
         }
     }
 

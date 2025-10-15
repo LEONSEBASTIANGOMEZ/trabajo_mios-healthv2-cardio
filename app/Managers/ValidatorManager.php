@@ -253,7 +253,7 @@ class ValidatorManager
             "nombre2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
             "apellido2" => 'nullable|regex:/^[A-Za-zÑñ\s]{1,50}$/',
             "direccion" => 'nullable|string|min:5',
-            "telefono" => 'nullable|digits:7',
+            "telefono" => 'nullable|digits:10',
             "celular" => 'required|digits:10',
             "nacionalidad" => 'nullable|string',
             "correoelectronico" => [
