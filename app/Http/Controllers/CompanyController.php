@@ -439,8 +439,8 @@ class CompanyController extends Controller
      */
     public function GetCompanyProcedure(Request $request)
     {
-       try {
-        $data = CompanyProcedureModel::select(
+        try {
+            $query = CompanyProcedureModel::select(
                 'company_procedure.*',
                 'procedure_speciality_services.id as procedure_specialty_service_id',
                 'procedures.name',
@@ -449,18 +449,30 @@ class CompanyController extends Controller
                 'procedures.code',
                 'procedures.procedure_type',
                 'companies.name as name_companies',
-                'companies.code  as code_companies'
+                'companies.code as code_companies'
             )
-            ->join('procedure_speciality_services', 'procedure_speciality_services.id', 'company_procedure.procedure_id')
-            ->join('procedures', 'procedures.id', 'procedure_speciality_services.procedure_id')
-            ->join('companies', 'companies.id', 'company_procedure.company_id')
-            ->where('company_procedure.company_id',$request->id_company)->get();
-        return $this->successResponse($data, Response::HTTP_OK);
+                ->join('procedure_speciality_services', 'procedure_speciality_services.id', '=', 'company_procedure.procedure_id')
+                ->join('procedures', 'procedures.id', '=', 'procedure_speciality_services.procedure_id')
+                ->join('companies', 'companies.id', '=', 'company_procedure.company_id');
 
-       } catch (\Throwable $th) {
-          Log::error($th);
-         return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
-       }
+            if ($request->has('id_company')) {
+                $query->where('company_procedure.company_id', $request->id_company);
+            }
+
+            if ($request->has('type_company') && in_array($request->type_company, ['ADULTO', 'PEDIATRICO'])) {
+                $query->where('company_procedure.type_company', $request->type_company);
+            }
+
+            $data = $query->get();
+
+            return $this->successResponse($data, Response::HTTP_OK);
+        } catch (\Throwable $th) {
+            Log::error($th);
+            return $this->errorResponse(
+                'Ocurrió un error al obtener los procedimientos: ' . $th->getMessage(),
+                Response::HTTP_INTERNAL_SERVER_ERROR
+            );
+        }
     }
 
 
@@ -496,33 +508,26 @@ class CompanyController extends Controller
      */
     public function GetProcedureCompany(Request $request)
     {
-       try {
-        $query = CompanyProcedureModel::select(
-            'company_procedure.*',
-            'procedures.name',
-            'procedures.speciality_id',
-            'procedures.cups',
-            'procedures.code',
-            'procedures.procedure_type',
-            'companies.name as name_companies',
-            'companies.code  as code_companies'
+        try {
+            $data = CompanyProcedureModel::select(
+                'company_procedure.*',
+                'procedures.name',
+                'procedures.speciality_id',
+                'procedures.cups',
+                'procedures.code',
+                'procedures.procedure_type',
+                'companies.name as name_companies',
+                'companies.code  as code_companies'
             )
-            ->join('procedure_speciality_services', 'procedure_speciality_services.id', 'company_procedure.procedure_id')
-            ->join('procedures', 'procedures.id', '=', 'procedure_speciality_services.procedure_id')
-            ->join('companies', 'companies.id', '=', 'company_procedure.company_id')
-            ->where('company_procedure.procedure_id', $request->id_procedure);
-
-        if ($request->has('type_company') && in_array($request->type_company, ['ADULTO', 'PEDIATRICO'])) {
-            $query->where('company_procedure.type_company', $request->type_company);
+                ->join('procedure_speciality_services', 'procedure_speciality_services.id', 'company_procedure.procedure_id')
+                ->join('procedures', 'procedures.id', '=', 'procedure_speciality_services.procedure_id')
+                ->join('companies', 'companies.id', '=', 'company_procedure.company_id')
+                ->where('company_procedure.procedure_id', $request->id_procedure)->get();
+            return $this->successResponse($data, Response::HTTP_OK);
+        } catch (\Throwable $th) {
+            Log::error($th);
+            return $this->errorResponse('Ocurrió un error al crear el registro' . $th, Response::HTTP_NOT_FOUND);
         }
-
-        $data = $query->get();
-
-        return $this->successResponse($data, Response::HTTP_OK);
-       } catch (\Throwable $th) {
-          Log::error($th);
-         return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
-       }
     }
 
     /**
