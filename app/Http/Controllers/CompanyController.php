@@ -497,7 +497,8 @@ class CompanyController extends Controller
     public function GetProcedureCompany(Request $request)
     {
        try {
-        $data = CompanyProcedureModel::select('company_procedure.*',
+        $query = CompanyProcedureModel::select(
+            'company_procedure.*',
             'procedures.name',
             'procedures.speciality_id',
             'procedures.cups',
@@ -509,9 +510,15 @@ class CompanyController extends Controller
             ->join('procedure_speciality_services', 'procedure_speciality_services.id', 'company_procedure.procedure_id')
             ->join('procedures', 'procedures.id', '=', 'procedure_speciality_services.procedure_id')
             ->join('companies', 'companies.id', '=', 'company_procedure.company_id')
-            ->where('company_procedure.procedure_id',$request->id_procedure)->get();
-        return $this->successResponse($data, Response::HTTP_OK);
+            ->where('company_procedure.procedure_id', $request->id_procedure);
 
+        if ($request->has('type_company') && in_array($request->type_company, ['ADULTO', 'PEDIATRICO'])) {
+            $query->where('company_procedure.type_company', $request->type_company);
+        }
+
+        $data = $query->get();
+
+        return $this->successResponse($data, Response::HTTP_OK);
        } catch (\Throwable $th) {
           Log::error($th);
          return $this->errorResponse('Ocurrió un error al crear el registro'.$th, Response::HTTP_NOT_FOUND);
