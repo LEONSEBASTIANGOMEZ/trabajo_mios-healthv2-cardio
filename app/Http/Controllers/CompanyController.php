@@ -382,7 +382,9 @@ class CompanyController extends Controller
     {
        try {
          //Relación de transición, eliminamos todos los registros
-         $deleted = CompanyProcedureModel::where('company_id', $request->id_company)->delete();
+         $deleted = CompanyProcedureModel::where('company_id', $request->id_company)
+         ->where('type_company', $request->type_company)
+         ->delete();
 
          #Creamos la  el paquete a guardar
          $id_procedures = $request->data;
@@ -392,7 +394,7 @@ class CompanyController extends Controller
               $insert['company_id'] = $request->id_company;
               $insert['procedure_id'] =  $r['id_procedure'];
               $insert['created_at'] = date('Y-m-d H:i:s');
-              $insert['type_company'] = $r['type_company'];
+              $insert['type_company'] = $request->type_company;
               $data[] = $insert;
          }
 
