@@ -34,12 +34,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        $schedule->command('interest:arrears')->dailyAt('06:00');
-        $schedule->command('promises:break')->monthlyOn(1, '00:00');
-        $schedule->command('promises:disable')->monthlyOn(1, '00:00');
+        // $schedule->command('interest:arrears')->dailyAt('06:00');
+        // $schedule->command('promises:break')->monthlyOn(1, '00:00');
+        // $schedule->command('promises:disable')->monthlyOn(1, '00:00');
         $schedule->command('send:message')->daily();
         $schedule->command('sendEmails:confirmations')->twiceDaily(0, 12);
-        $schedule->command('sync:schedules')->dailyAt('00:00');
+        //$schedule->command('sync:schedules')->dailyAt('00:00');
 
     }
 
