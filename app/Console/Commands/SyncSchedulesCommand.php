@@ -43,6 +43,7 @@ class SyncSchedulesCommand extends Command
      */
     public function handle()
     {
+      return true;
        try{
         $doctors = Doctor::get(); 
         $start_date = Carbon::now('America/Bogota');
