@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\Authentication;
 use Illuminate\Support\Facades\Auth;
@@ -459,4 +460,10 @@ Route::post('patients/create-or-update', 'PatientController@createOrUpdatePatien
  * Informacion base del cliente, mas data generica 
  */
 Route::post('patients/info','PatientController@patientInfo')->name('patientInfo');
+/**
+ * Endpoint público que intenta login con el API de Servinte para que no se visualice las credenciales.
+ * @author Yulisa Jiménez
+ * Fecha creación: 2025/10/28
+ */
+Route::get('/servinte/test-connection', [AuthController::class, 'testConnection'])->name('test-connection-servinte');
 
