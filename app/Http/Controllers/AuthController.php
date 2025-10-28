@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\passwordReset;
 use Carbon\Carbon;
 use App\Models\Roles;
+use App\Services\ServinteService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
@@ -18,7 +22,7 @@ class AuthController extends Controller
 
     public function __construct(NotificationService $notificationService)
     {
-        $this->middleware('auth', ['except' => ['login','reset_password','update_password']]);
+        $this->middleware('auth', ['except' => ['login','reset_password','update_password','testConnection']]);
         $this->notificationService = $notificationService;
     }
 
@@ -197,7 +201,26 @@ class AuthController extends Controller
             }
 
     }
-
-
-
+    /**
+     * Endpoint público que intenta login con el API de Servinte para que no se visualice las credenciales.
+     * @author Yulisa Jiménez
+     * Fecha creación: 2025/10/28
+    */
+    public function testConnection(): JsonResponse
+    {
+        try {
+            $servinteService = new ServinteService();
+            return response()->json([
+                'success' => true,
+                'message' => 'Conexión exitosa con el API Servinte.',
+            ], Response::HTTP_OK);
+        } catch (\Throwable $e) {
+            Log::error('Error al autenticar con Servinte: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Fallo al conectarse con el API Servinte.',
+                'error' => $e->getMessage(),
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 }
