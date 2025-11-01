@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ArrayHelper;
 use App\Models\Company;
 use App\Models\ConsultingRoom;
 use App\Models\Doctor;
@@ -34,7 +35,7 @@ class ConsultAppointmentController extends Controller
         $request->validate([
             'idcita' => 'required|string',
         ]);
-        $response = $this->servinteService->consultAppointment($request->all());
+        $response = ArrayHelper::replaceNullValues($this->servinteService->consultAppointment($request->all()));
         
         return response()->json($response);
     }

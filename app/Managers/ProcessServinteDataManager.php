@@ -680,7 +680,7 @@ class ProcessServinteDataManager
         ];
     }
 
-    public static function reprogrammingStage(Request $request)
+   public static function reprogrammingStage(Request $request)
     {
         $old_schedule = (new ServinteService)->consultAppointment($request->all());
         $scheduleResponse = self::normalStage($request->except('idcita'));

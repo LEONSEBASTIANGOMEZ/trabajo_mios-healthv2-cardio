@@ -529,14 +529,27 @@ class DoctorProcedureController extends Controller
     public function getPrice(Request $request)
     {
         try {
-            $procedures = is_array($request->procedures) ? $request->procedures : json_decode($request->procedures);
+            //agreement_type tipo de convenio
+            $tipoResponsable = strtoupper(trim($request->input('agreement_type')));
+
+            if ($tipoResponsable !== '17913') {
+                return response()->json([
+                    'price' => 0
+                ], Response::HTTP_OK);
+            }
+
+            $procedures = is_array($request->procedures)
+                ? $request->procedures
+                : json_decode($request->procedures);
+
             $price = DoctorProcedure::specialtyFilter($request->specialty_id)
-            ->where('doctor_id', $request->doctor_id)
-            ->whereIn('procedure_id', $procedures)
-            ->get('valor_cita AS price')
-            ->reduce(function ($totalPrice, $procedure) {
-                return $totalPrice + (int) ($procedure->price ?? 0);
-            }, 0);
+                ->where('doctor_id', $request->doctor_id)
+                ->whereIn('procedure_id', $procedures)
+                ->get(['valor_cita AS price'])
+                ->reduce(function ($totalPrice, $procedure) {
+                    return $totalPrice + (int) ($procedure->price ?? 0);
+                }, 0);
+
             return response()->json(compact('price'), Response::HTTP_OK);
         } catch (Exception $e) {
             return response()->json([
