@@ -22,7 +22,8 @@ class Kernel extends ConsoleKernel
         Commands\SendMessages::class,
         Commands\CreateDoctorProcedureRelationCommand::class,
         Commands\SendEmailsConfirmations::class,
-        Commands\SyncSchedulesCommand::class
+        Commands\SyncSchedulesCommand::class,
+        Commands\RetryPendingCancellations::class
 
     ];
 
@@ -40,6 +41,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('send:message')->daily();
         $schedule->command('sendEmails:confirmations')->twiceDaily(0, 12);
         //$schedule->command('sync:schedules')->dailyAt('00:00');
+        $schedule->command('pending:cancellations')->everyMinute();
 
     }
 

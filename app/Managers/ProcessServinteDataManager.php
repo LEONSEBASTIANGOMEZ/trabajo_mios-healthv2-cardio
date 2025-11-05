@@ -27,6 +27,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\ConsultAppointmentController;
+use App\Models\PendingCancellation;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 
@@ -596,7 +597,7 @@ class ProcessServinteDataManager
             ];
         }
 
-        $servinteService->cancelAppointment($input);
+        self::handleCancellationLock($input);
 
         $schedules = Schedule::where("appointment_code", $idcita)
             ->get()->each(function ($schedule) use ($request) {
@@ -680,22 +681,35 @@ class ProcessServinteDataManager
         ];
     }
 
-   public static function reprogrammingStage(Request $request)
+    public static function reprogrammingStage(Request $request)
     {
+        Log::info('************$request 1********************');
+        Log::info($request);
+        Log::info('************');
         $old_schedule = (new ServinteService)->consultAppointment($request->all());
         $scheduleResponse = self::normalStage($request->except('idcita'));
 
-        $history = History::create([
-            'procedure_id'       => $old_schedule->procedure_id[0],
-            'doctor_id'          => $old_schedule->doctor_id,
-            'data'               => json_encode($old_schedule),
-            'tipification_id'    => 27,
-            'user_id'            => auth()->user()->rrhh_id ?? 1,
-            'state_id'           => ScheduleStates::CANCEL_STATE,
-            'observation'        => "Esta cita ha sido reprogramada",
+        History::create([
+            'procedure_id' => $old_schedule->procedure_id[0],
+            'doctor_id' => $old_schedule->doctor_id,
+            'data' => json_encode($old_schedule),
+            'tipification_id' => 27,
+            'user_id' => auth()->user()->rrhh_id ?? 1,
+            'state_id' => ScheduleStates::CANCEL_STATE,
+            'observation' => "Esta cita ha sido reprogramada",
         ]);
 
-        $cancelResponse = self::cancelStage($request);
+        try {
+            self::cancelStage($request);
+            Log::info('************ $request 3********************');
+            Log::info($request);
+            Log::info('************');
+
+        } catch (\Throwable $e) {
+
+            
+        }
+
         return [
             "message" => str_replace(
                 "La agenda se registró correctamente.",
@@ -703,7 +717,7 @@ class ProcessServinteDataManager
                 $scheduleResponse['message']
             ),
             "status_code" => Response::HTTP_OK,
-            "new_appointment_id" => $scheduleResponse['new_appointment_id']
+            "new_appointment_id" => $scheduleResponse['new_appointment_id']?? null
         ];
     }
 
@@ -976,4 +990,39 @@ class ProcessServinteDataManager
             'end_date' =>  $date_end->format('Y-m-d'),
         ];
     }
+
+    /**
+     * Maneja la cancelación con detección de bloqueo en Servinte
+     */
+    public static function handleCancellationLock(array $payload)
+    {
+        $servinteService = new ServinteService();
+
+        try {
+
+            $response = $servinteService->cancelAppointment($payload);
+
+            return $response;
+        } catch (\Throwable $e) {
+
+            $errorMessage = strtolower($e->getMessage());
+
+            if (str_contains($errorMessage, 'cncit') || str_contains($errorMessage, 'lock') || str_contains($errorMessage, 'bloqueo')) {
+
+                
+                PendingCancellation::updateOrCreate(
+                    ['appointment_code' => $payload['idcita'] ?? $payload['appointmentDocument'] ?? null],
+                    ['data' => $payload]
+                );
+
+                return [
+                    "status_code" => 202,
+                    "message" => "Cita pendiente por bloqueo en Servinte. Se reintentará automáticamente."
+                ];
+            }
+            
+            throw $e;
+        }
+    }
+
 }

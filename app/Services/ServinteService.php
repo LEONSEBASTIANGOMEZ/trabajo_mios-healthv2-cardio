@@ -17,6 +17,7 @@ use App\Models\TypeProgramming;
 use App\Models\Company;
 use App\Models\Procedure;
 use App\Models\Resource;
+use App\Models\PendingCancellation;
 use Carbon\Carbon;
 
 class ServinteService
@@ -165,6 +166,7 @@ class ServinteService
     public function cancelAppointment(array $data)
     {
         try {
+
             $payload = [
                 "appointmentDocument" => $data["appointmentDocument"],
                 "cancellationReason" => $data["cancellationReason"],
@@ -180,14 +182,59 @@ class ServinteService
                 "Content-Type" => "application/json"
             ]);
         } catch (RequestException $re) {
-            Log::error($re->getResponse()->getBody()->getContents());
+
+            #Validaciób del limte de citas pendientes por cancelar
+            if (PendingCancellation::where('state', 0)->count() > 20) {
+             $message = "ALERTA: Se superó el límite de citas pendientes por cancelar en Servinte.";
+             Log::alert($message);
+            }else{
+                $message = "Cancelación realizada en segundo plano debido a un error en Servinte";
+            }
+            #Registro de la cancelación pendiente
+            PendingCancellation::firstOrCreate([
+                'appointment_code' => $data["appointmentDocument"],
+                'data' => $payload,
+            ], [
+                'state' => 0
+            ]);
+            #Respondemos exitosamente para que el flujo continue
             throw new Exception(
                 json_encode([
-                    "message" => "Error al enviar datos a servinte",
+                    "message" => $message,
                     "error" => $re->getResponse()->getBody()->getContents()
                 ]),
-                Response::HTTP_FAILED_DEPENDENCY
+                Response::HTTP_OK
             );
+        }
+    }
+
+    public function cancelAppointmentCron(array $data)
+    {
+        try {
+            $payload = [
+                "appointmentDocument" => $data["appointmentDocument"],
+                "cancellationReason" => $data["cancellationReason"],
+                "cancellationPersonName" => $data["cancellationPersonName"],
+                "cancellationObservation" => $data["cancellationObservation"],
+                "location" => $data["location"],
+                "appointment_type" => $data["appointment_type"],
+                "userCancel" => $data["userCancel"]
+            ];
+           
+            return $this->request("POST", "/api/v1/His/CancelAppointment", $payload, [
+                "Authorization" => "Bearer $this->token",
+                "Content-Type" => "application/json"
+            ]);
+        } catch (RequestException $re) {
+            // Guarda o añade el log del error de Servinte en PendingCancellation
+            $servinteError = $re->getMessage();
+            $pending = PendingCancellation::where('appointment_code', $data['appointmentDocument'])->first();
+            if ($pending) {
+                $pending->logs_servinte = json_encode($servinteError, JSON_UNESCAPED_UNICODE);
+                $pending->updated_at = now();
+                $pending->save();
+            }
+            return null;
         }
     }
 
