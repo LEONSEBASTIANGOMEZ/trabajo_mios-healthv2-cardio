@@ -88,7 +88,7 @@ class PatientManager
             "apellido2" => $data["apellido2"] ?? null,
             "sexo" => $data["sexo"],
             "fechanacimiento" => !empty($data["fechanacimiento"])
-                ? Carbon::parse(str_replace('/', '-', $data["fechanacimiento"]))->format('Y-m-d')
+                ? Carbon::createFromFormat('d/m/Y', $data["fechanacimiento"])->format('Y-m-d')
                 : null,
             "entidadexpidedocumento" => $data["entidadexpidedocumento"] ?? null,
             "municipio" => $data["municipio"] ?? null,
