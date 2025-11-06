@@ -156,7 +156,7 @@ class PatientController extends Controller
                     "lista_barrio" => 10,
                     "lista_zona_residencia" => 3,
                     "lista_codigo_postal" => 15,
-                    "Lista_Parentesco_Responsable" => 19, 
+                    "lista_Parentesco_Responsable" => 19, 
                 ];
 
                 $opciones_selectores = collect($categorias)->mapWithKeys(function ($idCategoria, $nombre) {
