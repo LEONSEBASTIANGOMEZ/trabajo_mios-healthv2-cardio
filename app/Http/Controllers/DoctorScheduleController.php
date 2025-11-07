@@ -18,14 +18,17 @@ use App\Models\Resource;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Response;
+use App\Services\EtlService;
 
 class DoctorScheduleController extends Controller
 {
     private $controller;
+    private $EtlService;
 
     public function __construct(Controller $controller)
     {
         $this->controller = $controller; //funciones generales
+        $this->EtlService = new EtlService();
     }
     /**
      * Display a listing of the resource.
@@ -766,6 +769,15 @@ class DoctorScheduleController extends Controller
                 ->where("doctor_id", $request->doctor_id)
                 ->where("consulting_room_id", $request->consulting_room_id)
                 ->get();
+
+            $params = [
+                "id_doctor" => $request->doctor_id,
+                "especialidad" => $request->speciality_id,
+                "fecha_inicio" => $request->date,
+                "fecha_fin" => $request->date
+            ];
+        
+            $this->EtlService->sycronice_schedule($params);
 
             // Obtener horarios ocupados
             $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
