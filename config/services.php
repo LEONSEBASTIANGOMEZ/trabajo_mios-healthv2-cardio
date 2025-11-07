@@ -40,6 +40,8 @@ return [
             'login' => env('SERVINTE_LOGIN'),
             'password' => env('SERVINTE_PASSWORD')
         ]
+    ],
+    'ETL' => [
+        'base_uri' => env('ETL_BASE_URI'),
     ]
-
 ];
