@@ -134,7 +134,7 @@ class ServinteService
                 "identificacionresponsable" => $data["identificacionresponsable"] ?? null,
                 "primerapellidoresponsable" => $data["primerapellidoresponsable"] ?? null,
                 "segundoapellidoresponsable" => $data["segundoapellidoresponsable"] ?? null,
-                "conceptofacturacionservicio" => $data["conceptofacturacionservicio"],
+                "conceptofacturacionservicio" => $data["conceptofacturacionservicio"][0],
                 "nombresapellidossolicitante" => $data["nombresapellidossolicitante"] ?? null,
                 "tipoidentificacionresponsable" => $data["tipoidentificacionresponsable"] ?? null
             ];
@@ -302,10 +302,11 @@ class ServinteService
                 'model' => Company::pluck('type_id', 'code')->toArray(),
                 'key' => 'agreement_type_id'
             ],
-            'codigoproductoservicio' => [
+            //descoomentar cuando ya este la homologacion de 
+                /*'codigoproductoservicio' => [ 
                 'model' => Procedure::pluck('id', 'code')->toArray(),
                 'key' => 'procedure_id'
-            ],
+            ],*/
             'codigotipocita' => [
                 'model' => Resource::where('resource_category_id', 9)
                     ->pluck('id', 'code')->toArray(),
