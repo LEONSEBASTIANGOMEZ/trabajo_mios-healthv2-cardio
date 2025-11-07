@@ -134,7 +134,7 @@ class ServinteService
                 "identificacionresponsable" => $data["identificacionresponsable"] ?? null,
                 "primerapellidoresponsable" => $data["primerapellidoresponsable"] ?? null,
                 "segundoapellidoresponsable" => $data["segundoapellidoresponsable"] ?? null,
-                "conceptofacturacionservicio" => $data["conceptofacturacionservicio"][0],
+                "conceptofacturacionservicio" => $data["conceptofacturacionservicio"],
                 "nombresapellidossolicitante" => $data["nombresapellidossolicitante"] ?? null,
                 "tipoidentificacionresponsable" => $data["tipoidentificacionresponsable"] ?? null
             ];
