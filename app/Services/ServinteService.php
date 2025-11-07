@@ -302,11 +302,10 @@ class ServinteService
                 'model' => Company::pluck('type_id', 'code')->toArray(),
                 'key' => 'agreement_type_id'
             ],
-            //descoomentar cuando ya este la homologacion de 
-                /*'codigoproductoservicio' => [ 
+            'codigoproductoservicio' => [ 
                 'model' => Procedure::pluck('id', 'code')->toArray(),
                 'key' => 'procedure_id'
-            ],*/
+            ],
             'codigotipocita' => [
                 'model' => Resource::where('resource_category_id', 9)
                     ->pluck('id', 'code')->toArray(),
@@ -375,7 +374,7 @@ class ServinteService
         $response->procedure_type_id = [$response->procedure_type_id];
         $response->codigoindicadorcita_list = [$response->codigoindicadorcita];
         $response->codigoproductoservicio_list = [$response->codigoproductoservicio];
-        $response->codigoconceptofacturacion_list = [$response->codigoconceptofacturacion];
+        $response->codigoconceptofacturacion_list = $response->codigoconceptofacturacion;
 
         //Cambio de formato de hora y duración de cita 00:00:00 a 00:00
         $response->horacita = isset($response->horacita) ? Carbon::parse($response->horacita)->format('H:i') : $response->horacita;
