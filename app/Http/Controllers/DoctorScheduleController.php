@@ -777,15 +777,15 @@ class DoctorScheduleController extends Controller
                 "fecha_fin" => $request->date
             ];
         
-            try {
-                $this->EtlService->sycronice_schedule($params);
-            } catch (\Throwable $e) {
-                // Log del error para revisar luego
-                \Log::error("Error sincronizando con ETL", [
-                    "params" => $params,
-                    "error"  => $e->getMessage(),
-                ]);
-            }
+            // try {
+            //     $this->EtlService->sycronice_schedule($params);
+            // } catch (\Throwable $e) {
+            //     // Log del error para revisar luego
+            //     \Log::error("Error sincronizando con ETL", [
+            //         "params" => $params,
+            //         "error"  => $e->getMessage(),
+            //     ]);
+            // }
 
             // Obtener horarios ocupados
             $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
