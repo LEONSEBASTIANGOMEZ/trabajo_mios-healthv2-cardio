@@ -672,9 +672,13 @@ class ProcessServinteDataManager
                 'ubicacion' => $response->appointmentHistory[0]["ubicacion"]
             ];
         }
-        $email = isset($request->email) ? $request->email : $request['email'];
-        self::setAndSendEmail($email ?? $email, $dataToSend, "CANCELLATION");
+        try{
+            $email = isset($request->email) ? $request->email : $request['email'];
+            self::setAndSendEmail($email ?? $email, $dataToSend, "CANCELLATION");
 
+        }catch (\Throwable $e) {
+            Log::error($e);
+        }
         return [
             "message" => 'La agenda se cancelo correctamente.',
             "status_code" => Response::HTTP_OK
