@@ -777,7 +777,7 @@ class DoctorScheduleController extends Controller
                 "fecha_fin" => $request->date
             ];
         
-            $this->EtlService->sycronice_schedule($params);
+            $//this->EtlService->sycronice_schedule($params);
 
             // Obtener horarios ocupados
             $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
