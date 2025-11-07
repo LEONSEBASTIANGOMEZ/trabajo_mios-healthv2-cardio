@@ -320,7 +320,7 @@ class ValidatorManager
             "nombre1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
             "apellido1" => 'required|regex:/^[A-Za-zÑñ\s]{1,50}$/',
             "sexo" => 'required|in:M,F,I',
-            "fechanacimiento" => 'required|date|before:today',
+            "fechanacimiento" => 'required|date_format:d/m/Y|before:today',
         ];
 
         $rules = array_merge($creationRules, self::sharedPatient($request));

@@ -7,6 +7,7 @@ use App\Services\NotificationService;
 use App\Services\GraphService;
 use App\Services\ServinteService;
 use Carbon\Carbon;
+use DateTime;
 use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
@@ -78,7 +79,8 @@ class PatientManager
      * @param array
      */
     private function buildSharedPayload(array $data): array
-    {
+    {   
+        $fecha = DateTime::createFromFormat('d/m/Y', $data['fechanacimiento']);
         return [
             "tipo" => $data["tipo"],
             "identificacion" => $data["identificacion"],
@@ -87,9 +89,7 @@ class PatientManager
             "apellido1" => $data["apellido1"],
             "apellido2" => $data["apellido2"] ?? null,
             "sexo" => $data["sexo"],
-            "fechanacimiento" => !empty($data["fechanacimiento"])
-                ? Carbon::createFromFormat('d/m/Y', $data["fechanacimiento"])->format('Y-m-d')
-                : null,
+            "fechanacimiento" => $fecha->format('Y-m-d'),
             "entidadexpidedocumento" => $data["entidadexpidedocumento"] ?? null,
             "municipio" => $data["municipio"] ?? null,
             "barrio" => $data["barrio"] ?? null,
