@@ -8,6 +8,8 @@ use App\Models\DoctorSchedule;
 use App\Models\Schedule;
 use App\Models\TemporalSchedule;
 use App\Models\TypeProgramming;
+use App\Models\PendingSchedule;
+use App\Models\HistoryCancelSchedule;
 use App\Utils\Helpers;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
@@ -531,5 +533,99 @@ class DoctorSchedulesManager
             self::$procedures = count(self::$procedures);
         }
         return new self();
+    }
+    /**
+     * Se traslada la logica que se encontraba en el controlador doctorScheduleController.
+     * Elimina los horarios de los doctores individuales y se adapta para que funcione la eliminacion masiva.
+     * @author Yulisa Jiménez
+     * Fecha modificación: 2025/11/08
+     * @param Request $request
+     * @return array
+     */
+    public function deleteSchedules(array $ids, $request)
+    {
+        $errores = [];
+        $eliminados = [];
+
+        foreach ($ids as $id) {
+
+            $doctorSchedule = DoctorSchedule::find($id);
+
+            if (!$doctorSchedule) {
+                $errores[] = "El horario con id $id no existe o ya fue eliminado.";
+                continue;
+            }
+
+            $specialityId = DB::table('accepted_procedures as ap')
+                ->join('doctor_procedures as dp', 'dp.id', '=', 'ap.doctor_procedure_id')
+                ->where('ap.doctor_schedule_id', $doctorSchedule->id)
+                ->value('dp.speciality_id');
+
+            if (!$specialityId) {
+                $errores[] = "El horario con id $id no tiene una especialidad asociada.";
+                continue;
+            }
+
+            $start_date = date("Y-m-d", strtotime($doctorSchedule->date));
+            $start_time = date("H:i", strtotime($doctorSchedule->data['start']));
+            $end_time   = date("H:i", strtotime($doctorSchedule->data['end']));
+
+            $totalTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                ->where('start', '>=', "$start_date $start_time")
+                ->where('start', '<', "$start_date $end_time")
+                ->where('speciality_id', $specialityId)
+                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                ->count();
+
+            $permitTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                ->where('start', '>=', "$start_date $start_time")
+                ->where('start', '<', "$start_date $end_time")
+                ->where('speciality_id', $specialityId)
+                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                ->whereIn('state', [11, 14, 65])
+                ->count();
+
+            if ($totalTemporalSchedules != $permitTemporalSchedules) {
+                $errores[] = "El horario con id $id está ocupado. Primero debe liberarlo.";
+                continue;
+            }
+
+            $pending = PendingSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                ->whereDate('date', $start_date)
+                ->where('hour_start', "$start_time:00")
+                ->where('hour_end', "$end_time:00")
+                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                ->first();
+
+            if ($pending) {
+                $pending->state = "pendiente";
+                $pending->save();
+            }
+
+            DoctorSchedule::where('id', $id)->delete();
+
+            TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
+                ->where('start', '>=', "$start_date $start_time")
+                ->where('start', '<', "$start_date $end_time")
+                ->where('speciality_id', $specialityId)
+                ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
+                ->delete();
+
+            HistoryCancelSchedule::create([
+                'doctor_id'  => $request->doctor_id,
+                'action'     => 'Eliminacion horario',
+                'start_date' => Carbon::parse($request->date_start . ' ' . $request->hour_start),
+                'end_date'   => Carbon::parse($request->date_start . ' ' . $request->hour_end),
+                'user_id'    => $request->rrhh_id,
+                'state_id'   => 14
+            ]);
+
+            $eliminados[] = $id;
+        }
+
+        return [
+            'eliminados' => $eliminados,
+            'errores' => $errores
+        ];
     }
 }
