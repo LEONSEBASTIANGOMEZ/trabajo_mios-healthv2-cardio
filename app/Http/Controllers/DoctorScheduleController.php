@@ -369,83 +369,25 @@ class DoctorScheduleController extends Controller
      * @param  \App\Models\DoctorSchedule  $DoctorSchedule
      * @return \Illuminate\Http\Response
      */
-    public function destroyConfirmed(Request $request)
+    public function destroyConfirmed(Request $request, DoctorSchedulesManager $manager)
     {
-        $id = $request->id;
+        $ids = $request->input('ids', []);
+
+        if (empty($ids) && $request->has('id')) {
+            $ids = [$request->id];
+        }
+
         try {
-            $doctorSchedule = DoctorSchedule::find($id);
-            $start_date = date("Y-m-d", strtotime($doctorSchedule->date));
-            $start = date("H:i", strtotime($doctorSchedule->data['start']));
-            $start = strtotime($start);
-            $end = date("H:i", strtotime($doctorSchedule->data['end']));
-            $end = strtotime($end);
-            $start      = date("H:i", $start);
-            $start_time = $start;
-            // $start      = strtotime($start . "+ 5 minute");
-            $end_time   = date("H:i", $end);
-            if ($doctorSchedule) {
-                $totalTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                    ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                    ->where('start', '<', date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                    ->where('speciality_id', $doctorSchedule->speciality_id)
-                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                    ->get();
+            $result = $manager->deleteSchedules($ids, $request);
 
-                $permitTemporalSchedules = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                    ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                    ->where('start', '<', date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                    ->where('speciality_id', $doctorSchedule->speciality_id)
-                    ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                    ->whereIn('state', [11, 14])
-                    ->get();
-
-                if (count($totalTemporalSchedules) == count($permitTemporalSchedules)) {
-                    //Consulta pending schedule que coincida 
-                    $pending = PendingSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                        ->whereDate('date', $start_date)
-                        ->where('hour_start', date('H:i:s', strtotime($start_time)))
-                        ->where('hour_end', date('H:i:s', strtotime($end_time)))
-                        //->where('speciality_id', $doctorSchedule->speciality_id)
-                        ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                        ->first();
-                    if ($pending) {
-                        $pending->state = "pendiente";
-                        $pending->save();
-                    }
-
-                    DoctorSchedule::where('id', $id)->delete();
-                    $temp = TemporalSchedule::where('doctor_id', $doctorSchedule->doctor_id)
-                        ->where('start', '>=', date('Y-m-d H:i:s', strtotime("$start_date $start_time")))
-                        ->where('start', '<', date('Y-m-d H:i:s', strtotime("$start_date $end_time")))
-                        ->where('speciality_id', $doctorSchedule->speciality_id)
-                        ->where('consulting_room_id', $doctorSchedule->consulting_room_id)
-                        ->delete();
-
-                    $History = HistoryCancelSchedule::create([
-                        'doctor_id'          => $request->doctor_id,
-                        'action'             => 'Eliminacion horario',
-                        'start_date'         => Carbon::parse($request->date_start . ' ' . $request->hour_start)->format('Y-m-d H:i:s'),
-                        'end_date'           => Carbon::parse($request->date_start . ' ' . $request->hour_end)->format('Y-m-d H:i:s'),
-                        'user_id'            => $request->rrhh_id,
-                        'state_id'            => 14
-                    ]);
-
-                    return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
-                } else {
-                    return $this->errorResponse('Agenda ocupada, primero bloquee o libere la agenda', 400);
-                }
-                // DoctorSchedule::where('id', $id)->delete();
-                // return $this->successResponse("Recurso eliminado de manera satisfactoria", $id);
-            } else {
-                if (DoctorSchedule::onlyTrashed()->find($id)) {
-                    return $this->errorResponse('El recurso ya fue eliminado con anterioridad utilice el método restore si desea recuperarlo', 400);
-                } else {
-                    return $this->errorResponse('No existe el recurso requerido', 400);
-                }
-            }
+            return $this->successResponse([
+                'message' => 'Proceso finalizado',
+                'eliminados' => $result['eliminados'],
+                'errores' => $result['errores'],
+            ]);
         } catch (\Throwable $th) {
-            Log::error('Ocurrio un error al intentar eliminar el recurso. Detalle: ' . $th);
-            return $this->errorResponse('Ocurrio un error al intentar eliminar el recurso.', 500);
+            Log::error('Error eliminando horarios: ' . $th);
+            return $this->errorResponse('Ocurrió un error al eliminar los recursos.', 500);
         }
     }
     /**
