@@ -56,7 +56,7 @@ class SycnScheduleManager
                 });
     
                 if(!empty($filtered_servinte)){
-                Log::info("Existe informacion filtrada");
+                //Log::info("Existe informacion filtrada");
                     foreach ($filtered_servinte as $servSchedule) {
                        
                         $formatted_data = self::validateExistsProperties($servSchedule);
