@@ -19,6 +19,7 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Response;
 use App\Services\EtlService;
+use App\Managers\SycnScheduleManager;
 
 class DoctorScheduleController extends Controller
 {
@@ -703,7 +704,8 @@ class DoctorScheduleController extends Controller
     public function getDoctorScheduleAvailableAgendas(
         $doctor_schedule_id,
         $type_programming_id,
-        Request $request
+        Request $request,
+        SycnScheduleManager $manager
     ) {
         try {
             $doctorSchedule = DoctorSchedule::with("acceptedProcedures")
@@ -713,22 +715,23 @@ class DoctorScheduleController extends Controller
                 ->get();
 
             $params = [
-                "id_doctor" => $request->doctor_id,
-                "especialidad" => $request->speciality_id,
+                "codigoMedico" => $request->codigoMedico,
+                "codigoEspecialidad" => $request->codigoEspecialidad,
                 "fecha_inicio" => $request->date,
-                "fecha_fin" => $request->date
+                "fecha_fin" => $request->date,
+                "doctor_id" => $request->doctor_id
             ];
         
-            // try {
-            //     $this->EtlService->sycronice_schedule($params);
-            // } catch (\Throwable $e) {
-            //     // Log del error para revisar luego
-            //     \Log::error("Error sincronizando con ETL", [
-            //         "params" => $params,
-            //         "error"  => $e->getMessage(),
-            //     ]);
-            // }
-
+            try {
+                $manager->syncrOnTime($params);
+            } catch (\Throwable $e) {
+                // Log del error para revisar luego
+                \Log::error("Error sincronizando con ETL", [
+                    "params" => $params,
+                    "error"  => $e,
+                ]);
+            }
+            
             // Obtener horarios ocupados
             $occupiedTimes = TemporalSchedule::where('doctor_id', $request->doctor_id)
                 ->where('consulting_room_id', $request->consulting_room_id)
