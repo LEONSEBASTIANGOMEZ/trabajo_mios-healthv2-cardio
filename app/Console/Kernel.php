@@ -42,7 +42,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('sendEmails:confirmations')->twiceDaily(0, 12);
         //$schedule->command('sync:schedules')->dailyAt('00:00');
         $schedule->command('pending:cancellations')->everyMinute();
-
+        $schedule->command('schedules:release-temporal')->everyMinute();
     }
 
     /**
