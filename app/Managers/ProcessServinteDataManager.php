@@ -44,8 +44,8 @@ class ProcessServinteDataManager
     public static function reserveStage(Request $request)
     {
         $response = null;
+        
         if(isset($request->type_reserve) && $request->type_reserve == "UNRESERVE_LAST" ){
-            
             if ($request->reserved_schedules != "") {
                 self::unreserve($request);
             }
@@ -58,6 +58,7 @@ class ProcessServinteDataManager
         }else{
 
             $schedulingGeneratorManager = new SchedulingGeneratorManager($request->all());
+           
             if (!$schedulingGeneratorManager->validateReservation()){
                 return [
                     "message" => 'La agenda fue ocupada en el tiempo de selección.',
@@ -380,8 +381,9 @@ class ProcessServinteDataManager
             ]);
             $reservedSchedules[$created->id] = $request->start_date;
         });
+        
 
-        if ($request->reserved_schedules != "") {
+        if ( $request->reserved_schedules != "" && (is_arrray($request->reserved_schedules) && count($request->reserved_schedules) > 0 ) ) {
             self::unreserve($request);
         }
 
