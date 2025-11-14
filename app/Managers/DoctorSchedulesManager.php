@@ -113,7 +113,7 @@ class DoctorSchedulesManager
                     continue;
                 }
                 $newDoctorSchedule->push($beforeDoctorSchedule);
-                $beforeDoctorSchedule = null;
+               // $beforeDoctorSchedule = null;
                 continue;
             }
             $beforeDoctorSchedule = $doctorSchedule;
