@@ -383,7 +383,7 @@ class ProcessServinteDataManager
         });
         
 
-        if ( $request->reserved_schedules != "" && (is_arrray($request->reserved_schedules) && count($request->reserved_schedules) > 0 ) ) {
+        if ( $request->reserved_schedules != "" && (is_array($request->reserved_schedules) && count($request->reserved_schedules) > 0 ) ) {
             self::unreserve($request);
         }
 
